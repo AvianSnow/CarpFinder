@@ -2,6 +2,78 @@
 # Sprite species stay roundStart false so they are not their own ancestry.
 # Infernal and Skeleton stay as textures only. They are not Carpfinder ancestries.
 
+- type: displacementData
+  id: CFDispHumanDisplacementFemaleShirt
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _CF/Mobs/Species/Human/displacement.rsi
+        state: female_shirt
+
+- type: displacementData
+  id: CFDispDwarfDisplacementPants
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
+        state: pants
+
+- type: displacementData
+  id: CFDispElfDisplacementMaleShirt
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _CF/Mobs/Species/Elf/displacement.rsi
+        state: male_shirt
+
+- type: displacementData
+  id: CFDispGoblinDisplacementHead
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _CF/Mobs/Species/Goblin/displacement.rsi
+        state: head
+
+- type: displacementData
+  id: CFDispGoblinDisplacementHair
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _CF/Mobs/Species/Goblin/displacement.rsi
+        state: hair
+
+- type: displacementData
+  id: CFDispGoblinDisplacementShirt
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _CF/Mobs/Species/Goblin/displacement.rsi
+        state: shirt
+
+- type: displacementData
+  id: CFDispCarcatDisplacementHair
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _CF/Mobs/Species/Carcat/displacement.rsi
+        state: hair
+
+- type: displacementData
+  id: CFDispCarcatDisplacementShirt
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _CF/Mobs/Species/Carcat/displacement.rsi
+        state: shirt
+
+- type: displacementData
+  id: CFDispCarrinDisplacementShirt
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _CF/Mobs/Species/Carrin/displacement.rsi
+        state: shirt
+
 - type: species
   id: CF-Human-Edge
   name: cf-sprite-ce-human
@@ -38,76 +110,20 @@
   components:
     - type: VisualOrganMarkings
       markingsDisplacement:
-        Chest:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        Tail:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        Overlay:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        UndergarmentTop:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        UndergarmentBottom:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        Special:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        LArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        RArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        LHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        RHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        LLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        RLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        LFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
-        RFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Human/displacement.rsi
-              state: female_shirt
+        Chest: CFDispHumanDisplacementFemaleShirt
+        Tail: CFDispHumanDisplacementFemaleShirt
+        Overlay: CFDispHumanDisplacementFemaleShirt
+        UndergarmentTop: CFDispHumanDisplacementFemaleShirt
+        UndergarmentBottom: CFDispHumanDisplacementFemaleShirt
+        Special: CFDispHumanDisplacementFemaleShirt
+        LArm: CFDispHumanDisplacementFemaleShirt
+        RArm: CFDispHumanDisplacementFemaleShirt
+        LHand: CFDispHumanDisplacementFemaleShirt
+        RHand: CFDispHumanDisplacementFemaleShirt
+        LLeg: CFDispHumanDisplacementFemaleShirt
+        RLeg: CFDispHumanDisplacementFemaleShirt
+        LFoot: CFDispHumanDisplacementFemaleShirt
+        RFoot: CFDispHumanDisplacementFemaleShirt
 
 - type: entity
   parent:
@@ -180,9 +196,9 @@
   components:
     - type: VisualOrganMarkings
       hideableLayers:
-        - enum.HumanoidVisualLayers.Hair
-        - enum.HumanoidVisualLayers.Snout
-        - enum.HumanoidVisualLayers.FacialHair
+        - Hair
+        - Snout
+        - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFHumanEdgeExternal]
@@ -327,76 +343,20 @@
   components:
     - type: VisualOrganMarkings
       markingsDisplacement:
-        Chest:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        Tail:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        Overlay:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        UndergarmentTop:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        UndergarmentBottom:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        Special:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        LArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        RArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        LHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        RHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        LLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        RLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        LFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
-        RFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Dwarf/displacement.rsi
-              state: pants
+        Chest: CFDispDwarfDisplacementPants
+        Tail: CFDispDwarfDisplacementPants
+        Overlay: CFDispDwarfDisplacementPants
+        UndergarmentTop: CFDispDwarfDisplacementPants
+        UndergarmentBottom: CFDispDwarfDisplacementPants
+        Special: CFDispDwarfDisplacementPants
+        LArm: CFDispDwarfDisplacementPants
+        RArm: CFDispDwarfDisplacementPants
+        LHand: CFDispDwarfDisplacementPants
+        RHand: CFDispDwarfDisplacementPants
+        LLeg: CFDispDwarfDisplacementPants
+        RLeg: CFDispDwarfDisplacementPants
+        LFoot: CFDispDwarfDisplacementPants
+        RFoot: CFDispDwarfDisplacementPants
 
 - type: entity
   parent:
@@ -469,9 +429,9 @@
   components:
     - type: VisualOrganMarkings
       hideableLayers:
-        - enum.HumanoidVisualLayers.Hair
-        - enum.HumanoidVisualLayers.Snout
-        - enum.HumanoidVisualLayers.FacialHair
+        - Hair
+        - Snout
+        - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFDwarfEdgeExternal]
@@ -531,76 +491,20 @@
   components:
     - type: VisualOrganMarkings
       markingsDisplacement:
-        Chest:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        Tail:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        Overlay:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        UndergarmentTop:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        UndergarmentBottom:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        Special:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        LArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        RArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        LHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        RHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        LLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        RLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        LFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
-        RFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Elf/displacement.rsi
-              state: male_shirt
+        Chest: CFDispElfDisplacementMaleShirt
+        Tail: CFDispElfDisplacementMaleShirt
+        Overlay: CFDispElfDisplacementMaleShirt
+        UndergarmentTop: CFDispElfDisplacementMaleShirt
+        UndergarmentBottom: CFDispElfDisplacementMaleShirt
+        Special: CFDispElfDisplacementMaleShirt
+        LArm: CFDispElfDisplacementMaleShirt
+        RArm: CFDispElfDisplacementMaleShirt
+        LHand: CFDispElfDisplacementMaleShirt
+        RHand: CFDispElfDisplacementMaleShirt
+        LLeg: CFDispElfDisplacementMaleShirt
+        RLeg: CFDispElfDisplacementMaleShirt
+        LFoot: CFDispElfDisplacementMaleShirt
+        RFoot: CFDispElfDisplacementMaleShirt
 
 - type: entity
   parent:
@@ -673,9 +577,9 @@
   components:
     - type: VisualOrganMarkings
       hideableLayers:
-        - enum.HumanoidVisualLayers.Hair
-        - enum.HumanoidVisualLayers.Snout
-        - enum.HumanoidVisualLayers.FacialHair
+        - Hair
+        - Snout
+        - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFElfEdgeExternal]
@@ -867,111 +771,27 @@
   components:
     - type: VisualOrganMarkings
       markingsDisplacement:
-        Head:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: head
-        Hair:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: hair
-        FacialHair:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: head
-        Snout:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: head
-        SnoutCover:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: head
-        HeadSide:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: head
-        HeadTop:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: head
-        Chest:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        Tail:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        Overlay:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        UndergarmentTop:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        UndergarmentBottom:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        Special:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        LArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        RArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        LHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        RHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        LLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        RLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        LFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
-        RFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Goblin/displacement.rsi
-              state: shirt
+        Head: CFDispGoblinDisplacementHead
+        Hair: CFDispGoblinDisplacementHair
+        FacialHair: CFDispGoblinDisplacementHead
+        Snout: CFDispGoblinDisplacementHead
+        SnoutCover: CFDispGoblinDisplacementHead
+        HeadSide: CFDispGoblinDisplacementHead
+        HeadTop: CFDispGoblinDisplacementHead
+        Chest: CFDispGoblinDisplacementShirt
+        Tail: CFDispGoblinDisplacementShirt
+        Overlay: CFDispGoblinDisplacementShirt
+        UndergarmentTop: CFDispGoblinDisplacementShirt
+        UndergarmentBottom: CFDispGoblinDisplacementShirt
+        Special: CFDispGoblinDisplacementShirt
+        LArm: CFDispGoblinDisplacementShirt
+        RArm: CFDispGoblinDisplacementShirt
+        LHand: CFDispGoblinDisplacementShirt
+        RHand: CFDispGoblinDisplacementShirt
+        LLeg: CFDispGoblinDisplacementShirt
+        RLeg: CFDispGoblinDisplacementShirt
+        LFoot: CFDispGoblinDisplacementShirt
+        RFoot: CFDispGoblinDisplacementShirt
 
 - type: entity
   parent:
@@ -1044,9 +864,9 @@
   components:
     - type: VisualOrganMarkings
       hideableLayers:
-        - enum.HumanoidVisualLayers.Hair
-        - enum.HumanoidVisualLayers.Snout
-        - enum.HumanoidVisualLayers.FacialHair
+        - Hair
+        - Snout
+        - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFGoblinEdgeExternal]
@@ -1138,86 +958,22 @@
   components:
     - type: VisualOrganMarkings
       markingsDisplacement:
-        Hair:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: hair
-        FacialHair:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: hair
-        Chest:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        Tail:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        Overlay:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        UndergarmentTop:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        UndergarmentBottom:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        Special:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        LArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        RArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        LHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        RHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        LLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        RLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        LFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
-        RFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carcat/displacement.rsi
-              state: shirt
+        Hair: CFDispCarcatDisplacementHair
+        FacialHair: CFDispCarcatDisplacementHair
+        Chest: CFDispCarcatDisplacementShirt
+        Tail: CFDispCarcatDisplacementShirt
+        Overlay: CFDispCarcatDisplacementShirt
+        UndergarmentTop: CFDispCarcatDisplacementShirt
+        UndergarmentBottom: CFDispCarcatDisplacementShirt
+        Special: CFDispCarcatDisplacementShirt
+        LArm: CFDispCarcatDisplacementShirt
+        RArm: CFDispCarcatDisplacementShirt
+        LHand: CFDispCarcatDisplacementShirt
+        RHand: CFDispCarcatDisplacementShirt
+        LLeg: CFDispCarcatDisplacementShirt
+        RLeg: CFDispCarcatDisplacementShirt
+        LFoot: CFDispCarcatDisplacementShirt
+        RFoot: CFDispCarcatDisplacementShirt
 
 - type: entity
   parent:
@@ -1290,9 +1046,9 @@
   components:
     - type: VisualOrganMarkings
       hideableLayers:
-        - enum.HumanoidVisualLayers.Hair
-        - enum.HumanoidVisualLayers.Snout
-        - enum.HumanoidVisualLayers.FacialHair
+        - Hair
+        - Snout
+        - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFCarcatExternal]
@@ -1398,76 +1154,20 @@
   components:
     - type: VisualOrganMarkings
       markingsDisplacement:
-        Chest:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        Tail:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        Overlay:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        UndergarmentTop:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        UndergarmentBottom:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        Special:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        LArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        RArm:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        LHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        RHand:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        LLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        RLeg:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        LFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
-        RFoot:
-          sizeMaps:
-            32:
-              sprite: _CF/Mobs/Species/Carrin/displacement.rsi
-              state: shirt
+        Chest: CFDispCarrinDisplacementShirt
+        Tail: CFDispCarrinDisplacementShirt
+        Overlay: CFDispCarrinDisplacementShirt
+        UndergarmentTop: CFDispCarrinDisplacementShirt
+        UndergarmentBottom: CFDispCarrinDisplacementShirt
+        Special: CFDispCarrinDisplacementShirt
+        LArm: CFDispCarrinDisplacementShirt
+        RArm: CFDispCarrinDisplacementShirt
+        LHand: CFDispCarrinDisplacementShirt
+        RHand: CFDispCarrinDisplacementShirt
+        LLeg: CFDispCarrinDisplacementShirt
+        RLeg: CFDispCarrinDisplacementShirt
+        LFoot: CFDispCarrinDisplacementShirt
+        RFoot: CFDispCarrinDisplacementShirt
 
 - type: entity
   parent:
@@ -1540,9 +1240,9 @@
   components:
     - type: VisualOrganMarkings
       hideableLayers:
-        - enum.HumanoidVisualLayers.Hair
-        - enum.HumanoidVisualLayers.Snout
-        - enum.HumanoidVisualLayers.FacialHair
+        - Hair
+        - Snout
+        - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFCarrinExternal]
@@ -1653,9 +1353,9 @@
   components:
     - type: VisualOrganMarkings
       hideableLayers:
-        - enum.HumanoidVisualLayers.Hair
-        - enum.HumanoidVisualLayers.Snout
-        - enum.HumanoidVisualLayers.FacialHair
+        - Hair
+        - Snout
+        - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFSilvaExternal]
@@ -1878,9 +1578,9 @@
     # The head is the one organ with markings: ears, horns, frills and a snout, as the stock kobold wears.
     - type: VisualOrganMarkings
       hideableLayers:
-        - enum.HumanoidVisualLayers.Snout
-        - enum.HumanoidVisualLayers.HeadTop
-        - enum.HumanoidVisualLayers.HeadSide
+        - Snout
+        - HeadTop
+        - HeadSide
       markingData:
         group: CFKoboldAnimal
 
@@ -2235,9 +1935,9 @@
   components:
     - type: VisualOrganMarkings
       hideableLayers:
-        - enum.HumanoidVisualLayers.Hair
-        - enum.HumanoidVisualLayers.Snout
-        - enum.HumanoidVisualLayers.FacialHair
+        - Hair
+        - Snout
+        - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFInfernalExternal]

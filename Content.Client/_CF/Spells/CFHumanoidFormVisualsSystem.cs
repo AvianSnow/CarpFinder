@@ -22,6 +22,7 @@ public sealed partial class CFHumanoidFormVisualsSystem : EntitySystem
     [Dependency] private SpriteSystem _sprites = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedVisualBodySystem _visuals = default!;
+    [Dependency] private AppearanceSystem _appearance = default!;
 
     private static readonly HumanoidVisualLayers[] Parts =
     {
@@ -30,6 +31,13 @@ public sealed partial class CFHumanoidFormVisualsSystem : EntitySystem
         HumanoidVisualLayers.RLeg, HumanoidVisualLayers.LLeg, HumanoidVisualLayers.RFoot, HumanoidVisualLayers.LFoot,
         HumanoidVisualLayers.Snout, HumanoidVisualLayers.Tail, HumanoidVisualLayers.Wings,
     };
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        // Organs draw themselves through the appearance queue. The body has to be drawn before its look is kept.
+        UpdatesAfter.Add(typeof(AppearanceSystem));
+    }
 
     public static ProtoId<SpeciesPrototype> BodySpecies(CFAncestryPrototype ancestry)
     {
@@ -60,6 +68,7 @@ public sealed partial class CFHumanoidFormVisualsSystem : EntitySystem
             try
             {
                 _visuals.ApplyProfileTo(doll, HumanoidCharacterProfile.DefaultWithSpecies(species, CompOrNull<HumanoidProfileComponent>(uid)?.Sex));
+                DrawNow(doll);
                 var look = EnsureComp<CFHumanoidLookComponent>(uid);
                 look.Ancestry = form.Ancestry.Id;
                 foreach (var part in Parts)
@@ -84,6 +93,19 @@ public sealed partial class CFHumanoidFormVisualsSystem : EntitySystem
             {
                 QueueDel(doll);
             }
+        }
+    }
+
+    /// <summary>Puts the organs' looks on the body at once, where they would otherwise wait for the next frame.</summary>
+    private void DrawNow(EntityUid body)
+    {
+        if (CompOrNull<BodyComponent>(body)?.Organs is not { } organs)
+            return;
+
+        foreach (var organ in organs.ContainedEntities)
+        {
+            if (HasComp<VisualOrganComponent>(organ))
+                _appearance.OnChangeData(organ, null);
         }
     }
 

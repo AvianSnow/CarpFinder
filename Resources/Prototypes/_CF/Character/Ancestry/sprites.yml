@@ -2,6 +2,22 @@
 # (_Starlight, _Impstation), with meta.json beside each RSI. Sprite species stay
 # roundStart false so they do not show up as their own ancestry.
 
+- type: displacementData
+  id: CFDispVoxDisplacementHair
+  displacement:
+    sizeMaps:
+      32:
+        sprite: Mobs/Species/Vox/displacement.rsi
+        state: hair
+
+- type: displacementData
+  id: CFDispVulpkaninDisplacementHair
+  displacement:
+    sizeMaps:
+      32:
+        sprite: Mobs/Species/Vulpkanin/displacement.rsi
+        state: hair
+
 - type: species
   id: CF-Elf-Pointed
   name: cf-sprite-elf
@@ -190,9 +206,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFElfPointedExternal]
@@ -297,9 +313,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFGoblinGreenExternal]
@@ -404,9 +420,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFFelionoidExternal]
@@ -511,9 +527,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFRodentiaExternal]
@@ -617,9 +633,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFShadekinExternal]
@@ -724,9 +740,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFResomiExternal]
@@ -831,9 +847,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFAvaliExternal]
@@ -937,15 +953,11 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
     markingsDisplacement:
-      Hair:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Vox/displacement.rsi
-            state: hair
+      Hair: CFDispVoxDisplacementHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFVoxExternal]
@@ -1049,9 +1061,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFReptilianExternal]
@@ -1155,9 +1167,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFDionaExternal]
@@ -1261,15 +1273,11 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
     markingsDisplacement:
-      Hair:
-        sizeMaps:
-          32:
-            sprite: Mobs/Species/Vulpkanin/displacement.rsi
-            state: hair
+      Hair: CFDispVulpkaninDisplacementHair
 
 - type: entity
   parent: [OrganBaseArmLeft, OrganCFVulpExternal]

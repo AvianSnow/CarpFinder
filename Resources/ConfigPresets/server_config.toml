@@ -90,6 +90,8 @@ enabled = false
 emergency_early_launch_allowed = false
 # Time in minutes after round start to auto-call the emergency shuttle. Set to zero to disable.
 auto_call_time = 90
+# CarpFinder: a party that dies must not call the evacuation shuttle and end the round.
+auto_call_due_to_crew_dead_enabled = false
 # CarpFinder: no arrivals shuttle. Late joiners start at the map's own late-join point.
 arrivals = false
 

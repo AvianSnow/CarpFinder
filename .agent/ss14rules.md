@@ -75,6 +75,16 @@ Since engine v299 a test fails when the server or client logs an error while it 
 - The engine's `PlacementManager` is `PlacementSystem`, so its overlay is `PlacementSystem+PlacementOverlay`. `ScalingViewport.CFZLevels.cs` finds it by that name: a type looked up by a string is not caught by the build.
 - Radial menu options have no `BackgroundColor` or `HoverBackgroundColor`: a slice is coloured by a style class (`AddStyleClass`), and ours are in `CFRadialSheetlet`.
 
+## Stock formats that changed in the merge of 28 December 2026
+
+- An organ's `markingsDisplacement` takes the id of a `displacementData` prototype per layer (`Hair: CFDispVoxDisplacementHair`), never an inline `sizeMaps`. `Inventory` and `Hands` displacements stay inline. An organ in the old form is dropped as prototypes load, which the build does not show: run the YAML linter.
+- `hideableLayers` on `VisualOrganMarkings` lists plain names (`Hair`), without `enum.HumanoidVisualLayers.`. `dependentHidingLayers` is gone. `VisualOrgan.layer` keeps the `enum.` form.
+- Stock calls the evacuation shuttle once 70% of the crew are dead (`shuttle.auto_call_due_to_crew_dead_enabled`). It is off in both config presets, or a party that dies ends the round.
+- The engine is at `6e50f1c01`, v300.0.0 and one fix after it. Plain v300.0.0 loads `Content.Client` twice when the client is started from source and dies with `DefaultGameScreen cannot be converted to DefaultGameScreen`. Move to the next tagged release that has #7373.
+- Colours given to `DrawPrimitives` and a filled `DrawCircle` are plain sRGB since v300. Do not wrap them in `Color.ToSrgb` or `Color.FromSrgb`.
+- An organ is drawn from its `Appearance` data, a frame after that data changes. An organ with no `Appearance` component is never drawn and nothing is logged (`CFDisplacementTest.EveryVisualOrganHasAnAppearance`). Code that spawns a body and reads its sprite in the same frame has to apply the looks first, as `CFHumanoidFormVisualsSystem.DrawNow` does.
+- One `dotnet test` run is stopped after 20 minutes (`PoolManagerTestEventHandler`), and every later test then fails with `Pool manager has not been initialized`. Run the whole suite in parts.
+
 ## Event subscriptions
 
 Only one system can subscribe to each directed component and event pair. Check both `[SubscribeLocalEvent]` handler signatures and manual `SubscribeLocalEvent<...>` calls. They share the same registry, so a duplicate compiles and throws `Duplicate Subscriptions` at startup.

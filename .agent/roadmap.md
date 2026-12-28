@@ -739,6 +739,7 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - The outcome of a roll can still change `CFCriticalSpecializationTest.ACriticalStrikeAppliesIt` and `CFSummonerTest.RangedCombatantShootsFromAfar`. Fix by forcing the roll.
 - `CFProneTest.NpcWithNoRoomKeepsTryingToStand` and `NpcStandsOnceItHasAnAction`: a stand-up attempt touches a mob being deleted. Left alone; only stock NPCs.
 - Stock `ConstructionPrototypeTest.ConstructionComponentValid` fails: every `CFCraneBarrel*` names a node `CFWoodenBarrel` its graph lacks. Stock `MaterialArbitrageTest.NoMaterialArbitrage` fails on a construction graph node that cannot be reached.
+- These fail the same before and after the upstream merge of 28 December 2026, so they do not point at it: `NoSavedPostMapInitTest` for eight `_CF` maps (Sky Castle, Dragon Dungeon and Dragon Run among them), `NonGameMapsLoadableTest` for `OldSkyCastle` and `TestMaps/_CF/SkyCastle`, `GameMapsLoadableTest("Dev")`, `UninitializedSaveTest`, both `PrototypeTests` (a missing guide, `Service`), `JobTest.StartRoundTest`, `GhostRoleTests.TakeRoleAndReturn`, `TestBaseTurfRecursion`, and the suicide, chasm, hand, cargo bounty, alert, fill level and label tests of stock.
 
 ## Decided
 

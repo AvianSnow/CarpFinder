@@ -641,16 +641,8 @@ def write_yaml(clothes, moved_eyes):
     displacement: CFEyes{name}
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Eyes:
-        sizeMaps:
-          32:
-            sprite: {eyes}
-            state: eyes
-      OverEyes:
-        sizeMaps:
-          32:
-            sprite: {eyes}
-            state: eyes
+      Eyes: CFEyes{name}
+      OverEyes: CFEyes{name}
 
 """)
     with open(YAML, "w", encoding="utf-8") as f:

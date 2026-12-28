@@ -270,4 +270,19 @@ public sealed class CFDisplacementTest : GameTest
             Assert.That(checkedSprites, Is.GreaterThan(20), "The harpy markings' sprites were not found to check");
         });
     }
+
+    /// <summary>An organ draws itself through its appearance data. Without the component the body part is invisible.</summary>
+    [Test]
+    public async Task EveryVisualOrganHasAnAppearance()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var factory = SEntMan.ComponentFactory;
+            var organs = SProtoMan.EnumeratePrototypes<EntityPrototype>()
+                .Where(p => !p.Abstract && (p.TryComp<VisualOrganComponent>(out _, factory) || p.TryComp<VisualOrganMarkingsComponent>(out _, factory)))
+                .ToList();
+            Assert.That(organs.Count(p => p.ID.StartsWith("OrganCF")), Is.GreaterThan(100));
+            Assert.That(organs.Where(p => !p.TryComp<AppearanceComponent>(out _, factory)).Select(p => p.ID), Is.Empty);
+        });
+    }
 }

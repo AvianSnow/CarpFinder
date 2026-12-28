@@ -112,9 +112,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseGroinSexed, OrganBaseGroin]
@@ -230,9 +230,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseGroinSexed, OrganBaseGroin]
@@ -352,9 +352,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseGroinSexed, OrganBaseGroin]
@@ -469,9 +469,9 @@
   components:
   - type: VisualOrganMarkings
     hideableLayers:
-    - enum.HumanoidVisualLayers.Hair
-    - enum.HumanoidVisualLayers.Snout
-    - enum.HumanoidVisualLayers.FacialHair
+    - Hair
+    - Snout
+    - FacialHair
 
 - type: entity
   parent: [OrganBaseGroinSexed, OrganBaseGroin]

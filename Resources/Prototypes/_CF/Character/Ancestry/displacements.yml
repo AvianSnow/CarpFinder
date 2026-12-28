@@ -693,16 +693,8 @@
     displacement: CFEyesRodentia
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Eyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Rodentia/displacement_eyes.rsi
-            state: eyes
-      OverEyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Rodentia/displacement_eyes.rsi
-            state: eyes
+      Eyes: CFEyesRodentia
+      OverEyes: CFEyesRodentia
 
 - type: entity
   abstract: true
@@ -833,16 +825,8 @@
     displacement: CFEyesGoblinGreen
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Eyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/GoblinGreen/displacement_eyes.rsi
-            state: eyes
-      OverEyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/GoblinGreen/displacement_eyes.rsi
-            state: eyes
+      Eyes: CFEyesGoblinGreen
+      OverEyes: CFEyesGoblinGreen
 
 - type: entity
   abstract: true
@@ -1084,16 +1068,8 @@
     displacement: CFEyesFelionoid
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Eyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Felionoid/displacement_eyes.rsi
-            state: eyes
-      OverEyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Felionoid/displacement_eyes.rsi
-            state: eyes
+      Eyes: CFEyesFelionoid
+      OverEyes: CFEyesFelionoid
 
 - type: entity
   abstract: true
@@ -1357,16 +1333,8 @@
     displacement: CFEyesResomi
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Eyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Resomi/displacement_eyes.rsi
-            state: eyes
-      OverEyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Resomi/displacement_eyes.rsi
-            state: eyes
+      Eyes: CFEyesResomi
+      OverEyes: CFEyesResomi
 
 - type: entity
   abstract: true
@@ -1830,16 +1798,8 @@
     displacement: CFEyesTajaran
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Eyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Tajaran/displacement_eyes.rsi
-            state: eyes
-      OverEyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Tajaran/displacement_eyes.rsi
-            state: eyes
+      Eyes: CFEyesTajaran
+      OverEyes: CFEyesTajaran
 
 - type: entity
   abstract: true
@@ -2093,16 +2053,8 @@
     displacement: CFEyesVox
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Eyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Vox/displacement_eyes.rsi
-            state: eyes
-      OverEyes:
-        sizeMaps:
-          32:
-            sprite: _CF/Mobs/Displacement/Vox/displacement_eyes.rsi
-            state: eyes
+      Eyes: CFEyesVox
+      OverEyes: CFEyesVox
 
 - type: entity
   abstract: true
