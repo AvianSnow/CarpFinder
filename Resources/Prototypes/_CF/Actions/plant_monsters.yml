@@ -223,7 +223,7 @@
   name: tangled gourds
   components:
   - type: TimedDespawn
-    lifetime: 3600
+    lifetime: 60
   - type: Sprite
     drawdepth: FloorObjects
     sprite: _CP14/Objects/Flora/Farm/pumpkin.rsi
