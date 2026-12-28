@@ -11,7 +11,8 @@ Every CF monster thinks with a GOAP brain, which its base gives it. Stock SS14 m
 3. Fill in the stat block (the table below). Use printed numbers and do not derive them.
 4. Pick the AI root task (below).
 5. Give it a ghost role (below), so a player can take it.
-6. Give every attack a sound and something to see: a breath or area fills its tiles (`CFAreaFill`), a ranged attack flies or draws a line, and each has a `CFSpellSound` unless its damage gives it one. `CFAttackEffectsTest` fails on one that has neither. See "What an attack looks and sounds like" in `Projectinstructions.md`.
+6. Give every attack a sound and something to see: a breath or area fills its tiles (`CFAreaFill`), a ranged attack flies or draws a line, and each has a `CFSpellSound` unless its damage gives it one. `CFAttackEffectsTest` fails on one that has neither. See "What an attack looks and sounds like" in `Projectinstructions.md`. Anything it spills or breathes out is a shared reagent or gas: see "Importing spells, potions, items and monsters" there.
+   Give a player in the body an action button for each attack and ability they could choose, never a right-click verb on itself. Until Stage 2J in `roadmap.md` is done, the attacks in `CFMonsterAttacks` still show as verbs: leave those to it.
 7. Write what is not in yet in the comment above the entity, so nobody thinks it was missed.
 8. `CFCreatureTest.EveryMonsterPlaysByItsOwnStatBlock` covers it with no change, and compares it with its own YAML, so a monster can be rebalanced freely. Add a test class if the creature has anything more than a natural attack.
 9. Check the build printed `Build succeeded`, then run the tests and the linter (`dotnet run --project Content.YAMLLinter -c Tools`).

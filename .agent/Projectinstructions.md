@@ -332,6 +332,7 @@ Class examples: `CFMySystem`, `CFMyServerSystem`, `CFMyClientSystem`, `CFExample
 | A condition | `CFConditionSystem.ApplyCondition` with a `CFConditionKind`. Enfeebled, drained, doomed, dazzled, fatigued, deafened and fascinated are read with `CFConditionSystem.Value`. Stunned takes actions at once |
 | An action or reaction that moves its user | `closesFeet` or `stepsBackFeet` on a `CFStrikeAction`, `follows: true` on a `CFReaction`, `!type:CFLeapEffect`, and `!type:CFFreeStepEffect` for leaving reach without cost |
 | A skill action reached by right-click (Steal, Perform, Subsist, Track, Cover Tracks, Treat Poison, Treat Disease, Repair) | A verb in `Content.Server/_CF/Actions/CFSkillActionSystem.cs`, on `GetVerbsEvent<InteractionVerb>`: `CFCombatant` and `CFShield` are the two it listens on, and `Verb`, `AlternativeVerb` and `ExamineVerb` on `CFCombatant` are already taken by other systems. A feat that changes one is a `CFCombatOption` flag read there (`Pickpocket`, `Forager`, `QuickRepair`) |
+| Something a player in a monster's body chooses: which Strike is next (jaws, claw, tail), Draconic Frenzy, a charge, a change of shape | An action button on the HUD deck, granted to the creature like any other feature's action, never a right-click verb on itself (the user, 28 December 2026). The verbs still there, `CFMonsterAttackSystem.OnVerbs` among them, are listed under Stage 2J in `roadmap.md`. Do not add another |
 | The multiple attack penalty on a check with the attack trait that is not a Strike | `map` on `CFConditionSystem.RollSkill` (`CFAttackMap`: `Count`, `WithStrike`, `AfterStrike`, `None`), read through `CFActionPoolSystem.TakeAttackMap`. `attackMap` on `!type:CFTripEffect` |
 | Trip, High Jump or Long Jump from code | `CFManeuverSystem.CanUse` and `TryUse` with `CFBasicAction.Trip`, `HighJump`, `LongJump`. `!type:CFTripEffect` inside an effect list |
 | A general or skill feat that should work | An entry in `WORKING` in `.agent/port-scripts/general_feats.py`, and what it does here in `NOTES`, then run the script. Never edit `Feats/General/feats.yml` or `feats-general.ftl` by hand |
@@ -449,13 +450,24 @@ Class examples: `CFMySystem`, `CFMyServerSystem`, `CFMyClientSystem`, `CFExample
 | A button on the screen, beside the temperature and pressure icons, for something a player toggles or does now and then | A clickable `alert` in `Resources/Prototypes/_CF/Alerts/alerts.yml` with a `clickEvent` (a `BaseAlertEvent` subclass), shown and cleared by its system with `AlertsSystem.ShowAlert` and `ClearAlertCategory` only while it has something to do. Sleep, Wake and Look up are there (`CFRestAlertSystem`, `CFSharedZLevelsSystem.RefreshLookAlert`). Do not add such a thing to the hotbar: players find it too full |
 | Bringing the dead back, or saving a creature the moment before it dies | `CFDyingSystem.Resurrect(target, fullHp)` raises a dead creature. `CFAboutToDieEvent` is raised on a creature just before death: a handler that sets `Cancelled` has already put it on its feet. The Resurrection Gem (`CFResurrectionGem`, `Entities/Objects/MagicItems/resurrection_gem.yml`) uses both through `CFResurrectionSystem` on the server: `TryBegin` (the ritual), `Apply` (the roll and its four results), `TryBestSkill`, `CanRaise`. Only a body with `CFPlayerCharacter` is raised |
 | A spell that makes an item for coins | `!type:CFConjureItemEffect` (`prototype`, `copper`, `minLevel`), answered by `CFResurrectionSystem.TryConjure` (Resurrect, `Spells/5/CFResurrect.yml`). A ritual is a `cfSpell` with the `Ritual` trait and no traditions |
+| The price of a raw material or trade good | The table in `.agent/port-scripts/trade_prices.py`, then run it. Prices are from Kris's Compendium of Trade Goods, used with Kris's permission (credit him, never use its art): look the good up in `.agent/kctg-trade-goods.txt` first. A stack prototype's price is for the whole stack it spawns, and the script multiplies the bigger stacks |
+
+**Importing spells, potions, items and monsters** (the user, 28 December 2026). Everything imported uses our reagent, surface and effect systems from the start. An import is not done until each line that applies is true:
+
+- **Liquids and gases:** it spills, pours or leaves behind a shared reagent (`Reagents/surfaces.yml`, `surface_liquids.yml`) or a `surfaceGas`, never one of its own. Fire, cold and electricity then react with it.
+- **Potions, elixirs, poisons and bombs:** they are brewed from the shared essences (`Recipes/Reactions/brews.yml`, `CFBottledBrew`), work through `CFDrinkEffects` or `CFBomb`, and break when thrown (`CFShatter`).
+- **Spells, breaths and areas:** they run through the effect pipeline with their real damage type and traits, so they touch the floor and pick up the right sound. An area fills its tiles with `CFAreaFill`, or `CFBreathGas` for a cloud.
+- **Something to see:** a filled area, a bolt that flies (`CFProjectileDelivery`), a line (`CFBeamVisual`), or an effect on the user (`CFUseVfx`).
+- **Something to hear:** the sound of its damage type or trait, or `CFSpellSound` where that does not fit or gives none, as for a monster's shot.
+- **Monsters:** each attack and ability a player could choose is an action button.
+
+The table rows on potions, liquids, gases and "What an attack looks and sounds like" have the details. `CFAttackEffectsTest`, `CFSpellSoundTest` and `CFBrewTest` check parts of this.
 
 **Porting from crystall-punk-14:** rename every type, file, prototype id and component to the `CF` prefix, use the `Content.*.CF.*` namespace (their `_CP14` folder becomes our `_CF`, but the namespace has no underscore), drop `readonly` from `[Dependency]` fields, and make those classes `partial`. Copy their textures under `Resources/Textures/_CF` with the original `meta.json` license and point prototypes there; the `_CP14` copy stays as a backup. Art the game uses lives under `Resources/Textures/_CF`, with its `meta.json` or `attributions.yml` licence copied along (the user's decision, 13 December 2026). The fork folders (`_CP14`, `_CE`, `_DV`, `_Starlight`, ...) stay as they are, as a backup and a place to migrate art from: copy an RSI or tile into `_CF` and point prototypes at the copy. A prototype points at a fork folder only while no `_CF` copy exists. `.agent/port-scripts/` does not do this yet; to repoint after copying, match by file content (a whole RSI file for file), as was done that day.
 
 **Prefer not editing upstream (non-`_CF`) files.** When a change in upstream code is unavoidable, wrap it:
 
 ```csharp
-| The price of a raw material or trade good | The table in `.agent/port-scripts/trade_prices.py`, then run it. Prices are from Kris's Compendium of Trade Goods, used with Kris's permission (credit him, never use its art): look the good up in `.agent/kctg-trade-goods.txt` first. A stack prototype's price is for the whole stack it spawns, and the script multiplies the bigger stacks |
 // CarpFinder: reason for the edit
 ... changed multiline ...
 ... code ...
@@ -467,7 +479,7 @@ changed inline 1-line edit // CarpFinder: reason for the edit
 
 Never add `// CarpFinder` comments for `using` blocks.
 
-**Inputs.** Changed by the user on 24 November 2026: CarpFinder may have keys of its own. An action used in a fight that has no stock input gets a key function in `CFKeyFunctions` (see "Keys of our own" in `codebase.md` for the five places it is wired), not a button on the HUD. Anything aimed at a creature or an item outside a fight is a right-click verb (`CFSkillActionSystem`). Do not rebind or remove a stock key. Alt+Z performs a Swashbuckler's finisher, and Z on the held weapon chooses which.
+**Inputs.** Changed by the user on 24 November 2026: CarpFinder may have keys of its own. An action used in a fight that has no stock input gets a key function in `CFKeyFunctions` (see "Keys of our own" in `codebase.md` for the five places it is wired), not a button on the HUD. Anything aimed at a creature or an item outside a fight is a right-click verb (`CFSkillActionSystem`). A monster's own attacks and abilities are action buttons, not verbs. Do not rebind or remove a stock key. Alt+Z performs a Swashbuckler's finisher, and Z on the held weapon chooses which.
 
 **Preferred overlay pattern:** keep stock Lobby/UI (and similar) files identical to upstream; put replacements in `_CF/` and exclude the stock compile/XAML entries from the project file. See `lobby-overlay.md`.
 

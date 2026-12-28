@@ -176,6 +176,17 @@ The pig, ram, house cat, Ghost Commoner and young white dragon are playable. The
 
 The Tools build and all 441 tests passed. A headless client stayed in game for 3m08s with all five new creatures spawned and returned to the menu cleanly. The linter reported 262 unrelated errors.
 
+## Stage 2J. Monster action buttons — next after Stage 5Z
+
+Asked for by the user on 28 December 2026. A player in a monster's body picks its attacks and abilities by right-clicking itself. They should be action buttons on the HUD deck, as every other feature is.
+
+- [ ] A button for each Strike in `CFMonsterAttacks` (the juvenile horned dragon's jaws, claw, tail and horn), with the chosen one lit. Choosing stays free. A Strike that cannot be used now, such as the owlbear's Gnaw with nothing grabbed, is greyed.
+- [ ] Buttons for beast techniques (`CFBeastTechniqueSystem`): Draconic Frenzy, rushes and charges, Coil, Worry, and the Grab toggle, each with its action cost.
+- [ ] Buttons for the rest: the hydra's own attacks (`CFHydraSystem`), the werewolf's shapes (`CFWoodlandMonsterSystem`), the orc's Battle Cry (`CFWarbandSystem`), swarm and troop attacks and formations (`CFFormationSystem`), Scamper (`CFRoadsideMonsterSystem`) and the ghost's moan (`CFHauntingSystem`).
+- [ ] Remove each verb as its button lands. Verbs other creatures use on a monster stay, such as aiming at a hydra's head or cutting a web.
+- [ ] Give each button an icon. Check that the AI still picks attacks by itself, and that a ghost taking or leaving a body gains and loses the buttons.
+- [ ] Add a test that fails when a monster with more than one Strike has no buttons for them. Update the input table in `codebase.md` and the guidebook's `CFActions` page.
+
 ### Monster follow-ups
 
 - [ ] Add Powerful Charge and player-controlled Push for the ram and Land on Feet for the cat.
@@ -453,6 +464,8 @@ The Tools build, 143 focused tests and all 1,075 broader tests passed. A goblin 
 - [ ] Give the Witch’s Living Hair Trip and Disarm with Agile attack penalties, including when both hands are occupied.
 - [ ] Verify armament changes, stronger natural attacks, unarmed potency and precedence of held weapons.
 
+The code is in and its first 7 tests pass (28 December 2026). Still to do: run the new armament change tests, the wider suite and a local round.
+
 ### Class milestones
 
 - [x] Start with Fighter. Build on a tested ancestry and background, use a maneuver in the goblin encounter and check each level-up choice through level 10.
@@ -725,10 +738,12 @@ Standing decisions, so they are not asked again.
 - Deities are our own pantheon; speaking to a god is stock prayer.
 - Languages matter, for roleplay.
 - An action used in a fight with no stock input gets a key (`CFKeyFunctions`); everything else is a right-click verb or on the wheel. Stock keys are not rebound.
+- What a player in a monster's body can choose is an action button, never a right-click verb on itself. (28 December 2026)
 - Encounters follow GM Core's budgets. A voyage is paced to its core: severe in a standard dungeon, extreme in a mega dungeon's lair. At party level 2 or lower nothing above + 2. A quarter of rooms are quiet. Party size is the party's members. (19 December 2026)
 
 ## Working notes
 
+- Every import uses the shared reagents, surfaces, gases, visuals and sounds from the start (the user's rule, 28 December 2026). The checklist is "Importing spells, potions, items and monsters" in `Projectinstructions.md`.
 - Every attack gets a sound and something to see (the user's rule, 24 December 2026): a new breath, monster ability, spell, bomb or trap is not done without both. See "What an attack looks and sounds like" in `Projectinstructions.md`.
 - Every step ends with a full build (`dotnet build -c Tools`, errors only) and the targeted tests.
 - AI never cheats with omniscience: tracking uses sight, the influence maps, last known positions and nodes only.
