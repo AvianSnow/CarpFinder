@@ -351,7 +351,9 @@
   - "Trained in Society"
   requiresSkill: Society
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: CourtlyGraces
 
 - type: cfFeat
   id: CFCrafterSAppraisal
@@ -478,7 +480,9 @@
   - "Trained in Stealth"
   requiresSkill: Stealth
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: ExperiencedSmuggler
 
 - type: cfFeat
   id: CFExperiencedTracker
@@ -948,7 +952,9 @@
   - "Trained in Occultism"
   requiresSkill: Occultism
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: OddityIdentification
 
 - type: cfFeat
   id: CFPet
@@ -1149,7 +1155,11 @@
   prerequisites:
   - "Trained in Arcana, Trained in Nature, Trained in Occultism, or Trained in Religion"
   action: Reaction
-  pendingAction: true
+  requiresAnySkill: [Arcana, Nature, Occultism, Religion]
+  requiresRank: Trained
+  grants:
+  - !type:CFGrantOption
+    option: RecognizeSpell
 
 - type: cfFeat
   id: CFRide
@@ -1426,7 +1436,10 @@
   - "Trained in Survival"
   requiresSkill: Survival
   requiresRank: Trained
-  pendingAction: true
+  choices:
+  - kind: Terrain
+  grants:
+  - !type:CFGrantTerrainExpertise
 
 - type: cfFeat
   id: CFTerrainStalker
@@ -1501,7 +1514,9 @@
   - "Trained in Nature"
   requiresSkill: Nature
   requiresRank: Trained
-  pendingAction: true
+  grants:
+  - !type:CFGrantOption
+    option: TrainAnimal
 
 - type: cfFeat
   id: CFTrickMagicItem

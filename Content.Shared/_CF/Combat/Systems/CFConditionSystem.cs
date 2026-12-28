@@ -1159,9 +1159,17 @@ public sealed partial class CFConditionSystem : EntitySystem
     public List<CFDegree> RollGroupSkill(EntityUid user, string skill, CFAbility ability,
         IReadOnlyList<EntityUid> listeners, int adjustment, Func<EntityUid, int> defense,
         Func<EntityUid, int>? listenerBonus = null)
+        => RollGroupSkill(user, skill, ability, listeners, adjustment, defense, out _, 0, listenerBonus);
+
+    /// <param name="total">The check's result. With a <paramref name="dieFloor"/> it is rolled even with nobody there to beat.</param>
+    /// <param name="dieFloor">The least the die counts as (Experienced Smuggler).</param>
+    public List<CFDegree> RollGroupSkill(EntityUid user, string skill, CFAbility ability,
+        IReadOnlyList<EntityUid> listeners, int adjustment, Func<EntityUid, int> defense, out int total, int dieFloor,
+        Func<EntityUid, int>? listenerBonus = null)
     {
+        total = 0;
         var results = new List<CFDegree>();
-        if (listeners.Count == 0 || !TryComp(user, out CFCombatantComponent? combat)
+        if (listeners.Count == 0 && dieFloor <= 0 || !TryComp(user, out CFCombatantComponent? combat)
             || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return results;
 
@@ -1174,9 +1182,10 @@ public sealed partial class CFConditionSystem : EntitySystem
             if (ability == CFAbility.Dexterity)
                 mod += _armor.CheckPenalty(user, skill, ability, false) - Clumsy(user);
             d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: cancelled, out altered);
+            d20 = Math.Max(d20, dieFloor);
         }
 
-        var total = d20 + mod;
+        total = d20 + mod;
         foreach (var target in listeners)
         {
             var dc = defense(target);
@@ -1582,7 +1591,8 @@ public sealed partial class CFConditionSystem : EntitySystem
             return CFDegree.Failure;
         }
 
-        var ward = source is { } attacker && defense.IsSave() ? _bonuses.TakeSaveWard(uid, attacker) : 0;
+        var ward = source is { } attacker && defense.IsSave()
+            ? Math.Max(_bonuses.TakeSaveWard(uid, attacker), _bonuses.TakeRecognized(uid, attacker)) : 0;
         var esoteric = source is { } foe && defense.IsSave() ? _bonuses.TakeEsotericSave(uid, foe) : 0;
         var floor = Math.Max(0, ward - cover);
         if (defense.IsSave() && traits?.Contains("Divine") == true && floor == 0 && cover == 0
@@ -1656,6 +1666,9 @@ public sealed partial class CFConditionSystem : EntitySystem
     {
         var aquatic = skill == "Stealth" && HasComp<CFHydraComponent>(uid)
             && TryComp(uid, out CFTerrainWalkerComponent? walker) && walker.Water != CFWaterState.Dry;
+        if (skill == "Survival" && CompOrNull<CFSkillFeatsComponent>(uid)?.Terrain is { } terrain
+            && EntityManager.System<CFSurroundingsSystem>().IsIn(uid, terrain))
+            circumstanceFloor = Math.Max(circumstanceFloor, 1);
         return _bonuses.Total(uid, CFBonusStat.SkillChecks, also, skill: skill, circumstanceFloor: Math.Max(circumstanceFloor, aquatic ? 3 : 0))
                - (Value(uid, CFConditionKind.Fascinated) > 0 ? 2 : 0);
     }

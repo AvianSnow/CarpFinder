@@ -3,6 +3,7 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Shop;
 using Content.Shared.CF.Traits;
 using Robust.Shared.Prototypes;
 
@@ -30,6 +31,28 @@ public sealed partial class CFNpcAttitudeSystem
 
         return _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill, circumstanceFloor: 1)
             - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill);
+    }
+
+    /// <summary>Someone who expects to be treated as a person of rank: a shopkeeper with a shop of its own, or a tribe's leader.</summary>
+    public bool OfStanding(EntityUid target)
+    {
+        return HasComp<CFShopkeeperComponent>(target)
+            || _tribes.TryGetTribe(target, out var tribe) && tribe.Comp.Leader == target;
+    }
+
+    /// <summary>Diplomacy, or Society with Courtly Graces on someone of standing when the character is better at it.</summary>
+    public string ImpressionSkill(EntityUid user, EntityUid target, out CFAbility ability)
+    {
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.CourtlyGraces == true && OfStanding(target)
+            && _conditions.SkillCheckModifier(user, "Society", CFAbility.Intelligence)
+            > _conditions.SkillCheckModifier(user, "Diplomacy", CFAbility.Charisma))
+        {
+            ability = CFAbility.Intelligence;
+            return "Society";
+        }
+
+        ability = CFAbility.Charisma;
+        return "Diplomacy";
     }
 
     /// <summary>Glad-Hand is better when both apply. The ancestry option is voluntary because of its penalty.</summary>

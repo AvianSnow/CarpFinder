@@ -71,3 +71,5 @@ cf-empathy-peace = { $name } lets your party pass for { $seconds } seconds. Harm
 cf-empathy-hazard = It warns you of a nearby trap. Watch your step.
 cf-empathy-enemy = It warns you of a nearby enemy.
 cf-empathy-quiet = It senses no nearby danger.
+cf-disguise-noble = Pass as a noble
+cf-disguise-noble-pass = They take you for a noble. You can Gather Information.

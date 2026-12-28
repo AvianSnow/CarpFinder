@@ -1,13 +1,14 @@
 using Content.Shared.Alert;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
+using Content.Shared.CF.Terrain;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Character;
 
-/// <summary>What the picks of Assurance and Specialty Crafting are, on a character who has them. Server only.</summary>
+/// <summary>What the picks of Assurance, Specialty Crafting and Terrain Expertise are, on a character who has them. Server only.</summary>
 [RegisterComponent]
 public sealed partial class CFSkillFeatsComponent : Component
 {
@@ -22,6 +23,10 @@ public sealed partial class CFSkillFeatsComponent : Component
     /// <summary>The kind of goods picked for Specialty Crafting, or null without the feat.</summary>
     [DataField]
     public CFCraftSpecialty? Specialty;
+
+    /// <summary>The terrain picked for Terrain Expertise, or null without the feat.</summary>
+    [DataField]
+    public CFFavoredTerrain? Terrain;
 }
 
 /// <summary>Skill feats that keep a pick: Assurance's switch on the alerts panel and the crafting specialty.</summary>
@@ -44,13 +49,14 @@ public sealed partial class CFSkillFeatSystem : EntitySystem
         Refresh((mob, feats));
     }
 
-    /// <summary>Forgets both picks, for a build that is being put on the body again.</summary>
+    /// <summary>Forgets every pick, for a build that is being put on the body again.</summary>
     public void Clear(EntityUid mob)
     {
         if (!TryComp(mob, out CFSkillFeatsComponent? feats))
             return;
 
         feats.Specialty = null;
+        feats.Terrain = null;
         SetAssuredSkill(mob, null);
     }
 

@@ -371,6 +371,7 @@ public sealed partial class CFReactionSystem : EntitySystem
             CFCombatOption.ShieldBlock => (ShieldBlockKey, "cf-reaction-name-shield-block"),
             CFCombatOption.ReactiveShield => (ReactiveShieldKey, "cf-reaction-name-reactive-shield"),
             CFCombatOption.YoureNext => (YoureNextKey, "cf-reaction-name-youre-next"),
+            CFCombatOption.RecognizeSpell => (RecognizeSpellKey, "cf-feat-recognize-spell"),
             _ => null,
         };
     }

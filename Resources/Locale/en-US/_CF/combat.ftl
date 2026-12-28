@@ -452,3 +452,5 @@ cf-monster-attack-now = You ready your { $attack }.
 cf-monster-shot-out-of-range = Too far away.
 cf-monster-elite = elite { $name }
 cf-monster-weak = weak { $name }
+cf-recognize-spell = You recognize the spell: { $spell }
+cf-recognize-failed = You do not recognize the spell.

@@ -263,6 +263,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         public bool Pickpocket => Comp?.Pickpocket == true;
         public bool Battledancer => Comp?.Battledancer == true;
         public bool Forager => Comp?.Forager == true;
+        public bool ExperiencedSmuggler => Comp?.ExperiencedSmuggler == true;
         public bool QuickRepair => Comp?.QuickRepair == true;
         public bool AcrobaticPerformer => Comp?.AcrobaticPerformer == true;
         public bool ExperiencedTracker => Comp?.ExperiencedTracker == true;
@@ -302,7 +303,9 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         var full = new List<string>();
         foreach (var slot in Pockets)
         {
-            if (_inventory.TryGetSlotEntity(target, slot, out _))
+            // A thief that misses what is concealed finds the pocket empty.
+            if (_inventory.TryGetSlotEntity(target, slot, out var carried)
+                && !(CompOrNull<CFConcealedComponent>(carried)?.Stealth >= _conditions.PerceptionDc(user)))
                 full.Add(slot);
         }
 

@@ -168,8 +168,8 @@ public sealed partial class CFCharacterFeatureSystem
             // The class spellbook is recreated on every build and the chosen cantrip may change.
             if (id == "CFKitsuneSpellFamiliarity")
                 EntityManager.System<CFSpellbookSystem>().RemoveEntry(mob, "innate:Kitsune");
-            // These three are given again on every build, because their pick may have changed.
-            if (id is "CFAssurance" or "CFSpecialtyCrafting" or "CFAdditionalLore" or "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept" or "CFWitchsArmaments"
+            // The first four are given again on every build, because their pick may have changed.
+            if (id is "CFAssurance" or "CFSpecialtyCrafting" or "CFTerrainExpertise" or "CFAdditionalLore" or "CFKitsuneSpellFamiliarity" or "CFAdaptedCantrip" or "CFAdaptiveAdept" or "CFWitchsArmaments"
                 || _prototypes.TryIndex<CFFeatPrototype>(id, out var feat)
                 && (feat.Ancestry != null || id is "CFSteadyBalance" or "CFStudentOfTheCanon"
                     or "CFDirtyTrick" or "CFFascinatingPerformance" or "CFBonMot"
@@ -232,7 +232,7 @@ public sealed partial class CFCharacterFeatureSystem
 
     /// <summary>A skill feat that is one flag comes off with the background or slot that gave it.</summary>
     private static bool ReversibleSkillFeat(CFFeatPrototype feat)
-        => CanRetrainFeat(feat);
+        => CanRetrainFeat(feat) || feat.ID == "CFRecognizeSpell";
 
     private const string DailySource = "daily:CombatFlexibility";
 

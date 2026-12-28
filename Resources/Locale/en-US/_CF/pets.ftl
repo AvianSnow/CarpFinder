@@ -60,3 +60,13 @@ cf-pet-skills-perception = Perception  { $mod }
 
 cf-pet-stat-title = Stat Block
 cf-pet-draw = Draw { $item } from saddlebags
+cf-train-animal-category = Train Animal
+cf-train-animal-stay = Teach to stay
+cf-train-animal-liedown = Teach to lie down
+cf-train-animal-stand = Teach to stand
+cf-train-animal-seek = Teach to search
+cf-train-animal-stride = Teach to move with a rider
+cf-train-animal-leap = Teach to leap with a rider
+cf-train-animal-strike = Teach to attack with a rider
+cf-train-animal-done = The animal has learned the command. It obeys you without a check.
+cf-train-animal-failed = The animal does not learn the command today.

@@ -810,7 +810,14 @@ public sealed partial class CFEffectSystem : EntitySystem
         else
             armorClass += _conditions.ArmorClassModifier(target);
         var cover = _cover.AcBonus(target, user, ranged: true);
-        armorClass += cover + _bonuses.TakeArmorWard(target, user, cover);
+        var ward = _bonuses.TakeArmorWard(target, user, cover);
+        if (_bonuses.TakeRecognized(target, user) is var recognized and > 0 && ward == 0)
+        {
+            var extra = _bonuses.Total(target, CFBonusStat.ArmorClass, circumstanceFloor: recognized)
+                - _bonuses.Total(target, CFBonusStat.ArmorClass);
+            ward = Math.Max(0, extra - _shields.RaisedBonus(target) - cover);
+        }
+        armorClass += cover + ward;
         armorClass += _bonuses.AgainstSource(target, CFBonusStat.ArmorClass, user);
         armorClass -= check.TargetAcPenalty;
 

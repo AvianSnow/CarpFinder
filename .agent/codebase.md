@@ -179,6 +179,9 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | J, Shift+J | Long Jump, High Jump the way the creature faces (2 actions, 1 with Quick Jump) | `CFManeuverSystem.TryLongJump`, `TryHighJump` |
 | Right-click yourself: Perform, Forage, Look for tracks, Cover your tracks | Perform (1 action), Subsist (12 seconds, once per 15 minutes), Track (3 seconds, shows scent trails for a minute), Cover Tracks (half Speed, no trail) | `CFSkillActionSystem` (server) |
 | Right-click an enemy in reach that holds something: Disarm | Disarm (1 action, trained Athletics). A free hand, a held weapon with the disarm trait, or a Witch's living hair with both hands full | `CFManeuverSystem.TryDisarm` |
+| Right-click a small item in your hand: Conceal an Object | Stealth against the Perception DC of everyone who sees you (1 action). The item goes in a pocket either way, and a thief whose Perception DC the check beat never finds it there | `CFSkillActionSystem.TryConceal` |
+| Right-click a trained mount, then Train Animal, with the feat | Teaches it one command: 12 seconds, a Nature check, and the day's job. It then obeys that command from its trainer without a check | `CFTrainedMountSystem.StartTraining` |
+| Right-click a person with a prepared disguise kit: Pass as a noble, with Courtly Graces | The better of Deception and Society against their Perception | `CFNpcAttitudeSystem.Impersonate` |
 | Right-click a creature you could harm: Steal | Thievery against Perception DC at -5, taking what is in a pocket (1 action) | `CFSkillActionSystem.TrySteal` |
 | Right-click a poisoned or diseased creature, toolkit in hand | Treat Poison (1 action) or Treat Disease (12 seconds): a bonus to its next save | `CFSkillActionSystem.Treat` |
 | Right-click a damaged shield: Repair | Crafting against the item's DC, 12 seconds | `CFSkillActionSystem.Repair` |

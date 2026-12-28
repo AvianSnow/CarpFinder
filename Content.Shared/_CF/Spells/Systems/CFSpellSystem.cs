@@ -479,6 +479,8 @@ public sealed partial class CFSpellSystem : EntitySystem
         {
             _vfx.Cast(caster, spell);
 
+            _reactions.RecognizeSpell(caster, spell.Comp);
+
             // An enemy watching may counter it. The slot is gone either way, as it is in the rules.
             if (_reactions.TryCounterspell(caster, spell.Comp))
                 return false;

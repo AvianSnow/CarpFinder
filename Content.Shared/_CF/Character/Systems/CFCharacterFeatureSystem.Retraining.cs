@@ -90,6 +90,11 @@ public sealed partial class CFCharacterFeatureSystem
         [CFCombatOption.CombatClimber] = (c, value) => c.CombatClimber = value,
         [CFCombatOption.RiskySurgery] = (c, value) => c.RiskySurgery = value,
         [CFCombatOption.BargainHunter] = (c, value) => c.BargainHunter = value,
+        [CFCombatOption.RecognizeSpell] = (c, value) => c.RecognizeSpell = value,
+        [CFCombatOption.OddityIdentification] = (c, value) => c.OddityIdentification = value,
+        [CFCombatOption.TrainAnimal] = (c, value) => c.TrainAnimal = value,
+        [CFCombatOption.CourtlyGraces] = (c, value) => c.CourtlyGraces = value,
+        [CFCombatOption.ExperiencedSmuggler] = (c, value) => c.ExperiencedSmuggler = value,
     };
 
     private static bool RetrainableAction(string id)

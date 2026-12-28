@@ -34,7 +34,7 @@ public sealed partial class CFSkillActionSystem
             if (!CanWork(user, board.Owner, skill, out var level, out var rank))
                 continue;
             var name = Loc.GetString($"cf-job-{skill.ToString().ToLowerInvariant()}");
-            var price = CFCoins.FormatPrice(CFEarnIncome.Pay(level, rank, CFDegree.Success));
+            var price = CFCoins.FormatPrice(CFEarnIncome.Pay(PayLevel(user, skill, level), rank, CFDegree.Success));
             args.Verbs.Add(new InteractionVerb
             {
                 Text = Loc.GetString("cf-job-start", ("job", name), ("pay", price)),
@@ -59,6 +59,14 @@ public sealed partial class CFSkillActionSystem
         level = Math.Clamp(combat.Level, 0, CFExperienceComponent.MaxLevel);
         rank = CFDefense.SkillRank(_prototypes, combat, skill.ToString());
         return rank >= CFProficiencyRank.Trained;
+    }
+
+    /// <summary>A smuggler who knows the underworld hears of jobs that pay as if they were a level higher.</summary>
+    public int PayLevel(EntityUid user, CFAbilitySkill skill, int level)
+    {
+        var smuggling = skill == CFAbilitySkill.Lore && Options(user).ExperiencedSmuggler
+            && CompOrNull<CFCombatantComponent>(user)?.LoreNames.Contains(Loc.GetString("cf-pick-loreunderworld")) == true;
+        return Math.Min(level + (smuggling ? 1 : 0), CFExperienceComponent.MaxLevel);
     }
 
     public bool StartJob(EntityUid user, EntityUid board, CFAbilitySkill skill)
@@ -87,11 +95,12 @@ public sealed partial class CFSkillActionSystem
         Dirty(ent);
         var ability = args.Skill is CFAbilitySkill.Performance or CFAbilitySkill.Diplomacy ? CFAbility.Charisma : CFAbility.Intelligence;
         var degree = _conditions.RollSkillAgainst(ent, args.Skill.ToString(), ability, CFCraftingRules.LevelDc(args.Level), out _);
+        var pay = PayLevel(ent, args.Skill, args.Level);
         var professional = args.Skill == CFAbilitySkill.Lore
             && CompOrNull<CFCombatOptionsComponent>(ent)?.ExperiencedProfessional == true;
         var copper = professional
-            ? CFEarnIncome.ProfessionalPay(args.Level, rank, degree)
-            : CFEarnIncome.Pay(args.Level, rank, degree);
+            ? CFEarnIncome.ProfessionalPay(pay, rank, degree)
+            : CFEarnIncome.Pay(pay, rank, degree);
         EntityManager.System<CFCoinSystem>().Pay(ent, copper);
         var text = copper == 0 ? Loc.GetString("cf-job-unpaid")
             : Loc.GetString("cf-job-paid", ("pay", CFCoins.FormatPrice(copper)));

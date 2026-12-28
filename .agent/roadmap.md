@@ -28,7 +28,7 @@ The feature scan detects configured effects. Verify behavior in play before clos
 | --- | ---: | ---: |
 | Heritages | 135 / 154 | 19 |
 | Ancestry feats | 159 / 263 | 104 |
-| General and skill feats (28 December) | 63 / 132 | 69 |
+| General and skill feats (28 December) | 69 / 132 | 63 |
 | Class feats | 439 / 609 | 169 missing, 1 partial |
 
 The scan found no placeholders among 269 class features. Individual mechanics still need review. Of 324 backgrounds, 259 declare `skillFeats`. Check the other 65 against their descriptions before counting gaps.
@@ -265,6 +265,14 @@ The Tools build and 398 tests passed, including journal and gameplay checks. The
 
 The Tools build and all 1,633 tests in the wider run passed. A headless client stayed in the local round for 3m23s with clean logs. The linter reported the same 262 unrelated errors.
 
+### Stage 4C. More skill feats backgrounds give — complete
+
+- [x] Make Recognize Spell, Oddity Identification, Train Animal, Courtly Graces, Experienced Smuggler and Terrain Expertise work.
+- [x] Add Conceal an Object for everyone, and read a creature's terrain from what is around it.
+- [ ] Few items have Oddity Identification's traits yet. Courtly Graces counts shopkeepers and tribe leaders as nobles, since there are none.
+
+The Tools build passed. The wider run passed 1,573 of 1,575 tests; the other two are under Known bugs. After a small fix, 83 focused tests passed again. A headless client stayed in the local round for 3m17s with clean logs. The linter reported the same 262 unrelated errors.
+
 ### Background follow-ups
 
 - [x] Group all 324 backgrounds by granted feat. Of the 261 that grant feats, three list two feats. Two other backgrounds name a feat only in their description. The feature scan lists these and ranks missing effects by the number of affected backgrounds.
@@ -277,7 +285,7 @@ The Tools build and all 1,633 tests in the wider run passed. A headless client s
 
 ### General and skill feats
 
-- [ ] Next by how many backgrounds give them: Recognize Spell (7), Oddity Identification and Train Animal (6), Courtly Graces, Experienced Smuggler and Terrain Expertise (5).
+- [ ] Next by how many backgrounds give them: Glean Contents and Terrain Stalker (3), then Subtle Theft, Sign Language, Seasoned, Schooled in Secrets, No Cause for Alarm, Survey Wildlife, Concealing Legerdemain, Trick Magic Item, Pilgrim's Token and Armor Assist (2).
 - [ ] Others that options hand out: Terrain Stalker, Adopted Ancestry, Shameless Request, Snare Crafting.
 - [ ] The attribute and feat prerequisites `prerequisites.py` writes are missing from the general feats in the game (Constitution +2, Strength +3, Cat Fall, Streetwise and the like). Running it also changes class, ancestry and archetype feats, so read its diff first.
 - [ ] Weapon Proficiency gives martial weapons only, not the advanced one a martial-trained character should get. Toughness and Fleet do not show in the builder's preview.

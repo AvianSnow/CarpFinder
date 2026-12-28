@@ -202,6 +202,21 @@ public sealed partial class CFCombatOptionsComponent : Component
 
     [DataField]
     public bool BargainHunter;
+
+    [DataField]
+    public bool RecognizeSpell;
+
+    [DataField]
+    public bool OddityIdentification;
+
+    [DataField]
+    public bool TrainAnimal;
+
+    [DataField]
+    public bool CourtlyGraces;
+
+    [DataField]
+    public bool ExperiencedSmuggler;
     [DataField, AutoNetworkedField] public bool ScoundrelsSurprise;
     [DataField, AutoNetworkedField] public bool AnthropomorphicShape;
     [DataField, AutoNetworkedField] public bool StormBorn;
@@ -1256,6 +1271,11 @@ public enum CFCombatOption : byte
     CombatClimber,
     RiskySurgery,
     BargainHunter,
+    RecognizeSpell,
+    OddityIdentification,
+    TrainAnimal,
+    CourtlyGraces,
+    ExperiencedSmuggler,
 }
 
 public enum CFPointMark : byte

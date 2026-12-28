@@ -21,6 +21,10 @@ public sealed partial class CFCreatureKnowledgeComponent : Component
     public EntityUid? EsotericFoe;
     public int EsotericAc;
     public int EsotericSave;
+
+    // Recognize Spell on a critical success: +1 against the spell this creature is casting.
+    public EntityUid? RecognizedCaster;
+    public TimeSpan RecognizedUntil;
 }
 
 public sealed partial class CFBonusSystem
@@ -28,6 +32,23 @@ public sealed partial class CFBonusSystem
     public bool TryWhisper(EntityUid user, EntityUid target)
     {
         return EnsureComp<CFCreatureKnowledgeComponent>(user).Whispers.TryAdd(target, _timing.CurTime + Round);
+    }
+
+    public void SetRecognized(EntityUid user, EntityUid caster)
+    {
+        var knowledge = EnsureComp<CFCreatureKnowledgeComponent>(user);
+        knowledge.RecognizedCaster = caster;
+        knowledge.RecognizedUntil = _timing.CurTime + Round;
+    }
+
+    /// <summary>The circumstance bonus to AC or a save against the spell just recognized. Good for one roll.</summary>
+    public int TakeRecognized(EntityUid defender, EntityUid caster)
+    {
+        if (!TryComp(defender, out CFCreatureKnowledgeComponent? knowledge) || knowledge.RecognizedCaster != caster)
+            return 0;
+
+        knowledge.RecognizedCaster = null;
+        return knowledge.RecognizedUntil > _timing.CurTime ? 1 : 0;
     }
 
     /// <summary>Only a roll against this foe can spend the bonus. Keep any better status bonus already in the roll.</summary>

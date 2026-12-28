@@ -64,6 +64,16 @@ public sealed partial class CFGrantCraftSpecialty : CFGrant
     }
 }
 
+/// <summary>Terrain Expertise: a bonus to Survival in the terrain picked for the option.</summary>
+public sealed partial class CFGrantTerrainExpertise : CFGrant
+{
+    public override void Apply(IEntityManager entities, CFGrantArgs args)
+    {
+        if (Enum.TryParse<CFFavoredTerrain>(entities.System<CFCharacterFeatureSystem>().Pick(args.Mob, args.Source), out var terrain))
+            entities.EnsureComponent<CFSkillFeatsComponent>(args.Mob).Terrain = terrain;
+    }
+}
+
 /// <summary>Additional Lore: the Lore picked for the option, which gets better by itself at levels 3 and 7.</summary>
 public sealed partial class CFGrantAdditionalLore : CFGrant
 {

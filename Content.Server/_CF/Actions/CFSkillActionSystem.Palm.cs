@@ -1,11 +1,8 @@
-using System.Linq;
 using Content.Shared.ActionBlocker;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
-using Content.Shared.CF.Detection;
 using Content.Shared.CF.Items;
-using Content.Shared.CF.Lighting;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
@@ -21,7 +18,11 @@ public sealed partial class CFSkillActionSystem
     private void OnPalmVerbs(Entity<ItemComponent> item, ref GetVerbsEvent<Verb> args)
     {
         var user = args.User;
-        if (!args.CanAccess || !args.CanInteract || !CanPalm(user, item))
+        if (!args.CanAccess || !args.CanInteract)
+            return;
+
+        AddConcealVerb(user, item, args);
+        if (!CanPalm(user, item))
             return;
 
         args.Verbs.Add(new Verb
@@ -54,21 +55,7 @@ public sealed partial class CFSkillActionSystem
             || _conditions.DisruptsManipulation(user) || !QuietPickup(user, item))
             return false;
 
-        var stealth = EntityManager.System<CFStealthSystem>();
-        var light = EntityManager.System<CFLightSystem>();
-        var interaction = EntityManager.System<SharedInteractionSystem>();
-        var here = _transform.GetMapCoordinates(user);
-        var observers = EntityManager.System<EntityLookupSystem>()
-            .GetEntitiesInRange<CFCombatantComponent>(here, CFStealthSystem.AwarenessTiles)
-            .Select(mob => mob.Owner)
-            .Where(other => other != user && _mobState.IsAlive(other)
-                && !_conditions.Has(other, CFConditionKind.Blinded)
-                && !_conditions.Petrified(other) && !stealth.IsUnseenBy(user, other)
-                && light.Obscured(user, other) != CFObscured.Hidden
-                && interaction.InRangeUnobstructed(other, user, CFStealthSystem.AwarenessTiles))
-            .OrderBy(other => (_transform.GetWorldPosition(other) - here.Position).LengthSquared())
-            .ToList();
-
+        var observers = Observers(user);
         var results = _conditions.RollGroupSkill(user, "Thievery", CFAbility.Dexterity,
             observers, 0, _conditions.PerceptionDc);
         for (var i = 0; i < results.Count; i++)

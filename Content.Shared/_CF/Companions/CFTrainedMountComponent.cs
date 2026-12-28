@@ -19,6 +19,21 @@ public sealed partial class CFTrainedMountComponent : Component
     public TimeSpan Until;
     public float Feet;
     public bool Resting;
+
+    /// <summary>What each trainer has taught it to do without a check (Train Animal). Server only.</summary>
+    public Dictionary<EntityUid, HashSet<CFAnimalOrder>> Lessons = new();
+}
+
+/// <summary>What an animal can be told, or taught, to do.</summary>
+public enum CFAnimalOrder : byte
+{
+    Stay,
+    LieDown,
+    Stand,
+    Seek,
+    Stride,
+    Leap,
+    Strike,
 }
 
 [RegisterComponent]

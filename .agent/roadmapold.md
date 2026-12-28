@@ -1,5 +1,17 @@
 # CarpFinder roadmap: what is done
 
+## Stage 4C, 28 December 2026
+
+Six more skill feats that backgrounds give work, which takes general and skill feats from 63 to 69 of 132.
+
+- **Recognize Spell** is a reaction in `CFReactionSystem.Recognize.cs`, asked before counterspells as an enemy casts. Common spells up to a rank set by proficiency need no check. Spells the character could cast are named for free. Reactive Strike or a counterspell ranked above it on the Reactions tab keeps the reaction when the same spell would set it off.
+- **Terrain Expertise** needed a terrain, so `CFSurroundingsSystem` reads one from the floor, the roof, and the water, trees and rocks near by.
+- **Experienced Smuggler** needed Conceal an Object, now a verb for everyone. The check's result stays on the item, and a thief with a lower Perception DC finds the pocket empty.
+- **Train Animal** uses the day's job, or none on a critical success. What an animal learns is kept per trainer on `CFTrainedMountComponent.Lessons`.
+- **Courtly Graces** uses Society on shopkeepers and tribe leaders, and adds a noble's disguise. **Oddity Identification** adds to Identify Magic.
+
+Tests: `CFBackgroundSkillFeatActionsTest`.
+
 ## Stage 4B, 28 December 2026
 
 Eleven skill feats that backgrounds hand out now work, which takes general and skill feats from 52 to 63 of 132.

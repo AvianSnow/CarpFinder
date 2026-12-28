@@ -22,14 +22,6 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.CF.Companions;
 
-public enum CFAnimalOrder : byte
-{
-    Stay,
-    LieDown,
-    Stand,
-    Seek,
-}
-
 public sealed partial class CFTrainedMountSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -107,7 +99,7 @@ public sealed partial class CFTrainedMountSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (CompOrNull<CFCombatOptionsComponent>(user)?.Ride != true && !Obeys(user, (mount, animal)))
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.Ride != true && !Obeys(user, (mount, animal), CFAnimalOrder.Stride))
             return;
 
         animal.Feet = combat.SpeedFeet;
@@ -128,7 +120,7 @@ public sealed partial class CFTrainedMountSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (CompOrNull<CFCombatOptionsComponent>(user)?.Ride != true && !Obeys(user, (animal, mount)))
+        if (CompOrNull<CFCombatOptionsComponent>(user)?.Ride != true && !Obeys(user, (animal, mount), CFAnimalOrder.Leap))
             return;
 
         if (moves.TryUse(animal, CFBasicAction.Leap))
@@ -164,7 +156,7 @@ public sealed partial class CFTrainedMountSystem : EntitySystem
 
         // Ride only makes movement automatic. The animal makes the attack and takes its own penalty.
         args.Handled = true;
-        if (!Obeys(user, (animal, mount)) || !_pool.TrySpendActions(animal, 1))
+        if (!Obeys(user, (animal, mount), CFAnimalOrder.Strike) || !_pool.TrySpendActions(animal, 1))
             return;
 
         var strikes = EntityManager.System<CFStrikeSystem>();
@@ -178,6 +170,7 @@ public sealed partial class CFTrainedMountSystem : EntitySystem
         if (!args.CanAccess || !args.CanInteract || !CanOrder(user, ent))
             return;
 
+        AddLessons(ent, user, args);
         if (_conditions.IsProne(ent))
         {
             args.Verbs.Add(new Verb
@@ -224,7 +217,7 @@ public sealed partial class CFTrainedMountSystem : EntitySystem
         if (!TryComp(animal, out CFTrainedMountComponent? mount) || !CanOrder(user, animal)
             || order is not (CFAnimalOrder.Stay or CFAnimalOrder.Stand or CFAnimalOrder.LieDown or CFAnimalOrder.Seek)
             || _conditions.IsProne(animal) != (order == CFAnimalOrder.Stand)
-            || !_pool.TrySpendCommand(user) || !Obeys(user, (animal, mount)))
+            || !_pool.TrySpendCommand(user) || !Obeys(user, (animal, mount), order))
             return false;
 
         if (order == CFAnimalOrder.Seek)
@@ -261,9 +254,10 @@ public sealed partial class CFTrainedMountSystem : EntitySystem
             && CompOrNull<CFCombatOptionsComponent>(user)?.RoughRider == true ? 1 : 0;
     }
 
-    private bool Obeys(EntityUid user, Entity<CFTrainedMountComponent> animal)
+    private bool Obeys(EntityUid user, Entity<CFTrainedMountComponent> animal, CFAnimalOrder order)
     {
-        return ObeysOrder(user, animal, CFNpcAttitude.Indifferent, CommandBonus(user, animal.Comp));
+        return Knows(animal.Comp, user, order)
+            || ObeysOrder(user, animal, CFNpcAttitude.Indifferent, CommandBonus(user, animal.Comp));
     }
 
     public bool ObeysOrder(EntityUid user, EntityUid animal, CFNpcAttitude attitude, int bonus = 0)

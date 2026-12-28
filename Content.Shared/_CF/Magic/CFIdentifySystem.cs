@@ -33,6 +33,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
     public const int OtherTraditionDc = 5;
 
     private static readonly ProtoId<CFTraitPrototype> Cursed = "Cursed";
+    private static readonly ProtoId<CFTraitPrototype>[] Oddities = { "Mental", "Possession", "Prediction", "Scrying" };
 
     private bool IsCursed(EntityUid item) =>
         TryComp(item, out CFTraitComponent? traits) && traits.HasTrait(Cursed);
@@ -188,7 +189,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
             return null;
 
         var degree = _conditions.RollSkillAgainst(user, skill, ability, Dc(item) + harder, out _,
-            itemBonus: SeerBonus(user, skill));
+            itemBonus: IdentifyBonus(user, skill, item));
         if (degree == CFDegree.CriticalFailure && CompOrNull<CFCombatOptionsComponent>(user)?.AssuredIdentification == true)
             degree = CFDegree.Failure;
         switch (degree)
@@ -234,6 +235,18 @@ public sealed partial class CFIdentifySystem : EntitySystem
             - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill);
     }
 
+    /// <summary>Oddity Identification: +2 circumstance to Occultism on magic of minds, possession, prediction or scrying.</summary>
+    public int IdentifyBonus(EntityUid user, string skill, EntityUid item)
+    {
+        var seer = SeerBonus(user, skill);
+        if (skill != "Occultism" || CompOrNull<CFCombatOptionsComponent>(user)?.OddityIdentification != true
+            || !TryComp(item, out CFTraitComponent? traits) || !Array.Exists(Oddities, trait => traits.HasTrait(trait)))
+            return seer;
+
+        return Math.Max(seer, _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill, circumstanceFloor: 2)
+            - _bonuses.Total(user, CFBonusStat.SkillChecks, skill: skill));
+    }
+
     private bool TryBestSkill(
         EntityUid user,
         CFCombatantComponent combat,
@@ -273,7 +286,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
 
             var extra = tradition != null && tradition != option.Tradition ? OtherTraditionDc : 0;
             var modifier = CFDefense.SkillModifier(_prototypes, combat, abilities, option.Skill, option.Ability,
-                _conditions.SkillBonus(user, option.Skill) + SeerBonus(user, option.Skill)) - extra;
+                _conditions.SkillBonus(user, option.Skill) + IdentifyBonus(user, option.Skill, item)) - extra;
             if (modifier <= best)
                 continue;
 

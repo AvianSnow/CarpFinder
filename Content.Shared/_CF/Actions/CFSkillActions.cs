@@ -65,6 +65,15 @@ public sealed partial class CFRepairDoAfterEvent : SimpleDoAfterEvent;
 [Serializable, NetSerializable]
 public sealed partial class CFSubsistDoAfterEvent : SimpleDoAfterEvent;
 
+/// <summary>Teaching an animal one order (Train Animal).</summary>
+[Serializable, NetSerializable]
+public sealed partial class CFTrainAnimalDoAfterEvent : SimpleDoAfterEvent
+{
+    /// <summary>The order, a <c>CFAnimalOrder</c>.</summary>
+    [DataField]
+    public byte Order;
+}
+
 [Serializable, NetSerializable]
 public sealed partial class CFTrackDoAfterEvent : SimpleDoAfterEvent;
 

@@ -307,7 +307,8 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
         if (prior != null && (immediate || !prior.CanRetry))
             return false;
 
-        var bonus = ImpressionBonus(user, target, "Diplomacy");
+        var skill = ImpressionSkill(user, target, out var ability);
+        var bonus = ImpressionBonus(user, target, skill);
         if (immediate && CompOrNull<CFCombatOptionsComponent>(user)?.GladHand != true)
         {
             if (!CanGreetQuickly(user, target))
@@ -315,7 +316,7 @@ public sealed partial class CFNpcAttitudeSystem : EntitySystem
             bonus -= 5;
         }
 
-        var degree = _conditions.RollSkill(user, target, "Diplomacy", CFAbility.Charisma, CFDefenseType.Will, itemBonus: bonus);
+        var degree = _conditions.RollSkill(user, target, skill, ability, CFDefenseType.Will, itemBonus: bonus);
         RecordImpression(user, target, contact, degree, immediate);
         return true;
     }
