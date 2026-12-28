@@ -1,6 +1,7 @@
 using Content.Server.CF.Adventure;
 using Content.Shared.CF.Airship;
 using Content.Shared.CF.Party;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Spawners.Components;
 using Robust.Shared.Map;
@@ -160,7 +161,7 @@ public sealed partial class CFVoyageCleanupSystem : EntitySystem
 
             if (HasComp<CFPlayerCharacterComponent>(uid))
                 left.Add((uid, ground));
-            else if (HasComp<ActorComponent>(uid))
+            else if (HasComp<ActorComponent>(uid) && HasComp<GhostComponent>(uid))
                 left.Add((uid, home));
         }
 

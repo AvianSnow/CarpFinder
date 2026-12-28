@@ -32,7 +32,7 @@ public sealed class CFVoyageCleanupTest : GameTest
     private static readonly ResPath Ship = new("/Maps/_CF/Airships/CFTestAirship.yml");
     private static readonly ProtoId<CFAdventurePrototype> Adventure = "Wolfwood";
 
-    public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
+    public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
 
     private EntityUid _home;
     private EntityUid _ship;
@@ -212,6 +212,82 @@ public sealed class CFVoyageCleanupTest : GameTest
             AssertSafeAboard(living, "The living hero");
             AssertSafeAboard(dead, "The dead hero");
         });
+    }
+
+    /// <summary>A new body of that prototype with the test's player in it.</summary>
+    private async Task<EntityUid> Possessed(string prototype, EntityCoordinates at)
+    {
+        EntityUid body = default;
+        await Server.WaitPost(() =>
+        {
+            body = SEntMan.SpawnEntity(prototype, at);
+            Server.PlayerMan.SetAttachedEntity(Server.PlayerMan.Sessions.Single(), body);
+        });
+        return body;
+    }
+
+    private async Task Leave()
+    {
+        for (var i = 0; i < 200; i++)
+        {
+            var left = false;
+            await Server.WaitPost(() => left = SEntMan.System<CFAirshipNavigatorSystem>().TryReturn(_navigator, null));
+            if (left)
+                return;
+            await Pair.RunTicksSync(10);
+        }
+    }
+
+    /// <summary>A player who has taken over a monster after dying is that monster, not one of the crew.</summary>
+    [Test]
+    public async Task APlayerInAMonsterIsNotBroughtAboard()
+    {
+        var world = await Voyage();
+        var ground = SEntMan.GetComponent<CFPlanetBelowComponent>(world).SurfaceMap!.Value;
+        await Character(new EntityCoordinates(ground, 2, 0));
+        var monster = await Possessed("CFKoboldWarrior", new EntityCoordinates(ground, 6, 0));
+
+        await Leave();
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(_navigator.Comp.Voyage, Is.EqualTo(CFVoyage.Returning));
+            var xform = SEntMan.GetComponent<TransformComponent>(monster);
+            Assert.That(xform.GridUid, Is.Not.EqualTo(_ship), "The monster is not aboard.");
+            Assert.That(xform.MapUid, Is.EqualTo(ground), "It is where it was.");
+        });
+    }
+
+    /// <summary>A ghost watching the adventure still comes along.</summary>
+    [Test]
+    public async Task AGhostIsBroughtAboard()
+    {
+        var world = await Voyage();
+        var ground = SEntMan.GetComponent<CFPlanetBelowComponent>(world).SurfaceMap!.Value;
+        await Character(new EntityCoordinates(ground, 2, 0));
+        var ghost = await Possessed("MobObserver", new EntityCoordinates(ground, 6, 0));
+
+        await Leave();
+
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<TransformComponent>(ghost).GridUid, Is.EqualTo(_ship)));
+    }
+
+    /// <summary>As a world goes, a monster with a player in it goes with it, not to where the newcomers arrive.</summary>
+    [Test]
+    public async Task APlayerInAMonsterIsNotSentHome()
+    {
+        var world = await Voyage();
+        var body = await Character(new EntityCoordinates(world, 40, 40));
+        var monster = await Possessed("CFKoboldWarrior", new EntityCoordinates(world, 44, 40));
+        await Server.WaitPost(() =>
+        {
+            SEntMan.DeleteEntity(_ship);
+            Kill(body);
+        });
+
+        Assert.That(await Gone(world, 900), "The world goes.");
+        Assert.That(SEntMan.Deleted(monster), "The monster went with it.");
     }
 
     /// <summary>Out of time to break the core, the airship takes a living crew home.</summary>

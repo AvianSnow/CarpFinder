@@ -6,6 +6,7 @@ using Content.Shared.CF.Airship;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Party;
 using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Components;
@@ -20,8 +21,8 @@ using Robust.Shared.Player;
 namespace Content.Server.CF.Airship;
 
 /// <summary>
-/// Brings everyone at an adventure aboard as the airship leaves: the living, the dead and the ones whose player is
-/// away. Each gets a seat and is buckled in, and with no seat left a place in the middle of the deck.
+/// Brings everyone at an adventure aboard as the airship leaves: the living, the dead, the ones whose player is
+/// away, and ghosts. A player who has taken over a monster stays with the monsters. Each gets a seat and is buckled in, and with no seat left a place in the middle of the deck.
 /// </summary>
 public sealed partial class CFAirshipNavigatorSystem
 {
@@ -52,7 +53,7 @@ public sealed partial class CFAirshipNavigatorSystem
     }
 
     /// <summary>
-    /// Moves every player character and every player still at the adventure, on any of its floors and off the airship,
+    /// Moves every player character and every ghost still at the adventure, on any of its floors and off the airship,
     /// to a safe place aboard, so nobody is left behind.
     /// </summary>
     private void BringAboard(Entity<CFAirshipNavigatorComponent> ent, EntityUid airship)
@@ -71,7 +72,8 @@ public sealed partial class CFAirshipNavigatorSystem
 
             if (HasComp<CFPlayerCharacterComponent>(uid))
                 bodies.Add(uid);
-            else if (HasComp<ActorComponent>(uid))
+            // Not every player in a body of its own: one in a monster's is the monster.
+            else if (HasComp<ActorComponent>(uid) && HasComp<GhostComponent>(uid))
                 ghosts.Add(uid);
         }
 
