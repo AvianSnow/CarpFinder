@@ -100,7 +100,8 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         Changed();
     }
 
-    [SubscribeLocalEvent]
+    // Both InteractUsing handlers of this system are ordered alike, or the engine refuses to start.
+    [SubscribeLocalEvent(before: [typeof(PaperSystem)])]
     private void OnInteractUsing(Entity<CFQuestBoardComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled)

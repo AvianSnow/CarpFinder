@@ -73,6 +73,12 @@
   - type: Sprite
     sprite: _CP14/Objects/Bureaucracy/paper.rsi
     state: paper_filled
+  - type: CFQuestPaperClue
+  - type: Paper
+  - type: UserInterface
+    interfaces:
+      enum.PaperUiKey.Key:
+        type: PaperBoundUserInterface
 
 - type: entity
   parent: CFQuestObjectiveBase
@@ -83,6 +89,12 @@
   - type: Sprite
     sprite: _CP14/Objects/Tools/crystal_lamp.rsi
     state: icon
+  - type: CFQuestPaperClue
+  - type: Paper
+  - type: UserInterface
+    interfaces:
+      enum.PaperUiKey.Key:
+        type: PaperBoundUserInterface
 
 # Lore
 - type: entity

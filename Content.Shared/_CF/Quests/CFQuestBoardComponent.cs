@@ -80,6 +80,10 @@ public sealed partial class CFQuestEntry
     [DataField]
     public List<int> Done = new();
 
+    /// <summary>Which paper clues have been read: the objective, and which of its copies.</summary>
+    [DataField]
+    public HashSet<Vector2i> ReadClues = new();
+
     /// <summary>
     /// The adventure map the quest's things were put in. While it stands they are not put in again; once the voyage
     /// is over and it is deleted, the next voyage there puts them in anew.

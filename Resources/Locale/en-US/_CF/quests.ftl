@@ -204,28 +204,12 @@ cf-quest-obj-clues = clues found
 cf-quest-obj-stash = culprit found
 cf-quest-ransacked-farmstead = The Ransacked Farmstead
 cf-quest-ransacked-farmstead-desc = Someone emptied the farmstead's larder and stores and left the family with nothing for the winter. The goblins in the cellar are the easy answer. Find out who really did it.
-cf-quest-text-farmstead-1 = A boot print, too big for a goblin, in the flour on the floor.
-cf-quest-text-farmstead-2 = A torn receipt from a grain merchant in the city, dated last week.
-cf-quest-text-farmstead-3 = Cart tracks lead to the back door, and the goblins have no cart.
-cf-quest-text-farmstead-culprit = Under the lantern sits a ledger: the farm's own hired hand sold the stores and blamed the goblins. That is your answer.
 cf-quest-burned-hamlet = Who Burned the Hamlet?
 cf-quest-burned-hamlet-desc = The hamlet was not just abandoned. Half of it burned first, and the lord who owned it wants to know who set the fires before he pays anyone to rebuild.
-cf-quest-text-hamlet-1 = A lamp-oil flask, emptied and dropped by a doorstep.
-cf-quest-text-hamlet-2 = A note in a neat hand: "Burn the east row. Leave the chapel."
-cf-quest-text-hamlet-3 = The chapel is untouched, and its door was unlocked from the inside.
-cf-quest-text-hamlet-culprit = The stash holds the lord's own seal and a deed to sell the land. He burned his own tenants out. The guild will want to hear of this.
 cf-quest-missing-patrol = The Missing Patrol
 cf-quest-missing-patrol-desc = A patrol of four went up into the Pinewood ridges and did not come down. Follow what they left behind and find out what happened to them.
-cf-quest-text-patrol-1 = A patrol cloak, clawed through and stiff with old blood.
-cf-quest-text-patrol-2 = A sergeant's note: "Tracks too big for wolves. Following them up."
-cf-quest-text-patrol-3 = Arrows in a tree, all pointing the same way, and none of them used well.
-cf-quest-text-patrol-culprit = Their last camp, still lit, and the patrol's tokens in the snow. The dire wolf that took them is still close.
 cf-quest-thief-in-hold = The Thief in the Hold
 cf-quest-thief-in-hold-desc = The hobgoblins of the hold have been stealing from the caravans for months, and they always know which wagons carry coin. Somebody is telling them. Find out who.
-cf-quest-text-hold-1 = A caravan manifest, with the silver wagons marked in charcoal.
-cf-quest-text-hold-2 = A coin purse stitched with a caravan company's crest.
-cf-quest-text-hold-3 = A message in trade-cant: "Next run leaves at dawn. Usual price."
-cf-quest-text-hold-culprit = The stash holds the caravan master's own letters to the warband. He has been selling his own wagons. The company will pay to know.
 
 # Lore
 cf-quest-epitaphs = Epitaphs of the Nameless
@@ -290,4 +274,7 @@ cf-quest-ward-lost = The warding stone shatters. The quest "{ $quest }" waits fo
 cf-quest-ward-already = The ward is already awake. Hold it!
 cf-quest-ward-examine = It is awake. Hold it for { $seconds } more seconds.
 cf-quest-target-fallen = It is too late for that.
+
+# Where a paper says to look next.
+cf-quest-where-near = close by
 

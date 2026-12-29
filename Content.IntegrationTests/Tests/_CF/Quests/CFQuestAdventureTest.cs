@@ -7,6 +7,10 @@ using Content.Server.CF.Quests;
 using Content.Server.CF.Shop;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Quests;
+using Content.Shared.DoAfter;
+using Content.Shared.Interaction;
+using Content.Shared.Paper;
+using static Content.Shared.Paper.PaperComponent;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Storage.Components;
 using Robust.Server.GameObjects;
@@ -78,9 +82,11 @@ public sealed class CFQuestAdventureTest : GameTest
   - name: cf-quest-obj-clues
     target: CFQuestClue
     amount: 2
+    texts: [ cf-quest-paper-hold-1, cf-quest-paper-hold-2 ]
   - name: cf-quest-obj-stash
     target: CFQuestCulpritStash
     afterPrevious: true
+    texts: [ cf-quest-paper-hold-culprit ]
 
 - type: quest
   id: QuestAdvTestLore
@@ -468,6 +474,144 @@ public sealed class CFQuestAdventureTest : GameTest
                     Assert.That(kinds, Does.Contain(kind), $"The board has {kind} quests.");
                 }
             });
+        });
+    }
+
+    /// <summary>A company's mystery, placed: the taker, the board, the quest and the world.</summary>
+    private (EntityUid Taker, Entity<CFQuestBoardComponent> Board, CFQuestEntry Entry, EntityUid World) Mystery()
+    {
+        var taker = Human();
+        var (board, entry) = TakenBoard("QuestAdvTestMystery", taker);
+        return (taker, board, entry, Place(taker));
+    }
+
+    /// <summary>Stands a reader on a paper's tile: a window opens only for someone in reach.</summary>
+    private void StandBy(EntityUid user, EntityUid clue)
+    {
+        SEntMan.System<SharedTransformSystem>().SetCoordinates(user, SEntMan.GetComponent<TransformComponent>(clue).Coordinates);
+    }
+
+    private bool IsOpen(EntityUid clue, EntityUid user)
+    {
+        return SEntMan.System<SharedUserInterfaceSystem>().IsUiOpen(clue, PaperUiKey.Key, user);
+    }
+
+    private string Written(EntityUid clue)
+    {
+        return SEntMan.GetComponent<PaperComponent>(clue).Content;
+    }
+
+    [Test]
+    public async Task AClueIsAPaper()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var (_, board, entry, _) = Mystery();
+            var papers = Targets(board, entry, 0).Concat(Targets(board, entry, 1)).ToList();
+            Assert.That(papers, Has.Count.EqualTo(3));
+            foreach (var paper in papers)
+            {
+                Assert.That(SEntMan.TryGetComponent(paper.Owner, out PaperComponent written), Is.True);
+                Assert.That(written!.Content, Is.Not.Empty);
+            }
+        });
+    }
+
+    [Test]
+    public async Task ReadingAClueCountsItOnceAndOpensIt()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var (taker, board, entry, _) = Mystery();
+            var clue = Targets(board, entry, 0)[0];
+            StandBy(taker, clue);
+            Assert.That(Board.FinishObjective(clue, taker, null));
+            Assert.That(entry.Done[0], Is.EqualTo(1));
+            Assert.That(SEntMan.GetComponent<CFQuestPaperClueComponent>(clue).WasRead);
+            Assert.That(IsOpen(clue, taker), "The paper opens as it is first read.");
+
+            SEntMan.System<SharedUserInterfaceSystem>().CloseUi(clue.Owner, PaperUiKey.Key, taker);
+            Assert.That(Board.TryBeginObjective(clue, taker, null));
+            Assert.That(IsOpen(clue, taker), "A read paper opens at once.");
+            Assert.That(SEntMan.HasComponent<ActiveDoAfterComponent>(taker), Is.False);
+            Assert.That(entry.Done[0], Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task AnOutsiderOpensOnlyAReadClue()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var (taker, board, entry, _) = Mystery();
+            var outsider = Human();
+            var clue = Targets(board, entry, 0)[0];
+            StandBy(taker, clue);
+            StandBy(outsider, clue);
+            Assert.That(Board.TryBeginObjective(clue, outsider, null), Is.False);
+            Assert.That(IsOpen(clue, outsider), Is.False);
+
+            Assert.That(Board.FinishObjective(clue, taker, null));
+            Assert.That(Board.TryBeginObjective(clue, outsider, null));
+            Assert.That(IsOpen(clue, outsider));
+        });
+    }
+
+    [Test]
+    public async Task ReadCluesStayReadInANewWorld()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid taker = default, world = default;
+        Entity<CFQuestBoardComponent> board = default;
+        CFQuestEntry entry = null!;
+        await Server.WaitAssertion(() =>
+        {
+            (taker, board, entry, world) = Mystery();
+            var second = Targets(board, entry, 0).Single(t => t.Comp.Index == 1);
+            Assert.That(Board.FinishObjective(second, taker, null));
+            SEntMan.DeleteEntity(world);
+            var query = SEntMan.AllEntityQueryEnumerator<CFQuestTargetComponent>();
+            while (query.MoveNext(out var uid, out _))
+            {
+                SEntMan.QueueDeleteEntity(uid);
+            }
+        });
+        await Pair.RunTicksSync(2);
+        await Server.WaitAssertion(() =>
+        {
+            Place(taker);
+            var clues = Targets(board, entry, 0);
+            Assert.That(clues, Has.Count.EqualTo(2));
+            Assert.That(clues.Single(t => t.Comp.Index == 1).Comp.Used, Is.True);
+            Assert.That(clues.Single(t => t.Comp.Index == 0).Comp.Used, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task NobodyWritesOnAClue()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var (taker, board, entry, _) = Mystery();
+            var clue = Targets(board, entry, 0)[0];
+            var story = Written(clue);
+            foreach (var tool in new[] { "Pen", "RubberStampApproved" })
+            {
+                var item = SEntMan.SpawnAttachedTo(tool, _map.Local(1, 0));
+                var used = new InteractUsingEvent(taker, item, clue, _map.Local(0, 0));
+                SEntMan.EventBus.RaiseLocalEvent(clue.Owner, used);
+            }
+
+            var typed = new PaperInputTextMessage("I was here") { Actor = taker, UiKey = PaperUiKey.Key };
+            SEntMan.EventBus.RaiseLocalEvent(clue.Owner, typed);
+
+            var paper = SEntMan.GetComponent<PaperComponent>(clue);
+            Assert.That(paper.Content, Is.EqualTo(story));
+            Assert.That(paper.StampedBy, Is.Empty);
         });
     }
 }

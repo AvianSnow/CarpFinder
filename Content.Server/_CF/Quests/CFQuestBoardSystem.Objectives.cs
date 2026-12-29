@@ -7,6 +7,7 @@ using Content.Shared.Doors.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
+using Content.Shared.Paper;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
@@ -17,6 +18,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
+using static Content.Shared.Paper.PaperComponent;
 
 namespace Content.Server.CF.Quests;
 
@@ -221,9 +223,19 @@ public sealed partial class CFQuestBoardSystem
                 comp.Board = board;
                 comp.EntryId = entry.Id;
                 comp.Objective = i;
+                comp.Index = n;
                 comp.Used = n < entry.Done[i];
                 if (objective.Texts.Count > 0)
                     comp.Text = objective.Texts[n % objective.Texts.Count];
+
+                if (TryComp(target, out CFQuestPaperClueComponent? clue))
+                {
+                    // Read clues are remembered one by one, as they may be read in any order.
+                    comp.Used = entry.ReadClues.Contains(new Vector2i(i, n));
+                    clue.WasRead = comp.Used;
+                    if (comp.Text is { } story)
+                        Write((target, clue), Loc.GetString(story, ("where", Loc.GetString("cf-quest-where-near"))));
+                }
             }
         }
     }
@@ -470,7 +482,14 @@ public sealed partial class CFQuestBoardSystem
         TryBeginObjective(ent, args.User, null);
     }
 
-    [SubscribeLocalEvent]
+    private void Write(Entity<CFQuestPaperClueComponent> clue, string story)
+    {
+        clue.Comp.Story = story;
+        _paper.SetContent(clue.Owner, story);
+    }
+
+    /// <summary>Before stock paper, so a pen or a stamp on a clue writes nothing.</summary>
+    [SubscribeLocalEvent(before: [typeof(PaperSystem)])]
     private void OnTargetInteractUsing(Entity<CFQuestTargetComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled)
@@ -506,7 +525,7 @@ public sealed partial class CFQuestBoardSystem
         if (ent.Comp.Used)
         {
             args.PushMarkup(Loc.GetString("cf-quest-target-examine-done"));
-            if (ent.Comp.Text is { } text)
+            if (ent.Comp.Text is { } text && !HasComp<CFQuestPaperClueComponent>(ent))
                 args.PushText(Loc.GetString(text));
         }
         else
@@ -521,6 +540,9 @@ public sealed partial class CFQuestBoardSystem
     /// </summary>
     public bool TryBeginObjective(Entity<CFQuestTargetComponent> ent, EntityUid user, EntityUid? used)
     {
+        if (OpenIfRead(ent, user))
+            return true;
+
         if (ObjectiveRefusal(ent, user, used, out _, out var objective) is { } refusal)
         {
             _popup.PopupEntity(refusal, ent, user);
@@ -554,6 +576,9 @@ public sealed partial class CFQuestBoardSystem
     /// </summary>
     public bool FinishObjective(Entity<CFQuestTargetComponent> ent, EntityUid user, EntityUid? used)
     {
+        if (OpenIfRead(ent, user))
+            return true;
+
         if (ObjectiveRefusal(ent, user, used, out var found, out var objective) is { } refusal)
         {
             _popup.PopupEntity(refusal, ent, user);
@@ -577,6 +602,16 @@ public sealed partial class CFQuestBoardSystem
         return true;
     }
 
+    /// <summary>A paper already read opens for anyone, with no wait, even once its quest is paid.</summary>
+    private bool OpenIfRead(EntityUid uid, EntityUid user)
+    {
+        if (!TryComp(uid, out CFQuestPaperClueComponent? clue) || !clue.WasRead)
+            return false;
+
+        _ui.TryOpenUi(uid, PaperUiKey.Key, user);
+        return true;
+    }
+
     /// <summary>Counts one of an objective done, says so, wakes its ambush, and finishes the quest with the last.</summary>
     private void Count(
         Entity<CFQuestTargetComponent> ent,
@@ -593,7 +628,16 @@ public sealed partial class CFQuestBoardSystem
         if (objective.Wants != null && used is { } item)
             Del(item);
 
-        var said = ent.Comp.Text is { } text
+        // A paper is opened to be read; its story is not shouted over it.
+        var isPaper = TryComp(ent, out CFQuestPaperClueComponent? paper);
+        if (isPaper)
+        {
+            paper!.WasRead = true;
+            entry.ReadClues.Add(new Vector2i(ent.Comp.Objective, ent.Comp.Index));
+            _ui.TryOpenUi(ent.Owner, PaperUiKey.Key, user);
+        }
+
+        var said = !isPaper && ent.Comp.Text is { } text
             ? Loc.GetString(text)
             : Loc.GetString("cf-quest-target-done",
                 ("done", entry.Done[ent.Comp.Objective]),
@@ -686,6 +730,10 @@ public sealed partial class CFQuestTargetComponent : Component
     /// <summary>Which of the quest's objectives this is.</summary>
     [ViewVariables]
     public int Objective;
+
+    /// <summary>Which copy of that objective.</summary>
+    [ViewVariables]
+    public int Index;
 
     /// <summary>What it says when used, and on examine after.</summary>
     [ViewVariables]

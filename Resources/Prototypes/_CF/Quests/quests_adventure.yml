@@ -280,14 +280,14 @@
   objectives:
   - name: cf-quest-obj-clues
     target: CFQuestClue
-    amount: 3
+    amount: 5
     seconds: 3
-    texts: [ cf-quest-text-farmstead-1, cf-quest-text-farmstead-2, cf-quest-text-farmstead-3 ]
+    texts: [ cf-quest-paper-farmstead-1, cf-quest-paper-farmstead-2, cf-quest-paper-farmstead-3, cf-quest-paper-farmstead-4, cf-quest-paper-farmstead-5 ]
   - name: cf-quest-obj-stash
     target: CFQuestCulpritStash
     seconds: 3
     afterPrevious: true
-    texts: [ cf-quest-text-farmstead-culprit ]
+    texts: [ cf-quest-paper-farmstead-culprit ]
 
 - type: quest
   id: WhoBurnedTheHamlet
@@ -301,14 +301,14 @@
   objectives:
   - name: cf-quest-obj-clues
     target: CFQuestClue
-    amount: 3
+    amount: 5
     seconds: 3
-    texts: [ cf-quest-text-hamlet-1, cf-quest-text-hamlet-2, cf-quest-text-hamlet-3 ]
+    texts: [ cf-quest-paper-hamlet-1, cf-quest-paper-hamlet-2, cf-quest-paper-hamlet-3, cf-quest-paper-hamlet-4, cf-quest-paper-hamlet-5 ]
   - name: cf-quest-obj-stash
     target: CFQuestCulpritStash
     seconds: 3
     afterPrevious: true
-    texts: [ cf-quest-text-hamlet-culprit ]
+    texts: [ cf-quest-paper-hamlet-culprit ]
 
 - type: quest
   id: TheMissingPatrol
@@ -322,14 +322,14 @@
   objectives:
   - name: cf-quest-obj-clues
     target: CFQuestClue
-    amount: 3
+    amount: 5
     seconds: 3
-    texts: [ cf-quest-text-patrol-1, cf-quest-text-patrol-2, cf-quest-text-patrol-3 ]
+    texts: [ cf-quest-paper-patrol-1, cf-quest-paper-patrol-2, cf-quest-paper-patrol-3, cf-quest-paper-patrol-4, cf-quest-paper-patrol-5 ]
   - name: cf-quest-obj-stash
     target: CFQuestCulpritStash
     seconds: 3
     afterPrevious: true
-    texts: [ cf-quest-text-patrol-culprit ]
+    texts: [ cf-quest-paper-patrol-culprit ]
     ambush: [ CFMobDireWolf ]
 
 - type: quest
@@ -344,14 +344,14 @@
   objectives:
   - name: cf-quest-obj-clues
     target: CFQuestClue
-    amount: 3
+    amount: 5
     seconds: 3
-    texts: [ cf-quest-text-hold-1, cf-quest-text-hold-2, cf-quest-text-hold-3 ]
+    texts: [ cf-quest-paper-hold-1, cf-quest-paper-hold-2, cf-quest-paper-hold-3, cf-quest-paper-hold-4, cf-quest-paper-hold-5 ]
   - name: cf-quest-obj-stash
     target: CFQuestCulpritStash
     seconds: 3
     afterPrevious: true
-    texts: [ cf-quest-text-hold-culprit ]
+    texts: [ cf-quest-paper-hold-culprit ]
 
 # Lore: old writing to copy out, slowly.
 - type: quest
