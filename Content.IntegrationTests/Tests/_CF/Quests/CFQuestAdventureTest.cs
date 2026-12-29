@@ -1,3 +1,4 @@
+using Content.Shared.Item;
 using Content.Shared.CF.Adventure;
 using System;
 using System.Collections.Generic;
@@ -687,6 +688,40 @@ public sealed class CFQuestAdventureTest : GameTest
                 var next = n + 1 < clues.Count ? clues[n + 1].Owner : stash.Owner;
                 var where = Route.Where(Route.Step(At(clues[n]))!.Value, Route.Step(At(next))!.Value);
                 Assert.That(Written(clues[n]), Does.Contain(where));
+            }
+        });
+    }
+
+    [Test]
+    public async Task SignsLieNearEveryQuestThing()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var (clues, stash) = Chain(_map.Local(-3, 0));
+            var things = clues.Select(c => c.Owner).Append(stash.Owner).ToList();
+            var signs = new List<EntityUid>();
+            var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent>();
+            while (query.MoveNext(out var uid, out var meta))
+            {
+                if (meta.EntityPrototype?.ID.StartsWith("CFQuestSign") == true)
+                    signs.Add(uid);
+            }
+
+            Assert.That(signs.Count, Is.InRange(3 * things.Count, 4 * things.Count));
+            foreach (var thing in things)
+            {
+                var near = signs.Count(sign => (At(sign).Position - At(thing).Position).Length() <= 5f);
+                Assert.That(near, Is.GreaterThanOrEqualTo(3));
+            }
+
+            var taken = things.Select(thing => At(thing).Position).ToHashSet();
+            foreach (var sign in signs)
+            {
+                Assert.That(taken.Add(At(sign).Position), Is.True, "two things on one tile");
+                Assert.That(SEntMan.HasComponent<ItemComponent>(sign), Is.False);
+                Assert.That(SEntMan.GetComponent<TransformComponent>(sign).Anchored, Is.True);
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(sign).EntityDescription, Is.Not.Empty);
             }
         });
     }

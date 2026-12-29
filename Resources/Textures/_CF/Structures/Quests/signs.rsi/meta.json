@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "license": "CC-BY-SA-3.0",
+    "copyright": "blood from CEV-Eris, https://github.com/discordia-space/CEV-Eris/raw/aff0d780742ca3902d8b05f854c212c8cda32c4f/icons/effects/blood.dmi; cloth from tgstation at c6e3401f2e7e1e55c57060cdf956a98ef1fefc24, inhands by mubururu_; lantern from tgstation at 9bebd81ae0b0a7f952b59886a765c681205de31f",
+    "states": [
+        { "name": "blood" },
+        { "name": "cloth" },
+        { "name": "lantern" }
+    ]
+}

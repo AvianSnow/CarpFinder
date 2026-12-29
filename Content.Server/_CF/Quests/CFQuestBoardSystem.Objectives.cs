@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Airship;
 using Content.Shared.CF.Character;
@@ -18,6 +19,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using static Content.Shared.Paper.PaperComponent;
 
 namespace Content.Server.CF.Quests;
@@ -247,6 +249,7 @@ public sealed partial class CFQuestBoardSystem
                 spots[i] = ChainSpots(quest, quest.Objectives[i].Amount, spots[i + 1]![0], centre, taken, allowed, entrance);
         }
 
+        var placed = new List<EntityCoordinates>();
         for (var i = 0; i < quest.Objectives.Count; i++)
         {
             if (spots[i] is not { } at)
@@ -256,6 +259,7 @@ public sealed partial class CFQuestBoardSystem
             for (var n = 0; n < at.Count; n++)
             {
                 var target = SpawnAtPosition(objective.Target, at[n]);
+                placed.Add(at[n]);
                 var comp = EnsureComp<CFQuestTargetComponent>(target);
                 comp.Board = board;
                 comp.EntryId = entry.Id;
@@ -286,7 +290,70 @@ public sealed partial class CFQuestBoardSystem
                 Write((target, clue), Loc.GetString(story, ("where", where)));
             }
         }
+
+        // After every target stands, so no sign takes another's tile.
+        foreach (var at in placed)
+        {
+            LaySigns(at, taken, allowed, entrance);
+        }
     }
+
+    /// <summary>
+    /// Strews three or four signs round a quest's thing, on free floor within a few steps of it, on the side of
+    /// the entrance where there is one.
+    /// </summary>
+    private void LaySigns(EntityCoordinates thing, HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed,
+        EntityCoordinates? entrance)
+    {
+        if (_transform.GetGrid(thing) is not { } gridUid || !TryComp(gridUid, out MapGridComponent? grid))
+            return;
+
+        var start = _maps.CoordinatesToTile(gridUid, grid, thing);
+        var distance = new Dictionary<Vector2i, int> { [start] = 0 };
+        var open = new Queue<Vector2i>();
+        open.Enqueue(start);
+        var free = new List<Vector2i>();
+        while (open.TryDequeue(out var tile))
+        {
+            if (!taken.Contains(tile) && Free(gridUid, grid, tile) && (allowed == null || allowed(gridUid, tile)))
+                free.Add(tile);
+
+            if (distance[tile] >= SignSteps)
+                continue;
+
+            foreach (var step in Steps)
+            {
+                var next = tile + step;
+                if (distance.ContainsKey(next) || !_route.Walkable(gridUid, grid, next))
+                    continue;
+
+                distance[next] = distance[tile] + 1;
+                open.Enqueue(next);
+            }
+        }
+
+        var count = _random.Next(3, 5);
+        _random.Shuffle(free);
+        if (entrance is { } from && from.IsValid(EntityManager))
+        {
+            var door = _transform.ToMapCoordinates(from).Position;
+            free = free
+                .OrderBy(tile => (_transform.ToMapCoordinates(_maps.GridTileToLocal(gridUid, grid, tile)).Position - door)
+                    .LengthSquared())
+                .Take(Math.Max(free.Count / 2, count))
+                .ToList();
+            _random.Shuffle(free);
+        }
+
+        for (var n = 0; n < count && n < free.Count; n++)
+        {
+            taken.Add(free[n]);
+            SpawnAtPosition(_random.Pick(Signs), _maps.GridTileToLocal(gridUid, grid, free[n]));
+        }
+    }
+
+    private const int SignSteps = 5;
+    private static readonly EntProtoId[] Signs = { "CFQuestSignBlood", "CFQuestSignCloth", "CFQuestSignLantern" };
 
     /// <summary>Lets Seek find a thing this quest put down.</summary>
     private void Hint(EntityUid uid, EntityUid board, CFQuestEntry entry)

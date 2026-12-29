@@ -148,3 +148,56 @@
   - type: Sprite
     sprite: _CF/Structures/Decoration/tombstone.rsi
     state: cross
+
+# Signs strewn round a quest's things (CFQuestBoardSystem.LaySigns), so sharp eyes
+# can find them without Seek. Nothing to pick up, mop or walk into.
+- type: entity
+  id: CFQuestSignBlood
+  name: drops of blood
+  description: A few dark drops, dried at the edges. Whoever left them didn't stop to bind the wound.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _CF/Structures/Quests/signs.rsi
+    state: blood
+    drawdepth: FloorObjects
+    color: "#8a1a1a"
+
+- type: entity
+  id: CFQuestSignCloth
+  name: torn cloth
+  description: A strip of cloth torn from a sleeve or a cloak. It was snagged and left behind.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _CF/Structures/Quests/signs.rsi
+    state: cloth
+    drawdepth: FloorObjects
+    color: "#b09a80"
+
+- type: entity
+  id: CFQuestSignLantern
+  name: dropped lantern
+  description: A lantern lying on its side, its flame nearly out. Somebody let go of it in a hurry.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _CF/Structures/Quests/signs.rsi
+    state: lantern
+    drawdepth: FloorObjects
+  - type: PointLight
+    radius: 2
+    energy: 0.8
+    color: "#ffb45e"
