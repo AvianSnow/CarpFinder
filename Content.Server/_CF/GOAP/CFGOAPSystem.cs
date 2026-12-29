@@ -1,3 +1,5 @@
+using Content.Shared.CF.Algorithms;
+using Content.Shared.Mobs.Components;
 using Content.Shared.CF.Actions;
 using Content.Server.CF.GOAP.Influence;
 using Content.Server.CF.GOAP.Sensors;
@@ -53,6 +55,8 @@ public sealed partial class CFGOAPSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
+    private readonly CFBufferPool<Entity<MobStateComponent>> _creatures = new();
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFFactionSystem _factions = default!;

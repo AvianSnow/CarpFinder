@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using Content.Shared.Actions.Components;
 using Content.Shared.CF.Classes;
 using System.Diagnostics.CodeAnalysis;
@@ -20,6 +21,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
+using Robust.Shared.Profiling;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -38,6 +40,7 @@ namespace Content.Shared.CF.Effects;
 public sealed partial class CFEffectSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
+    [Dependency] private ProfManager _prof = default!;
     [Dependency] private CFSpellshapeSystem _spellshapes = default!;
     [Dependency] private IRobustRandom _random = default!;
 
@@ -45,6 +48,7 @@ public sealed partial class CFEffectSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
@@ -55,6 +59,9 @@ public sealed partial class CFEffectSystem : EntitySystem
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFCombatBridgeSystem _bridge = default!;
     [Dependency] private CFDyingSystem _dying = default!;
+
+    /// <summary>A target's reaction can start another area while this one is still being resolved.</summary>
+    private readonly CFBufferPool<Entity<MobStateComponent>> _creatures = new();
 
     public override void Update(float frameTime)
     {
@@ -245,9 +252,12 @@ public sealed partial class CFEffectSystem : EntitySystem
         var left = extra;
         var previous = first;
         var link = 0;
-        foreach (var uid in _lookup.GetEntitiesInRange(origin, reach))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(origin, reach + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var (uid, _) in near.List)
         {
-            if (uid == user || uid == first || !HasComp<MobStateComponent>(uid))
+            // What the last link did can have deleted a later one.
+            if (uid == user || uid == first || TerminatingOrDeleted(uid))
                 continue;
 
             if (!PassesFilter(user, uid, targeting.Filter, selfAllowed: false) || !InRange(source, user, uid))
@@ -426,8 +436,7 @@ public sealed partial class CFEffectSystem : EntitySystem
         var tiles = CFAreaGrid.Collect(shape, sizeFeet, originLocal, aimLocal, gridComp.TileSize, includeCenter);
 
         var searchFrom = atPoint ? aim : origin;
-        var reach = Math.Max(3f, sizeFeet / CFAreaGrid.FeetPerTile + 3f);
-        return CollectInTiles(user, (grid, gridComp), tiles, searchFrom, reach, filter, selfAllowed, whitelist, maxTargets, lineOfEffect);
+        return CollectInTiles(user, (grid, gridComp), tiles, searchFrom, filter, selfAllowed, whitelist, maxTargets, lineOfEffect);
     }
 
     /// <summary>
@@ -490,28 +499,11 @@ public sealed partial class CFEffectSystem : EntitySystem
         if (!TryComp(source, out CFAreaEffectComponent? area) || tiles.Count == 0)
             return new List<EntityUid>();
 
-        // Search around the middle of the tiles, far enough to reach every one.
-        var center = Vector2.Zero;
-        foreach (var tile in tiles)
-        {
-            center += (Vector2) tile;
-        }
-
-        center = center / tiles.Count + new Vector2(0.5f, 0.5f);
-        var reach = 1.5f;
-        foreach (var tile in tiles)
-        {
-            reach = Math.Max(reach, ((Vector2) tile + new Vector2(0.5f, 0.5f) - center).Length() + 1.5f);
-        }
-
-        var searchFrom = _transform.ToMapCoordinates(new EntityCoordinates(grid, center * grid.Comp.TileSize));
-        var set = tiles as HashSet<Vector2i> ?? new HashSet<Vector2i>(tiles);
         return CollectInTiles(
             user,
             grid,
-            set,
-            searchFrom,
-            reach * grid.Comp.TileSize,
+            tiles,
+            _transform.GetMapCoordinates(user),
             area.Filter,
             area.IncludeSelf,
             area.Whitelist,
@@ -521,33 +513,27 @@ public sealed partial class CFEffectSystem : EntitySystem
     private List<EntityUid> CollectInTiles(
         EntityUid user,
         Entity<MapGridComponent> gridEnt,
-        HashSet<Vector2i> tiles,
-        MapCoordinates searchFrom,
-        float reach,
+        IReadOnlyCollection<Vector2i> tiles,
+        MapCoordinates startsAt,
         CFTargetFilter filter,
         bool selfAllowed,
         EntityWhitelist? whitelist,
         int maxTargets,
         bool lineOfEffect = false)
     {
+        using var zone = _prof.Group("CF.AreaTargets");
         var found = new List<EntityUid>();
-        var (grid, gridComp) = gridEnt;
-        foreach (var uid in _lookup.GetEntitiesInRange(searchFrom, reach))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInTiles(gridEnt, tiles, near.List);
+        foreach (var (uid, _) in near.List)
         {
-            if (!HasComp<MobStateComponent>(uid) || !TryComp(uid, out TransformComponent? xform) || xform.GridUid != grid)
-                continue;
-
-            var local = _maps.WorldToLocal(grid, gridComp, _transform.GetWorldPosition(uid));
-            if (!tiles.Contains(CFAreaGrid.ToTile(local, gridComp.TileSize)))
-                continue;
-
             if (!PassesFilter(user, uid, filter, selfAllowed))
                 continue;
 
             if (whitelist != null && !_whitelist.IsValid(whitelist, uid))
                 continue;
 
-            if (lineOfEffect && !CanReachCreature(user, searchFrom, uid))
+            if (lineOfEffect && !CanReachCreature(user, startsAt, uid))
                 continue;
 
             found.Add(uid);
@@ -610,6 +596,7 @@ public sealed partial class CFEffectSystem : EntitySystem
     /// <param name="areaOrigin">Where the area this is part of starts. Cover from there adds to a Reflex save.</param>
     public bool ResolveTarget(EntityUid source, EntityUid user, EntityUid target, MapCoordinates? areaOrigin = null)
     {
+        using var zone = _prof.Group("CF.ResolveTarget");
         if (areaOrigin == null && FormationImmune(source, target))
             return false;
 

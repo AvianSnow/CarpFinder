@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Checks;
@@ -49,9 +50,11 @@ public sealed partial class CFAuraSystem : EntitySystem
     [Dependency] private CFIkonSystem _ikons = default!;
     [Dependency] private CFStanceSystem _stances = default!;
     [Dependency] private CFTerrainSystem _terrain = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
 
-    private readonly HashSet<Entity<MobStateComponent>> _nearby = new();
+    private readonly CFBufferPool<Entity<MobStateComponent>> _nearby = new();
+    private readonly CFBufferPool<EntityUid> _uids = new();
+    private readonly List<int> _sizes = new();
 
     /// <param name="sizeFeet">A larger emanation than the aura has. 0 leaves it alone.</param>
     public void Add(EntityUid uid, IEnumerable<CFAuraEffect> effects, int sizeFeet = 0)
@@ -66,7 +69,9 @@ public sealed partial class CFAuraSystem : EntitySystem
     public bool Contains(EntityUid owner, EntityUid other)
     {
         return TryComp(owner, out CFAuraComponent? aura)
-               && Collect(owner, aura.SizeFeet, _transform.GetMapCoordinates(owner), CFTargetFilter.All).Contains(other);
+               && !_mobState.IsDead(other)
+               && other != owner
+               && Inside(_transform.GetMapCoordinates(owner), other, Radius(aura.SizeFeet));
     }
 
     /// <summary>Raises a held shield and starts Shields of the Spirit. False if there is no shield to raise.</summary>
@@ -248,10 +253,12 @@ public sealed partial class CFAuraSystem : EntitySystem
         var origin = _transform.GetMapCoordinates(uid);
         var ease = now >= aura.NextEase;
 
-        // One lookup for each size and side, however many effects use it.
-        var lists = new Dictionary<(int Size, CFAuraAffects Affects, EntityUid Center), List<EntityUid>>();
+        // Effects of one size on one side usually follow each other, and then share a lookup.
+        using var list = _uids.Rent();
+        (int Size, CFAuraAffects Affects, EntityUid Center)? held = null;
         var bannerFeet = 0;
-        var sizes = new List<int>();
+        _sizes.Clear();
+        var sizes = _sizes;
 
         for (var index = 0; index < aura.Effects.Count; index++)
         {
@@ -259,7 +266,9 @@ public sealed partial class CFAuraSystem : EntitySystem
             if (!aura.Inside.TryGetValue(index, out var inside))
                 aura.Inside[index] = inside = new HashSet<EntityUid>();
 
-            var current = new HashSet<EntityUid>();
+            // Swapped with the old set at the end, so a quiet aura makes no garbage.
+            var current = aura.Spare;
+            current.Clear();
             if (alive && NeedsMet(uid, aura, effect))
             {
                 var size = effect.SizeFeet > 0 ? effect.SizeFeet : aura.SizeFeet;
@@ -278,13 +287,18 @@ public sealed partial class CFAuraSystem : EntitySystem
                     sizes.Add(size);
 
                 var key = (size, effect.Affects, center);
-                if (!lists.TryGetValue(key, out var list))
+                if (held != key)
                 {
                     var filter = effect.Affects == CFAuraAffects.Allies ? CFTargetFilter.Allies : CFTargetFilter.Enemies;
-                    lists[key] = list = Collect(uid, size, point, filter);
+                    Collect(uid, size, point, filter, list.List);
+                    held = key;
                 }
 
-                current.UnionWith(list);
+                foreach (var other in list.List)
+                {
+                    current.Add(other);
+                }
+
                 if (effect.IncludeSelf && effect.Affects == CFAuraAffects.Allies
                     && point.MapId == origin.MapId && (point.Position - origin.Position).Length() <= Radius(size))
                     current.Add(uid);
@@ -309,6 +323,7 @@ public sealed partial class CFAuraSystem : EntitySystem
             }
 
             aura.Inside[index] = current;
+            aura.Spare = inside;
         }
 
         if (ease)
@@ -320,7 +335,7 @@ public sealed partial class CFAuraSystem : EntitySystem
         {
             aura.CarriedBannerFeet = bannerFeet;
             aura.Active = active;
-            aura.ActiveSizes = sizes;
+            aura.ActiveSizes = new List<int>(sizes);
             Dirty(uid, aura);
         }
     }
@@ -368,23 +383,24 @@ public sealed partial class CFAuraSystem : EntitySystem
     /// The living creatures whose centre is inside the circle. A circle around where the owner really stands, not the
     /// tiles, so the aura moves smoothly with its owner.
     /// </summary>
-    private List<EntityUid> Collect(EntityUid uid, int sizeFeet, MapCoordinates origin, CFTargetFilter filter)
+    private void Collect(EntityUid uid, int sizeFeet, MapCoordinates origin, CFTargetFilter filter, List<EntityUid> found)
     {
-        var found = new List<EntityUid>();
-        var radius = Radius(sizeFeet);
-        _nearby.Clear();
-        _lookup.GetEntitiesInRange(origin, radius, _nearby);
-        foreach (var (other, _) in _nearby)
+        found.Clear();
+        using var near = _nearby.Rent();
+        _space.GetEntitiesInRadius(origin, Radius(sizeFeet), near.List);
+        foreach (var (other, _) in near.List)
         {
-            var position = _transform.GetMapCoordinates(other);
-            if (position.MapId != origin.MapId || (position.Position - origin.Position).Length() > radius)
-                continue;
-
             if (_effects.PassesFilter(uid, other, filter, selfAllowed: false))
                 found.Add(other);
         }
+    }
 
-        return found;
+    private bool Inside(MapCoordinates center, EntityUid creature, float radius)
+    {
+        var at = _transform.GetMapCoordinates(creature);
+        return HasComp<MobStateComponent>(creature)
+               && at.MapId == center.MapId
+               && (at.Position - center.Position).LengthSquared() <= radius * radius;
     }
 
     private void Enter(EntityUid owner, CFAuraEffect effect, int index, EntityUid target)

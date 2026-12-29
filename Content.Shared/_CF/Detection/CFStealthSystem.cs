@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using System.Numerics;
 using System.Linq;
 using Content.Shared.ActionBlocker;
@@ -65,6 +66,9 @@ public sealed partial class CFStealthSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
+
+    private readonly CFBufferPool<Entity<MobStateComponent>> _creatures = new();
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedCombatModeSystem _combatMode = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -575,7 +579,9 @@ public sealed partial class CFStealthSystem : EntitySystem
 
     private IEnumerable<EntityUid> Enemies(EntityUid user)
     {
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(user), AwarenessTiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(_transform.GetMapCoordinates(user), AwarenessTiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var mob in near.List)
         {
             if (mob.Owner != user && _mobState.IsAlive(mob) && _factions.CanHarm(mob, user))
                 yield return mob;

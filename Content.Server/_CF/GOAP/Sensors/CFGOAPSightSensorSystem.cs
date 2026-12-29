@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using System.Numerics;
 using Content.Server.CF.GOAP.Encounters;
 using Content.Server.CF.GOAP.Society;
@@ -41,7 +42,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
     private const float PointedScore = 1_000_000f;
 
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
+
+    private readonly CFBufferPool<Entity<MobStateComponent>> _creatures = new();
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -197,7 +200,9 @@ public sealed partial class CFGOAPSightSensorSystem : EntitySystem
         var best = float.MinValue;
         var companion = CompOrNull<CFCompanionComponent>(uid);
         var siege = CompOrNull<CFGOAPSiegeComponent>(uid);
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(here, SightTiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(here, SightTiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var mob in near.List)
         {
             if (mob.Owner == uid
                 || !_mobState.IsAlive(mob)

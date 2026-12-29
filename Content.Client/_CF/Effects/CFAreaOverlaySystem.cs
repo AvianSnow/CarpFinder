@@ -31,6 +31,7 @@ public sealed partial class CFAreaOverlaySystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _maps = default!;
 
+    private readonly HashSet<Vector2i> _tiles = new();
     private ActionUIController? _actions;
 
     public override void Initialize()
@@ -69,7 +70,8 @@ public sealed partial class CFAreaOverlaySystem : EntitySystem
 
         var check = _effects.NeedsLineOfEffect(action) && !HasComp<CFAreaFillComponent>(action) && !HasComp<CFBreathGasComponent>(action);
         var origin = atPoint ? mouse : casterMap;
-        var tiles = CFAreaGrid.Collect(
+        CFAreaGrid.Collect(
+            _tiles,
             area.Shape,
             _spellshapes.AreaFeet(action, player.Value, area),
             _maps.WorldToLocal(grid, gridComp, casterMap.Position),
@@ -81,7 +83,7 @@ public sealed partial class CFAreaOverlaySystem : EntitySystem
             ? new Color(80, 220, 120, 220)
             : new Color(255, 120, 40, 220);
 
-        foreach (var tile in tiles)
+        foreach (var tile in _tiles)
         {
             var center = _maps.LocalToWorld(grid, gridComp, _maps.TileCenterToVector(grid, gridComp, tile));
             if (check && !_cover.HasLineOfEffect(origin, new(center, mouse.MapId), player.Value))

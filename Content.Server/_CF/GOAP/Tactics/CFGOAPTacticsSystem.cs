@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Classes;
@@ -61,7 +62,9 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
     [Dependency] private CFStrikeSystem _strikes = default!;
     [Dependency] private CFCoverSystem _cover = default!;
     [Dependency] private CFFactionSystem _factions = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
+
+    private readonly CFBufferPool<Entity<MobStateComponent>> _creatures = new();
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private CFGOAPSteeringSystem _steering = default!;
@@ -222,7 +225,9 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
     private int EnemiesBeside(EntityUid uid, EntityUid target)
     {
         var count = 0;
-        foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(target), ClusterTiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(_transform.GetMapCoordinates(target), ClusterTiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var other in near.List)
         {
             if (other.Owner != target && other.Owner != uid && _factions.CanHarm(uid, other.Owner))
                 count++;
@@ -426,7 +431,9 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
         foe = default;
         var here = _transform.GetWorldPosition(uid);
         var best = float.MaxValue;
-        foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(uid), StepSearchTiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(_transform.GetMapCoordinates(uid), StepSearchTiles + 3f, near.List);
+        foreach (var other in near.List)
         {
             if (other.Owner == uid || !_mobState.IsAlive(other) || !_factions.CanHarm(other.Owner, uid))
                 continue;
@@ -532,7 +539,9 @@ public sealed partial class CFGOAPTacticsSystem : EntitySystem
             return WarSongTarget(uid, used) != null;
 
         var foes = 0;
-        foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(uid), ability.WithinTiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(_transform.GetMapCoordinates(uid), ability.WithinTiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var other in near.List)
         {
             if (other.Owner != uid && _mobState.IsAlive(other) && _factions.CanHarm(uid, other.Owner))
                 foes++;

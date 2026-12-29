@@ -25,8 +25,23 @@ public static class CFAreaGrid
         float tileSize,
         bool includeSelf)
     {
-        var size = tileSize <= 0f ? 1f : tileSize;
         var tiles = new HashSet<Vector2i>();
+        Collect(tiles, shape, sizeFeet, casterLocal, aimLocal, tileSize, includeSelf);
+        return tiles;
+    }
+
+    /// <summary>The same, into a set the caller keeps, which is cleared first. For code that asks every frame.</summary>
+    public static void Collect(
+        HashSet<Vector2i> tiles,
+        CFAreaShape shape,
+        int sizeFeet,
+        Vector2 casterLocal,
+        Vector2 aimLocal,
+        float tileSize,
+        bool includeSelf)
+    {
+        tiles.Clear();
+        var size = tileSize <= 0f ? 1f : tileSize;
         var radius = Math.Max(1, (int) (sizeFeet / FeetPerTile));
         var casterTile = ToTile(casterLocal, size);
 
@@ -48,8 +63,6 @@ public static class CFAreaGrid
                 CollectSquare(tiles, aimLocal, size, radius);
                 break;
         }
-
-        return tiles;
     }
 
     /// <summary>

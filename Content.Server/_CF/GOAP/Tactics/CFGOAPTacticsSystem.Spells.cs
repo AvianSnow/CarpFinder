@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using Content.Server.CF.GOAP.Influence;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
@@ -264,7 +265,9 @@ public sealed partial class CFGOAPTacticsSystem
     {
         _castCandidates.Clear();
         _castCandidates.Add(uid);
-        foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(uid), CastSearchTiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(_transform.GetMapCoordinates(uid), CastSearchTiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var other in near.List)
         {
             if (other.Owner != uid && !_mobState.IsDead(other) && _influence.CanLocate(uid, other))
                 _castCandidates.Add(other);

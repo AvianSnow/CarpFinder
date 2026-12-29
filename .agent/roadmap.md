@@ -591,6 +591,15 @@ Design in `docs/superpowers/specs/2026-12-28-alchemy-reagents-design.md` (git-ig
 - [x] Alchemical Crafting and Magical Crafting: mixing that kind of brew outside a cauldron never bursts and spoils a sixth, not a third.
 - [ ] Mopping up a cantrip's acid, or a condensed poison breath, gives free essence.
 
+## Tick cost (29 December 2026)
+
+Measured with `CFHeroBrawlStressTest` (`ai-testing.md`, "Finding what a tick costs").
+
+- [x] Bounded creature queries and sight lines (`Content.Shared/_CF/Algorithms/`), used by cover, areas, auras, Tumble Through, aim assist, Hide and GOAP's senses.
+- [ ] Turn off `TieredCompilationQuickJitForLoops` in `Content.Server.csproj`: the runtime recompiles long loops in the middle of a tick, 15 to 30 ms at a time. Measure how much slower the server starts first.
+- [ ] Spread GOAP's thinking over ticks: 0.27 ms on average but 1.1 ms at p95 with 6 monsters, so it bunches. Its worst ticks (about 10 ms) were mostly the runtime compiling, so do the line above first and measure again.
+- [ ] About 60 engine range lookups are left, on events and not each tick: `CFReactionSystem`, Commander tactics, society sensors. `CFLightSystem` still casts engine rays.
+
 ## Later work
 
 Keep the five stages above first. Pull in spells, items, encounter or AI fixes as needed for a specific feature.

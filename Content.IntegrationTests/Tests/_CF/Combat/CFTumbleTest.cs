@@ -73,6 +73,27 @@ public sealed class CFTumbleTest : GameTest
         return SEntMan.GetComponent<CFActionPoolComponent>(mob).Stamina;
     }
 
+    /// <summary>
+    /// The engine's lookup counts a creature's flanking sensor as its body once enough creatures are about, so on a real
+    /// server an enemy 2 tiles off was tumbled through, at the cost of an action.
+    /// </summary>
+    [Test]
+    public async Task AnEnemyTwoTilesOffIsNotInTheWay()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            for (var i = 0; i < 5; i++)
+                SEntMan.SpawnAttachedTo("CFTumbleHero", _map.Local(5, 0));
+            var foe = SEntMan.SpawnAttachedTo("CFTumbleFoe", _map.Local(0, 0).Offset(new Vector2(1.8f, 0f)));
+            Assert.That(Maneuvers.TryPushedEnemy(hero, East, out _), Is.False);
+
+            SEntMan.System<SharedTransformSystem>().SetCoordinates(foe, _map.Local(0, 0).Offset(new Vector2(0.6f, 0f)));
+            Assert.That(Maneuvers.TryPushedEnemy(hero, East, out _));
+        });
+    }
+
     [Test]
     public async Task OnlyAnEnemyInTheWayCounts()
     {

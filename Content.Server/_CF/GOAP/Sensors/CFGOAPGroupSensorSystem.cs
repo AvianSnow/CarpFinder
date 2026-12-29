@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using Content.Server.CF.GOAP.Encounters;
 using Content.Server.CF.GOAP.Steering;
 using Content.Shared.CF.Factions;
@@ -13,7 +14,9 @@ public sealed partial class CFGOAPGroupSensorSystem : EntitySystem
 {
     private const float AllyTiles = 6f;
 
-    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
+
+    private readonly CFBufferPool<Entity<MobStateComponent>> _creatures = new();
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFGOAPEncounterSystem _encounters = default!;
@@ -43,7 +46,9 @@ public sealed partial class CFGOAPGroupSensorSystem : EntitySystem
 
     private bool HasAlliesNearby(EntityUid uid, MapCoordinates here)
     {
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(here, AllyTiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(here, AllyTiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var mob in near.List)
         {
             if (mob.Owner != uid && _mobState.IsAlive(mob) && !_factions.CanHarm(uid, mob))
                 return true;

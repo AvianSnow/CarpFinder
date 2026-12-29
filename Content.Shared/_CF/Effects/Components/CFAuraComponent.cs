@@ -137,6 +137,9 @@ public sealed partial class CFAuraComponent : Component
     /// <summary>Who each entry of <see cref="Effects"/> is on right now, by index.</summary>
     public Dictionary<int, HashSet<EntityUid>> Inside = new();
 
+    /// <summary>An empty set to fill with who is inside next, so a check that finds nothing new allocates nothing.</summary>
+    public HashSet<EntityUid> Spare = new();
+
     [DataField]
     public TimeSpan NextCheck;
 

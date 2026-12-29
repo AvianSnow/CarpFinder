@@ -350,6 +350,14 @@ An entity spawned with an empty `Fixtures` component has `CanCollide` turned off
 
 Bodies that stand still go to sleep and make no new contacts. Integration tests that spawn a creature beside a sensor must `WakeBody` it.
 
+## The engine's range lookup and rays
+
+Both are fine now and then. In code that runs each tick, for each target or for each tile, use `CFSpatialQuerySystem` and `CFSightLineSystem`.
+
+- `GetEntitiesInRange<T>` has two ways of working and picks by how many `T` are on the whole server. With fewer than the search box has square tiles it goes through every one of them on every map, and a creature's centre has to be in the box. With more it reads the physics trees, and any fixture touching the circle counts, the 1.25 tile flanking sensor included. So the same call can answer differently in a test with 2 creatures and on a real server. Tumble Through spent an action on enemies 2 tiles away because of it. Check the distance yourself whenever it matters.
+- The untyped `GetEntitiesInRange` returns every wall, item and thing inside a container as well, in a new set: 30 to 70 KB for one spell's area.
+- `IntersectRay` and `IntersectRayWithPredicate` cast a ray with no end through the whole grid, then drop the hits past `maxLength`. They compare with each fixture's box, not its shape, and allocate about 600 bytes a ray.
+
 ## Do not name a folder Debug
 
 `.gitignore` has `[Dd]ebug/`, which matches at any depth, so a folder called `Debug` or `debug` is never committed and git says nothing. The files stay on that machine and the build breaks on the next one. That lost the first GOAP decision log. `Release/`, `bin/` and `Artifacts/` are worth the same care. Put held artifacts under `MagicItems/Held/`. When in doubt, run `git check-ignore -v <path>`.

@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.GOAP;
 using Content.Shared.CF.Character;
@@ -63,7 +64,9 @@ public sealed partial class CFGOAPSystem
             board.MapStage = Math.Min(pool.MapAttacks, 2);
         }
 
-        foreach (var other in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(ent), BlackboardTiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(_transform.GetMapCoordinates(ent), BlackboardTiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var other in near.List)
         {
             if (other.Owner == ent.Owner || _mobState.IsDead(other.Owner, other.Comp))
                 continue;

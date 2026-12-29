@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using Content.Server.CF.GOAP.Influence;
 using Content.Shared.CF.GOAP;
 using Content.Shared.Mobs.Components;
@@ -55,7 +56,9 @@ public sealed partial class CFGOAPSystem
     private bool NoticeFallenAlly(Entity<CFGOAPComponent> ent)
     {
         var noticed = false;
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(ent), FallenAllyTiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(_transform.GetMapCoordinates(ent), FallenAllyTiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var mob in near.List)
         {
             if (mob.Owner != ent.Owner
                 && !_mobState.IsAlive(mob)

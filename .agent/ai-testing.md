@@ -240,3 +240,17 @@ B..G.H#      B boss, H hero, G glass, D door, L locked door, # wall, ~ lava
 ```
 
 The same stamps could back an admin command, so a scenario can be watched in a real client.
+
+## Finding what a tick costs
+
+`CFHeroBrawlStressTest` (`Tests/_CF/Performance/`) starts a server and eight real clients in one process, joins them to a Sky Castle round as premade heroes, and has them fight each other and six monsters in the arena for 1,800 ticks. It only runs with `CF_BRAWL=1`, and takes a little over a minute:
+
+```bash
+CF_BRAWL=1 CF_BRAWL_OUT=C:/some/folder/brawl.md DOTNET_GCgen0size=0x10000000 dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj -c Tools --no-build --filter "FullyQualifiedName~CFHeroBrawlStressTest"
+```
+
+The report has each system's average, p95 and maximum, the ten slowest ticks with what filled them, how much of each was garbage collection or compiling, and the cost of single questions such as one cover check.
+
+- Without `DOTNET_GCgen0size` the clients' garbage makes the whole process stop, up to a thousand times in a run, and those stops land in whatever system was running. A spike in a different system each time is a pause of the process, not that system's fault.
+- The same seed does not give the same fight. Compare three runs of each version, and look at the time per call before the average.
+- It does not measure a client's drawing, a real network, or worlds being generated.

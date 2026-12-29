@@ -21,6 +21,9 @@ public sealed partial class CFManeuverSystem
     /// <summary>Centers closer than this are touching. Mobs have a 0.35 radius.</summary>
     private const float TouchRange = 0.85f;
 
+    /// <summary>More than the biggest creature's body adds to that.</summary>
+    private const float LargestExtra = 3f;
+
     /// <summary>How squarely the creature has to be heading at the enemy.</summary>
     private const float MinPushDot = 0.7f;
 
@@ -76,7 +79,10 @@ public sealed partial class CFManeuverSystem
         var heading = Vector2.Normalize(direction);
         var here = _transform.GetMapCoordinates(user);
         var nearest = float.MaxValue;
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(here, TouchRange))
+        var touch = TouchRange + _sizes.ExtraRadius(user);
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(here, touch + LargestExtra, near.List);
+        foreach (var mob in near.List)
         {
             var uid = mob.Owner;
             if (uid == user || !_mobState.IsAlive(uid) || !_factions.CanHarm(user, uid))
@@ -84,7 +90,7 @@ public sealed partial class CFManeuverSystem
 
             var toTarget = _transform.GetMapCoordinates(uid).Position - here.Position;
             var distance = toTarget.Length();
-            if (distance <= 0f || distance >= nearest || Vector2.Dot(toTarget / distance, heading) < MinPushDot)
+            if (distance <= 0f || distance >= nearest || distance > touch + _sizes.ExtraRadius(uid) || Vector2.Dot(toTarget / distance, heading) < MinPushDot)
                 continue;
 
             nearest = distance;

@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using System.Numerics;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Factions;
@@ -20,10 +21,15 @@ public sealed partial class CFMeleeAimSystem : EntitySystem
     /// <summary>The reach check is surface to surface, so a body's centre can be a little past the weapon's range.</summary>
     private const float BodyAllowance = 0.5f;
 
+    /// <summary>More than the biggest creature's body adds. The range itself is measured to the body's edge.</summary>
+    private const float LargestExtra = 3f;
+
     /// <summary>A cursor this close to the attacker gives no direction, so any side counts.</summary>
     private const float NoDirectionSquared = 0.01f;
 
-    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
+
+    private readonly CFBufferPool<Entity<MobStateComponent>> _creatures = new();
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -48,7 +54,9 @@ public sealed partial class CFMeleeAimSystem : EntitySystem
         var aimDirection = anySide ? Vector2.Zero : Vector2.Normalize(aimAt);
 
         var best = float.MaxValue;
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(origin, range + BodyAllowance))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(origin, range + BodyAllowance + LargestExtra, near.List);
+        foreach (var mob in near.List)
         {
             if (!IsFoe(user, mob))
                 continue;

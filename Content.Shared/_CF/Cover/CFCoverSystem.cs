@@ -1,21 +1,17 @@
-using System.Numerics;
 using Content.Shared.CF.Actions;
+using Content.Shared.CF.Algorithms;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Companions;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Terrain;
-using Content.Shared.Climbing.Components;
-using Content.Shared.Placeable;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
-using Robust.Shared.Physics;
-using Robust.Shared.Physics.Systems;
+using Robust.Shared.Profiling;
 
 namespace Content.Shared.CF.Cover;
 
@@ -49,27 +45,15 @@ public sealed partial class CFTookCoverComponent : Component
 /// </summary>
 public sealed partial class CFCoverSystem : EntitySystem
 {
-    /// <summary>How far to each side of a creature the outer sight lines reach. Mobs have a 0.35 radius.</summary>
-    private const float Spread = 0.3f;
-
     /// <summary>How far a creature may shift and still be where it took cover.</summary>
     private const float TakeCoverSlack = 0.5f;
 
     /// <summary>How far away an enemy can be and still count for whether there is cover to take: 60 feet.</summary>
     private const float AwarenessTiles = 12f;
 
-    /// <summary>What stops a sight line. Mobs are on none of these.</summary>
-    private const int WallMask = (int) (CollisionGroup.Impassable | CollisionGroup.HighImpassable | CollisionGroup.MidImpassable);
-
-    /// <summary>What a creature's body is on. Walls are too, but they are looked for first.</summary>
-    private const int BodyMask = (int) CollisionGroup.BulletImpassable;
-
-    private static readonly float[] Offsets = { 0f, 1f, -1f };
-
     [Dependency] private INetManager _net = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private ProfManager _prof = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
@@ -78,6 +62,11 @@ public sealed partial class CFCoverSystem : EntitySystem
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFShieldSystem _shields = default!;
+    [Dependency] private CFSightLineSystem _lines = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
+
+    private readonly CFBufferPool<EntityUid> _uids = new();
+    private readonly CFBufferPool<Entity<MobStateComponent>> _mobs = new();
 
     /// <summary>The cover <paramref name="target"/> has from <paramref name="attacker"/>.</summary>
     /// <param name="ranged">A prone creature that took cover only has it against ranged attacks.</param>
@@ -90,11 +79,14 @@ public sealed partial class CFCoverSystem : EntitySystem
     /// <summary>The cover <paramref name="target"/> has from a point, such as where an area starts.</summary>
     public CFCover Cover(EntityUid target, MapCoordinates from, EntityUid? attacker = null, bool ranged = true, bool creatures = true)
     {
+        using var zone = _prof.Group("CF.Cover");
         var to = _transform.GetMapCoordinates(target);
         if (from.MapId != to.MapId)
             return CFCover.Greater;
 
-        var cover = Walls(from, to.Position, target, attacker);
+        // One walk finds the walls and the creatures between, whether or not the second is needed.
+        using var between = _uids.Rent();
+        var cover = _lines.Cover(from, to, target, attacker, creatures ? between.List : null);
         if (cover < CFCover.Standard && attacker is { } source && _water.StudentCover(target, source))
             cover = CFCover.Standard;
         if (TookCover(target))
@@ -114,7 +106,7 @@ public sealed partial class CFCoverSystem : EntitySystem
             || EntityManager.System<CFCompanionSupportSystem>().Helps(target, CFSupportAid.Cover))
             return CFCover.Lesser;
 
-        return CreatureBetween(from, to.Position, target, attacker) ? CFCover.Lesser : CFCover.None;
+        return CreatureCovers(between.List, target, attacker) ? CFCover.Lesser : CFCover.None;
     }
 
     /// <summary>
@@ -191,13 +183,16 @@ public sealed partial class CFCoverSystem : EntitySystem
     /// <summary>Prone, in suitable foliage, or behind cover from a nearby enemy.</summary>
     public bool CanTakeCover(EntityUid user)
     {
+        using var zone = _prof.Group("CF.CanTakeCover");
         if (TookCover(user))
             return false;
 
         if (_conditions.IsProne(user) || ForestCover(user))
             return true;
 
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(user), AwarenessTiles))
+        using var near = _mobs.Rent();
+        _space.GetEntitiesInRadius(_transform.GetMapCoordinates(user), AwarenessTiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var mob in near.List)
         {
             if (mob.Owner != user
                 && _mobState.IsAlive(mob)
@@ -253,83 +248,27 @@ public sealed partial class CFCoverSystem : EntitySystem
     /// </summary>
     public CFCover WallsBetween(MapCoordinates from, MapCoordinates to, EntityUid self, EntityUid? other = null)
     {
-        return from.MapId != to.MapId ? CFCover.Greater : Walls(from, to.Position, self, other);
+        return _lines.Cover(from, to, self, other);
     }
 
     /// <summary>Whether the line between the two centres is clear of walls, so a shot from one reaches the other.</summary>
     public bool ClearLine(MapCoordinates from, MapCoordinates to, EntityUid self, EntityUid? other = null)
     {
-        return from.MapId == to.MapId && LineCover(from, to.Position, self, other) != CFCover.Greater;
+        return _lines.ClearLine(from, to, self, other);
     }
 
     /// <summary>One open ray suffices. Aiming overlays check every tile, so stop at the first clear ray.</summary>
     public bool HasLineOfEffect(MapCoordinates from, MapCoordinates to, EntityUid self, EntityUid? other = null)
     {
-        return from.MapId == to.MapId && Walls(from, to.Position, self, other, fullBlockOnly: true) != CFCover.Greater;
+        return _lines.HasLineOfEffect(from, to, self, other);
     }
 
-    private CFCover Walls(MapCoordinates from, Vector2 to, EntityUid target, EntityUid? attacker, bool fullBlockOnly = false)
+    /// <summary>One of the creatures on the line between them is alive, and does not make way for the attacker.</summary>
+    private bool CreatureCovers(List<EntityUid> between, EntityUid target, EntityUid? attacker)
     {
-        var line = to - from.Position;
-        var length = line.Length();
-        if (length <= 0f)
-            return CFCover.None;
-
-        var side = new Vector2(-line.Y, line.X) / length * Spread;
-        var blocked = 0;
-        var partial = false;
-        foreach (var offset in Offsets)
+        foreach (var blocker in between)
         {
-            var ray = LineCover(from, to + side * offset, target, attacker);
-            if (fullBlockOnly && ray != CFCover.Greater)
-                return ray;
-
-            if (ray == CFCover.Greater)
-                blocked++;
-            else if (ray == CFCover.Standard)
-                partial = true;
-        }
-
-        if (blocked == Offsets.Length)
-            return CFCover.Greater;
-        return blocked > 0 || partial ? CFCover.Standard : CFCover.None;
-    }
-
-    private CFCover LineCover(MapCoordinates from, Vector2 to, EntityUid target, EntityUid? attacker)
-    {
-        var line = to - from.Position;
-        var length = line.Length();
-        if (length <= 0f)
-            return CFCover.None;
-
-        var ray = new CollisionRay(from.Position, line / length, WallMask);
-        var cover = CFCover.None;
-        foreach (var hit in _physics.IntersectRayWithPredicate(from.MapId, ray, length,
-                     uid => uid == target || uid == attacker, returnOnFirstHit: false))
-        {
-            // A table protects the lower body. Keep looking for a full wall behind it.
-            if (!HasComp<ClimbableComponent>(hit.HitEntity) || !HasComp<PlaceableSurfaceComponent>(hit.HitEntity))
-                return CFCover.Greater;
-
-            cover = CFCover.Standard;
-        }
-
-        return cover;
-    }
-
-    /// <summary>A living creature, other than the two, stands on the line between their centres.</summary>
-    private bool CreatureBetween(MapCoordinates from, Vector2 to, EntityUid target, EntityUid? attacker)
-    {
-        var line = to - from.Position;
-        var length = line.Length();
-        if (length <= 0f)
-            return false;
-
-        var ray = new CollisionRay(from.Position, line / length, BodyMask);
-        foreach (var hit in _physics.IntersectRayWithPredicate(from.MapId, ray, length, uid => uid == target || uid == attacker, returnOnFirstHit: false))
-        {
-            var blocker = hit.HitEntity;
-            if (!TryComp(blocker, out MobStateComponent? state) || !_mobState.IsAlive(blocker, state))
+            if (!_mobState.IsAlive(blocker))
                 continue;
 
             if (attacker is { } shooter && CompOrNull<CFCombatOptionsComponent>(blocker)?.PhalanxFormation == true

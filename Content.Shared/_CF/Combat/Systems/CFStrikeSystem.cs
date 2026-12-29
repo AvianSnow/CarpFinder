@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Items;
@@ -31,6 +32,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Profiling;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -47,6 +49,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private ProfManager _prof = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -83,6 +86,11 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [Dependency] private CFTauntSystem _taunts = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
+
+    /// <summary>One Strike can set off another while a list of the first is still being read.</summary>
+    private readonly CFBufferPool<Entity<MobStateComponent>> _creatures = new();
+    private readonly CFBufferPool<Entity<CFCombatOptionsComponent>> _optioned = new();
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ThrownItemSystem _thrownItems = default!;
     [Dependency] private CFEmblazonSystem _emblazon = default!;
@@ -471,9 +479,11 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         var origin = _transform.GetMapCoordinates(actor);
         // Include a Huge creature with ten-foot natural reach. InReach still checks each candidate.
-        foreach (var uid in _lookup.GetEntitiesInRange(origin, 4f))
+        using var near = _optioned.Rent();
+        _space.GetEntitiesInRadius(origin, 6f, near.List);
+        foreach (var (uid, opt) in near.List)
         {
-            if (uid == actor || !TryComp(uid, out CFCombatOptionsComponent? opt) || !opt.ReactiveStrike)
+            if (uid == actor || !opt.ReactiveStrike)
                 continue;
 
             if (!_factions.CanHarm(uid, actor))
@@ -831,6 +841,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         bool ignoreConcealed = false,
         Action<EntityUid>? onSneakHit = null)
     {
+        using var zone = _prof.Group("CF.Strike");
         if (weaponUid != user && CompOrNull<CFWerewolfComponent>(user)?.Shape == CFWerewolfShape.Wolf)
             return false;
 
@@ -1331,7 +1342,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
     private EntityUid ConfusedTarget(EntityUid user, EntityUid meant, int reachFeet)
     {
         var inReach = new List<EntityUid>();
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(user), reachFeet / CFMelee.FeetPerTile + 1f))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(_transform.GetMapCoordinates(user), reachFeet / CFMelee.FeetPerTile + 4f, near.List);
+        foreach (var mob in near.List)
         {
             if (mob.Owner != user
                 && _mobState.IsAlive(mob)
@@ -1643,9 +1656,11 @@ public sealed partial class CFStrikeSystem : EntitySystem
             return;
 
         var here = _transform.GetMapCoordinates(user);
-        foreach (var uid in _lookup.GetEntitiesInRange(here, 6f))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(here, 6f + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var (uid, _) in near.List)
         {
-            if (uid == user || uid == downed || !HasComp<MobStateComponent>(uid) || !_factions.CanHarm(user, uid))
+            if (uid == user || uid == downed || !_factions.CanHarm(user, uid))
                 continue;
 
             if (!_conditions.TrySpendReaction(user, CFReactions.Next))

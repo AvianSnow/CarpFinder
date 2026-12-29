@@ -1,3 +1,4 @@
+using Content.Shared.CF.Algorithms;
 using Content.Shared.ActionBlocker;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
@@ -36,7 +37,9 @@ public sealed partial class CFManeuverSystem
     private const double AimHalfAngleDegrees = 22.5;
 
     [Dependency] private ActionBlockerSystem _blocker = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CFSpatialQuerySystem _space = default!;
+
+    private readonly CFBufferPool<Entity<MobStateComponent>> _creatures = new();
     [Dependency] private SharedCombatModeSystem _combatMode = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private CFStealthSystem _stealth = default!;
@@ -129,7 +132,9 @@ public sealed partial class CFManeuverSystem
         var facing = _transform.GetWorldRotation(user);
         var tiles = feet / CFAreaGrid.FeetPerTile;
         var best = double.MaxValue;
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(here, tiles))
+        using var near = _creatures.Rent();
+        _space.GetEntitiesInRadius(here, tiles + CFSpatialQuerySystem.BodyRadius, near.List);
+        foreach (var mob in near.List)
         {
             var uid = mob.Owner;
             if (uid == user

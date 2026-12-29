@@ -27,7 +27,8 @@ public sealed partial class CFSizeSystem : EntitySystem
 
     public float SpaceRadius(EntityUid uid) => Size(uid) == CFSize.Tiny ? BodyRadius / 2 : BodyRadius + ExtraRadius(uid);
 
-    private float ExtraRadius(EntityUid uid) => Size(uid) switch
+    /// <summary>What a body bigger than the usual one adds to any distance measured from its centre.</summary>
+    public float ExtraRadius(EntityUid uid) => Size(uid) switch
     {
         CFSize.Large => BodyRadius,
         CFSize.Huge => 2 * BodyRadius,
