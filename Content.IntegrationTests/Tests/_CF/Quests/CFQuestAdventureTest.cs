@@ -89,6 +89,23 @@ public sealed class CFQuestAdventureTest : GameTest
     texts: [ cf-quest-paper-hold-culprit ]
 
 - type: quest
+  id: QuestAdvTestChain
+  kind: Mystery
+  name: cf-quest-ransacked-farmstead
+  description: cf-quest-ransacked-farmstead-desc
+  adventure: MeadowWarren
+  reward: 100
+  objectives:
+  - name: cf-quest-obj-clues
+    target: CFQuestClue
+    amount: 5
+    texts: [ cf-quest-paper-farmstead-1, cf-quest-paper-farmstead-2, cf-quest-paper-farmstead-3, cf-quest-paper-farmstead-4, cf-quest-paper-farmstead-5 ]
+  - name: cf-quest-obj-stash
+    target: CFQuestCulpritStash
+    afterPrevious: true
+    texts: [ cf-quest-paper-farmstead-culprit ]
+
+- type: quest
   id: QuestAdvTestLore
   kind: Lore
   name: cf-quest-hollow-stones
@@ -613,5 +630,104 @@ public sealed class CFQuestAdventureTest : GameTest
             Assert.That(paper.Content, Is.EqualTo(story));
             Assert.That(paper.StampedBy, Is.Empty);
         });
+    }
+
+    private CFQuestRouteSystem Route => SEntMan.System<CFQuestRouteSystem>();
+
+    /// <summary>A five clue mystery placed from <paramref name="entrance"/>: its clues in order, then the stash.</summary>
+    private (List<Entity<CFQuestTargetComponent>> Clues, Entity<CFQuestTargetComponent> Stash) Chain(EntityCoordinates entrance)
+    {
+        var taker = Human();
+        var (board, entry) = TakenBoard("QuestAdvTestChain", taker);
+        var world = SEntMan.System<SharedMapSystem>().CreateMap(out _);
+        Assert.That(Board.PlaceQuests("MeadowWarren", world, _map.Local(0, 0), taker, entrance: entrance), Is.EqualTo(1));
+        var clues = Targets(board, entry, 0).OrderBy(t => t.Comp.Index).ToList();
+        Assert.That(clues, Has.Count.EqualTo(5));
+        return (clues, Targets(board, entry, 1).Single());
+    }
+
+    private EntityCoordinates At(EntityUid uid)
+    {
+        return SEntMan.GetComponent<TransformComponent>(uid).Coordinates;
+    }
+
+    private int Walk(EntityCoordinates from, EntityUid to)
+    {
+        var route = Route.Find(from, new List<EntityCoordinates> { At(to) }, 2000, out _);
+        Assert.That(route, Is.Not.Null);
+        return route!.Count;
+    }
+
+    [Test]
+    public async Task CluesRunFromTheEntranceToTheStash()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var entrance = _map.Local(-3, 0);
+            var (clues, stash) = Chain(entrance);
+            var whole = Walk(entrance, stash);
+            Assert.That(Walk(entrance, clues[0]), Is.LessThan(Walk(entrance, clues[4])));
+            foreach (var clue in clues)
+            {
+                Assert.That(Walk(entrance, clue), Is.LessThanOrEqualTo(whole + 2));
+            }
+        });
+    }
+
+    [Test]
+    public async Task EachClueSaysWhereTheNextLies()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var (clues, stash) = Chain(_map.Local(-3, 0));
+            for (var n = 0; n < clues.Count; n++)
+            {
+                var next = n + 1 < clues.Count ? clues[n + 1].Owner : stash.Owner;
+                var where = Route.Where(Route.Step(At(clues[n]))!.Value, Route.Step(At(next))!.Value);
+                Assert.That(Written(clues[n]), Does.Contain(where));
+            }
+        });
+    }
+
+    [Test]
+    public async Task WithNoRouteTheCluesStillLie()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    if (x != 0 || y != 0)
+                        SEntMan.SpawnAttachedTo("WallSolid", _map.Local(-2 + x, -2 + y));
+                }
+            }
+
+            var (clues, _) = Chain(_map.Local(-2, -2));
+            foreach (var clue in clues)
+            {
+                Assert.That(Written(clue), Is.Not.Empty);
+            }
+        });
+    }
+
+    [Test]
+    [TestCase(1, 1, 0, "near", null)]
+    [TestCase(0, 8, 0, "short", "n")]
+    [TestCase(20, 0, 0, "middle", "e")]
+    [TestCase(-30, -30, 0, "far", "sw")]
+    [TestCase(10, -10, 0, "middle", "se")]
+    [TestCase(0, 1, -1, "below", null)]
+    [TestCase(-9, 0, -2, "below-dir", "w")]
+    [TestCase(1, 0, 1, "above", null)]
+    [TestCase(-6, 6, 1, "above-dir", "nw")]
+    public void WhereSaysDirectionAndLevel(int x, int y, int levels, string key, string dir)
+    {
+        var (found, way) = CFQuestRouteSystem.WhereKey(new Vector2i(x, y), levels);
+        Assert.That(found, Is.EqualTo($"cf-quest-where-{key}"));
+        Assert.That(way, Is.EqualTo(dir));
     }
 }

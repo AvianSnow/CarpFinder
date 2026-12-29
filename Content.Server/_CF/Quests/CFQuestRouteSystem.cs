@@ -28,6 +28,9 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
 
     private static readonly Vector2i[] Sides = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
+    /// <summary>Compass points, anticlockwise from east.</summary>
+    private static readonly string[] Points = { "e", "ne", "n", "nw", "w", "sw", "s", "se" };
+
     /// <summary>
     /// The shortest walk from <paramref name="from"/> to whichever of <paramref name="goals"/> is nearest on foot, of
     /// at most <paramref name="maxSteps"/> steps. A goal is reached on its own tile or beside it, since a crate is
@@ -91,6 +94,37 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
         }
 
         return null;
+    }
+
+    /// <summary>The phrase for where <paramref name="to"/> lies from <paramref name="from"/>, as a paper says it.</summary>
+    public string Where(CFRouteStep from, CFRouteStep to)
+    {
+        var levels = TryComp(from.Map, out CFZMapComponent? here) && TryComp(to.Map, out CFZMapComponent? there)
+            ? there.Depth - here.Depth
+            : 0;
+        var (key, dir) = WhereKey(to.Tile - from.Tile, levels);
+        return dir == null
+            ? Loc.GetString(key)
+            : Loc.GetString(key, ("dir", Loc.GetString($"cf-quest-dir-{dir}")));
+    }
+
+    /// <summary>
+    /// The locale key and compass point (north is +Y) for something <paramref name="delta"/> tiles and
+    /// <paramref name="levels"/> levels away.
+    /// </summary>
+    public static (string Key, string? Dir) WhereKey(Vector2i delta, int levels)
+    {
+        var far = MathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
+        var close = far <= 2f;
+        string? dir = close ? null : Points[((int) MathF.Round(MathF.Atan2(delta.Y, delta.X) / (MathF.PI / 4)) + 8) % 8];
+        if (levels != 0)
+        {
+            var way = levels < 0 ? "below" : "above";
+            return (close ? $"cf-quest-where-{way}" : $"cf-quest-where-{way}-dir", dir);
+        }
+
+        var key = close ? "near" : far <= 12f ? "short" : far <= 30f ? "middle" : "far";
+        return ($"cf-quest-where-{key}", dir);
     }
 
     /// <summary>The middle of a step's tile, on the grid under it.</summary>

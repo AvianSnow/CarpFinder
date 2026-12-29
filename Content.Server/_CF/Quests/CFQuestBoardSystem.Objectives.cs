@@ -43,6 +43,12 @@ public sealed partial class CFQuestBoardSystem
     /// <summary>How far, in steps, from the deepest point a quest's things may be put.</summary>
     private const int MaxSpotSteps = 40;
 
+    /// <summary>The longest walk a chain of clues is laid along.</summary>
+    private const int ChainMaxSteps = 2000;
+
+    /// <summary>How far off that walk a clue may lie.</summary>
+    private const int ChainOffStep = 2;
+
     /// <summary>How many tiles apart a quest's things are put where there is room.</summary>
     private const int SpotSpacing = 4;
 
@@ -95,7 +101,8 @@ public sealed partial class CFQuestBoardSystem
     /// left alone. Returns how many quests were placed.
     /// </summary>
     public int PlaceQuests(ProtoId<CFAdventurePrototype> adventure, EntityUid map, EntityCoordinates deepest, EntityUid user,
-        Func<EntityUid, Vector2i, bool>? allowed = null, CFMuster? muster = null)
+        Func<EntityUid, Vector2i, bool>? allowed = null, CFMuster? muster = null,
+        EntityCoordinates? entrance = null)
     {
         var placed = 0;
         var taken = new HashSet<Vector2i>();
@@ -115,7 +122,7 @@ public sealed partial class CFQuestBoardSystem
                     continue;
 
                 Pad(entry, quest);
-                Place(boardUid, entry, quest, deepest, taken, allowed, party.Level, party.Size, muster);
+                Place(boardUid, entry, quest, deepest, taken, allowed, party.Level, party.Size, muster, entrance);
                 entry.PlacedOn = map;
                 placed++;
             }
@@ -125,7 +132,8 @@ public sealed partial class CFQuestBoardSystem
     }
 
     private void Place(EntityUid board, CFQuestEntry entry, CFQuestPrototype quest, EntityCoordinates centre,
-        HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed, int partyLevel, int partySize, CFMuster? muster)
+        HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed, int partyLevel, int partySize, CFMuster? muster,
+        EntityCoordinates? entrance)
     {
         // What is still to be brought lies in a crate.
         var items = new List<EntProtoId>();
@@ -201,24 +209,49 @@ public sealed partial class CFQuestBoardSystem
             });
         }
 
-        // Every objective, done ones too, so what was read can be read again.
+        PlaceObjectives(board, entry, quest, centre, taken, allowed, entrance);
+    }
+
+    /// <summary>
+    /// Every objective, done ones too, so what was read can be read again. A chain of clues (papers, with the
+    /// objective after them that waits for them) is laid along the walk from the entrance to what they lead to, and
+    /// each paper says where the next one is.
+    /// </summary>
+    private void PlaceObjectives(EntityUid board, CFQuestEntry entry, CFQuestPrototype quest, EntityCoordinates centre,
+        HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed, EntityCoordinates? entrance)
+    {
+        var spots = new List<EntityCoordinates>?[quest.Objectives.Count];
         for (var i = 0; i < quest.Objectives.Count; i++)
         {
             var objective = quest.Objectives[i];
 
-            // A person brought home, or a ward held, is not there to be found again.
-            if ((objective.Escort || objective.Defense != null) && entry.Done[i] >= objective.Amount)
+            // A person brought home, or a ward held, is not there to be found again. A chain waits for its end.
+            if ((objective.Escort || objective.Defense != null) && entry.Done[i] >= objective.Amount || Chains(quest, i))
                 continue;
 
             // An objective that wakes a fight (an ambush, a defense) stands out of sight of the deepest room, as the
             // quarry does, so its fight is not the boss room's too.
             var fights = objective.Ambush.Count > 0 || objective.Defense != null;
-            var spots = fights
+            spots[i] = fights
                 ? Spots(centre, objective.Amount, taken, ApartFromDeepest, ApartMaxSteps, allowed)
                 : Spots(centre, objective.Amount, taken, allowed);
-            for (var n = 0; n < spots.Count; n++)
+        }
+
+        for (var i = 0; i < quest.Objectives.Count; i++)
+        {
+            if (Chains(quest, i))
+                spots[i] = ChainSpots(quest, quest.Objectives[i].Amount, spots[i + 1]![0], centre, taken, allowed, entrance);
+        }
+
+        for (var i = 0; i < quest.Objectives.Count; i++)
+        {
+            if (spots[i] is not { } at)
+                continue;
+
+            var objective = quest.Objectives[i];
+            for (var n = 0; n < at.Count; n++)
             {
-                var target = SpawnAtPosition(objective.Target, spots[n]);
+                var target = SpawnAtPosition(objective.Target, at[n]);
                 var comp = EnsureComp<CFQuestTargetComponent>(target);
                 comp.Board = board;
                 comp.EntryId = entry.Id;
@@ -228,16 +261,66 @@ public sealed partial class CFQuestBoardSystem
                 if (objective.Texts.Count > 0)
                     comp.Text = objective.Texts[n % objective.Texts.Count];
 
-                if (TryComp(target, out CFQuestPaperClueComponent? clue))
+                if (!TryComp(target, out CFQuestPaperClueComponent? clue))
+                    continue;
+
+                // Read clues are remembered one by one, as they may be read in any order.
+                comp.Used = entry.ReadClues.Contains(new Vector2i(i, n));
+                clue.WasRead = comp.Used;
+                if (comp.Text is not { } story)
+                    continue;
+
+                var where = Loc.GetString("cf-quest-where-near");
+                if (Chains(quest, i))
                 {
-                    // Read clues are remembered one by one, as they may be read in any order.
-                    comp.Used = entry.ReadClues.Contains(new Vector2i(i, n));
-                    clue.WasRead = comp.Used;
-                    if (comp.Text is { } story)
-                        Write((target, clue), Loc.GetString(story, ("where", Loc.GetString("cf-quest-where-near"))));
+                    var next = n + 1 < at.Count ? at[n + 1] : spots[i + 1]![0];
+                    if (_route.Step(at[n]) is { } here && _route.Step(next) is { } there)
+                        where = _route.Where(here, there);
                 }
+
+                Write((target, clue), Loc.GetString(story, ("where", where)));
             }
         }
+    }
+
+    /// <summary>Whether an objective is papers leading to the objective after it.</summary>
+    private bool Chains(CFQuestPrototype quest, int index)
+    {
+        return index + 1 < quest.Objectives.Count && quest.Objectives[index + 1].AfterPrevious &&
+               _prototypes.TryIndex(quest.Objectives[index].Target, out var target) &&
+               target.TryComp(out CFQuestPaperClueComponent? _, Factory);
+    }
+
+    /// <summary>
+    /// <paramref name="count"/> places spread along the walk from <paramref name="entrance"/> to
+    /// <paramref name="end"/>, the first nearest the entrance. With no such walk they lie round
+    /// <paramref name="centre"/> like anything else.
+    /// </summary>
+    private List<EntityCoordinates> ChainSpots(CFQuestPrototype quest, int count, EntityCoordinates end,
+        EntityCoordinates centre, HashSet<Vector2i> taken, Func<EntityUid, Vector2i, bool>? allowed,
+        EntityCoordinates? entrance)
+    {
+        List<CFRouteStep>? walk = null;
+        if (entrance is { } from)
+        {
+            var goals = new List<EntityCoordinates> { end };
+            walk = _route.Find(from, goals, ChainMaxSteps, out _, allowed) ?? _route.Find(from, goals, ChainMaxSteps, out _);
+        }
+
+        if (walk == null)
+        {
+            Log.Warning($"Quest {quest.ID}: no walk from the entrance, so its clues lie round the deepest point.");
+            return Spots(centre, count, taken, allowed);
+        }
+
+        var spots = new List<EntityCoordinates>(count);
+        for (var n = 0; n < count; n++)
+        {
+            var step = walk[(walk.Count - 1) * (2 * n + 1) / (2 * count)];
+            spots.Add(Spots(_route.ToCoordinates(step), 1, taken, 1, ChainOffStep, allowed)[0]);
+        }
+
+        return spots;
     }
 
     /// <summary>

@@ -277,4 +277,19 @@ cf-quest-target-fallen = It is too late for that.
 
 # Where a paper says to look next.
 cf-quest-where-near = close by
+cf-quest-where-short = to the { $dir }, not far
+cf-quest-where-middle = to the { $dir }
+cf-quest-where-far = far off to the { $dir }
+cf-quest-where-below = below us
+cf-quest-where-above = above us
+cf-quest-where-below-dir = below us, to the { $dir }
+cf-quest-where-above-dir = above us, to the { $dir }
+cf-quest-dir-n = north
+cf-quest-dir-ne = north-east
+cf-quest-dir-e = east
+cf-quest-dir-se = south-east
+cf-quest-dir-s = south
+cf-quest-dir-sw = south-west
+cf-quest-dir-w = west
+cf-quest-dir-nw = north-west
 

@@ -445,7 +445,8 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
                 try
                 {
                     _quests.PlaceQuests(adventure.ID, world.Map, world.Deepest, user,
-                        HasComp<CFPlanetBelowComponent>(world.Map) ? _below.QuestGround(world.Map) : null, muster);
+                        HasComp<CFPlanetBelowComponent>(world.Map) ? _below.QuestGround(world.Map) : null, muster,
+                        world.Entrance);
                 }
                 catch (Exception e)
                 {

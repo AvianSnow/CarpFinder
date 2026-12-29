@@ -100,7 +100,7 @@ public sealed class CFQuestVoyageSpotTest : GameTest
             _walk = SEntMan.System<CFQuestRouteSystem>()
                 .Find(planet.Entrance, new List<EntityCoordinates> { planet.Deepest }, 2000, out _) != null;
             // The navigator's order: place the quests, then queue the whole world.
-            SEntMan.System<CFQuestBoardSystem>().PlaceQuests(adventureId, planet.Map, planet.Deepest, taker, below.QuestGround(planet.Map));
+            SEntMan.System<CFQuestBoardSystem>().PlaceQuests(adventureId, planet.Map, planet.Deepest, taker, below.QuestGround(planet.Map), entrance: planet.Entrance);
             below.QueueWorld(world);
         });
 
