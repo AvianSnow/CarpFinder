@@ -678,6 +678,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Generated sites: hand-mapped rooms (`CFDungeonPrefab`, `CFCryptPrefab`), monsters following between floors, sealing the core until the last fight falls, forks on the ground in a mega dungeon, more bosses. The room dresser can block a small room's only doorway with a bed. The catalog's 5×3 and 3×3 room blocks never fit; the `Stairwell` room kind is in no building; procedural ladders rarely come up.
 - [ ] The planet below: monsters outside sites, a sign of a region's level. The ring borders and site mix are guesses. Its ground's roof grows with every region players change; past about 150 changed regions it would be too large to send.
 - [x] Quest hints (29 December 2026): Seek leaves footprints toward the next quest thing, mysteries are five readable clue papers laid from the entrance, and signs lie round quest things. The papers are handwritten on pages of their own (`paperLook`), and the contract has a torn, dashed sheet.
+- [x] Loose papers (29 December 2026): six handwritten finds with sketches, stains and seals lie in site rooms. They lead nowhere.
 - [ ] Quests: chosen by party level, expiring, an open one swapped; a lost parcel handed over again; things left behind when a quest is given up; the ward cannot be repaired; an escorted person who falls is not carried.
 - [ ] Airships: a cooldown, sound and animation for climbing; where a landing hull would come down; a ship coming home arrives on the island's level whatever it left from; the level arrows show on stock shuttle consoles too.
 - [ ] Docks: an opening animation, a recipe, bolts.
@@ -708,6 +709,8 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 
 ### Interface
 
+- [x] Three picture themes in the options (29 December 2026): Hearthwood with gold frames (the default), Royal blue and Journal, cut from UI assets pack 2.
+- [ ] Journal: tree and fold arrows, and check box outlines, are white on cream.
 - [ ] Common tab icons are stock placeholders (Grapple, Feint, Aid, Recall Knowledge). Throw, Stride, Reposition and Sneak have no button.
 - [ ] Deck section widths are saved for the deck, not per character. Custom / Passives only holds the hotbar. The keys follow the chosen tab while the deck is shut.
 - [ ] A visible raised shield (the riot shield has no raised sprite).
@@ -751,7 +754,7 @@ Code housekeeping, also when next touched:
 Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a failure (`ss14rules.md`).
 
 - Stock `TestAntagGhostRoles("ParadoxCloneSpawn")` and `TestEventScheduler("ParadoxCloneSpawn")` always fail. The event is never used here.
-- `CFSmallScreenTest.EverythingFitsASteamDeck` and `EverythingFitsASteamDeckAtALargerScale` always fail: a label on the editor's tab 2 is 2 pixels past the window's edge.
+- `CFNewArtTest.SwappedSheetsMatchTheEngineNumbering` always fails (29 December 2026): `Walls/cave_stone.rsi` has no corner state files under the names it looks for.
 - A player on an old laptop (i5-4200U, Intel HD 4400) freezes for about 15 seconds as the lobby opens. Decoding the lobby music (1 second on a fast computer) and building the character editor (half a second, no longer done on joining) explain part of it. Their next log's `cf.freeze` lines say the rest.
 - An adventure rift's generated map (`CFAdventureSiteSystem.Open`) is never deleted within a round.
 - `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` always fails: it expects the legacy Fear (frightened 2 on a critical failure); the remaster's is 3. Update the test.

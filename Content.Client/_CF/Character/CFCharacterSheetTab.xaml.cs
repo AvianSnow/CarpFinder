@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Linq;
 using System.Text;
 using Content.Client.CF.Hud;
@@ -58,7 +59,7 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
     private void AddSection(string title, Control content)
     {
         var heading = new CollapsibleHeading(Loc.GetString(title)) { HorizontalExpand = true };
-        heading.Label.FontColorOverride = Color.FromHex("#EDC784");
+        heading.Label.FontColorOverride = CFInk.On("#EDC784");
         var body = new CollapsibleBody();
         body.AddChild(content);
         var section = new Collapsible(heading, body) { BodyVisible = true, Margin = new Thickness(8, 5) };
@@ -256,7 +257,7 @@ public sealed partial class CFCharacterSheetTab : BoxContainer
         {
             Text = Loc.GetString("cf-sheet-other-ranks"),
             Margin = new Thickness(0, 5, 0, 0),
-            FontColorOverride = Color.FromHex("#EDC784"),
+            FontColorOverride = CFInk.On("#EDC784"),
         });
         if (cls != null)
             Add(_trainedSkills, CFDefense.ClassDcProficiency, CFDefense.ClassDcRank(combat));

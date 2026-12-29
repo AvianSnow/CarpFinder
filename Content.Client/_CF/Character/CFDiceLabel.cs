@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -17,7 +18,7 @@ public sealed class CFDiceLabel : Label
     public CFDiceLabel()
     {
         Text = Glyph.ToString();
-        FontColorOverride = Color.White;
+        FontColorOverride = CFInk.Bright;
         FontOverride = GetFont();
         VerticalAlignment = VAlignment.Center;
         MinWidth = 16;

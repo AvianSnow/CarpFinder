@@ -1,4 +1,5 @@
 <DefaultWindow xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                x:Class="Content.Client.CF.Party.CFPartyMenuWindow"
                Title="{Loc 'cf-party-menu-title'}"
@@ -74,7 +75,7 @@
                Access="Public"
                ClipText="True"
                Visible="False"
-               FontColorOverride="#C8C8C8" />
+               FontColorOverride="{x:Static ink:CFInk.Quiet}" />
 
         <!-- Filled in code: invites this player has not answered. -->
         <BoxContainer Name="InviteList"

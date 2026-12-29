@@ -23,6 +23,8 @@ public sealed partial class PaperWindow
         typeof(CFHandTag),
         typeof(CFStrikeTag),
         typeof(CFUnderlineTag),
+        typeof(CFPictureTag),
+        typeof(CFRibbonTag),
     ];
 
     /// <summary>A message for the server about one paperwork tag the reader used.</summary>

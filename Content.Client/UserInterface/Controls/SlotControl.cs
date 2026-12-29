@@ -124,6 +124,11 @@ namespace Content.Client.UserInterface.Controls
             IoCManager.InjectDependencies(this);
             Name = "SlotButton_null";
             MinSize = new Vector2(DefaultButtonSize, DefaultButtonSize);
+            // CarpFinder: the box the UI theme's skin draws behind the slot.
+            var skin = new Content.Client.CF.Hud.CFSlotSkin();
+            skin.Changed += CFDress;
+            AddChild(skin);
+            // CarpFinder end
             AddChild(ButtonRect = new TextureRect
             {
                 TextureScale = new Vector2(2, 2),
@@ -267,8 +272,18 @@ namespace Content.Client.UserInterface.Controls
             var texture = Entity.HasValue && fullTexture != null
                 ? fullTexture.Texture
                 : Theme.ResolveTextureOrNull(_buttonTexturePath)?.Texture;
-            ButtonRect.Texture = texture;
+            // CarpFinder: a theme with a skin shows the slot's picture without its box.
+            Content.Client.CF.Hud.CFSlotSkin.Dress(ButtonRect, texture, _buttonTexturePath, Entity.HasValue);
         }
+
+        // CarpFinder: the slot in the colours and pictures of the UI theme.
+        private void CFDress()
+        {
+            UpdateButtonTexture();
+            Content.Client.CF.Hud.CFSlotSkin.DressHighlight(HighlightRect,
+                Theme.ResolveTextureOrNull(_highlightTexturePath)?.Texture);
+        }
+        // CarpFinder end
 
         private void OnButtonPressed(GUIBoundKeyEventArgs args)
         {
@@ -302,8 +317,7 @@ namespace Content.Client.UserInterface.Controls
             base.OnThemeUpdated();
 
             StorageButton.TextureNormal = Theme.ResolveTextureOrNull(_storageTexturePath)?.Texture;
-            HighlightRect.Texture = Theme.ResolveTextureOrNull(_highlightTexturePath)?.Texture;
-            UpdateButtonTexture();
+            CFDress(); // CarpFinder: was the highlight's texture and UpdateButtonTexture
         }
 
         EntityUid? IEntityControl.UiEntity => Entity;

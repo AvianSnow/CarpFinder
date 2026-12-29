@@ -289,6 +289,7 @@ def small_icons():
     row("icons", BOOKS, 400, 208, "cross_gold wax_seal_red")
     row("icons", BOOKS, 400, 224, "cross_iron wax_seal_blue")
     row("icons", UI, 272, 272, "medal_cross medal_sword")
+    picture("Paper/medal_cross", UI, 272, 272, 16, 16)
     picture("Ribbons/medal_cross_banner", UI, 240, 272, 16, 32)
     picture("Ribbons/medal_sword_banner", UI, 256, 272, 16, 32)
     used[BOOKS].paste(255, (368, 208, 400, 240))  # the same two banners again
@@ -314,6 +315,7 @@ def small_icons():
     row("status", UI, 496, 96, "vial_outlined_empty vial_empty flask_outlined_empty flask_empty orb_outlined_empty "
                                "orb_empty - boot_outlined_empty boot_empty bolt_outlined_empty bolt_empty - "
                                "shield_outlined_empty shield_empty buckler_outlined_empty buckler_empty")
+    picture("Bars/shield_icon", UI, 704, 80, 16, 16, trim=False)
     for i, colour in enumerate(("red", "blue", "green", "gold")):
         for j, look in enumerate(("dithered_outlined", "dithered", "smooth_outlined", "smooth")):
             for k, much in enumerate(("full", "three_quarters", "half", "quarter")):
@@ -327,6 +329,10 @@ def controls():
                                      f"{colour}_round{end}_off {colour}_round{end}_on")
     row("buttons", UI, 16, 240, "blue_raised grey_raised white_raised")
     row("buttons", UI, 16, 256, "blue grey white")
+    # The UI theme skins need these as pictures of their own: a packaged client has no PNGs inside an RSI.
+    picture("Slots/button_blue", UI, 16, 256, 16, 16, trim=False)
+    picture("Slots/button_grey", UI, 32, 256, 16, 16, trim=False)
+    picture("Slots/corners_gold", UI, 208, 272, 16, 16, trim=False)
     row("buttons", UI, 176, 272, "corners_red corners_white corners_gold")
     row("buttons", UI, 704, 368, "key_grey")
     row("buttons", UI, 704, 384, "key_dark")

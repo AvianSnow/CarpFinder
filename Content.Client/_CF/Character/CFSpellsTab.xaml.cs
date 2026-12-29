@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
@@ -256,7 +257,7 @@ public sealed partial class CFSpellsTab : BoxContainer
         _ghost = new Label
         {
             Text = Find(spellId)!.Name,
-            FontColorOverride = Color.FromHex("#E6C15A"),
+            FontColorOverride = CFInk.On("#E6C15A"),
             MouseFilter = Control.MouseFilterMode.Ignore,
         };
         _ui.PopupRoot.AddChild(_ghost);
@@ -604,7 +605,7 @@ public sealed partial class CFSpellsTab : BoxContainer
             MinWidth = 160,
             HorizontalExpand = true,
             ClipText = true,
-            FontColorOverride = gold ? Color.FromHex("#E6C15A") : null,
+            FontColorOverride = gold ? CFInk.On("#E6C15A") : null,
         };
     }
 

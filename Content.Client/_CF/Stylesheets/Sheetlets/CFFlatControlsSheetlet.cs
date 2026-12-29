@@ -33,10 +33,10 @@ public sealed class CFFlatControlsSheetlet : Sheetlet<NanotrasenStylesheet>
             .WithContentMargin(StyleBox.Margin.Vertical, 3)
             .WithContentMargin(StyleBox.Margin.Horizontal, 5);
 
-        var tabActive = CFFlatBox.Underlined(proto.SurfaceRaised, theme.Accent, 2)
+        StyleBox tabActive = CFFlatBox.Underlined(proto.SurfaceRaised, theme.Accent, 2)
             .WithContentMargin(StyleBox.Margin.Horizontal, 8)
             .WithContentMargin(StyleBox.Margin.Vertical, 3);
-        var tabInactive = CFFlatBox.Fill(proto.Surface)
+        StyleBox tabInactive = CFFlatBox.Fill(proto.Surface)
             .WithContentMargin(StyleBox.Margin.Horizontal, 8)
             .WithContentMargin(StyleBox.Margin.Vertical, 3);
 
@@ -44,6 +44,14 @@ public sealed class CFFlatControlsSheetlet : Sheetlet<NanotrasenStylesheet>
         var tooltipBox = CFFlatBox.BorderedOrChamfered(theme.ClassicDecor, tooltipFill, proto.Border, proto.BorderThickness)
             .WithContentMargin(StyleBox.Margin.Vertical, 2)
             .WithContentMargin(StyleBox.Margin.Horizontal, 7);
+
+        // CarpFinder: a skin's own tabs and small panels.
+        if (proto.Skin?.Tab is { } tab)
+            tabInactive = CFThemeBox.Create(tab, ResCache);
+        if (proto.Skin?.TabActive is { } tabOn)
+            tabActive = CFThemeBox.Create(tabOn, ResCache);
+        if (proto.Skin?.Small is { } small)
+            tooltipBox = CFThemeBox.Create(small, ResCache);
 
         var checkboxUnchecked = ResCache.GetTexture(CheckboxUncheckedPath);
         var checkboxChecked = ResCache.GetTexture(CheckboxCheckedPath);
@@ -82,8 +90,8 @@ public sealed class CFFlatControlsSheetlet : Sheetlet<NanotrasenStylesheet>
                 .Prop(TabContainer.StylePropertyPanelStyleBox, CFFlatBox.BorderedOrChamfered(theme.ClassicDecor, proto.Surface, proto.Border, proto.SecondaryBorderThickness))
                 .Prop(TabContainer.StylePropertyTabStyleBox, tabActive)
                 .Prop(TabContainer.StylePropertyTabStyleBoxInactive, tabInactive)
-                .Prop(TabContainer.stylePropertyTabFontColor, proto.Text)
-                .Prop(TabContainer.StylePropertyTabFontColorInactive, proto.TextMuted),
+                .Prop(TabContainer.stylePropertyTabFontColor, proto.Skin?.TabActiveText ?? proto.Text)
+                .Prop(TabContainer.StylePropertyTabFontColorInactive, proto.Skin?.TabText ?? proto.TextMuted),
 
             E<PanelContainer>()
                 .Class(CFStyleClass.SpritePreview)

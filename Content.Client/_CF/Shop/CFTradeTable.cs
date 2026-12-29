@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Numerics;
 using Content.Shared.CF.Shop;
 using Robust.Client.UserInterface;
@@ -50,7 +51,7 @@ public static class CFTradeTable
             MinWidth = 120,
             HorizontalExpand = true,
             ClipText = true,
-            FontColorOverride = Color.FromHex("#E6C15A"),
+            FontColorOverride = CFInk.On("#E6C15A"),
         };
         var prototypes = IoCManager.Resolve<IPrototypeManager>();
         var listing = entry.Prototype.Length > 0 && prototypes.TryIndex<EntityPrototype>(entry.Prototype, out var proto)

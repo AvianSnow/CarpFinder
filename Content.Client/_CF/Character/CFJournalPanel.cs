@@ -7,7 +7,7 @@ public sealed partial class CFJournalPanel : PanelContainer
 {
     public CFJournalPanel()
     {
-        PanelOverride = CFFlatBox.Bordered(Color.FromHex("#202124"), Color.FromHex("#61513B"));
+        PanelOverride = CFInk.Panel("#202124", "#61513B");
         HorizontalExpand = true;
     }
 }

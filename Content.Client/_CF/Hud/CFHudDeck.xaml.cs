@@ -81,6 +81,31 @@ public sealed partial class CFHudDeck : Control
     public void ApplyTheme()
     {
         Frame.PanelOverride = CFHudPalette.Frame();
+        PaintTabs();
+    }
+
+    /// <summary>Each tab has a colour of its own, or the theme's pictures when it has them.</summary>
+    private void PaintTabs()
+    {
+        var skin = CFHudPalette.Skin;
+        foreach (var (key, button) in _tabs)
+        {
+            var on = key == _tab;
+            button.ModulateSelfOverride = skin == null ? null : Color.White;
+            button.Label.FontColorOverride = skin == null ? null : on ? skin.TabActiveText : skin.TabText;
+            if (skin == null)
+                button.StyleBoxOverride = Flat(on ? _tabColors[key].Hot : _tabColors[key].Idle);
+            else if ((on ? skin.TabActive : skin.Tab) is { } box)
+                button.StyleBoxOverride = CFHudPalette.Box(box);
+            else
+            {
+                var plain = CFHudPalette.Card();
+                plain.BackgroundColor = CFHudPalette.Theme!.Proto.SurfaceRaised;
+                plain.SetContentMarginOverride(StyleBox.Margin.Horizontal, 14);
+                plain.SetContentMarginOverride(StyleBox.Margin.Vertical, 3);
+                button.StyleBoxOverride = plain;
+            }
+        }
     }
 
     /// <summary>An action or a divider is being dragged, so the deck must not close.</summary>
@@ -230,9 +255,9 @@ public sealed partial class CFHudDeck : Control
         foreach (var (key, button) in _tabs)
         {
             button.Pressed = key == tab;
-            var colors = _tabColors[key];
-            button.StyleBoxOverride = Flat(key == tab ? colors.Hot : colors.Idle);
         }
+
+        PaintTabs();
 
         var all = tab == CFDeckTab.All;
         RankRow.Visible = tab == CFDeckTab.Spells;
@@ -288,6 +313,7 @@ public sealed partial class CFHudDeck : Control
             if (Bar.Parent == CustomSection)
                 return;
 
+            hotbar.ShowEmpty = true;
             Bar.Orphan();
             CustomSection.AddChild(Bar);
             Bar.SetPositionInParent(CustomTitle.GetPositionInParent() + 1);
@@ -298,6 +324,7 @@ public sealed partial class CFHudDeck : Control
         if (Bar.Parent == parent)
             return;
 
+        hotbar.ShowEmpty = false;
         Bar.Orphan();
         parent.AddChild(Bar);
         Bar.SetPositionInParent(Math.Min(index, parent.ChildCount - 1));

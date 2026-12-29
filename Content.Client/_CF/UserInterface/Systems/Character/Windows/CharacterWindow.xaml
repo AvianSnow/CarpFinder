@@ -1,5 +1,6 @@
 <windows:CharacterWindow
     xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:cc="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:windows="clr-namespace:Content.Client.UserInterface.Systems.Character.Windows"
@@ -27,10 +28,10 @@
                     </BoxContainer>
                     <cf:CFJournalPanel Margin="0 8">
                         <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="6">
-                            <Label Text="{Loc 'cf-sheet-defenses'}" FontColorOverride="#EDC784"/>
+                            <Label Text="{Loc 'cf-sheet-defenses'}" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                             <Label Name="Vitals" Access="Public"/>
                             <Label Name="SavingThrows" Access="Public"/>
-                            <Label Name="Advancement" Access="Public" FontColorOverride="#EDC784"/>
+                            <Label Name="Advancement" Access="Public" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                     </cf:CFJournalPanel>
                     <Label Name="ObjectivesLabel" Access="Public" Text="{Loc 'character-info-objectives-label'}" HorizontalAlignment="Center"/>

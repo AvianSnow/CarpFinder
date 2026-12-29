@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client.CF.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
 
@@ -10,8 +11,8 @@ public readonly record struct CFHudStatus(string Text, bool Good);
 /// <summary>Colors the HUD and character sheet share for a bonus and a penalty.</summary>
 public static class CFHudColors
 {
-    public static readonly Color Good = new(96, 220, 96);
-    public static readonly Color Bad = new(232, 84, 76);
+    public static Color Good => CFInk.On(new Color(96, 220, 96));
+    public static Color Bad => CFInk.On(new Color(232, 84, 76));
 
     /// <summary>Null keeps the control's normal color.</summary>
     public static Color? ForBonus(int bonus)
@@ -46,6 +47,9 @@ public sealed class CFStatusList : PanelContainer
 
     private string _shown = "";
 
+    /// <summary>On a theme with a skin each condition has a little panel of its own.</summary>
+    private bool _chips;
+
     public CFStatusList()
     {
         MinHeight = 22f;
@@ -59,6 +63,14 @@ public sealed class CFStatusList : PanelContainer
     public void ApplyTheme()
     {
         _backdrop.BackgroundColor = CFHudPalette.Backdrop;
+        _chips = CFHudPalette.Skin != null;
+        MinHeight = _chips ? 30f : 22f;
+        _grid.HSeparationOverride = _chips ? 3 : 12;
+        _grid.VSeparationOverride = _chips ? 3 : 0;
+        // Written again in the new colours the next time they are read.
+        _shown = "";
+        _grid.RemoveAllChildren();
+        PanelOverride = Nothing;
     }
 
     public void Set(List<CFHudStatus> statuses)
@@ -71,13 +83,20 @@ public sealed class CFStatusList : PanelContainer
         _grid.RemoveAllChildren();
         foreach (var status in statuses)
         {
-            _grid.AddChild(new Label
+            var label = new Label
             {
                 Text = status.Text,
                 FontColorOverride = status.Good ? CFHudColors.Good : CFHudColors.Bad,
-            });
+            };
+            if (!_chips)
+            {
+                _grid.AddChild(label);
+                continue;
+            }
+
+            _grid.AddChild(new PanelContainer { PanelOverride = CFHudPalette.Small(), Children = { label } });
         }
 
-        PanelOverride = statuses.Count > 0 ? _backdrop : Nothing;
+        PanelOverride = statuses.Count > 0 && !_chips ? _backdrop : Nothing;
     }
 }

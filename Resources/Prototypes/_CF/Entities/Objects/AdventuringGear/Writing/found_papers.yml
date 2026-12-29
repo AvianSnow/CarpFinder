@@ -1,0 +1,67 @@
+# Papers left lying in adventure sites (site_rooms.yml). Their words are in found-papers.ftl.
+
+- type: entity
+  parent: CFPaper
+  id: CFBaseFoundPaper
+  abstract: true
+  components:
+  - type: Paper
+    editingDisabled: true
+  - type: CFItemPrice
+    copper: 1
+    category: Equipment
+    lootOnly: true
+
+- type: entity
+  parent: CFBaseFoundPaper
+  id: CFFoundPaperWard
+  name: old rite
+  description: A page out of somebody's book of rites, stained with wax.
+  components:
+  - type: CFWrittenPaper
+    text: cf-found-paper-ward
+
+- type: entity
+  parent: CFBaseFoundPaper
+  id: CFFoundPaperCreature
+  name: muddy notebook page
+  description: A page of quick notes, with a sketch.
+  components:
+  - type: CFWrittenPaper
+    text: cf-found-paper-creature
+
+- type: entity
+  parent: CFBaseFoundPaper
+  id: CFFoundPaperMushrooms
+  name: forager's page
+  description: A child's page about mushrooms.
+  components:
+  - type: CFWrittenPaper
+    text: cf-found-paper-mushrooms
+
+- type: entity
+  parent: CFBaseFoundPaper
+  id: CFFoundPaperMissing
+  name: missing notice
+  description: A notice that hung on a wall for a long time.
+  components:
+  - type: CFWrittenPaper
+    text: cf-found-paper-missing
+
+- type: entity
+  parent: CFBaseFoundPaper
+  id: CFFoundPaperSurvey
+  name: sealed letter
+  description: A letter with its blue seal broken.
+  components:
+  - type: CFWrittenPaper
+    text: cf-found-paper-survey
+
+- type: entity
+  parent: CFBaseFoundPaper
+  id: CFFoundPaperRings
+  name: old scroll
+  description: A scroll with seven rings drawn on it.
+  components:
+  - type: CFWrittenPaper
+    text: cf-found-paper-rings

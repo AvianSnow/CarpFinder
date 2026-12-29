@@ -9,7 +9,7 @@ namespace Content.Client.CF.Stylesheets;
 
 public static class CFThemeBox
 {
-    public static StyleBoxTexture Create(CFStyleThemeBox decor, IResourceCache resCache)
+    public static StyleBox Create(CFStyleThemeBox decor, IResourceCache resCache)
     {
         var box = new StyleBoxTexture
         {
@@ -37,6 +37,14 @@ public static class CFThemeBox
 
         if (decor.Content is { } content)
             box.SetContentMarginOverride(StyleBox.Margin.All, content);
+
+        // CarpFinder: words need more room at the sides than above.
+        if (decor.ContentSides is { } sides)
+            box.SetContentMarginOverride(StyleBox.Margin.Horizontal, sides);
+
+        // CarpFinder: a frame with an empty middle, over a colour.
+        if (decor.Fill is { } fill)
+            return new CFFramedBox(box, fill, decor.FillInset);
 
         return box;
     }

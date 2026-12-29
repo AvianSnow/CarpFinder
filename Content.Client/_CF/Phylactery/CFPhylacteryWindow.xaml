@@ -1,4 +1,5 @@
 <DefaultWindow xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
                x:Class="Content.Client.CF.Phylactery.CFPhylacteryWindow"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                Title="{Loc 'cf-phylactery-window-title'}"
@@ -6,7 +7,7 @@
                MinSize="380 360">
     <ScrollContainer HScrollEnabled="False" ReserveScrollbarSpace="True" VerticalExpand="True">
         <BoxContainer Orientation="Vertical" Margin="4" SeparationOverride="4" HorizontalExpand="True">
-            <Label Name="ClassLabel" FontColorOverride="#d8b45a" />
+            <Label Name="ClassLabel" FontColorOverride="{x:Static ink:CFInk.Heading}" />
 
             <!-- The vault of the character's class. -->
             <Label Name="VaultHeader" StyleClasses="LabelHeading" />
@@ -47,7 +48,7 @@
 
             <Label Text="{Loc 'cf-phylactery-window-others-header'}" StyleClasses="LabelHeading" />
             <BoxContainer Name="OtherVaults" Orientation="Vertical" />
-            <Label Name="NoOthersLabel" Text="{Loc 'cf-phylactery-window-others-none'}" FontColorOverride="#a0a0a0" />
+            <Label Name="NoOthersLabel" Text="{Loc 'cf-phylactery-window-others-none'}" FontColorOverride="{x:Static ink:CFInk.Quiet}" />
         </BoxContainer>
     </ScrollContainer>
 </DefaultWindow>

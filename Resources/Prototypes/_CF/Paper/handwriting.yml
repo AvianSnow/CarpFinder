@@ -138,3 +138,130 @@
   margin: 46, 28, 28, 28
   ink: "#3b5f9a"
   hand: Child
+
+# Sheets with marks: stains, mud and seals under the writing. at is the middle of a mark, 0, 0 the sheet's top left
+# corner and 1, 1 its bottom right.
+
+- type: paperLook
+  id: Rite
+  background: /Textures/_CF/Interface/Pack/Paper/torn.png
+  tint: "#f0dcb4"
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 36, 32, 34, 28
+  ink: "#33241a"
+  hand: Quill
+  marks:
+  - texture: /Textures/_CF/Interface/Pack/Paper/stain_large.png
+    tint: "#f0c880"
+    at: 0.74, 0.7
+  - texture: /Textures/_CF/Interface/Pack/Paper/stain_4.png
+    tint: "#f0c880"
+    at: 0.12, 0.88
+
+- type: paperLook
+  id: FieldNotes
+  background: /Textures/_CF/Interface/Pack/Paper/notebook.png
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 50, 30, 30, 28
+  ink: "#33241a"
+  hand: Clerk
+  marks:
+  - texture: /Textures/_CF/Interface/Pack/Paper/mud_large.png
+    at: 0.72, 0.91
+  - texture: /Textures/_CF/Interface/Pack/Paper/mud_1.png
+    at: 0.2, 0.5
+
+- type: paperLook
+  id: Forager
+  height: 760
+  background: /Textures/_CF/Interface/Pack/Paper/ragged.png
+  tint: "#f0dcc4"
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 38, 32, 34, 28
+  ink: "#24170f"
+  hand: Child
+  marks:
+  - texture: /Textures/_CF/Interface/Pack/Paper/stain_long.png
+    tint: "#c8a070"
+    at: 0.16, 0.72
+
+- type: paperLook
+  id: Notice
+  height: 790
+  background: /Textures/_CF/Interface/Pack/Paper/ornate.png
+  tile: true
+  scale: 3
+  edge: 14, 14, 14, 14
+  margin: 60, 56, 56, 48
+  ink: "#33241a"
+  hand: Formal
+  marks:
+  - texture: /Textures/_CF/Interface/Pack/Paper/medal_cross.png
+    at: 0.8, 0.86
+
+- type: paperLook
+  id: Survey
+  height: 730
+  background: /Textures/_CF/Interface/Pack/Paper/cut.png
+  tint: "#fff4e0"
+  scale: 3
+  edge: 13, 13, 13, 13
+  margin: 44, 34, 40, 28
+  ink: "#33241a"
+  hand: Clerk
+  marks:
+  - texture: /Textures/_CF/Interface/Pack/Paper/sword_seal_large.png # already drawn large
+    scale: 1
+    at: 0.8, 0.87
+
+- type: paperLook
+  id: OldScroll
+  background: /Textures/_CF/Interface/Pack/Paper/rollers.png
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 48, 44, 44, 34
+  ink: "#33241a"
+  hand: Formal
+
+# Drawings: [picture="WardingCircle"/], on a line of its own.
+
+- type: paperPicture
+  id: WardingCircle
+  texture: /Textures/_CF/Interface/Pack/Paper/circle_warding.png
+
+- type: paperPicture
+  id: CompassRose
+  texture: /Textures/_CF/Interface/Pack/Paper/circle_compass.png
+
+- type: paperPicture
+  id: SevenRings
+  texture: /Textures/_CF/Interface/Pack/Paper/circle_rings.png
+
+- type: paperPicture
+  id: MoonCircle
+  texture: /Textures/_CF/Interface/Pack/Paper/circle_moon.png
+
+- type: paperPicture
+  id: Creature
+  texture: /Textures/_CF/Interface/Pack/Paper/sketch_creature.png
+
+- type: paperPicture
+  id: Mushrooms
+  texture: /Textures/_CF/Interface/Pack/Paper/sketch_mushrooms.png
+  tint: "#a08070"
+
+- type: paperPicture
+  id: Traveller
+  texture: /Textures/_CF/Interface/Pack/Paper/sketch_traveller.png
+
+- type: paperPicture
+  id: DottedDivider
+  texture: /Textures/_CF/Interface/Pack/Paper/divider_dotted.png
+  scale: 3

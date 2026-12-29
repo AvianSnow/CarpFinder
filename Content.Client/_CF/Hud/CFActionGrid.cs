@@ -33,6 +33,9 @@ public sealed class CFActionGrid : ActionButtonContainer
         _keys.OnKeyBindingRemoved += OnKeybindsChanged;
     }
 
+    /// <summary>Draws the boxes of empty slots too, on a theme with a skin. Not for a ghost's few actions.</summary>
+    public bool ShowEmpty { get; set; } = true;
+
     /// <summary>How many rows are on show. The rest stay assigned, and their keys still work.</summary>
     public int VisibleRows
     {

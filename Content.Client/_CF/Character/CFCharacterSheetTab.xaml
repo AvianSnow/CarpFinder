@@ -1,4 +1,5 @@
 <BoxContainer xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:sheet="clr-namespace:Content.Client.CF.Character"
               x:Class="Content.Client.CF.Character.CFCharacterSheetTab"
@@ -6,17 +7,17 @@
     <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False">
         <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6">
             <BoxContainer SeparationOverride="12">
-                <Label Name="NameLabel" StyleClasses="LabelHeading" FontColorOverride="#EDC784" HorizontalExpand="True" ClipText="True"/>
+                <Label Name="NameLabel" StyleClasses="LabelHeading" FontColorOverride="{x:Static ink:CFInk.Gold}" HorizontalExpand="True" ClipText="True"/>
                 <Label Name="AncestryLabel"/>
                 <Label Name="BackgroundLabel"/>
                 <Label Name="ClassLabel"/>
             </BoxContainer>
-            <Label Name="BackgroundBenefits" Visible="False" HorizontalExpand="True" ClipText="True" FontColorOverride="#A4D5C1"/>
+            <Label Name="BackgroundBenefits" Visible="False" HorizontalExpand="True" ClipText="True" FontColorOverride="{x:Static ink:CFInk.Mint}"/>
             <BoxContainer SeparationOverride="8">
                 <sheet:CFJournalPanel>
                     <BoxContainer Orientation="Vertical" Margin="10 5">
                         <BoxContainer SeparationOverride="5">
-                            <Label Text="{Loc 'cf-sheet-hp'}" FontColorOverride="#DF9A8B" HorizontalExpand="True"/>
+                            <Label Text="{Loc 'cf-sheet-hp'}" FontColorOverride="{x:Static ink:CFInk.Rose}" HorizontalExpand="True"/>
                             <Label Name="CurrentHpLabel" StyleClasses="LabelHeading"/>
                             <Label Text="/"/>
                             <Label Name="MaxHpLabel" StyleClasses="LabelHeading"/>
@@ -26,20 +27,20 @@
                 </sheet:CFJournalPanel>
                 <sheet:CFJournalPanel>
                     <BoxContainer Margin="10 5">
-                        <Label Text="{Loc 'cf-sheet-ac'}" FontColorOverride="#EDC784" HorizontalExpand="True"/>
+                        <Label Text="{Loc 'cf-sheet-ac'}" FontColorOverride="{x:Static ink:CFInk.Gold}" HorizontalExpand="True"/>
                         <Label Name="ArmorClassLabel" StyleClasses="LabelHeading" ToolTip="{Loc 'cf-sheet-ac-formula'}"/>
                     </BoxContainer>
                 </sheet:CFJournalPanel>
                 <sheet:CFJournalPanel>
                     <BoxContainer Margin="10 5">
-                        <Label Text="{Loc 'cf-sheet-speed'}" FontColorOverride="#A4D5C1" HorizontalExpand="True"/>
+                        <Label Text="{Loc 'cf-sheet-speed'}" FontColorOverride="{x:Static ink:CFInk.Mint}" HorizontalExpand="True"/>
                         <Label Name="SpeedLabel" StyleClasses="LabelHeading"/>
                     </BoxContainer>
                 </sheet:CFJournalPanel>
             </BoxContainer>
             <sheet:CFJournalPanel>
                 <BoxContainer Margin="10 5" SeparationOverride="10">
-                    <Label Text="{Loc 'cf-sheet-xp'}" FontColorOverride="#EDC784"/>
+                    <Label Text="{Loc 'cf-sheet-xp'}" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                     <Label Name="XpLabel"/>
                     <ProgressBar Name="XpBar" MinValue="0" MaxValue="1000" MinHeight="8" HorizontalExpand="True" VerticalAlignment="Center"/>
                 </BoxContainer>
@@ -49,11 +50,11 @@
                     <BoxContainer Orientation="Vertical" Margin="8 4">
                         <BoxContainer SeparationOverride="4">
                             <sheet:CFDiceLabel Name="StrDiceLabel"/>
-                            <Label Name="StrNameLabel" Text="{Loc 'cf-ability-short-strength'}" ToolTip="{Loc 'cf-ability-strength'}" FontColorOverride="#EDC784"/>
+                            <Label Name="StrNameLabel" Text="{Loc 'cf-ability-short-strength'}" ToolTip="{Loc 'cf-ability-strength'}" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                         <BoxContainer>
                             <Label Name="StrScoreLabel" HorizontalExpand="True"/>
-                            <Label Name="StrModLabel" StyleClasses="LabelHeading" FontColorOverride="#EDC784"/>
+                            <Label Name="StrModLabel" StyleClasses="LabelHeading" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                     </BoxContainer>
                 </sheet:CFJournalPanel>
@@ -61,11 +62,11 @@
                     <BoxContainer Orientation="Vertical" Margin="8 4">
                         <BoxContainer SeparationOverride="4">
                             <sheet:CFDiceLabel Name="DexDiceLabel"/>
-                            <Label Name="DexNameLabel" Text="{Loc 'cf-ability-short-dexterity'}" ToolTip="{Loc 'cf-ability-dexterity'}" FontColorOverride="#EDC784"/>
+                            <Label Name="DexNameLabel" Text="{Loc 'cf-ability-short-dexterity'}" ToolTip="{Loc 'cf-ability-dexterity'}" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                         <BoxContainer>
                             <Label Name="DexScoreLabel" HorizontalExpand="True"/>
-                            <Label Name="DexModLabel" StyleClasses="LabelHeading" FontColorOverride="#EDC784"/>
+                            <Label Name="DexModLabel" StyleClasses="LabelHeading" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                     </BoxContainer>
                 </sheet:CFJournalPanel>
@@ -73,11 +74,11 @@
                     <BoxContainer Orientation="Vertical" Margin="8 4">
                         <BoxContainer SeparationOverride="4">
                             <sheet:CFDiceLabel Name="ConDiceLabel"/>
-                            <Label Name="ConNameLabel" Text="{Loc 'cf-ability-short-constitution'}" ToolTip="{Loc 'cf-ability-constitution'}" FontColorOverride="#EDC784"/>
+                            <Label Name="ConNameLabel" Text="{Loc 'cf-ability-short-constitution'}" ToolTip="{Loc 'cf-ability-constitution'}" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                         <BoxContainer>
                             <Label Name="ConScoreLabel" HorizontalExpand="True"/>
-                            <Label Name="ConModLabel" StyleClasses="LabelHeading" FontColorOverride="#EDC784"/>
+                            <Label Name="ConModLabel" StyleClasses="LabelHeading" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                     </BoxContainer>
                 </sheet:CFJournalPanel>
@@ -85,11 +86,11 @@
                     <BoxContainer Orientation="Vertical" Margin="8 4">
                         <BoxContainer SeparationOverride="4">
                             <sheet:CFDiceLabel Name="IntDiceLabel"/>
-                            <Label Name="IntNameLabel" Text="{Loc 'cf-ability-short-intelligence'}" ToolTip="{Loc 'cf-ability-intelligence'}" FontColorOverride="#EDC784"/>
+                            <Label Name="IntNameLabel" Text="{Loc 'cf-ability-short-intelligence'}" ToolTip="{Loc 'cf-ability-intelligence'}" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                         <BoxContainer>
                             <Label Name="IntScoreLabel" HorizontalExpand="True"/>
-                            <Label Name="IntModLabel" StyleClasses="LabelHeading" FontColorOverride="#EDC784"/>
+                            <Label Name="IntModLabel" StyleClasses="LabelHeading" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                     </BoxContainer>
                 </sheet:CFJournalPanel>
@@ -97,11 +98,11 @@
                     <BoxContainer Orientation="Vertical" Margin="8 4">
                         <BoxContainer SeparationOverride="4">
                             <sheet:CFDiceLabel Name="WisDiceLabel"/>
-                            <Label Name="WisNameLabel" Text="{Loc 'cf-ability-short-wisdom'}" ToolTip="{Loc 'cf-ability-wisdom'}" FontColorOverride="#EDC784"/>
+                            <Label Name="WisNameLabel" Text="{Loc 'cf-ability-short-wisdom'}" ToolTip="{Loc 'cf-ability-wisdom'}" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                         <BoxContainer>
                             <Label Name="WisScoreLabel" HorizontalExpand="True"/>
-                            <Label Name="WisModLabel" StyleClasses="LabelHeading" FontColorOverride="#EDC784"/>
+                            <Label Name="WisModLabel" StyleClasses="LabelHeading" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                     </BoxContainer>
                 </sheet:CFJournalPanel>
@@ -109,11 +110,11 @@
                     <BoxContainer Orientation="Vertical" Margin="8 4">
                         <BoxContainer SeparationOverride="4">
                             <sheet:CFDiceLabel Name="ChaDiceLabel"/>
-                            <Label Name="ChaNameLabel" Text="{Loc 'cf-ability-short-charisma'}" ToolTip="{Loc 'cf-ability-charisma'}" FontColorOverride="#EDC784"/>
+                            <Label Name="ChaNameLabel" Text="{Loc 'cf-ability-short-charisma'}" ToolTip="{Loc 'cf-ability-charisma'}" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                         <BoxContainer>
                             <Label Name="ChaScoreLabel" HorizontalExpand="True"/>
-                            <Label Name="ChaModLabel" StyleClasses="LabelHeading" FontColorOverride="#EDC784"/>
+                            <Label Name="ChaModLabel" StyleClasses="LabelHeading" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                         </BoxContainer>
                     </BoxContainer>
                 </sheet:CFJournalPanel>
@@ -122,17 +123,17 @@
                 <BoxContainer HorizontalExpand="True" SeparationOverride="3">
                     <sheet:CFDiceLabel Name="FortDiceLabel"/>
                     <Label Name="FortNameLabel" Text="{Loc 'cf-sheet-fortitude'}"/>
-                    <Label Name="FortModLabel" FontColorOverride="#EDC784"/>
+                    <Label Name="FortModLabel" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                 </BoxContainer>
                 <BoxContainer HorizontalExpand="True" SeparationOverride="3">
                     <sheet:CFDiceLabel Name="RefDiceLabel"/>
                     <Label Name="RefNameLabel" Text="{Loc 'cf-sheet-reflex'}"/>
-                    <Label Name="RefModLabel" FontColorOverride="#EDC784"/>
+                    <Label Name="RefModLabel" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                 </BoxContainer>
                 <BoxContainer HorizontalExpand="True" SeparationOverride="3">
                     <sheet:CFDiceLabel Name="WillDiceLabel"/>
                     <Label Name="WillNameLabel" Text="{Loc 'cf-sheet-will'}"/>
-                    <Label Name="WillModLabel" FontColorOverride="#EDC784"/>
+                    <Label Name="WillModLabel" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                 </BoxContainer>
                 <Label Name="PerceptionLabel" HorizontalExpand="True"/>
                 <BoxContainer Name="Casting" SeparationOverride="10">

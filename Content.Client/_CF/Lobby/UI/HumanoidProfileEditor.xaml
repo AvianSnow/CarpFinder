@@ -1,4 +1,5 @@
 <BoxContainer Name="CharacterBuilder" xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:humanoid="clr-namespace:Content.Client.Humanoid"
               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
@@ -38,7 +39,7 @@
                     </PanelContainer>
                     <BoxContainer Name="CharacterBuilderHp" Orientation="Vertical" VerticalAlignment="Center">
                         <Label Name="HpSummary" />
-                        <Label Name="ShieldSummary" Text="{Loc 'cf-character-builder-no-shield'}" FontColorOverride="#a9a9a9" />
+                        <Label Name="ShieldSummary" Text="{Loc 'cf-character-builder-no-shield'}" FontColorOverride="{x:Static ink:CFInk.Quiet}" />
                     </BoxContainer>
                     <BoxContainer Name="CharacterBuilderSaves" Orientation="Vertical" VerticalAlignment="Center">
                         <Label Name="FortitudeLabel" />
@@ -83,7 +84,7 @@
     <BoxContainer Name="CharacterBuilderBody" Orientation="Horizontal" VerticalExpand="True" SeparationOverride="10" Margin="10">
         <PanelContainer Name="CharacterBuilderSummaryPanel" StyleClasses="PanelDeep" MinWidth="280" VerticalExpand="True">
             <BoxContainer Name="CharacterBuilderSummary" Orientation="Vertical" Margin="8" VerticalExpand="True" SeparationOverride="6">
-                <Label Name="ABCJ" Text="ABCJ" HorizontalAlignment="Center" FontColorOverride="#E6C15A"/>
+                <Label Name="ABCJ" Text="ABCJ" HorizontalAlignment="Center" FontColorOverride="{x:Static ink:CFInk.Heading}"/>
                 <PanelContainer Name="ABC" StyleClasses="PanelDeep" HorizontalExpand="True">
                     <BoxContainer Name="CharacterBuilderChoices" Orientation="Vertical"  SeparationOverride="4" HorizontalExpand="True" >
                         <Button Name="AncestryButton" ToggleMode="True" HorizontalExpand="True" />
@@ -94,12 +95,12 @@
                         <Button Name="AcceptCharacterButton" Text="{Loc 'cf-character-builder-accept'}" HorizontalExpand="True" />
                     </BoxContainer>
                 </PanelContainer>
-                <Label Name="LevelsHeading" Text="{Loc 'cf-character-builder-levels'}" HorizontalAlignment="Center" FontColorOverride="#E6C15A" />
+                <Label Name="LevelsHeading" Text="{Loc 'cf-character-builder-levels'}" HorizontalAlignment="Center" FontColorOverride="{x:Static ink:CFInk.Heading}" />
                 <ScrollContainer Name="LevelsScroll" VerticalExpand="True" HScrollEnabled="False">
                     <BoxContainer Name="CharacterBuilderLevels" Orientation="Vertical" SeparationOverride="8">
                         <PanelContainer StyleClasses="PanelDark">
                             <BoxContainer Name="Level1" Orientation="Vertical" Margin="8" SeparationOverride="6">
-                                <Label Name="Level1Heading" Text="{Loc 'cf-character-builder-level-1'}" FontColorOverride="#E8A060" />
+                                <Label Name="Level1Heading" Text="{Loc 'cf-character-builder-level-1'}" FontColorOverride="{x:Static ink:CFInk.Amber}" />
                                 <GridContainer Name="Level1Actions" Columns="3" HSeparationOverride="4" VSeparationOverride="4">
                                     <Button Name="SetAbilitiesButton" Text="{Loc 'cf-character-builder-set-abilities'}" />
                                     <Button Name="SkillTrainingButton" Text="{Loc 'cf-character-builder-skill-training'}" />

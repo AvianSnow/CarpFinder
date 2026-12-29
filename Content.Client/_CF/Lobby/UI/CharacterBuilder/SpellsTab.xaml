@@ -1,4 +1,5 @@
 <BoxContainer Name="SpellsTabRoot" xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               x:Class="Content.Client.CF.Lobby.UI.CharacterBuilder.SpellsTab"
               Orientation="Vertical"
@@ -18,8 +19,8 @@
         <BoxContainer Orientation="Vertical" HorizontalExpand="True">
             <PanelContainer Name="GrantedPanel" StyleClasses="PanelDark" Margin="8 0 8 8" Visible="False">
                 <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="2">
-                    <Label Text="{Loc 'cf-spell-granted-title'}" FontColorOverride="#E6C15A" />
-                    <Label Text="{Loc 'cf-spell-granted-hint'}" FontColorOverride="#9aa0aa" />
+                    <Label Text="{Loc 'cf-spell-granted-title'}" FontColorOverride="{x:Static ink:CFInk.Heading}" />
+                    <Label Text="{Loc 'cf-spell-granted-hint'}" FontColorOverride="{x:Static ink:CFInk.Quiet}" />
                     <BoxContainer Name="GrantedSpells" Orientation="Vertical" SeparationOverride="2" />
                 </BoxContainer>
             </PanelContainer>

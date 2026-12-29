@@ -28,11 +28,11 @@
         </hud:CFDeckClip>
         <PanelContainer Name="BarPanel">
             <BoxContainer Orientation="Horizontal" SeparationOverride="2" Margin="2">
-                <hud:CFHudBar Name="HpBar" Access="Public" HorizontalExpand="True" MinHeight="24" />
+                <hud:CFHudBar Name="HpBar" Kind="Health" Access="Public" HorizontalExpand="True" MinHeight="24" />
                 <PanelContainer Name="PipPanel" VerticalExpand="True">
                     <hud:CFActionPips Name="ActionPips" Access="Public" VerticalAlignment="Center" Margin="10 0" />
                 </PanelContainer>
-                <hud:CFHudBar Name="TempBar" Access="Public" HorizontalExpand="True" MinHeight="24" />
+                <hud:CFHudBar Name="TempBar" Kind="Shield" Access="Public" HorizontalExpand="True" MinHeight="24" />
             </BoxContainer>
         </PanelContainer>
         <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center">
@@ -46,4 +46,5 @@
             <inventory:ItemSlotButtonContainer Name="SuitStorage" SlotGroup="CFSuitStorage" MaxColumns="1" VerticalAlignment="Bottom" />
         </BoxContainer>
     </BoxContainer>
+    <hud:CFSkyPanel Name="Sky" Access="Public" VerticalAlignment="Bottom" Visible="False" />
 </hud:CFGameHud>

@@ -668,7 +668,10 @@ public sealed class CFQuestAdventureTest : GameTest
             var entrance = _map.Local(-1, 0);
             var (clues, stash) = Chain(entrance);
             var whole = Walk(entrance, stash);
-            Assert.That(Walk(entrance, clues[0]), Is.LessThan(Walk(entrance, clues[4])));
+            // On a walk with no room for five papers in a row they lie beside each other, in no order.
+            if (whole > clues.Count)
+                Assert.That(Walk(entrance, clues[0]), Is.LessThan(Walk(entrance, clues[4])));
+
             foreach (var clue in clues)
             {
                 Assert.That(Walk(entrance, clue), Is.LessThanOrEqualTo(whole + 2));

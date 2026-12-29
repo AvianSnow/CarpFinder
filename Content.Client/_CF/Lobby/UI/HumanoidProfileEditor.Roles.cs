@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby.UI.Roles;
@@ -80,7 +81,7 @@ public sealed partial class HumanoidProfileEditor
             firstCategory = false;
             category.AddChild(new PanelContainer
             {
-                PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#464966") },
+                PanelOverride = CFInk.Fill("#464966"),
                 Children =
                 {
                     new Label

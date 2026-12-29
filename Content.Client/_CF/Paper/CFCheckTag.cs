@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Client.Paper.UI;
 using Content.Shared.CF.Paper;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.RichText;
@@ -21,6 +22,16 @@ public abstract class CFPaperButtonTag : IMarkupTagHandler
 
     protected abstract string Tooltip { get; }
 
+    private static readonly Color Ink = Color.FromHex("#33241a");
+
+    private static StyleBoxFlat Box()
+    {
+        var box = new StyleBoxFlat(Color.FromHex("#33241a18")) { BorderColor = Ink.WithAlpha(0.6f), BorderThickness = new Thickness(1) };
+        box.SetContentMarginOverride(StyleBox.Margin.Horizontal, 6);
+        box.SetContentMarginOverride(StyleBox.Margin.Vertical, 1);
+        return box;
+    }
+
     public bool TryCreateControl(MarkupNode node, [NotNullWhen(true)] out Control? control)
     {
         var button = new CFPaperTagButton(Name)
@@ -29,7 +40,11 @@ public abstract class CFPaperButtonTag : IMarkupTagHandler
             StyleClasses = { "ButtonSquare" },
             Margin = new Thickness(1, 0, 3, 0),
             ToolTip = Loc.GetString(Tooltip),
+            // On a sheet, not in a window: a thin box in ink, whatever the UI theme's buttons look like.
+            StyleBoxOverride = Box(),
+            ModulateSelfOverride = Color.White,
         };
+        button.Label.FontColorOverride = Ink;
 
         button.OnPressed += _ =>
         {

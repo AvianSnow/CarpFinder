@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using Content.Shared.CF.Airship;
 using System.Linq;
 using Content.Client.Message;
@@ -145,7 +146,7 @@ public sealed partial class CFAirshipNavigatorWindow : DefaultWindow
         text.AddChild(new Label
         {
             Text = Loc.GetString("cf-airship-entry-level", ("level", adventure.Level), ("kind", Loc.GetString(kind))),
-            FontColorOverride = Color.FromHex("#a0a0a0"),
+            FontColorOverride = CFInk.On("#a0a0a0"),
         });
 
         // Quests taken on a board that take place here.
@@ -159,7 +160,7 @@ public sealed partial class CFAirshipNavigatorWindow : DefaultWindow
                 text.AddChild(new Label
                 {
                     Text = Loc.GetString("cf-airship-entry-quest", ("quest", Loc.GetString(quest.Name)), ("taker", quest.Taker)),
-                    FontColorOverride = Color.FromHex("#d8b45a"),
+                    FontColorOverride = CFInk.On("#d8b45a"),
                 });
             }
         }

@@ -111,3 +111,16 @@ cf-hud-deck-focus = Focus
 cf-hud-deck-rank-short = { $rank }{ $suffix }
 cf-hud-items-no-hand = You have no free hand.
 cf-hud-status-wet = Wet
+
+cf-hud-sky-day = Day { $day }
+cf-hud-sky-tooltip = Day { $day }, { $phase }. { $weather }.
+cf-hud-sky-dawn = morning
+cf-hud-sky-noon = midday
+cf-hud-sky-afternoon = afternoon
+cf-hud-sky-dusk = evening
+cf-hud-sky-night = night
+cf-hud-sky-latenight = the small hours
+cf-hud-sky-clear = The sky is clear
+cf-hud-sky-cloudy = The sky is covered
+cf-hud-sky-rain = It is raining
+cf-hud-sky-storm = There is a storm

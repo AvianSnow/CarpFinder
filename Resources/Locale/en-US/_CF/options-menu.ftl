@@ -15,6 +15,8 @@ ui-options-style-accent-theme = Theme
 ## Theme names
 
 style-theme-hearthwood = Hearthwood
+style-theme-royal-blue = Royal blue
+style-theme-journal = Journal
 style-theme-void = Void
 style-theme-graphite = Graphite
 style-theme-paper = Paper

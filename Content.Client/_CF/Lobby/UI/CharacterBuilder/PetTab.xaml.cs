@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Numerics;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Companions;
@@ -188,7 +189,7 @@ public sealed partial class PetTab : BoxContainer
         row.AddChild(new Label
         {
             Text = strike.Name,
-            FontColorOverride = Color.FromHex("#e6c15a"),
+            FontColorOverride = CFInk.On("#e6c15a"),
         });
         row.AddChild(new Label
         {
@@ -197,14 +198,14 @@ public sealed partial class PetTab : BoxContainer
         row.AddChild(new Label
         {
             Text = Loc.GetString("cf-pet-damage", ("dice", strike.Damage)),
-            FontColorOverride = Color.FromHex("#8fbc8f"),
+            FontColorOverride = CFInk.On("#8fbc8f"),
         });
         foreach (var trait in strike.Traits)
         {
             row.AddChild(new Label
             {
                 Text = "[" + trait + "]",
-                FontColorOverride = Color.FromHex("#a9a9a9"),
+                FontColorOverride = CFInk.On("#a9a9a9"),
             });
         }
 

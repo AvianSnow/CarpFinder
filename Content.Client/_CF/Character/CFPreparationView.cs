@@ -59,7 +59,7 @@ public sealed partial class CFPreparationView : BoxContainer
         var right = new PanelContainer
         {
             HorizontalExpand = true,
-            PanelOverride = CFFlatBox.Bordered(Color.FromHex("#12151A"), Color.FromHex("#66563E")),
+            PanelOverride = CFInk.Panel("#12151A", "#66563E"),
         };
         _inspector.Margin = new Thickness(10);
         right.AddChild(Scroll(_inspector));
@@ -91,7 +91,7 @@ public sealed partial class CFPreparationView : BoxContainer
         return scroll;
     }
 
-    private static Label Heading() => new() { FontColorOverride = Color.FromHex("#DCC18C") };
+    private static Label Heading() => new() { FontColorOverride = CFInk.On("#DCC18C") };
 
     public void Configure(string title, string book, string plan, string hint, Color accent, List<Entry> entries)
     {
@@ -183,7 +183,7 @@ public sealed partial class CFPreparationView : BoxContainer
             var art = new PanelContainer
             {
                 MinWidth = 42, MinHeight = 42,
-                PanelOverride = CFFlatBox.Bordered(Color.FromHex("#101117"), Color.FromHex("#957950"), 2),
+                PanelOverride = CFInk.Panel("#101117", "#957950", 2),
             };
             art.AddChild(entry.Icon());
             if (Drag != null)
@@ -210,8 +210,7 @@ public sealed partial class CFPreparationView : BoxContainer
             row.AddChild(new Label { MinWidth = 32, Text = count == 0 ? "" : $"×{count}", FontColorOverride = _accent });
             var panel = new PanelContainer
             {
-                PanelOverride = CFFlatBox.Bordered(Color.FromHex("#1E2128"),
-                    entry == current ? _accent : Color.FromHex("#39393A")),
+                PanelOverride = CFInk.Panel("#1E2128", entry == current ? "#957950" : "#39393A"),
             };
             row.Margin = new Thickness(5);
             panel.AddChild(row);

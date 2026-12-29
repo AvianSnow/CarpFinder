@@ -1,3 +1,4 @@
+using Content.Client.CF.Paper;
 using Content.Shared.CF.Paper;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
@@ -13,8 +14,15 @@ public sealed partial class PaperWindow
 {
     [Dependency] private IPrototypeManager _cfPrototypes = default!;
 
+    private CFPaperMarks? _cfMarks;
+
+    /// <summary>Set once, so a reader who drags the paper smaller keeps it so.</summary>
+    private float _cfHeight;
+
     private FormattedMessage CFDress(FormattedMessage message)
     {
+        _cfMarks?.Orphan();
+        _cfMarks = null;
         if (message.Nodes.Count == 0 || message.Nodes[0] is not { Name: "page", Value.StringValue: { } id } page ||
             !_cfPrototypes.TryIndex<CFPaperLookPrototype>(id, out var look))
         {
@@ -36,6 +44,20 @@ public sealed partial class PaperWindow
                 ? colour
                 : look.Ink,
         });
+
+        // Never taller than the screen it is on.
+        if (look.Height is { } height && _cfHeight != height)
+        {
+            _cfHeight = height;
+            SetHeight = Parent is { Height: > 0 } screen ? Math.Min(height, screen.Height) : height;
+        }
+
+        if (look.Marks.Count > 0)
+        {
+            _cfMarks = new CFPaperMarks(look.Marks);
+            PaperBackground.AddChild(_cfMarks);
+            _cfMarks.SetPositionFirst();
+        }
 
         var hand = page.Attributes.TryGetValue("hand", out var named) && named.StringValue is { } other
             ? other

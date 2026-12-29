@@ -29,6 +29,7 @@ public sealed class ActionButton : Control, IEntityControl
     private bool _depressed;
     private bool _toggled;
     private Texture? _slotBackground;
+    private bool _cfBackground; // CarpFinder: whether the slot's box is drawn
 
     public BoundKeyFunction? KeyBind
     {
@@ -145,6 +146,11 @@ public sealed class ActionButton : Control, IEntityControl
         });
         Cooldown = new CooldownGraphic {Visible = false};
 
+        // CarpFinder: the box the UI theme's skin draws behind the action, in place of stock's.
+        var skin = new Content.Client.CF.Hud.CFSlotSkin { Shown = () => _cfBackground || Parent is Content.Client.CF.Hud.CFActionGrid { ShowEmpty: true } };
+        skin.Changed += UpdateBackground;
+        AddChild(skin);
+        // CarpFinder end
         AddChild(Button);
         AddChild(_bigActionIcon);
         AddChild(_bigItemSpriteView);
@@ -291,10 +297,12 @@ public sealed class ActionButton : Control, IEntityControl
         if (Action != null
             || _controller.IsDragging && (Parent == null || GetPositionInParent() == Parent?.ChildCount - 1))
         {
-            Button.Texture = _slotBackground;
+            _cfBackground = true; // CarpFinder
+            Button.Texture = Content.Client.CF.Hud.CFHudPalette.Skin == null ? _slotBackground : null; // CarpFinder: the skin has a box
         }
         else
         {
+            _cfBackground = false; // CarpFinder
             Button.Texture = null;
         }
     }

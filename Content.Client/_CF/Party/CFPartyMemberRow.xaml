@@ -1,5 +1,6 @@
 <!-- One party member: portrait, name over a line over info and status, and a button that never leaves the row. -->
 <PanelContainer xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                 x:Class="Content.Client.CF.Party.CFPartyMemberRow"
@@ -35,7 +36,7 @@
                 <Label Name="LeaderLabel"
                        Access="Public"
                        Text="{Loc 'cf-party-menu-leader'}"
-                       FontColorOverride="#E6C35C"
+                       FontColorOverride="{x:Static ink:CFInk.Heading}"
                        Visible="False" />
             </BoxContainer>
             <PanelContainer MinHeight="1"
@@ -49,10 +50,10 @@
                           SeparationOverride="6">
                 <Label Name="InfoLabel"
                        Access="Public"
-                       FontColorOverride="#A0A0A0" />
+                       FontColorOverride="{x:Static ink:CFInk.Quiet}" />
                 <Label Name="DividerLabel"
                        Text="|"
-                       FontColorOverride="#808080" />
+                       FontColorOverride="{x:Static ink:CFInk.Quiet}" />
                 <Label Name="StatusLabel"
                        Access="Public"
                        ClipText="True"

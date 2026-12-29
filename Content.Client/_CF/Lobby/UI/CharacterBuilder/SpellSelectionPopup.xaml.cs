@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Linq;
 using System.Numerics;
 using System.Text;
@@ -244,7 +245,7 @@ public sealed partial class SpellSelectionPopup : DefaultWindow
         {
             MinSize = new Vector2(22, 22),
             VerticalAlignment = VAlignment.Center,
-            PanelOverride = new StyleBoxFlat(Color.FromHex("#2a3140")),
+            PanelOverride = CFInk.Fill("#2a3140"),
         };
         icon.AddChild(new Label
         {
@@ -272,7 +273,7 @@ public sealed partial class SpellSelectionPopup : DefaultWindow
         {
             MinSize = new Vector2(28, 22),
             VerticalAlignment = VAlignment.Center,
-            PanelOverride = new StyleBoxFlat(Color.FromHex("#2a3140")),
+            PanelOverride = CFInk.Fill("#2a3140"),
         };
         badge.AddChild(new Label
         {
@@ -316,16 +317,16 @@ public sealed partial class SpellSelectionPopup : DefaultWindow
         if (spell.Rarity != CFRarity.Common)
             TraitRow.AddChild(Chip(Loc.GetString(spell.Rarity == CFRarity.Uncommon
                 ? "cf-character-builder-filter-uncommon"
-                : "cf-character-builder-filter-rare"), Color.FromHex("#6a5a32")));
+                : "cf-character-builder-filter-rare"), CFInk.Fill("#6a5a32")));
 
         if (spell.Rank == 0)
-            TraitRow.AddChild(Chip(Loc.GetString("cf-spell-trait-cantrip"), Color.FromHex("#3d5270")));
+            TraitRow.AddChild(Chip(Loc.GetString("cf-spell-trait-cantrip"), CFInk.Fill("#3d5270")));
 
         foreach (var trait in spell.Traits)
         {
             if (spell.Rank == 0 && trait.Id == "Cantrip")
                 continue;
-            TraitRow.AddChild(Chip(trait.Id, Color.FromHex("#3d5270")));
+            TraitRow.AddChild(Chip(trait.Id, CFInk.Fill("#3d5270")));
         }
 
         var body = new StringBuilder();
@@ -380,11 +381,11 @@ public sealed partial class SpellSelectionPopup : DefaultWindow
         body.AppendLine(FormattedMessage.EscapeText(value));
     }
 
-    private static Control Chip(string text, Color color)
+    private static Control Chip(string text, StyleBoxFlat color)
     {
         var panel = new PanelContainer
         {
-            PanelOverride = new StyleBoxFlat(color),
+            PanelOverride = color,
             Margin = new Thickness(0, 0, 0, 2),
         };
         panel.AddChild(new Label

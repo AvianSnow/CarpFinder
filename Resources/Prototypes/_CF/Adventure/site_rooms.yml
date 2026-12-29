@@ -119,6 +119,11 @@
     max: 2
     solid: false
     entities: [ CFCandleIgnited ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFFoundPaperSurvey ]
 
 # A quiet room: nobody waits here.
 - type: siteRoom
@@ -137,6 +142,11 @@
     max: 4
     solid: false
     entities: [ CFCandelabraIgnited, CFCandleIgnited ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFFoundPaperWard ]
 
 - type: siteRoom
   id: Cell
@@ -202,6 +212,11 @@
     min: 0
     max: 1
     entities: [ CFSmallWoodenCrateJunk ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFFoundPaperCreature ]
 
 # An old shrine the forest has taken back.
 - type: siteRoom
@@ -243,6 +258,11 @@
     max: 5
     solid: false
     entities: [ CFGatherableBloodFlower, CFGatherableDayflin, CFGatherableWildSage ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFFoundPaperMushrooms ]
 
 # Crates and chests of odds and ends, for the look of a place people live in. The treasure is in the site's
 # loot crates (adventureSite lootCrate), not these. Their tables are in loot.yml.
@@ -304,6 +324,11 @@
     max: 3
     solid: false
     entities: [ CFCandleIgnited, CFCandelabraIgnited ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFFoundPaperRings ]
 
 - type: siteRoom
   id: Ossuary
@@ -351,6 +376,11 @@
     max: 4
     solid: false
     entities: [ CFCandelabraIgnited, CFCandelabraBloodIgnited ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFFoundPaperWard ]
 
 # Graves dug into bare earth under the crypt, each with its headstone.
 - type: siteRoom
@@ -391,6 +421,11 @@
     max: 2
     solid: false
     entities: [ CFCandleIgnited, CFCandleBloodIgnited ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFFoundPaperRings ]
 
 # A coffin with what is left of its occupant. The crypt's treasure is in its own coffins (adventureSite lootCrate).
 - type: entity
@@ -448,6 +483,11 @@
     max: 1
     solid: false
     entities: [ CFWallmountPaintingCandle, CFWallmountPaintingWoman, CFWallmountPaintingSaint ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFFoundPaperSurvey ]
 
 - type: siteRoom
   id: Bedroom
@@ -778,6 +818,11 @@
     max: 2
     solid: false
     entities: [ CFWallmountPaintingCandle, CFWallmountPaintingWoman, CFWallmountPaintingSaint ]
+  - spot: Anywhere
+    min: 0
+    max: 1
+    solid: false
+    entities: [ CFFoundPaperMissing ]
 
 # The temple's nave: an altar against the far wall, candles beside it, rows of pews facing it.
 - type: siteRoom

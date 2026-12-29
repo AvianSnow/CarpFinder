@@ -34,8 +34,8 @@ public sealed partial class CFWorkbenchWindow : DefaultWindow
     [Dependency] private IGameTiming _timing = default!;
 
     private const float RowHeight = 28;
-    private static readonly Color Missing = Color.FromHex("#808080");
-    private static readonly Color Met = Color.FromHex("#8fbf6f");
+    private static Color Missing => CFInk.On("#808080");
+    private static Color Met => CFInk.On("#8fbf6f");
 
     public event Action<ProtoId<CFCraftingRecipePrototype>>? OnCraft;
     public event Action<ProtoId<CFCraftingRecipePrototype>>? OnDailyProject;

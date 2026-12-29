@@ -1,10 +1,12 @@
-# UI colour themes. All but Hearthwood are ported from Starlight (https://github.com/ss14Starlight/space-station-14),
-# as they made them. Hearthwood is CarpFinder's own, and the default (ui.style_theme).
+# UI colour themes. Hearthwood (the default, ui.style_theme), Royal blue and Journal are CarpFinder's own. The rest are
+# ported from Starlight (https://github.com/ss14Starlight/space-station-14), as they made them.
+# A skin gives a theme pictures for the HUD, windows, buttons and slots: pieces of UI assets pack 2 by dogobongocat
+# (CC0), in Textures/_CF/Interface/Pack. The action diamonds are the same on every theme.
 
 - type: styleTheme
   id: Hearthwood
   name: style-theme-hearthwood
-  order: -1
+  order: -3
   accent: "#C9A045"
   secondaryAccent: "#8C3B2E"
   accentTint: 0.45
@@ -16,11 +18,203 @@
   elementDisabled: "#2B221B"
   border: "#6B5236"
   text: "#E8DCC4"
-  textMuted: "#A8977C"
-  textDisabled: "#6B5E4C"
+  textMuted: "#B8A88C"
+  textDisabled: "#7D6E59"
   positive: "#5E8F3E"
   negative: "#B0412F"
   progressFill: "#7A9A44"
+  window:
+    texture: /Textures/_CF/Interface/Pack/Weather/frame_square.png
+    patch: [ 14 ]
+    scale: 2
+    content: 8
+    fill: "#2A211A"
+    fillInset: 6
+  header:
+    texture: /Textures/_CF/Interface/Pack/Ribbons/red_square.png
+    patch: [ 9, 6, 9, 6 ]
+    scale: 2
+    content: 4
+  button:
+    texture: /Textures/_CF/Interface/Pack/Panels/copper_low.png
+    patch: [ 7, 6, 7, 6 ]
+    scale: 2
+  skin:
+    frame:
+      texture: /Textures/_CF/Interface/Pack/Weather/frame_square.png
+      patch: [ 14 ]
+      scale: 2
+      content: 8
+      fill: "#2A211A"
+      fillInset: 6
+    buttonPressed:
+      texture: /Textures/_CF/Interface/Pack/Ribbons/red_square.png
+      patch: [ 5, 5, 5, 5 ]
+      scale: 2
+    tabText: "#E8DCC4"
+    tabActive:
+      texture: /Textures/_CF/Interface/Pack/Panels/copper_low.png
+      patch: [ 7, 6, 7, 6 ]
+      scale: 2
+      content: 5
+      contentSides: 18
+    slot:
+      texture: /Textures/_CF/Interface/Pack/Slots/button_grey.png
+      patch: [ 4 ]
+      scale: 2
+    selected:
+      texture: /Textures/_CF/Interface/Pack/Slots/corners_gold.png
+      patch: [ 6 ]
+      scale: 2
+    slotGlyph: "#C8D4DC"
+    well: "#1E1712"
+    gold: "#E0B24F"
+    sky: square
+
+- type: styleTheme
+  id: RoyalBlue
+  name: style-theme-royal-blue
+  order: -2
+  accent: "#FDD179"
+  secondaryAccent: "#B55945"
+  accentTint: 0.4
+  background: "#1C2A44"
+  surface: "#33425F"
+  surfaceRaised: "#40516F"
+  element: "#2B3B5C"
+  elementHovered: "#4A5E88"
+  elementDisabled: "#36445E"
+  border: "#9C7F4C"
+  text: "#F3EAD6"
+  textMuted: "#C3CBDB"
+  textDisabled: "#8F9BB3"
+  positive: "#6FAE55"
+  negative: "#D0594A"
+  progressFill: "#FDD179"
+  window:
+    texture: /Textures/_CF/Interface/Pack/Panels/gilded_blue.png
+    patch: [ 16 ]
+    scale: 2
+    content: 8
+  header:
+    texture: /Textures/_CF/Interface/Pack/Ribbons/red_gilded_swallow.png
+    patch: [ 9, 6, 9, 6 ]
+    scale: 2
+    content: 4
+  button:
+    texture: /Textures/_CF/Interface/Pack/Panels/copper_low.png
+    patch: [ 7, 6, 7, 6 ]
+    scale: 2
+  skin:
+    frame:
+      texture: /Textures/_CF/Interface/Pack/Panels/gilded_blue.png
+      patch: [ 16 ]
+      scale: 2
+      content: 8
+    small:
+      texture: /Textures/_CF/Interface/Pack/Panels/navy.png
+      patch: [ 6 ]
+      scale: 2
+      content: 6
+    buttonPressed:
+      texture: /Textures/_CF/Interface/Pack/Ribbons/red_square.png
+      patch: [ 5, 5, 5, 5 ]
+      scale: 2
+    tab:
+      texture: /Textures/_CF/Interface/Pack/Ribbons/navy_gilded_octagon.png
+      patch: [ 8, 7, 8, 7 ]
+      scale: 2
+      content: 6
+      contentSides: 18
+    tabText: "#F3EAD6"
+    tabActive:
+      texture: /Textures/_CF/Interface/Pack/Ribbons/red_gilded_octagon.png
+      patch: [ 8, 7, 8, 7 ]
+      scale: 2
+      content: 6
+      contentSides: 18
+    slot:
+      texture: /Textures/_CF/Interface/Pack/Slots/button_blue.png
+      patch: [ 4 ]
+      scale: 2
+    selected:
+      texture: /Textures/_CF/Interface/Pack/Slots/corners_gold.png
+      patch: [ 6 ]
+      scale: 2
+    slotGlyph: "#D8E4F4"
+    well: "#14233A"
+    gold: "#FDD179"
+    sky: round
+
+- type: styleTheme
+  id: Journal
+  name: style-theme-journal
+  order: -1
+  light: true
+  hud: Hearthwood # chat and the top bar: chat's colours are made for a dark panel
+  accent: "#8A4B1C"
+  secondaryAccent: "#B55945"
+  accentTint: 0.3
+  background: "#FFE8C8"
+  surface: "#FBDDB2"
+  surfaceRaised: "#F6D3A6"
+  element: "#EFC998"
+  elementHovered: "#E6B982"
+  elementDisabled: "#F6DDBB"
+  border: "#A57855"
+  text: "#33241A"
+  textMuted: "#6B4A34"
+  textDisabled: "#94714F"
+  positive: "#4F7A34"
+  negative: "#A63A2A"
+  progressFill: "#B55945"
+  window:
+    texture: /Textures/_CF/Interface/Pack/Weather/frame_square.png
+    patch: [ 14 ]
+    scale: 2
+    content: 8
+    fill: "#FFE0B8"
+    fillInset: 6
+  header:
+    texture: /Textures/_CF/Interface/Pack/Ribbons/red_gilded_meander.png
+    patch: [ 12, 6, 12, 6 ]
+    scale: 2
+    content: 4
+  button:
+    texture: /Textures/_CF/Interface/Pack/Panels/copper_low.png
+    patch: [ 7, 6, 7, 6 ]
+    scale: 2
+  skin:
+    frame:
+      texture: /Textures/_CF/Interface/Pack/Weather/frame_square.png
+      patch: [ 14 ]
+      scale: 2
+      content: 8
+      fill: "#FFE0B8"
+      fillInset: 6
+    buttonPressed:
+      texture: /Textures/_CF/Interface/Pack/Ribbons/red_square.png
+      patch: [ 5, 5, 5, 5 ]
+      scale: 2
+    tabText: "#33241A"
+    tabActive:
+      texture: /Textures/_CF/Interface/Pack/Ribbons/red_gilded_swallow.png
+      patch: [ 9, 7, 9, 7 ]
+      scale: 2
+      content: 6
+      contentSides: 18
+    slot:
+      texture: /Textures/_CF/Interface/Pack/Slots/button_grey.png
+      patch: [ 4 ]
+      scale: 2
+    selected:
+      texture: /Textures/_CF/Interface/Pack/Slots/corners_gold.png
+      patch: [ 6 ]
+      scale: 2
+    slotGlyph: "#E4ECF0"
+    well: "#33241A"
+    gold: "#8A4B1C"
+    sky: round
 
 - type: styleTheme
   id: Void

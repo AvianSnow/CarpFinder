@@ -1,4 +1,5 @@
 <BoxContainer xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
               xmlns:cf="clr-namespace:Content.Client.CF.Character" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               x:Class="Content.Client.CF.Character.CFReactionsTab"
               Orientation="Vertical"
@@ -6,7 +7,7 @@
               VerticalExpand="True"
               Margin="8"
               SeparationOverride="8">
-    <Label Text="{Loc 'cf-sheet-priority'}" StyleClasses="LabelHeading" FontColorOverride="#EDC784"/>
+    <Label Text="{Loc 'cf-sheet-priority'}" StyleClasses="LabelHeading" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
     <BoxContainer HorizontalExpand="True" VerticalExpand="True" SeparationOverride="12">
         <cf:CFJournalPanel SizeFlagsStretchRatio="1.6">
             <ScrollContainer Margin="8" HScrollEnabled="False">
@@ -15,7 +16,7 @@
         </cf:CFJournalPanel>
         <cf:CFJournalPanel>
             <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="12">
-                <Label Name="FirstReaction" ClipText="True" FontColorOverride="#EDC784"/>
+                <Label Name="FirstReaction" ClipText="True" FontColorOverride="{x:Static ink:CFInk.Gold}"/>
                 <RichTextLabel Name="HelpText" HorizontalExpand="True"/>
             </BoxContainer>
         </cf:CFJournalPanel>

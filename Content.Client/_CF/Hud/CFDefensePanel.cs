@@ -26,14 +26,15 @@ public sealed class CFDefensePanel : GridContainer
     public CFDefensePanel()
     {
         Columns = 3;
-        HSeparationOverride = 5;
+        // The engine's grid lays its rows out with the space meant for columns, so both are 0 and the labels are wider.
+        HSeparationOverride = 0;
         VSeparationOverride = 0;
         Visible = false;
 
         for (var i = 0; i < Shown.Length; i++)
         {
-            AddChild(new Label { Text = Loc.GetString($"cf-hud-defense-{Shown[i].ToString().ToLowerInvariant()}"), MinWidth = 44f });
-            _values[i] = new Label { MinWidth = 26f, Align = Label.AlignMode.Right };
+            AddChild(new Label { Text = Loc.GetString($"cf-hud-defense-{Shown[i].ToString().ToLowerInvariant()}"), MinWidth = 49f });
+            _values[i] = new Label { MinWidth = 26f, Align = Label.AlignMode.Right, Margin = new Thickness(0, 0, 5, 0) };
             AddChild(_values[i]);
             _ranks[i] = new Label { MinWidth = 18f, StyleClasses = { "LabelSubText" } };
             AddChild(_ranks[i]);

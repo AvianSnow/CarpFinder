@@ -1,12 +1,15 @@
 using Content.Client.CF.Stylesheets;
 using Content.Client.Stylesheets;
+using Content.Shared.CF.Stylesheets;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 
 namespace Content.Client.CF.Hud;
 
 /// <summary>
-/// The frame and backdrop colours of the CF HUD, from the UI theme the game screen uses. Colours that mean something
-/// (red hit points, good and bad conditions, the deck's tab colours) do not come from here.
+/// The frames, slots and backdrop colours of the CF HUD, from the UI theme. A theme with a
+/// <see cref="CFStyleThemeSkin"/> gives pictures for them, any other plain boxes in its colours. Colours that mean
+/// something (red hit points, green action diamonds, good and bad conditions) do not come from here.
 /// </summary>
 public static class CFHudPalette
 {
@@ -15,11 +18,22 @@ public static class CFHudPalette
     private static readonly Color DefaultWell = new(12, 12, 16, 230);
     private static readonly Color DefaultBackdrop = new(16, 16, 20, 170);
 
+    private static StylesheetManager? Manager => IoCManager.Resolve<IStylesheetManager>() as StylesheetManager;
+
+    /// <summary>The theme windows are drawn with, or null when there is none.</summary>
+    public static CFStyleTheme? WindowTheme => Manager?.CurrentTheme;
+
     /// <summary>
-    /// The theme the game screen is drawn with, or null when there is none.
+    /// The theme the CF HUD is drawn with, or null when there is none. A theme with a skin draws its own HUD, even when
+    /// it gives the rest of the game screen to another theme (chat needs a dark one).
     /// </summary>
-    public static CFStyleTheme? Theme
-        => IoCManager.Resolve<IStylesheetManager>() is StylesheetManager manager ? manager.CurrentHudTheme : null;
+    public static CFStyleTheme? Theme => WindowTheme?.Proto.Skin != null ? WindowTheme : Manager?.CurrentHudTheme;
+
+    public static CFStyleThemeSkin? Skin => Theme?.Proto.Skin;
+
+    /// <summary>The sheet the CF HUD needs when the rest of the game screen has another, or null.</summary>
+    public static Robust.Client.UserInterface.Stylesheet? OwnSheet
+        => Skin != null && Theme?.Proto.Hud != null ? Manager?.SheetNanotrasen : null;
 
     /// <summary>
     /// Raised when the theme changes, so a HUD panel can take its colours again.
@@ -28,20 +42,24 @@ public static class CFHudPalette
     {
         add
         {
-            if (IoCManager.Resolve<IStylesheetManager>() is StylesheetManager manager)
+            if (Manager is { } manager)
                 manager.ThemeChanged += value;
         }
         remove
         {
-            if (IoCManager.Resolve<IStylesheetManager>() is StylesheetManager manager)
+            if (Manager is { } manager)
                 manager.ThemeChanged -= value;
         }
     }
 
-    /// <summary>
-    /// A bordered panel: the deck, the bar under the hit points, the Armor Class box.
-    /// </summary>
-    public static StyleBoxFlat Frame()
+    /// <summary>The deck and the defenses.</summary>
+    public static StyleBox Frame()
+    {
+        return Skin is { } skin ? Box(skin.Frame) : Card();
+    }
+
+    /// <summary>A plain bordered panel, for something there are many of.</summary>
+    public static StyleBoxFlat Card()
     {
         var theme = Theme?.Proto;
         return new StyleBoxFlat
@@ -52,10 +70,30 @@ public static class CFHudPalette
         };
     }
 
+    /// <summary>A small panel with room round what it holds: a condition, the name of a held item.</summary>
+    public static StyleBox Small()
+    {
+        if (Skin?.Small is { } small)
+            return Box(small);
+
+        var card = Card();
+        card.SetContentMarginOverride(StyleBox.Margin.Horizontal, 8);
+        card.SetContentMarginOverride(StyleBox.Margin.Vertical, 2);
+        return card;
+    }
+
+    public static StyleBox Box(CFStyleThemeBox box)
+    {
+        return CFThemeBox.Or(box, IoCManager.Resolve<IResourceCache>(), Card());
+    }
+
     /// <summary>
     /// The dark well the action diamonds sit in.
     /// </summary>
-    public static Color Well => Theme?.Proto.Background.WithAlpha(DefaultWell.A) ?? DefaultWell;
+    public static Color Well => Skin?.Well ?? Theme?.Proto.Background.WithAlpha(DefaultWell.A) ?? DefaultWell;
+
+    /// <summary>A strip behind a heading.</summary>
+    public static Color Strip => Theme?.Proto.Background.WithAlpha(DefaultWell.A) ?? DefaultWell;
 
     /// <summary>
     /// The see-through strip behind the conditions.

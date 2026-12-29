@@ -1,4 +1,5 @@
 <BoxContainer Name="PetTabRoot" xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               x:Class="Content.Client.CF.Lobby.UI.CharacterBuilder.PetTab"
               Orientation="Vertical"
@@ -24,13 +25,13 @@
                         <PanelContainer StyleClasses="PanelDeep" MinSize="52 56">
                             <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Label Text="{Loc 'cf-pet-ac'}" HorizontalAlignment="Center" />
-                                <Label Name="AcValue" Text="10" HorizontalAlignment="Center" FontColorOverride="#e6c15a" />
+                                <Label Name="AcValue" Text="10" HorizontalAlignment="Center" FontColorOverride="{x:Static ink:CFInk.Heading}" />
                             </BoxContainer>
                         </PanelContainer>
                         <BoxContainer Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True" VerticalAlignment="Center">
                             <ProgressBar Name="HpBar" MinValue="0" MaxValue="1" Value="1" MinHeight="18" HorizontalExpand="True" />
                             <Label Name="HpLabel" />
-                            <Label Name="ArmorLabel" FontColorOverride="#a9a9a9" />
+                            <Label Name="ArmorLabel" FontColorOverride="{x:Static ink:CFInk.Quiet}" />
                         </BoxContainer>
                     </BoxContainer>
                 </PanelContainer>

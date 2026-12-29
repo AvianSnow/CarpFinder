@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Linq;
 using System.Numerics;
 using System.Text;
@@ -119,7 +120,7 @@ public sealed partial class SpellsTab : BoxContainer
             FocusPips.AddChild(new Label
             {
                 Text = i < points ? "●" : "○",
-                FontColorOverride = i < points ? Color.FromHex("#e6e6e6") : Color.FromHex("#5c6270"),
+                FontColorOverride = i < points ? CFInk.On("#e6e6e6") : CFInk.On("#5c6270"),
                 Margin = new Thickness(1, 0),
             });
         }
@@ -339,7 +340,7 @@ public sealed partial class SpellsTab : BoxContainer
             Text = text,
             HorizontalExpand = true,
             Align = Label.AlignMode.Center,
-            FontColorOverride = Color.FromHex("#9aa0aa"),
+            FontColorOverride = CFInk.On("#9aa0aa"),
         };
     }
 
@@ -362,7 +363,7 @@ public sealed partial class SpellsTab : BoxContainer
             MinSize = new Vector2(1, 16),
             VerticalExpand = true,
             Margin = new Thickness(2, 2),
-            PanelOverride = new StyleBoxFlat(Color.FromHex("#3a4050")),
+            PanelOverride = CFInk.Fill("#3a4050"),
         };
     }
 }

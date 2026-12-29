@@ -287,7 +287,7 @@ public sealed partial class CFShopView : BoxContainer
     {
         var left = ReadPurse() - CartCost();
         PurseLabel.Text = CFCoins.FormatWallet(left);
-        PurseLabel.FontColorOverride = left < 0 ? Color.FromHex("#E07070") : Color.FromHex("#E6C15A");
+        PurseLabel.FontColorOverride = left < 0 ? CFInk.On("#E07070") : CFInk.On("#E6C15A");
     }
 
     private int ReadPurse()
@@ -475,7 +475,7 @@ public sealed partial class CFShopView : BoxContainer
             MinWidth = 120,
             HorizontalExpand = true,
             ClipText = true,
-            FontColorOverride = Color.FromHex("#E6C15A"),
+            FontColorOverride = CFInk.On("#E6C15A"),
         };
 
         var cost = new Label
@@ -584,7 +584,7 @@ public sealed partial class CFShopView : BoxContainer
             {
                 details = new PanelContainer
                 {
-                    PanelOverride = CFFlatBox.Bordered(Color.FromHex("#211913"), Color.FromHex("#73593F")),
+                    PanelOverride = CFInk.Panel("#211913", "#73593F"),
                     HorizontalExpand = true,
                     RectClipContent = true,
                 };

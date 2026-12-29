@@ -18,6 +18,7 @@ public sealed class CFFlatTooltipSheetlet : Sheetlet<NanotrasenStylesheet>
         var tooltipText = theme.Proto.TextTooltip ?? theme.Proto.Text;
         return
         [
+            .. OnLight(theme.Proto.Light),
             E<RichTextLabel>()
                 .Class(StyleClass.TooltipTitle)
                 .FontColor(tooltipText),
@@ -26,6 +27,23 @@ public sealed class CFFlatTooltipSheetlet : Sheetlet<NanotrasenStylesheet>
                 .FontColor(tooltipText),
             E<RichTextLabel>()
                 .FontColor(tooltipText),
+        ];
+    }
+
+    /// <summary>
+    /// The engine writes rich text in light grey whatever the theme, and stock colours its words for dark windows. On a
+    /// light theme all of it is drawn darker. Paper has its own ink, and speech has a dark bubble.
+    /// </summary>
+    private static StyleRule[] OnLight(bool light)
+    {
+        if (!light)
+            return [];
+
+        return
+        [
+            E<RichTextLabel>().Prop(Control.StylePropertyModulateSelf, new Color(0.45f, 0.36f, 0.31f)),
+            E<RichTextLabel>().Class("PaperWrittenText").Prop(Control.StylePropertyModulateSelf, Color.White),
+            E<PanelContainer>().Class("speechBox").ParentOf(E<RichTextLabel>()).Prop(Control.StylePropertyModulateSelf, Color.White),
         ];
     }
 }

@@ -19,6 +19,9 @@ public sealed partial class CFGameHud : UIWidget
     /// <summary>How long the deck takes to slide fully open or closed.</summary>
     private const float SlideSeconds = 0.16f;
 
+    /// <summary>The narrowest screen the sky picture is shown on.</summary>
+    private const float SkyScreenWidth = 1000f;
+
     [Dependency] private IInputManager _input = default!;
 
     private readonly CFDeckDrawerState _drawer = new();
@@ -96,6 +99,9 @@ public sealed partial class CFGameHud : UIWidget
     {
         base.FrameUpdate(args);
 
+        // The sky is only for show: it goes first when the screen is narrow.
+        Sky.Visible = _combatant && CFHudPalette.Skin != null && Parent is { } screen && screen.Width >= SkyScreenWidth;
+
         var mouse = (Vector2i) _input.MouseScreenPosition.Position;
         var overTab = ExpandButton.Visible && ExpandButton.GlobalPixelRect.Contains(mouse);
         var overFrame = GlobalPixelRect.Contains(mouse) || Deck.IsDragging;
@@ -131,10 +137,16 @@ public sealed partial class CFGameHud : UIWidget
     /// </summary>
     private void ApplyTheme()
     {
+        var skinned = CFHudPalette.Skin != null;
+        Stylesheet = CFHudPalette.OwnSheet;
         LeftPanel.PanelOverride = CFHudPalette.Frame();
-        BarPanel.PanelOverride = CFHudPalette.Frame();
+        BarPanel.PanelOverride = skinned ? new StyleBoxEmpty() : CFHudPalette.Frame();
         PipPanel.PanelOverride = new StyleBoxFlat { BackgroundColor = CFHudPalette.Well };
         Deck.ApplyTheme();
         Status.ApplyTheme();
+        Armor.ApplyTheme();
+        HpBar.ApplyTheme();
+        TempBar.ApplyTheme();
+        Sky.ApplyTheme();
     }
 }

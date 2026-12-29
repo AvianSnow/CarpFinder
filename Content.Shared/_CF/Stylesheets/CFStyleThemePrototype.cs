@@ -57,6 +57,13 @@ public sealed partial class CFStyleThemePrototype : IPrototype
     public CFStyleThemeBox? Button;
 
     /// <summary>
+    /// CarpFinder: pictures for the in-game HUD, window titles, buttons, tabs and item slots. A theme with none keeps
+    /// the plain boxes.
+    /// </summary>
+    [DataField]
+    public CFStyleThemeSkin? Skin;
+
+    /// <summary>
     /// When true, the theme keeps the classic textured window, panel, and button borders.
     /// </summary>
     [DataField]
@@ -189,4 +196,77 @@ public sealed partial class CFStyleThemeBox
 
     [DataField]
     public Color Modulate = Color.White;
+
+    /// <summary>CarpFinder: room at the sides, when it is not the same as above and below.</summary>
+    [DataField]
+    public float? ContentSides;
+
+    /// <summary>CarpFinder: a colour behind a frame whose middle is empty.</summary>
+    [DataField]
+    public Color? Fill;
+
+    /// <summary>CarpFinder: how far inside the frame's edge that colour starts.</summary>
+    [DataField]
+    public float FillInset;
+}
+
+/// <summary>
+/// CarpFinder's own part of a theme. The pictures are pieces of UI assets pack 2 (Textures/_CF/Interface/Pack).
+/// </summary>
+[DataDefinition]
+public sealed partial class CFStyleThemeSkin
+{
+    /// <summary>The deck and the defenses.</summary>
+    [DataField(required: true)]
+    public CFStyleThemeBox Frame = default!;
+
+    /// <summary>A condition, a tooltip, the name of what a hand holds.</summary>
+    [DataField]
+    public CFStyleThemeBox? Small;
+
+    /// <summary>The words on a window's title.</summary>
+    [DataField]
+    public Color TitleText = Color.White;
+
+    /// <summary>A button that is held down or switched on.</summary>
+    [DataField]
+    public CFStyleThemeBox? ButtonPressed;
+
+    [DataField]
+    public Color ButtonText = Color.White;
+
+    [DataField]
+    public CFStyleThemeBox? Tab;
+
+    [DataField]
+    public Color TabText = Color.White;
+
+    [DataField]
+    public CFStyleThemeBox? TabActive;
+
+    [DataField]
+    public Color TabActiveText = Color.White;
+
+    [DataField(required: true)]
+    public CFStyleThemeBox Slot = default!;
+
+    /// <summary>Drawn over the slot in use.</summary>
+    [DataField(required: true)]
+    public CFStyleThemeBox Selected = default!;
+
+    /// <summary>The colour of the picture in an empty slot.</summary>
+    [DataField]
+    public Color SlotGlyph = Color.White;
+
+    /// <summary>Behind the action diamonds, which are green and grey on every theme, so it stays dark.</summary>
+    [DataField]
+    public Color Well = Color.FromHex("#1E1712");
+
+    /// <summary>The numbers worth finding first, such as proficiency letters.</summary>
+    [DataField]
+    public Color Gold = Color.FromHex("#E0B24F");
+
+    /// <summary>The frame of the sky picture: <c>round</c> or <c>square</c>, as the pictures are named.</summary>
+    [DataField]
+    public string Sky = "square";
 }

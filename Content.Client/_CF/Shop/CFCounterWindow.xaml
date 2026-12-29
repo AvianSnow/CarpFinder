@@ -1,4 +1,5 @@
 <DefaultWindow xmlns="https://spacestation14.io"
+    xmlns:ink="clr-namespace:Content.Client.CF.Stylesheets"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                x:Class="Content.Client.CF.Shop.CFCounterWindow"
                Title="{Loc 'cf-counter-title'}"
@@ -11,7 +12,7 @@
             <BoxContainer Name="Rows" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2" />
         </ScrollContainer>
         <Label Name="EmptyLabel" Text="{Loc 'cf-counter-empty'}" HorizontalAlignment="Center" Visible="False" />
-        <Label Name="WalletLabel" FontColorOverride="#E6C15A" HorizontalAlignment="Center" />
+        <Label Name="WalletLabel" FontColorOverride="{x:Static ink:CFInk.Heading}" HorizontalAlignment="Center" />
         <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center" SeparationOverride="12">
             <Button Name="StoredButton" MinSize="160 32" />
             <Button Name="ShopButton" Text="{Loc 'cf-merchant-buy'}" MinSize="160 32" />

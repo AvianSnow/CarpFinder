@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using Content.Client.CF.Airship;
 using System.Linq;
 using Content.Shared.CF.Character;
@@ -182,7 +183,7 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
                     ("delivered", delivered),
                     ("amount", item.Amount),
                     ("item", Loc.GetString(item.Name))),
-                FontColorOverride = delivered >= item.Amount ? Color.FromHex("#7fbf7f") : null,
+                FontColorOverride = delivered >= item.Amount ? CFInk.On("#7fbf7f") : null,
             });
         }
 
@@ -196,7 +197,7 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
                     ("slain", slain),
                     ("amount", kill.Amount),
                     ("what", Loc.GetString(kill.Name))),
-                FontColorOverride = slain >= kill.Amount ? Color.FromHex("#7fbf7f") : null,
+                FontColorOverride = slain >= kill.Amount ? CFInk.On("#7fbf7f") : null,
             });
         }
 
@@ -210,7 +211,7 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
                     ("done", done),
                     ("amount", objective.Amount),
                     ("what", Loc.GetString(objective.Name))),
-                FontColorOverride = done >= objective.Amount ? Color.FromHex("#7fbf7f") : null,
+                FontColorOverride = done >= objective.Amount ? CFInk.On("#7fbf7f") : null,
             });
         }
 
@@ -220,7 +221,7 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
             text.AddChild(new Label
             {
                 Text = Loc.GetString("cf-quest-window-where", ("adventure", Loc.GetString(adventure.Name))),
-                FontColorOverride = Color.FromHex("#8fb8de"),
+                FontColorOverride = CFInk.On("#8fb8de"),
             });
         }
 
@@ -231,7 +232,7 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
             Text = xp is { } amount
                 ? Loc.GetString("cf-quest-window-reward", ("reward", CFCoins.FormatPrice(quest.Reward)), ("xp", amount))
                 : Loc.GetString("cf-quest-window-reward-coins", ("reward", CFCoins.FormatPrice(quest.Reward))),
-            FontColorOverride = Color.FromHex("#d8b45a"),
+            FontColorOverride = CFInk.On("#d8b45a"),
         });
 
         text.AddChild(new Label
@@ -239,7 +240,7 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
             Text = xp != null
                 ? Loc.GetString("cf-quest-window-level", ("level", quest.Level), ("tier", tier), ("mine", MyLevel() ?? 1))
                 : Loc.GetString("cf-quest-window-level-only", ("level", quest.Level), ("tier", tier)),
-            FontColorOverride = Color.FromHex("#a0a0a0"),
+            FontColorOverride = CFInk.On("#a0a0a0"),
         });
 
         var buttons = new BoxContainer
@@ -261,7 +262,7 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
             text.AddChild(new Label
             {
                 Text = Loc.GetString("cf-quest-window-taken-by", ("name", row.TakerName ?? string.Empty)),
-                FontColorOverride = Color.FromHex("#a0a0a0"),
+                FontColorOverride = CFInk.On("#a0a0a0"),
             });
 
             if (row.Ready)
@@ -269,7 +270,7 @@ public sealed partial class CFQuestBoardWindow : DefaultWindow
                 text.AddChild(new Label
                 {
                     Text = Loc.GetString("cf-quest-window-ready"),
-                    FontColorOverride = Color.FromHex("#d4af37"),
+                    FontColorOverride = CFInk.On("#d4af37"),
                 });
             }
 

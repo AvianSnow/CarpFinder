@@ -14,6 +14,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Content.Shared.Paper;
 using static Content.Shared.Paper.PaperComponent;
 
 namespace Content.IntegrationTests.Tests.CF.Paper;
@@ -24,7 +25,7 @@ namespace Content.IntegrationTests.Tests.CF.Paper;
 public sealed class CFHandwritingTest : GameTest
 {
     /// <summary>What a handwritten paper may hold. Bold, italic and headings would switch back to a printed font.</summary>
-    private static readonly string[] Tags = { "page", "hand", "strike", "underline", "color" };
+    private static readonly string[] Tags = { "page", "hand", "strike", "underline", "color", "picture", "ribbon" };
 
     private static PaperBoundUserInterfaceState Read(string text)
     {
@@ -108,6 +109,39 @@ public sealed class CFHandwritingTest : GameTest
         });
     }
 
+    [Test]
+    public async Task EveryFoundPaperIsHandwritten()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var loc = Client.ResolveDependency<ILocalizationManager>();
+            var factory = Client.ResolveDependency<IComponentFactory>();
+            var papers = 0;
+            foreach (var proto in CProtoMan.EnumeratePrototypes<EntityPrototype>())
+            {
+                if (proto.Abstract || !proto.TryComp(out CFWrittenPaperComponent written, factory))
+                    continue;
+
+                papers++;
+                Check(written!.Text, loc.GetString(written.Text));
+            }
+
+            Assert.That(papers, Is.GreaterThanOrEqualTo(6));
+        });
+    }
+
+    /// <summary>The words are put on a found paper as it appears in the world.</summary>
+    [Test]
+    public async Task AFoundPaperHasItsWords()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var paper = SEntMan.Spawn("CFFoundPaperWard");
+            Assert.That(SEntMan.GetComponent<PaperComponent>(paper).Content, Does.StartWith("[page=\"Rite\"/]"));
+            SEntMan.DeleteEntity(paper);
+        });
+    }
+
     /// <summary>A sheet that is not there only shows as an error when somebody opens the paper.</summary>
     [Test]
     public async Task EverySheetAndFontIsThere()
@@ -124,6 +158,15 @@ public sealed class CFHandwritingTest : GameTest
                         Assert.That(resources.ContentFileExists(header), $"{look.ID}: {header}");
                     if (look.Footer is { } footer)
                         Assert.That(resources.ContentFileExists(footer), $"{look.ID}: {footer}");
+                    foreach (var mark in look.Marks)
+                    {
+                        Assert.That(resources.ContentFileExists(mark.Texture), $"{look.ID}: {mark.Texture}");
+                    }
+                }
+
+                foreach (var picture in CProtoMan.EnumeratePrototypes<CFPaperPicturePrototype>())
+                {
+                    Assert.That(resources.ContentFileExists(picture.Texture), $"{picture.ID}: {picture.Texture}");
                 }
 
                 foreach (var hand in CProtoMan.EnumeratePrototypes<CFPaperHandPrototype>())
@@ -151,6 +194,9 @@ public sealed class CFHandwritingTest : GameTest
             if (node.Name != null)
             {
                 Assert.That(Tags, Does.Contain(node.Name), $"{key}: [{node.Name}] is not handwriting.");
+                if (node is { Name: "picture", Closing: false })
+                    Assert.That(CProtoMan.HasIndex<CFPaperPicturePrototype>(node.Value.StringValue!), $"{key}: {node.Value.StringValue}");
+
                 if (node.Name != "hand")
                     continue;
 

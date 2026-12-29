@@ -18,6 +18,9 @@ namespace Content.Client.CF.Stylesheets.Sheetlets;
 [CFSheetlet]
 public sealed class CFFlatWindowSheetlet : Sheetlet<NanotrasenStylesheet>
 {
+    /// <summary>How far a window's contents keep from the edge of its picture frame.</summary>
+    private const float FrameWidth = 8f;
+
     public override StyleRule[] GetRules(NanotrasenStylesheet sheet, object config)
     {
         if (sheet.Theme is not { } theme)
@@ -74,6 +77,31 @@ public sealed class CFFlatWindowSheetlet : Sheetlet<NanotrasenStylesheet>
                 .Child(E<PanelContainer>().Class(StyleClass.BackgroundPanel))
                 .Prop(PanelContainer.StylePropertyPanel, StyleBoxHelpers.BaseStyleBox(sheet))
                 .Modulate(windowBackground));
+        }
+
+        // CarpFinder: the character setup's panels are near black in stock, which a light page's dark words vanish on.
+        if (proto.Light || proto.Skin != null)
+            rules.Add(E<PanelContainer>().Class(StyleClass.PanelDeep).Panel(CFFlatBox.Fill(proto.Light ? proto.SurfaceRaised : proto.Background)));
+
+        // CarpFinder: a skin has a picture frame, a ribbon under the title, and room for both.
+        if (proto.Skin is { } skin)
+        {
+            rules.AddRange([
+                E<DefaultWindow>().ParentOf(E<BoxContainer>()).Margin(FrameWidth),
+                E<FancyWindow>().ParentOf(E<BoxContainer>()).Margin(FrameWidth),
+                E<FancyWindow>().ParentOf(E<PanelContainer>().Class(StyleClass.BackgroundPanel)).Panel(windowBox),
+                E<PanelContainer>().Class("WindowHeadingBackground").Panel(headerBox),
+                E<Label>().Class(DefaultWindow.StyleClassWindowTitle).FontColor(skin.TitleText),
+                E<Label>().Class(DefaultWindow.StyleClassWindowTitle).AlignMode(Label.AlignMode.Center),
+                E<Label>().Class("FancyWindowTitle").FontColor(skin.TitleText),
+                E<Label>().Class("FancyWindowTitle").AlignMode(Label.AlignMode.Center),
+                .. ChromeButton(DefaultWindow.StyleClassWindowCloseButton, skin.TitleText, Color.White),
+                .. ChromeButton(FancyWindow.StyleClassWindowHelpButton, skin.TitleText, Color.White),
+                E<TextureButton>().Class(CFPopOutHelper.HeaderButtonStyleClass).Margin(3),
+                .. ChromeButton(CFPopOutHelper.HeaderButtonStyleClass, skin.TitleText, Color.White),
+                E<Label>().Class("WindowFooterText").FontColor(proto.TextMuted),
+            ]);
+            return [.. rules];
         }
 
         rules.AddRange([

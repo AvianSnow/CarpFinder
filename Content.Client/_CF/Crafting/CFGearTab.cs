@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using System.Globalization;
 using Content.Shared.CF.MonsterGear;
 using Content.Shared.CF.Traits;
@@ -17,7 +18,7 @@ public sealed partial class CFGearTab : BoxContainer
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     private const float RowHeight = 28;
-    private static readonly Color Quiet = Color.FromHex("#a0a0a0");
+    private static Color Quiet => CFInk.On("#a0a0a0");
 
     /// <summary>An item, a job, and for imbuing the power and what a bane is against.</summary>
     public event Action<NetEntity, CFGearJob, ProtoId<CFImbuedPowerPrototype>?, ProtoId<CFTraitPrototype>?>? OnJob;

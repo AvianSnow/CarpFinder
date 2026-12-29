@@ -1,3 +1,4 @@
+using Content.Client.CF.Stylesheets;
 using Content.Shared.CF.DamageTypes;
 using System.Linq;
 using Content.Client.CF.Lobby.UI.CharacterBuilder;
@@ -47,7 +48,7 @@ public sealed partial class CFLevelUpTab : BoxContainer
         Margin = new Thickness(8);
         SeparationOverride = 6;
 
-        _status = new Label { StyleClasses = { "LabelHeading" }, FontColorOverride = Color.FromHex("#EDC784") };
+        _status = new Label { StyleClasses = { "LabelHeading" }, FontColorOverride = CFInk.On("#EDC784") };
         AddChild(_status);
 
         var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
@@ -227,13 +228,13 @@ public sealed partial class CFLevelUpTab : BoxContainer
 
     private static Label Heading(string text)
     {
-        return new Label { Text = text, FontColorOverride = Color.FromHex("#E6C15A"), Margin = new Thickness(0, 6, 0, 0) };
+        return new Label { Text = text, FontColorOverride = CFInk.On("#E6C15A"), Margin = new Thickness(0, 6, 0, 0) };
     }
 
     private static BoxContainer Row(string label, Control control)
     {
         var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 8, HorizontalExpand = true };
-        row.AddChild(new Label { Text = label, FontColorOverride = Color.FromHex("#EDC784"), MinWidth = 220, VerticalAlignment = VAlignment.Center });
+        row.AddChild(new Label { Text = label, FontColorOverride = CFInk.On("#EDC784"), MinWidth = 220, VerticalAlignment = VAlignment.Center });
         control.HorizontalExpand = true;
         row.AddChild(control);
         return row;

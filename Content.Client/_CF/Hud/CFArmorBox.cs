@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Client.Resources;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -14,12 +15,19 @@ namespace Content.Client.CF.Hud;
 public sealed class CFArmorBox : Control
 {
     private const string FontPath = "/Fonts/NotoSans/NotoSans-Bold.ttf";
-    private static readonly Color Back = new(12, 12, 16, 230);
-    private static readonly Color Ink = new(232, 206, 140);
-    private static readonly Color Struck = new(196, 196, 196);
+    private static readonly Color DefaultBack = new(12, 12, 16, 230);
+    private static readonly Color DefaultInk = new(232, 206, 140);
+    private static readonly Color DefaultStruck = new(196, 196, 196);
     private static readonly Color OffGuard = new(220, 48, 48);
 
+    private const string ShieldPath = "/Textures/_CF/Interface/Pack/Bars/shield_icon.png";
+    private const float ShieldScale = 2f;
+
     private readonly Font _font;
+    private Texture? _shield;
+    private Color _ink = DefaultInk;
+    private Color _plain = Color.White;
+    private Color _struck = DefaultStruck;
     private int _armorClass = 10;
     private int _modifier;
     private bool _offGuard;
@@ -29,6 +37,17 @@ public sealed class CFArmorBox : Control
         _font = new VectorFont(IoCManager.Resolve<IResourceCache>().GetResource<FontResource>(FontPath), 14);
         MinSize = new Vector2(100f, 26f);
         MouseFilter = MouseFilterMode.Stop;
+    }
+
+    /// <summary>Takes the colours of the UI theme again. A theme with a skin has a shield in place of the box.</summary>
+    public void ApplyTheme()
+    {
+        var proto = CFHudPalette.Theme?.Proto;
+        _shield = proto?.Skin == null ? null : IoCManager.Resolve<IResourceCache>().GetTexture(ShieldPath);
+        _ink = proto?.Skin?.Gold ?? DefaultInk;
+        _plain = proto?.Skin == null ? Color.White : proto.Text;
+        _struck = proto?.Skin == null ? DefaultStruck : proto.TextMuted;
+        MinHeight = _shield == null ? 26f : 36f;
     }
 
     public void Set(int armorClass, int modifier, bool offGuard)
@@ -46,12 +65,22 @@ public sealed class CFArmorBox : Control
     protected override void Draw(DrawingHandleScreen handle)
     {
         var box = PixelSizeBox;
-        handle.DrawRect(box, Back);
-        handle.DrawRect(box, Ink, filled: false);
+        var start = 6f * UIScale;
+        if (_shield == null)
+        {
+            handle.DrawRect(box, DefaultBack);
+            handle.DrawRect(box, _ink, filled: false);
+        }
+        else
+        {
+            var size = (Vector2) _shield.Size * ShieldScale * UIScale;
+            handle.DrawTextureRect(_shield, UIBox2.FromDimensions(new Vector2(0, (box.Height - size.Y) / 2f), size));
+            start += size.X;
+        }
 
         var label = Loc.GetString("cf-hud-ac");
         var labelSize = handle.GetDimensions(_font, label, UIScale);
-        handle.DrawString(_font, new Vector2(6f * UIScale, (box.Height - labelSize.Y) / 2f), label, UIScale, Ink);
+        handle.DrawString(_font, new Vector2(start, (box.Height - labelSize.Y) / 2f), label, UIScale, _ink);
 
         var gap = 6f * UIScale;
         var x = box.Width - 6f * UIScale;
@@ -59,14 +88,14 @@ public sealed class CFArmorBox : Control
         if (_offGuard)
         {
             x = DrawRight(handle, x, box, (total - CFFlanking.OffGuardAcPenalty).ToString(), OffGuard, false) - gap;
-            DrawRight(handle, x, box, total.ToString(), Struck, true);
+            DrawRight(handle, x, box, total.ToString(), _struck, true);
             return;
         }
 
         if (_modifier != 0)
-            x = DrawRight(handle, x, box, CFSkills.FormatSigned(_modifier), CFHudColors.ForBonus(_modifier) ?? Color.White, false) - gap;
+            x = DrawRight(handle, x, box, CFSkills.FormatSigned(_modifier), CFHudColors.ForBonus(_modifier) ?? _plain, false) - gap;
 
-        DrawRight(handle, x, box, _armorClass.ToString(), Color.White, false);
+        DrawRight(handle, x, box, _armorClass.ToString(), _plain, false);
     }
 
     /// <returns>The left edge of what was drawn.</returns>
