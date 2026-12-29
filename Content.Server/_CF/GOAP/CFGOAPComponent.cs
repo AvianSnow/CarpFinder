@@ -102,7 +102,11 @@ public sealed partial class CFGOAPComponent : Component
 
     public TimeSpan HurtByUntil;
 
+    /// <summary>When it wants to think next. Zero is at once. The driver may keep it waiting a few ticks.</summary>
     public TimeSpan NextThink;
+
+    /// <summary>When it last thought. Of the brains that want to think, those that waited longest go first.</summary>
+    public TimeSpan LastThink;
 
     public ProtoId<CFGOAPGoalPrototype>? Goal;
 

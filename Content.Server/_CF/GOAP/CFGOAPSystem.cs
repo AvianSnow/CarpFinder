@@ -12,6 +12,7 @@ using Content.Shared.CF.GOAP;
 using Content.Shared.CF.Spells;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Profiling;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -52,6 +53,7 @@ public sealed partial class CFGOAPSystem : EntitySystem
     [Dependency] private CFCommandSystem _command = default!;
 
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ProfManager _prof = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -115,13 +117,24 @@ public sealed partial class CFGOAPSystem : EntitySystem
         ent.Comp.Goal = null;
     }
 
-    public void Tick(Entity<CFGOAPComponent> ent)
+    /// <summary>Whether it wants to think now.</summary>
+    public bool ThinkDue(CFGOAPComponent goap)
+    {
+        return _timing.CurTime >= goap.NextThink;
+    }
+
+    /// <param name="think">The driver gave it one of this tick's thinks. It still only thinks if one is due.</param>
+    public void Tick(Entity<CFGOAPComponent> ent, bool think = true)
     {
         var now = _timing.CurTime;
-        if (now >= ent.Comp.NextThink)
+        if (think && now >= ent.Comp.NextThink)
         {
             ent.Comp.NextThink = now + ThinkInterval;
-            Think(ent);
+            ent.Comp.LastThink = now;
+            using (_prof.Group("CF.GOAPThink"))
+            {
+                Think(ent);
+            }
 
             var calm = ent.Comp.Goal is { } goal && _prototypes.Index(goal).Calm;
             if (calm)

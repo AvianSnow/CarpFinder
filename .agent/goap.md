@@ -47,6 +47,8 @@ The `Light` layer reads `CFLightSystem` on demand at the center of the grid tile
 
 `CFGOAPDriverSystem` calls `Tick` on every awake brain each tick, and `Tick` calls `Think` twice a second, or once a second while the goal has `calm: true` (`Idle` and `GoHome`). Being hurt, or an order from an encounter's leader, makes it think at once.
 
+A tick only has so many thinks to give: `CFGOAPDriverSystem.ThinksThisTick`, enough for every awake brain to think within `MaxThinkDelay` (0.3 seconds), which is one a tick for up to 9 brains and 4 for 30. A group alerted or hurt together would otherwise think on one tick, and on the same tick twice a second from then on. Brains told to think at once (`NextThink` zero) go first, then whoever thought longest ago (`LastThink`), and the rest wait a tick. Each think is timed from the last, so they stay apart. A brain alone never waits. Steps still run every tick for every brain. To make a brain think now, set `NextThink` to zero; in a test, call `Think`.
+
 1. `Think` raises `CFGOAPSenseEvent`. Every sensor system handles it and adds facts. `CFGOAPSightSensorSystem` goes first, because it decides who the creature is after and the others read that.
 2. Reflexes can force a goal.
 3. `ChooseGoal` takes the highest priority goal the planner can reach.

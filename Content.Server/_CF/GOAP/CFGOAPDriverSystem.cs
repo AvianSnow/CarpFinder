@@ -15,6 +15,11 @@ namespace Content.Server.CF.GOAP;
 /// brain alone. Who sleeps and wakes it: a player in the body puts it to sleep and leaving wakes it, as going down
 /// and getting up do, and <c>CFGOAPSleepSystem</c> sleeps it while no player is near. A companion on a stock
 /// steering trip pauses instead: it stays awake, so steering runs, but it does not think.
+/// <para>
+/// Thinking is the dear part, and brains fall into step: a group is alerted or hurt together, and from then on all of
+/// it thinks on one tick, twice a second. So a tick has only so many thinks to give (<see cref="ThinksThisTick"/>).
+/// Those left over wait for the next tick, and since each think is timed from the last, they stay apart after.
+/// </para>
 /// </summary>
 public sealed partial class CFGOAPDriverSystem : EntitySystem
 {
@@ -23,6 +28,45 @@ public sealed partial class CFGOAPDriverSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private NPCSystem _npc = default!;
     private readonly List<Entity<CFGOAPComponent>> _awake = new();
+
+    /// <summary>
+    /// The longest a brain that wants to think is kept waiting, when every awake brain wants to at once. Few ever
+    /// wait: this allows nearly twice the thinks a fight needs.
+    /// </summary>
+    public static readonly TimeSpan MaxThinkDelay = TimeSpan.FromSeconds(0.3);
+
+    /// <summary>The brains that want to think this tick, those that go first in front.</summary>
+    private readonly List<Entity<CFGOAPComponent>> _due = new();
+
+    /// <summary>The tick's thinks, as a set to look a brain up in.</summary>
+    private readonly HashSet<EntityUid> _thinking = new();
+
+    private Comparison<Entity<CFGOAPComponent>>? _thinkOrder;
+
+    /// <summary>How many brains may think on one tick, with this many awake.</summary>
+    public int ThinksThisTick(int awake)
+    {
+        return Math.Max(1, (int) Math.Ceiling(awake * _timing.TickPeriod.TotalSeconds / MaxThinkDelay.TotalSeconds));
+    }
+
+    /// <summary>
+    /// A brain told to think at once (hurt, alerted) goes first, unless it has only just thought: one that is hurt
+    /// every tick must not take every think there is. After those, whoever thought longest ago.
+    /// </summary>
+    private int ThinkOrder(Entity<CFGOAPComponent> a, Entity<CFGOAPComponent> b)
+    {
+        var urgent = Urgent(b.Comp).CompareTo(Urgent(a.Comp));
+        if (urgent != 0)
+            return urgent;
+
+        var waited = a.Comp.LastThink.CompareTo(b.Comp.LastThink);
+        return waited != 0 ? waited : a.Owner.CompareTo(b.Owner);
+    }
+
+    private bool Urgent(CFGOAPComponent goap)
+    {
+        return goap.NextThink == TimeSpan.Zero && _timing.CurTime - goap.LastThink >= MaxThinkDelay;
+    }
 
     public override void Update(float frameTime)
     {
@@ -35,6 +79,8 @@ public sealed partial class CFGOAPDriverSystem : EntitySystem
         // A turn can create another brain, for example when a creeper creates a thrall.
         // New brains start on the next tick. Recheck those that earlier turns may have removed.
         _awake.Clear();
+        _due.Clear();
+        _thinking.Clear();
         var query = EntityQueryEnumerator<CFGOAPComponent>();
         while (query.MoveNext(out var uid, out var goap))
         {
@@ -42,6 +88,20 @@ public sealed partial class CFGOAPDriverSystem : EntitySystem
                 continue;
 
             _awake.Add((uid, goap));
+            if (_goap.ThinkDue(goap))
+                _due.Add((uid, goap));
+        }
+
+        // With thinks to spare everyone due thinks, as they always did.
+        var thinks = ThinksThisTick(_awake.Count);
+        var everyone = _due.Count <= thinks;
+        if (!everyone)
+        {
+            _due.Sort(_thinkOrder ??= ThinkOrder);
+            for (var i = 0; i < thinks; i++)
+            {
+                _thinking.Add(_due[i]);
+            }
         }
 
         foreach (var brain in _awake)
@@ -50,9 +110,12 @@ public sealed partial class CFGOAPDriverSystem : EntitySystem
                 || TerminatingOrDeleted(brain) || EntityManager.IsQueuedForDeletion(brain))
                 continue;
 
-            _goap.Tick(brain);
+            _goap.Tick(brain, everyone || _thinking.Contains(brain));
         }
+
         _awake.Clear();
+        _due.Clear();
+        _thinking.Clear();
     }
 
     /// <summary>

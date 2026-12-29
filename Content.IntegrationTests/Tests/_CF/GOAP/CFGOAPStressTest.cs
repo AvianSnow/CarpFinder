@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Tests.CF.Performance;
 using Content.Server.CF.GOAP;
 using Content.Shared.CCVar;
 using Content.Shared.CF;
@@ -11,6 +12,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.GOAP;
 using Content.Shared.NPC;
 using Prometheus;
+using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -19,6 +21,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Profiling;
 using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests.CF.GOAP;
@@ -91,6 +94,10 @@ public sealed class CFGOAPStressTest : GameTest
         double P95Ms,
         double MaxMs,
         double AiMs,
+        double ThinkAvgMs,
+        double ThinkP95Ms,
+        double ThinkMaxMs,
+        int MostThinks,
         int Awake,
         long HeroDamage,
         List<(string System, double Ms)> Systems);
@@ -194,14 +201,27 @@ public sealed class CFGOAPStressTest : GameTest
         });
         var before = Snapshot(systems);
 
+        // Thinking is timed tick by tick as well, because what matters is how many brains think on one tick.
+        var prof = Server.ResolveDependency<ProfManager>();
+        var profile = new CFTickProfile();
+        await Server.WaitPost(() =>
+        {
+            Config.SetCVar(CVars.ProfBufferSize, 1 << 17);
+            Config.SetCVar(CVars.ProfEnabled, true);
+        });
         var ticks = new List<double>(MeasuredTicks);
         var watch = new Stopwatch();
         for (var i = 0; i < MeasuredTicks; i++)
         {
+            await Server.WaitPost(() => profile.Begin(prof));
             watch.Restart();
             await Server.WaitRunTicks(1);
             ticks.Add(watch.Elapsed.TotalMilliseconds);
+            await Server.WaitPost(() => profile.EndTick(prof));
         }
+
+        await Server.WaitPost(() => Config.SetCVar(CVars.ProfEnabled, false));
+        profile.Rows.TryGetValue("CF.GOAPThink", out var thinking);
 
         await Server.WaitPost(() => entities.EntitySysManager.MetricsEnabled = false);
         var after = Snapshot(systems);
@@ -237,6 +257,10 @@ public sealed class CFGOAPStressTest : GameTest
             ticks[(int) (ticks.Count * 0.95)],
             ticks[^1],
             ai,
+            thinking?.Average ?? 0,
+            thinking?.P95 ?? 0,
+            thinking?.Max ?? 0,
+            thinking?.Calls.Max() ?? 0,
             awake,
             damage,
             perSystem);
@@ -309,7 +333,7 @@ public sealed class CFGOAPStressTest : GameTest
     private static string Line(Result r)
     {
         return FormattableString.Invariant(
-            $"{r.Mode,-10} {(r.Fight ? "fight" : "idle"),-5} {r.Mobs,3} mobs: tick {r.AvgMs,6:F2} ms avg, {r.P95Ms,6:F2} p95, {r.MaxMs,7:F2} max, AI {r.AiMs,6:F3} ms, {r.Awake,3} awake, {r.HeroDamage,6} hero damage");
+            $"{r.Mode,-10} {(r.Fight ? "fight" : "idle"),-5} {r.Mobs,3} mobs: tick {r.AvgMs,6:F2} ms avg, {r.P95Ms,6:F2} p95, {r.MaxMs,7:F2} max, AI {r.AiMs,6:F3} ms, thinking {r.ThinkAvgMs:F3} avg {r.ThinkP95Ms:F3} p95 {r.ThinkMaxMs:F2} max, {r.MostThinks} thinks at most, {r.Awake,3} awake, {r.HeroDamage,6} hero damage");
     }
 
     private static string Report(List<Result> results)
@@ -317,12 +341,12 @@ public sealed class CFGOAPStressTest : GameTest
         var text = new StringBuilder();
         text.AppendLine(FormattableString.Invariant($"GOAP stress test: {MeasuredTicks} ticks after {WarmupTicks} of warmup, {Heroes} heroes in a fight. A tick has {TickBudgetMs:F1} ms at 30 ticks a second."));
         text.AppendLine();
-        text.AppendLine("| Mode | Scenario | Mobs | Tick avg ms | Tick p95 ms | Tick max ms | AI ms per tick | AI share of budget | Awake | Hero damage |");
-        text.AppendLine("|---|---|---|---|---|---|---|---|---|---|");
+        text.AppendLine("| Mode | Scenario | Mobs | Tick avg ms | Tick p95 ms | Tick max ms | AI ms per tick | AI share of budget | Thinking avg ms | Thinking p95 ms | Thinking max ms | Most thinks in a tick | Awake | Hero damage |");
+        text.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var r in results)
         {
             text.AppendLine(FormattableString.Invariant(
-                $"| {r.Mode} | {(r.Fight ? "fight" : "idle")} | {r.Mobs} | {r.AvgMs:F2} | {r.P95Ms:F2} | {r.MaxMs:F2} | {r.AiMs:F3} | {r.AiMs / TickBudgetMs:P1} | {r.Awake} | {r.HeroDamage} |"));
+                $"| {r.Mode} | {(r.Fight ? "fight" : "idle")} | {r.Mobs} | {r.AvgMs:F2} | {r.P95Ms:F2} | {r.MaxMs:F2} | {r.AiMs:F3} | {r.AiMs / TickBudgetMs:P1} | {r.ThinkAvgMs:F3} | {r.ThinkP95Ms:F3} | {r.ThinkMaxMs:F2} | {r.MostThinks} | {r.Awake} | {r.HeroDamage} |"));
         }
 
         foreach (var r in results.Where(r => r.Mode != Mode.None))

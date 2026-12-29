@@ -554,6 +554,75 @@ public sealed class CFGOAPTest : CFGOAPLoggedTest
         });
     }
 
+    /// <summary>A pack caught by one fireball all want to think at once. They take turns, and none waits long.</summary>
+    [Test]
+    public async Task AGroupToldToThinkAtOnceTakesTurns()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        var config = Server.ResolveDependency<IConfigurationManager>();
+        var timing = Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+        var driver = SEntMan.System<CFGOAPDriverSystem>();
+        var bosses = new List<Entity<CFGOAPComponent>>();
+        var start = TimeSpan.Zero;
+        var most = 0;
+        await Server.WaitPost(() =>
+        {
+            config.SetCVar(CCVars.NPCEnabled, true);
+            for (var i = 0; i < 20; i++)
+            {
+                var boss = Boss(i % 8, armed: false);
+                boss.Comp.NextThink = TimeSpan.Zero;
+                bosses.Add(boss);
+            }
+
+            var awake = 0;
+            var query = SEntMan.AllEntityQueryEnumerator<CFGOAPComponent>();
+            while (query.MoveNext(out _, out var goap))
+            {
+                if (goap.Awake && !goap.Paused)
+                    awake++;
+            }
+
+            most = driver.ThinksThisTick(awake);
+            start = timing.CurTime;
+        });
+
+        Assert.That(most, Is.LessThan(bosses.Count / 2), "Fewer thinks a tick than brains, or this shows nothing.");
+
+        // Twelve ticks: less than the half second after which the first of them thinks again.
+        var first = new Dictionary<EntityUid, TimeSpan>();
+        for (var tick = 0; tick < 12; tick++)
+        {
+            await Server.WaitRunTicks(1);
+            await Server.WaitPost(() =>
+            {
+                foreach (var boss in bosses)
+                {
+                    if (boss.Comp.LastThink != TimeSpan.Zero)
+                        first.TryAdd(boss, boss.Comp.LastThink);
+                }
+            });
+        }
+
+        await Server.WaitPost(() => config.SetCVar(CCVars.NPCEnabled, false));
+
+        var onOneTick = new Dictionary<TimeSpan, int>();
+        var last = TimeSpan.Zero;
+        foreach (var time in first.Values)
+        {
+            onOneTick[time] = onOneTick.GetValueOrDefault(time) + 1;
+            if (time > last)
+                last = time;
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first, Has.Count.EqualTo(bosses.Count), "Every one of them thought.");
+            Assert.That(onOneTick.Values, Is.All.LessThanOrEqualTo(most), "No tick had more thinks than it may.");
+            Assert.That(last - start, Is.LessThanOrEqualTo(CFGOAPDriverSystem.MaxThinkDelay + timing.TickPeriod * 2), "None waited long.");
+        });
+    }
+
     [Test]
     public async Task ArrowsLeadAroundLava()
     {
