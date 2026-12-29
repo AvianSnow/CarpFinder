@@ -2,7 +2,7 @@
   parent: CFSpellArea
   id: CFBane
   name: Bane
-  description: Enemies that fail a Will save take -1 to attack rolls and saves.
+  description: For a minute, enemies within 10 feet of you that fail a Will save take -1 to attack rolls and saves while they stay there. It moves with you.
   components:
   - type: Sprite
     sprite: _CF/Actions/Spells/1.rsi
@@ -20,6 +20,9 @@
   - type: CFAreaEffect
     shape: Emanation
     sizeFeet: 10
+    # It stays around the caster for a minute. An enemy rolls once as it first comes inside, and one that failed
+    # has the penalty whenever it is inside.
+    followsSeconds: 60
   - type: CFCheck
     defense: Will
     basicSave: false

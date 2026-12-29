@@ -105,10 +105,95 @@ public sealed partial class CFAuraEffect
 
     [DataField]
     public ProtoId<CFDamageTypePrototype>? RetaliateType;
+
+    /// <summary>
+    /// Run on a creature as it comes inside, with the aura's owner as the user. A save is a
+    /// <c>!type:CFSaveOrEffect</c> here (Frightful Presence).
+    /// </summary>
+    [DataField]
+    public List<CFEffect> OnEnter = new();
+
+    /// <summary>Run on a creature as it goes out, or as the aura ends around it.</summary>
+    [DataField]
+    public List<CFEffect> OnLeave = new();
+
+    /// <summary>Run on everyone inside every <see cref="PulseSeconds"/>, and first as the effect starts working.</summary>
+    [DataField]
+    public List<CFEffect> Pulse = new();
+
+    [DataField]
+    public float PulseSeconds = 6f;
+
+    /// <summary>
+    /// After <see cref="OnEnter"/> has run on a creature, it does not run on that creature again for this long, however
+    /// often it comes back. 0 runs it every time.
+    /// </summary>
+    [DataField]
+    public float ImmunitySeconds;
+
+    /// <summary>
+    /// Only a creature that can make the owner out, with nothing solid between them, counts as inside.
+    /// </summary>
+    [DataField]
+    public bool NeedsSight;
+
+    /// <summary>
+    /// What <see cref="OnEnter"/>, <see cref="OnLeave"/> and <see cref="Pulse"/> are, for saves and immunities: a
+    /// creature immune to one of these is left alone.
+    /// </summary>
+    [DataField]
+    public HashSet<ProtoId<CFTraitPrototype>> Traits = new();
+
+    /// <summary>False draws no border for this effect, as for a monster's presence that would give away where it is.</summary>
+    [DataField]
+    public bool Ring = true;
 }
 
 /// <summary>
-/// An emanation that follows a creature. Everything it does is in <see cref="Effects"/>, which <c>CFGrantAura</c> adds to.
+/// One effect of an aura as it runs on one creature: which effect, who is inside it now, and when it ends. Made by
+/// <see cref="CFAuraSystem"/>, kept on <see cref="CFAuraComponent.Entries"/>, and never saved or sent.
+/// </summary>
+public sealed class CFAuraEntry
+{
+    /// <summary>
+    /// What added it, a colon, and a number, as <c>feat:CFAuraofCourage:3</c>. Its bonuses are filed under it, and
+    /// <see cref="CFAuraSystem.Remove"/> takes away everything one source added.
+    /// </summary>
+    public string Id = string.Empty;
+
+    public CFAuraEffect Effect = default!;
+
+    /// <summary>When it ends by itself. <see cref="TimeSpan.MaxValue"/> lasts as long as the aura.</summary>
+    public TimeSpan Until = TimeSpan.MaxValue;
+
+    public HashSet<EntityUid> Inside = new();
+
+    /// <summary>Until when <see cref="CFAuraEffect.OnEnter"/> leaves each creature alone. Null until it is needed.</summary>
+    public Dictionary<EntityUid, TimeSpan>? Immune;
+
+    public TimeSpan NextPulse;
+
+    /// <summary>
+    /// The spell action this emanation is (Bless, Bane): a creature that comes inside is resolved against it, and what it
+    /// left on the creature ends as the creature goes out.
+    /// </summary>
+    public EntityUid? Spell;
+
+    /// <summary>What <see cref="CFCounteractSystem"/> files that spell's effects under.</summary>
+    public string? SpellKey;
+
+    /// <summary>
+    /// Whether the spell took hold of each creature that has come inside. A creature rolls once for one casting.
+    /// </summary>
+    public Dictionary<EntityUid, bool>? Resolved;
+
+    /// <summary>It has been taken out of its aura. A check already under way then leaves it alone.</summary>
+    public bool Ended;
+}
+
+/// <summary>
+/// An emanation that follows a creature. Everything it does is in <see cref="Entries"/>, which <c>CFGrantAura</c>, a
+/// composition and a lasting emanation spell add to.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CFAuraComponent : Component
@@ -120,9 +205,13 @@ public sealed partial class CFAuraComponent : Component
     [DataField, AutoNetworkedField]
     public bool Active;
 
-    /// <summary>The sizes in feet of the effects working right now, one border each.</summary>
+    /// <summary>The sizes in feet of the effects helping allies right now, one border each.</summary>
     [DataField, AutoNetworkedField]
-    public List<int> ActiveSizes = new();
+    public List<int> AllySizes = new();
+
+    /// <summary>The sizes in feet of the effects working on enemies right now, one border each, in another colour.</summary>
+    [DataField, AutoNetworkedField]
+    public List<int> EnemySizes = new();
 
     /// <summary>A Commander can move the banner's aura to their animal without moving other effects.</summary>
     [DataField, AutoNetworkedField]
@@ -131,11 +220,28 @@ public sealed partial class CFAuraComponent : Component
     [DataField, AutoNetworkedField]
     public int CarriedBannerFeet;
 
+    /// <summary>
+    /// What the aura does by its prototype, as a monster's has. Everything added in play, by a grant, a composition or a
+    /// spell, is only in <see cref="Entries"/>.
+    /// </summary>
     [DataField]
     public List<CFAuraEffect> Effects = new();
 
-    /// <summary>Who each entry of <see cref="Effects"/> is on right now, by index.</summary>
-    public Dictionary<int, HashSet<EntityUid>> Inside = new();
+    /// <summary>
+    /// Every effect running in the aura. Read it through <see cref="CFAuraSystem.Entries"/>, which first puts
+    /// <see cref="Effects"/> in it.
+    /// </summary>
+    [ViewVariables]
+    public List<CFAuraEntry> Entries = new();
+
+    /// <summary><see cref="Effects"/> are in <see cref="Entries"/>.</summary>
+    public bool Seeded;
+
+    /// <summary>The number the next entry's id ends in.</summary>
+    public int NextId;
+
+    /// <summary>The aura is being checked right now, so a check that an effect sets off waits for the next one.</summary>
+    public bool Refreshing;
 
     /// <summary>An empty set to fill with who is inside next, so a check that finds nothing new allocates nothing.</summary>
     public HashSet<EntityUid> Spare = new();

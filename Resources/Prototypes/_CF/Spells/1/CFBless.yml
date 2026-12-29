@@ -2,7 +2,7 @@
   parent: CFSpellArea
   id: CFBless
   name: Bless
-  description: You and allies within 15 feet gain +1 to attack rolls.
+  description: For a minute, you and allies within 15 feet of you gain +1 to attack rolls. It moves with you.
   components:
   - type: Sprite
     sprite: _CF/Actions/Spells/1.rsi
@@ -22,6 +22,8 @@
     sizeFeet: 15
     includeSelf: true
     filter: Allies
+    # It stays around the caster for a minute: whoever is inside has the bonus, and loses it on stepping out.
+    followsSeconds: 60
   - type: CFDegreeEffects
     landed:
     - !type:CFBonusEffect

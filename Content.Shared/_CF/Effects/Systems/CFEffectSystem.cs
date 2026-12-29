@@ -332,6 +332,25 @@ public sealed partial class CFEffectSystem : EntitySystem
         // A burst or a square starts where it is aimed, the other shapes at the user.
         _vfx.Impact(source, area.Shape is CFAreaShape.Burst or CFAreaShape.Square ? aim : _transform.GetMapCoordinates(user));
 
+        // An emanation that stays joins the user's aura, which resolves each creature as it comes inside.
+        if (area.FollowsSeconds > 0f && area.Shape == CFAreaShape.Emanation && area.Filter != CFTargetFilter.All)
+        {
+            if (!_net.IsServer)
+                return 0;
+
+            var feet = _spellshapes.AreaFeet(source, user, area);
+            if (TryComp(source, out CFAreaFillComponent? seen))
+                _fills.Splash(source, user, _transform.GetMapCoordinates(user), area.Shape, feet, seen.Fill);
+
+            return _auras.Emanate(
+                user,
+                source,
+                area.Filter == CFTargetFilter.Allies ? CFAuraAffects.Allies : CFAuraAffects.Enemies,
+                feet,
+                area.IncludeSelf,
+                area.FollowsSeconds);
+        }
+
         // An area that fills with gas, fire or liquid spreads from where it starts, and has its own way of rolling.
         if (_gas.TryStart((source, null), user, aim))
             return 0;
@@ -693,6 +712,22 @@ public sealed partial class CFEffectSystem : EntitySystem
         // A feat's amp in place of the cantrip's own (Mental Balm, Homing Beacon).
         _psi.ApplyFeatAmp(source, user, target, landed);
         return landed;
+    }
+
+    /// <summary>
+    /// Runs the source's effects on a target again with no new roll, for a creature whose check is already known: one
+    /// that walks back into an emanation it failed against. Nothing else of <see cref="ResolveTarget"/> happens.
+    /// </summary>
+    public void Reapply(EntityUid source, EntityUid user, EntityUid target, bool landed)
+    {
+        var check = CompOrNull<CFCheckComponent>(source);
+        var args = BuildArgs(source, user, target, Transform(target).Coordinates, check, out _);
+        args.AreaDamage = true;
+
+        // The degree is the roller's: the user's for an attack or a skill check, the target's for a save.
+        var users = check == null || check.Defense is CFDefenseType.None or CFDefenseType.ArmorClass || check.Skill != null;
+        args.Degree = landed == users ? CFDegree.Success : CFDegree.Failure;
+        RunDegreeEffects(source, args, landed);
     }
 
     /// <summary>The effect context for a user and source, without rolling anything.</summary>

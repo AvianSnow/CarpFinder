@@ -251,6 +251,301 @@ public sealed class CFAuraTest : GameTest
         });
     }
 
+    private CFAuraSystem Auras => SEntMan.System<CFAuraSystem>();
+
+    private static CFAuraEffect Bonus(CFAuraAffects affects, int feet, CFBonusStat stat, int value)
+    {
+        return new CFAuraEffect { Affects = affects, SizeFeet = feet, Stat = stat, Type = CFBonusType.Status, Value = value };
+    }
+
+    private int Hurt(EntityUid mob)
+    {
+        return StartHp - SEntMan.GetComponent<CFCombatantComponent>(mob).CurrentHp;
+    }
+
+    [Test]
+    public async Task TakingOneSourceAwayLeavesTheOthers()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid ally = default, hero = default;
+        int armorBefore = 0, attackBefore = 0, armorAfter = 0, attackAfter = 0, left = 0;
+        bool removed = false, wrongSource = true;
+        await Server.WaitPost(() =>
+        {
+            hero = Spawn();
+            ally = Spawn(x: 1);
+            Auras.Add(hero, new[] { Bonus(CFAuraAffects.Allies, 15, CFBonusStat.ArmorClass, 1) }, source: "test:shield");
+            Auras.Add(hero, new[] { Bonus(CFAuraAffects.Allies, 15, CFBonusStat.AttackRoll, 1) }, source: "test:shieldwall");
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitPost(() =>
+        {
+            armorBefore = Bonuses.Total(ally, CFBonusStat.ArmorClass);
+            attackBefore = Bonuses.Total(ally, CFBonusStat.AttackRoll);
+
+            // Nothing was added by "test", and "test:shield" is not the start of another source's name.
+            wrongSource = Auras.Remove(hero, "test");
+            removed = Auras.Remove(hero, "test:shield");
+            armorAfter = Bonuses.Total(ally, CFBonusStat.ArmorClass);
+            attackAfter = Bonuses.Total(ally, CFBonusStat.AttackRoll);
+            left = Auras.Entries(SEntMan.GetComponent<CFAuraComponent>(hero)).Count;
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(armorBefore, Is.EqualTo(1));
+            Assert.That(attackBefore, Is.EqualTo(1));
+            Assert.That(wrongSource, Is.False);
+            Assert.That(removed, Is.True);
+            Assert.That(armorAfter, Is.EqualTo(0), "Its bonus ends at once, not at the next check.");
+            Assert.That(attackAfter, Is.EqualTo(1));
+            Assert.That(left, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task EachEffectReachesItsOwnDistanceAndSide()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default, near = default, far = default, foeNear = default, foeFar = default;
+        int nearArmor = 0, nearAttack = 0, farArmor = 0, farAttack = 0, foeNearSaves = 0, foeFarSaves = 0, foeAttack = 0;
+        List<int> allyRings = null, enemyRings = null;
+        await Server.WaitPost(() =>
+        {
+            hero = Spawn();
+            near = Spawn(x: 1);
+            far = Spawn(x: 5);
+            foeNear = Spawn("CFAuraFoe", 2);
+            foeFar = Spawn("CFAuraFoe", 6);
+
+            // Mixed on purpose: near, far, near again, and both sides at one size.
+            Auras.Add(hero, new[] { Bonus(CFAuraAffects.Allies, 15, CFBonusStat.ArmorClass, 1) }, source: "test:near");
+            Auras.Add(hero, new[] { Bonus(CFAuraAffects.Allies, 60, CFBonusStat.AttackRoll, 1) }, source: "test:far");
+            Auras.Add(hero, new[] { Bonus(CFAuraAffects.Enemies, 15, CFBonusStat.Saves, -1) }, source: "test:foes");
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitPost(() =>
+        {
+            nearArmor = Bonuses.Total(near, CFBonusStat.ArmorClass);
+            nearAttack = Bonuses.Total(near, CFBonusStat.AttackRoll);
+            farArmor = Bonuses.Total(far, CFBonusStat.ArmorClass);
+            farAttack = Bonuses.Total(far, CFBonusStat.AttackRoll);
+            foeNearSaves = Bonuses.Total(foeNear, CFBonusStat.Saves);
+            foeFarSaves = Bonuses.Total(foeFar, CFBonusStat.Saves);
+            foeAttack = Bonuses.Total(foeNear, CFBonusStat.AttackRoll);
+            var aura = SEntMan.GetComponent<CFAuraComponent>(hero);
+            allyRings = new List<int>(aura.AllySizes);
+            enemyRings = new List<int>(aura.EnemySizes);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(nearArmor, Is.EqualTo(1));
+            Assert.That(nearAttack, Is.EqualTo(1));
+            Assert.That(farArmor, Is.EqualTo(0), "25 feet away is outside the 15-foot effect.");
+            Assert.That(farAttack, Is.EqualTo(1), "And inside the 60-foot one.");
+            Assert.That(foeNearSaves, Is.EqualTo(-1));
+            Assert.That(foeFarSaves, Is.EqualTo(0));
+            Assert.That(foeAttack, Is.EqualTo(0), "What helps allies does not reach an enemy.");
+            Assert.That(allyRings, Is.EqualTo(new[] { 15, 60 }), "One border for each size that helps allies.");
+            Assert.That(enemyRings, Is.EqualTo(new[] { 15 }), "And one, in the other colour, for what works on enemies.");
+        });
+    }
+
+    [Test]
+    public async Task EffectListsRunOnEnteringLeavingAndInBetween()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default, foe = default, ally = default;
+        int onEnter = 0, pulsed = 0, afterLeaving = 0, stillAfterLeaving = 0, onReturn = 0, armorInside = 0, attackOutside = 0;
+        await Server.WaitPost(() =>
+        {
+            hero = Spawn();
+            foe = Spawn("CFAuraFoe", 1);
+            ally = Spawn(x: 1);
+
+            // Once as it comes inside, and not again for a minute however often it comes back.
+            Auras.Add(hero, new[]
+            {
+                new CFAuraEffect
+                {
+                    Affects = CFAuraAffects.Enemies,
+                    ImmunitySeconds = 60f,
+                    OnEnter = new List<CFEffect> { new CFDamageEffect { Flat = 100, ScaleByDegree = false } },
+                },
+            }, source: "test:enter");
+
+            // Lists on an ally: one as it comes in, another as it goes.
+            Auras.Add(hero, new[]
+            {
+                new CFAuraEffect
+                {
+                    Affects = CFAuraAffects.Allies,
+                    OnEnter = new List<CFEffect> { new CFBonusEffect { Stat = CFBonusStat.ArmorClass, Value = 1, DurationSeconds = 600f } },
+                    OnLeave = new List<CFEffect> { new CFBonusEffect { Stat = CFBonusStat.AttackRoll, Value = 1, DurationSeconds = 600f } },
+                },
+            }, source: "test:lists");
+            Auras.RefreshNow(hero);
+            onEnter = Hurt(foe);
+            armorInside = Bonuses.Total(ally, CFBonusStat.ArmorClass);
+
+            Auras.Add(hero, new[]
+            {
+                new CFAuraEffect
+                {
+                    Affects = CFAuraAffects.Enemies,
+                    PulseSeconds = 0.25f,
+                    Pulse = new List<CFEffect> { new CFDamageEffect { Flat = 1, ScaleByDegree = false } },
+                },
+            }, source: "test:pulse");
+        });
+        await Pair.RunSeconds(1.5f);
+        await Server.WaitPost(() =>
+        {
+            pulsed = Hurt(foe) - onEnter;
+            Move(foe, FarAway);
+            Move(ally, FarAway);
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitPost(() =>
+        {
+            afterLeaving = Hurt(foe);
+            attackOutside = Bonuses.Total(ally, CFBonusStat.AttackRoll);
+        });
+        await Pair.RunSeconds(1f);
+        await Server.WaitPost(() =>
+        {
+            stillAfterLeaving = Hurt(foe);
+            Auras.Remove(hero, "test:pulse");
+            Move(foe, 1);
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitPost(() => onReturn = Hurt(foe) - stillAfterLeaving);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(onEnter, Is.GreaterThanOrEqualTo(100));
+            Assert.That(armorInside, Is.EqualTo(1));
+            Assert.That(pulsed, Is.GreaterThanOrEqualTo(3), "It runs again and again on whoever stays inside.");
+            Assert.That(stillAfterLeaving, Is.EqualTo(afterLeaving), "Nothing reaches a creature that has left.");
+            Assert.That(attackOutside, Is.EqualTo(1));
+            Assert.That(onReturn, Is.EqualTo(0), "It came back within the minute.");
+        });
+    }
+
+    [Test]
+    public async Task BlessStaysWithItsCasterAndADispelEndsIt()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default, ally = default;
+        int own = 0, atOnce = 0, steppedOut = 0, steppedBack = 0, followed = 0, dispelled = 0, casterAfter = 0;
+        List<int> rings = null, ringsAfter = null;
+        var found = false;
+        await Server.WaitPost(() =>
+        {
+            hero = Spawn();
+            ally = Spawn(x: 1);
+            var spell = SEntMan.Spawn("CFBless", Robust.Shared.Map.MapCoordinates.Nullspace);
+            SEntMan.System<CFEffectSystem>().ResolveArea(spell, hero, SEntMan.System<SharedTransformSystem>().GetMapCoordinates(hero));
+            own = Bonuses.Total(hero, CFBonusStat.AttackRoll);
+            atOnce = Bonuses.Total(ally, CFBonusStat.AttackRoll);
+            rings = new List<int>(SEntMan.GetComponent<CFAuraComponent>(hero).AllySizes);
+            Move(ally, FarAway);
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitPost(() =>
+        {
+            steppedOut = Bonuses.Total(ally, CFBonusStat.AttackRoll);
+            Move(ally, 1);
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitPost(() =>
+        {
+            steppedBack = Bonuses.Total(ally, CFBonusStat.AttackRoll);
+            Move(ally, FarAway);
+            Move(hero, FarAway - 1);
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitPost(() =>
+        {
+            followed = Bonuses.Total(ally, CFBonusStat.AttackRoll);
+
+            // The caster carries the spell, so that is where a counteract finds it.
+            found = SEntMan.System<CFCounteractSystem>().TryDispel(Spawn("CFAuraFoe", 3), hero, 2, 0, d20: 20);
+            dispelled = Bonuses.Total(ally, CFBonusStat.AttackRoll);
+            casterAfter = Bonuses.Total(hero, CFBonusStat.AttackRoll);
+            ringsAfter = new List<int>(SEntMan.GetComponent<CFAuraComponent>(hero).AllySizes);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(own, Is.EqualTo(1));
+            Assert.That(atOnce, Is.EqualTo(1), "An ally inside has it in the tick it is cast.");
+            Assert.That(rings, Is.EqualTo(new[] { 15 }));
+            Assert.That(steppedOut, Is.EqualTo(0), "It ends for whoever steps out.");
+            Assert.That(steppedBack, Is.EqualTo(1));
+            Assert.That(followed, Is.EqualTo(1), "It moves with its caster.");
+            Assert.That(found, Is.True);
+            Assert.That(dispelled, Is.EqualTo(0));
+            Assert.That(casterAfter, Is.EqualTo(0));
+            Assert.That(ringsAfter, Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task BaneIsRolledOnceByEachEnemy()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        EntityUid hero = default, weak = default, strong = default, ally = default;
+        int weakInside = 0, strongInside = 0, allyInside = 0, weakOutside = 0, weakBack = 0, strongBack = 0;
+        List<int> rings = null;
+        await Server.WaitPost(() =>
+        {
+            hero = Spawn();
+            ally = Spawn(x: 1);
+            weak = Spawn("CFAuraFoe", 1);
+            strong = Spawn("CFAuraFoe", 1);
+            SEntMan.GetComponent<CFCombatantComponent>(weak).PrintedWill = -100;
+            SEntMan.GetComponent<CFCombatantComponent>(strong).PrintedWill = 100;
+            var spell = SEntMan.Spawn("CFBane", Robust.Shared.Map.MapCoordinates.Nullspace);
+            SEntMan.System<CFEffectSystem>().ResolveArea(spell, hero, SEntMan.System<SharedTransformSystem>().GetMapCoordinates(hero));
+            weakInside = Bonuses.Total(weak, CFBonusStat.AttackRoll);
+            strongInside = Bonuses.Total(strong, CFBonusStat.AttackRoll);
+            allyInside = Bonuses.Total(ally, CFBonusStat.AttackRoll);
+            rings = new List<int>(SEntMan.GetComponent<CFAuraComponent>(hero).EnemySizes);
+            Move(weak, FarAway);
+            Move(strong, FarAway);
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitPost(() =>
+        {
+            weakOutside = Bonuses.Total(weak, CFBonusStat.AttackRoll);
+
+            // Neither rolls again: the one that failed has it back, and the one that did not stays free of it.
+            SEntMan.GetComponent<CFCombatantComponent>(weak).PrintedWill = 100;
+            SEntMan.GetComponent<CFCombatantComponent>(strong).PrintedWill = -100;
+            Move(weak, 1);
+            Move(strong, 1);
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitPost(() =>
+        {
+            weakBack = Bonuses.Total(weak, CFBonusStat.AttackRoll);
+            strongBack = Bonuses.Total(strong, CFBonusStat.AttackRoll);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(weakInside, Is.EqualTo(-1));
+            Assert.That(strongInside, Is.EqualTo(0));
+            Assert.That(allyInside, Is.EqualTo(0));
+            Assert.That(rings, Is.EqualTo(new[] { 10 }), "Its border is the enemies' colour.");
+            Assert.That(weakOutside, Is.EqualTo(0));
+            Assert.That(weakBack, Is.EqualTo(-1));
+            Assert.That(strongBack, Is.EqualTo(0));
+        });
+    }
+
     [Test]
     public async Task ShieldsOfTheSpiritNeedAShieldInHand()
     {

@@ -60,13 +60,21 @@ public sealed class CFWhiteDragonTest : GameTest
             var combat = SEntMan.GetComponent<CFCombatantComponent>(hero);
             var effects = SEntMan.System<CFEffectSystem>();
             var conditions = SEntMan.System<CFConditionSystem>();
-            var system = SEntMan.System<CFWhiteDragonSystem>();
-            var aura = SEntMan.GetComponent<CFFrightfulPresenceComponent>(dragon);
-            system.CheckPresence(dragon, aura);
+            // Frightful Presence is an effect of the dragon's aura.
+            var auras = SEntMan.System<CFAuraSystem>();
+            var aura = SEntMan.GetComponent<CFAuraComponent>(dragon);
+            auras.RefreshNow(dragon);
             Assert.That(conditions.Frightened(hero), Is.InRange(2, 4));
+            Assert.That(aura.EnemySizes, Is.Empty, "The presence draws no border.");
             conditions.ReduceFrightened(hero, 4);
-            aura.Inside.Clear();
-            system.CheckPresence(dragon, aura);
+
+            // Out and back in within the minute.
+            foreach (var entry in auras.Entries(aura))
+            {
+                entry.Inside.Clear();
+            }
+
+            auras.RefreshNow(dragon);
             Assert.That(conditions.Frightened(hero), Is.Zero);
 
             effects.DealDamage(hero, dragon, 5, "Cold", false);

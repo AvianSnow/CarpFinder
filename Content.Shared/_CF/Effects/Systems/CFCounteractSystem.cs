@@ -37,6 +37,13 @@ public sealed class CFLingeringSpell
 }
 
 /// <summary>
+/// Raised on a creature when a counteract has ended one of the spells on it, after what the spell left there is gone.
+/// An emanation its caster carries ends with it (<see cref="CFAuraSystem"/>).
+/// </summary>
+[ByRefEvent]
+public readonly record struct CFSpellDispelledEvent(string Key);
+
+/// <summary>
 /// PF2e counteracting. A counteract check is the caster's spell attack modifier against the effect's DC, and the degree
 /// decides how high a rank it can end: four ranks above on a critical success, one above on a success, and only a lower
 /// rank on a failure. Only spells cast through a spell action are remembered, and only their bonuses and the conditions
@@ -66,7 +73,7 @@ public sealed partial class CFCounteractSystem : EntitySystem
         var comp = EnsureComp<CFLingeringSpellsComponent>(target);
         comp.Spells.RemoveAll(old => old.Expires <= now);
 
-        var key = $"spell:{spell.Spell}:{args.User}";
+        var key = Key(spell.Spell.Id, args.User);
         var entry = comp.Spells.Find(old => old.Key == key);
         if (entry == null)
         {
@@ -91,6 +98,28 @@ public sealed partial class CFCounteractSystem : EntitySystem
             entry.Conditions.Add(kind);
 
         return key;
+    }
+
+    /// <summary>What everything one caster's spell leaves on creatures is filed under.</summary>
+    public static string Key(string spell, EntityUid caster)
+    {
+        return $"spell:{spell}:{caster}";
+    }
+
+    /// <summary>The key for a spell action and its caster. Null when the source is not a spell.</summary>
+    public string? KeyOf(EntityUid source, EntityUid caster)
+    {
+        return TryComp(source, out CFSpellComponent? spell) ? Key(spell.Spell.Id, caster) : null;
+    }
+
+    /// <summary>
+    /// Ends what one spell left on <paramref name="target"/>, with no check: its bonuses and the conditions it gave. For
+    /// a spell that only works in a place the creature has now left.
+    /// </summary>
+    public void EndFrom(EntityUid target, string key)
+    {
+        if (TryComp(target, out CFLingeringSpellsComponent? comp) && comp.Spells.Find(old => old.Key == key) is { } spell)
+            End(target, comp, spell);
     }
 
     /// <summary>Whether a counteract check of this degree ends an effect of <paramref name="targetRank"/>.</summary>
@@ -198,6 +227,8 @@ public sealed partial class CFCounteractSystem : EntitySystem
 
         End(target, comp, aim);
         _popup.PopupEntity(Loc.GetString("cf-spell-dispelled", ("spell", aim.Name)), target);
+        var dispelled = new CFSpellDispelledEvent(aim.Key);
+        RaiseLocalEvent(target, ref dispelled);
         return true;
     }
 

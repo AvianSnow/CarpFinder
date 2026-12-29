@@ -79,7 +79,7 @@ public sealed class CFCompositionTest : GameTest
         });
 
         await Pair.RunSeconds(0.5f);
-        int rallyingAc = 0, afterAc = 0, speed = 0;
+        int rallyingAc = 0, afterAc = 0, speed = 0, kept = 0;
         float sprint = 0;
         await Server.WaitPost(() =>
         {
@@ -92,6 +92,7 @@ public sealed class CFCompositionTest : GameTest
         {
             afterAc = Bonuses.Total(ally, CFBonusStat.ArmorClass);
             speed = Bonuses.Total(ally, CFBonusStat.Speed);
+            kept = SEntMan.System<CFAuraSystem>().Entries(SEntMan.GetComponent<CFAuraComponent>(bard)).Count;
             sprint = SEntMan.GetComponent<MovementSpeedModifierComponent>(ally).SprintSpeedModifier;
         });
 
@@ -99,6 +100,7 @@ public sealed class CFCompositionTest : GameTest
         {
             Assert.That(rallyingAc, Is.EqualTo(1));
             Assert.That(afterAc, Is.EqualTo(0), "Triple Time ended Rallying Anthem.");
+            Assert.That(kept, Is.EqualTo(1), "Rallying Anthem's two effects left the aura, and only Triple Time's one is in it.");
             Assert.That(speed, Is.EqualTo(10));
             Assert.That(sprint, Is.GreaterThan(1.01f), "A Speed bonus makes the creature faster.");
         });

@@ -351,7 +351,7 @@ public sealed partial class CFIkonSystem : EntitySystem
             _features.GrantAction(mob, transcendence);
 
         if (ikon.Aura.Count > 0)
-            _auras.Add(mob, ikon.Aura, ikon.AuraFeet);
+            _auras.Add(mob, ikon.Aura, ikon.AuraFeet, $"ikon:{id}");
 
         // Without initiative to Shift Immanence on, the spark starts in the first ikon.
         if (comp.Spark < 0)

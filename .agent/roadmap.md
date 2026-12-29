@@ -603,6 +603,22 @@ Measured with `CFHeroBrawlStressTest` (`ai-testing.md`, "Finding what a tick cos
 - [ ] About 60 engine range lookups are left, on events and not each tick: `CFReactionSystem`, Commander tactics, society sensors. `CFLightSystem` still casts engine rays. Left on purpose (the user, 29 December 2026).
 - Tried and not used: walking grid tiles for sight lines (Amanatides and Woo). No faster than the tree walk (0.9 to 2.2 against 1.1 to 1.7 microseconds), and wrong on 10 to 16% of lines in the Sky Castle, where windows, doors and fences fill only an edge of their tile. A cache of cover per creature: cover is asked about one attacker at a time, about 5 times a tick at 3 microseconds.
 
+## Auras (29 December 2026)
+
+Asked for by the user after an audit of auras, areas and feats. Only the aura part was taken on.
+
+- [x] Every effect in an aura is an entry with an id, so one source's effects can be taken away (`CFAuraSystem.Remove`) and one can end by itself. A new composition takes the last one's effects out of the aura.
+- [x] One lookup for each check of an aura, as wide as its widest working effect, and each creature's side worked out once. Before, each size and each side had a lookup of its own.
+- [x] Borders by side: blue for what helps allies, red for what works on enemies, the red one drawn just inside where both are one size.
+- [x] `onEnter`, `onLeave` and `pulse` effect lists on an aura effect, with `immunitySeconds`, `needsSight` and `ring`. The white dragon's Frightful Presence is such an effect, and its own loop is gone.
+- [x] Bless and Bane stay round their caster for a minute. An enemy rolls against Bane once for one casting.
+- [ ] A rebuild or a retraining never takes an aura feat's effects away: only the reset to level 1 does, by removing the whole component. `Remove` with the grant's source is there for it.
+- [ ] A counteract aimed at someone inside a Bless or a Bane frees only that creature. Aim at the caster to end the spell.
+- [ ] No ground zone uses the aura yet. Grease, gas and surfaces stay on tiles, which stop at walls and react to fire and cold.
+- [ ] From the same audit, not started: the 223 flags of `CFCombatOptionsComponent` as one set, one list of what an action needs shared by Strike actions, effect actions, reactions and stances, and a look at each of the 50 or so places a d20 is rolled directly.
+
+The Tools build passed, and Release builds the server and client. All 30 aura, composition, white dragon and counteract tests passed, and 268 of 272 in two wider runs; the four others are the two `CFEffectPipelineTest` cases already under Known bugs, counted in each run. A headless client loaded with sandboxing on and joined a local server with no sandbox failure.
+
 ## Later work
 
 Keep the five stages above first. Pull in spells, items, encounter or AI fixes as needed for a specific feature.
@@ -611,8 +627,8 @@ Keep the five stages above first. Pull in spells, items, encounter or AI fixes a
 
 - [ ] **More spells.** Fill the catalog through rank 5. First the ones options name: Mending, Knock, Ghostly Weapon, Gentle Breeze, Safe Passage, Telekinetic Hand, Message, Illusory Disguise, Ghost Sound, Phantasmal Minion, Mindlink, Thoughtful Gift, and the Animist apparitions' list (Acid Grip, Aqueous Orb, Create Food, Enthrall, Hypnotize, Mist, Wall of Wind, Wall of Thorns and the rest).
 - [ ] **Shapes the effect pipeline cannot do:** walls, teleports, illusions an NPC reacts to.
-- [ ] **Auras that follow the caster for a minute:** Bless and Bane are one pulse.
-- [ ] **Sustained spells that are still one cast:** Bless, Calm, Forbidding Ward, Figment, Prestidigitation (give each `sustained: true`).
+- [x] **Auras that follow the caster for a minute:** Bless and Bane stay round their caster for a minute (`followsSeconds`, 29 December 2026). See Auras below.
+- [ ] **Sustained spells that are still one cast:** Calm, Forbidding Ward, Figment, Prestidigitation (give each `sustained: true`).
 - [ ] **Compare each spell with its text:** ranges, targets, damage and durations have not been checked (areas were). Teach `feature_scan.py` about Animal Form and Prestidigitation.
 - [ ] **Focus spells missing:** the Champion's two-action versions, domains past our 21, Ranger warden spells, Summoner link spells. Missing parts: Lay on Hands and Touch of the Void on undead, Embodiment of Battle, River Carving Mountains, Trickster's Mirrors, Devouring Dark Form, Darkened Forest Form's bite, Gift of the Anemos, Crown of Prophets, Protect Companion, Boost Eidolon, Protector Tree's soaking.
 - [ ] **Innate spells per day.** A ranked spell from `CFGrantSpell` is at will.

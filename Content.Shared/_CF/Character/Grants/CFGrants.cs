@@ -306,7 +306,7 @@ public sealed partial class CFGrantAura : CFGrant
 
     public override void Apply(IEntityManager entities, CFGrantArgs args)
     {
-        entities.System<CFAuraSystem>().Add(args.Mob, Effects, SizeFeet);
+        entities.System<CFAuraSystem>().Add(args.Mob, Effects, SizeFeet, args.Source);
     }
 }
 

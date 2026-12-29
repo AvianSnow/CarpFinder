@@ -80,9 +80,32 @@
     twistingTail: false
   - type: CFDraconicMomentum
   - type: CFFreezingBlood
-  - type: CFFrightfulPresence
-    dc: 20
-    feet: 90
+  # Frightful Presence: an enemy that comes within 90 feet and can make the dragon out rolls Will against DC 20,
+  # and is then free of it for a minute. No border is drawn: it would show where the dragon is.
+  - type: CFAura
+    effects:
+    - affects: Enemies
+      sizeFeet: 90
+      needsSight: true
+      ring: false
+      immunitySeconds: 60
+      traits: [ Mental, Emotion, Fear ]
+      onEnter:
+      - !type:CFSaveOrEffect
+        defense: Will
+        dc: 20
+        success:
+        - !type:CFApplyConditionEffect
+          condition: Frightened
+          value: 1
+        failure:
+        - !type:CFApplyConditionEffect
+          condition: Frightened
+          value: 2
+        criticalFailure:
+        - !type:CFApplyConditionEffect
+          condition: Frightened
+          value: 4
   - type: ActionGrant
     actions: [ CFActWhiteDragonBreath ]
   - type: CFTerrainWalker

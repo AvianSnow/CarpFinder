@@ -40,6 +40,15 @@ public sealed partial class CFAreaEffectComponent : Component
 
     [DataField]
     public int MaxFeet;
+
+    /// <summary>
+    /// An emanation that stays around the user for this long and moves with them (Bless, Bane). It joins the user's
+    /// aura: a creature is resolved against the source as it comes inside, once for one use, and what that left on it
+    /// ends as it goes out. Only for <see cref="CFTargetFilter.Allies"/> or <see cref="CFTargetFilter.Enemies"/>. A
+    /// <see cref="CFAreaFillComponent"/> beside it is then only seen. 0 is an ordinary area, over at once.
+    /// </summary>
+    [DataField]
+    public float FollowsSeconds;
 }
 
 public enum CFAreaShape : byte
