@@ -17,6 +17,7 @@ namespace Content.Server.CF.Airship;
 /// </summary>
 public sealed partial class CFAirshipYardSystem : EntitySystem
 {
+    [Dependency] private CFAirshipNavigatorSystem _navigators = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -64,16 +65,11 @@ public sealed partial class CFAirshipYardSystem : EntitySystem
 
         var ship = loaded.Value;
         var console = _maps.TileIndicesFor(home, homeGrid, xform.Coordinates);
-        if (!TryFindRoom((home, homeGrid), xform.MapID, console, ship, ent.Comp.SearchTiles, out var local, out var turn))
+        if (!TryFindBerth((home, homeGrid), xform.MapID, console, ship, ent.Comp.SearchTiles, out var position, out var rotation))
         {
             _maps.DeleteMap(scratch);
             return Refuse(ent, user, "cf-airship-yard-no-room");
         }
-
-        // The spot is worked out on the home grid, which a round may have turned and shifted with its whole map.
-        var (homePosition, homeRotation, homeMatrix) = _transform.GetWorldPositionRotationMatrix(home);
-        var rotation = homeRotation + turn;
-        var position = Vector2.Transform(local, homeMatrix) - rotation.RotateVec(ship.Comp.LocalAABB.Center);
 
         _transform.SetCoordinates(ship.Owner, Transform(ship.Owner), new EntityCoordinates(map, position), rotation);
         _maps.DeleteMap(scratch);
@@ -86,6 +82,30 @@ public sealed partial class CFAirshipYardSystem : EntitySystem
         if (user != null)
             _popup.PopupEntity(Loc.GetString("cf-airship-yard-called", ("ship", Loc.GetString(proto.Name))), ent, user.Value);
 
+        return true;
+    }
+
+    /// <summary>
+    /// As <see cref="TryFindRoom"/>, giving where in the world the airship's grid goes and how it is turned there.
+    /// </summary>
+    public bool TryFindBerth(
+        Entity<MapGridComponent> home,
+        MapId mapId,
+        Vector2i console,
+        Entity<MapGridComponent> ship,
+        int searchTiles,
+        out Vector2 position,
+        out Angle rotation)
+    {
+        position = default;
+        rotation = Angle.Zero;
+        if (!TryFindRoom(home, mapId, console, ship, searchTiles, out var local, out var turn))
+            return false;
+
+        // The spot is worked out on the home grid, which a round may have turned and shifted with its whole map.
+        var (_, homeRotation, homeMatrix) = _transform.GetWorldPositionRotationMatrix(home);
+        rotation = homeRotation + turn;
+        position = Vector2.Transform(local, homeMatrix) - rotation.RotateVec(ship.Comp.LocalAABB.Center);
         return true;
     }
 
@@ -210,6 +230,10 @@ public sealed partial class CFAirshipYardSystem : EntitySystem
                 near.Clear();
                 _maps.FindGridsIntersecting(mapId, box, ref near);
                 if (near.Exists(grid => grid.Owner != home.Owner))
+                    continue;
+
+                // Nor where an airship that is away will come back to.
+                if (_navigators.Held(mapId, box, ship.Owner))
                     continue;
 
                 if (SkyIsBlocked(mapId, box))

@@ -46,6 +46,7 @@ public sealed partial class CFAirshipNavigatorSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        KeepReturnsClear();
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<CFAirshipNavigatorComponent>();

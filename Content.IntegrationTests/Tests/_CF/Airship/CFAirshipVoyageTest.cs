@@ -1,3 +1,4 @@
+using Content.Shared.CF.Adventure.Generation;
 using Content.Server.CF.Planet;
 using Content.IntegrationTests.Tests.CF.Adventure;
 using Content.Server.CF.Airship;
@@ -1054,6 +1055,154 @@ public sealed class CFAirshipVoyageTest : GameTest
                 Assert.That(six.Count, Is.GreaterThan(alone.Count * 2));
             });
         });
+    }
+
+    /// <summary>
+    /// What players found: a ship parked where another had left from, and the one coming home landed inside it. With a
+    /// station there it comes in alongside it instead, and with none, in clear sky.
+    /// </summary>
+    [Test]
+    public async Task AShipComingHomeKeepsOutOfOneParkedInItsPlace([Values(false, true)] bool station)
+    {
+        await QuickJumps();
+        var (navigator, airship, home) = await LoadAirship();
+        EntityUid floor = default;
+        if (station)
+            floor = await Station(home, airship);
+
+        var left = await Depart(navigator, airship);
+        EntityUid parked = default;
+        await Server.WaitPost(() => parked = ParkShip(home, left.Position, left.Rotation));
+        await ComeHome(navigator, airship);
+
+        await Server.WaitAssertion(() =>
+        {
+            var taken = TileSpots(parked);
+            var mine = TileSpots(airship);
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.GetComponent<TransformComponent>(airship).MapUid, Is.EqualTo(home));
+                Assert.That(mine.Where(t => taken.Contains(t)), Is.Empty, "The two ships overlap.");
+                if (!station)
+                    return;
+
+                var ground = TileSpots(floor);
+                Assert.That(mine.Where(t => ground.Contains(t)), Is.Empty, "The ship is in the station.");
+                Assert.That(mine.Any(t => CFSiteTiles.Cardinal.Any(side => ground.Contains(t + side))), Is.True,
+                    "It lies flush against the station, so the crew can step off.");
+            });
+        });
+    }
+
+    /// <summary>The dock's console does not call a ship into the place one that is away will come back to.</summary>
+    [Test]
+    public async Task ADockConsoleHoldsTheBerthOfAShipThatIsAway()
+    {
+        await QuickJumps();
+        var (navigator, airship, home) = await LoadAirship();
+        var floor = await Station(home, airship);
+        var was = new HashSet<Vector2i>();
+        await Server.WaitPost(() => was = TileSpots(airship));
+        await Depart(navigator, airship);
+
+        await Server.WaitAssertion(() =>
+        {
+            var berths = SEntMan.System<CFAirshipBerthSystem>();
+            Assert.That(berths.TryLoad(Ship, out var spare, out var scratch));
+            var grid = SEntMan.GetComponent<MapGridComponent>(floor);
+            var maps = SEntMan.System<SharedMapSystem>();
+            var console = was.OrderBy(t => t.X).ThenBy(t => t.Y).First();
+            var at = maps.WorldToTile(floor, grid, new Vector2(console.X + 0.5f, console.Y + 0.5f));
+            var mapId = SEntMan.GetComponent<TransformComponent>(floor).MapID;
+
+            Assert.That(SEntMan.System<CFAirshipYardSystem>().TryFindBerth((floor, grid), mapId, at, spare!.Value, 40,
+                out var position, out var rotation));
+            var there = TileSpots(spare.Value, position, rotation);
+            Assert.That(there.Where(t => was.Contains(t)), Is.Empty, "A ship was called into another's berth.");
+            maps.DeleteMap(scratch);
+        });
+    }
+
+    /// <summary>A floor along the airship's south side, held still, as a station is.</summary>
+    private async Task<EntityUid> Station(EntityUid home, EntityUid airship)
+    {
+        EntityUid floor = default;
+        await Server.WaitPost(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var mapId = SEntMan.GetComponent<MapComponent>(home).MapId;
+            var mine = TileSpots(airship);
+            var grid = maps.CreateGridEntity(mapId);
+            var south = mine.Min(t => t.Y);
+            var tiles = new List<(Vector2i, Tile)>();
+            var plate = new Tile(Server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
+            for (var x = mine.Min(t => t.X) - 20; x <= mine.Max(t => t.X) + 20; x++)
+            {
+                for (var y = south - 6; y < south; y++)
+                    tiles.Add((new Vector2i(x, y), plate));
+            }
+
+            maps.SetTiles(grid, tiles);
+            SEntMan.System<CFAnchoredGridSystem>().Anchor(grid);
+            floor = grid;
+        });
+        await Pair.RunTicksSync(5);
+        return floor;
+    }
+
+    private async Task<(Vector2 Position, Angle Rotation)> Depart(EntityUid navigator, EntityUid airship)
+    {
+        (Vector2, Angle) left = default;
+        await Server.WaitPost(() =>
+        {
+            var transform = SEntMan.System<SharedTransformSystem>();
+            left = (transform.GetWorldPosition(airship), transform.GetWorldRotation(airship));
+            Pick(navigator, "MeadowWarren");
+        });
+        await WaitFor(navigator, CFVoyage.Landed);
+        await TickUntil(() => !SEntMan.HasComponent<FTLComponent>(airship), 600);
+        return left;
+    }
+
+    private async Task ComeHome(EntityUid navigator, EntityUid airship)
+    {
+        await Server.WaitPost(() =>
+            SEntMan.EventBus.RaiseLocalEvent(navigator, new CFAirshipNavigatorReturnMessage { Actor = navigator }));
+        await WaitFor(navigator, CFVoyage.Home);
+        await Pair.RunTicksSync(5);
+    }
+
+    private EntityUid ParkShip(EntityUid home, Vector2 position, Angle rotation)
+    {
+        var berths = SEntMan.System<CFAirshipBerthSystem>();
+        var transform = SEntMan.System<SharedTransformSystem>();
+        Assert.That(berths.TryLoad(Ship, out var grid, out var scratch));
+        var uid = grid!.Value.Owner;
+        transform.SetCoordinates(uid, SEntMan.GetComponent<TransformComponent>(uid), new EntityCoordinates(home, position), rotation);
+        SEntMan.System<SharedMapSystem>().DeleteMap(scratch);
+        return uid;
+    }
+
+    /// <summary>The world tiles the middle of each of a grid's tiles lies in, where it is.</summary>
+    private HashSet<Vector2i> TileSpots(EntityUid uid)
+    {
+        var transform = SEntMan.System<SharedTransformSystem>();
+        var grid = SEntMan.GetComponent<MapGridComponent>(uid);
+        return TileSpots((uid, grid), transform.GetWorldPosition(uid), transform.GetWorldRotation(uid));
+    }
+
+    private HashSet<Vector2i> TileSpots(Entity<MapGridComponent> grid, Vector2 position, Angle rotation)
+    {
+        var spots = new HashSet<Vector2i>();
+        var tiles = SEntMan.System<SharedMapSystem>().GetAllTiles(grid, grid.Comp);
+        while (tiles.MoveNext(out var tile))
+        {
+            var centre = new Vector2(tile.Value.GridIndices.X + 0.5f, tile.Value.GridIndices.Y + 0.5f) * grid.Comp.TileSize;
+            var world = position + rotation.RotateVec(centre);
+            spots.Add(new Vector2i((int) MathF.Floor(world.X), (int) MathF.Floor(world.Y)));
+        }
+
+        return spots;
     }
 
     private void Pick(EntityUid navigator, string adventure)
