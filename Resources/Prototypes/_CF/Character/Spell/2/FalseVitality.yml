@@ -1,0 +1,9 @@
+- type: cfSpell
+  id: FalseVitality
+  name: False Vitality
+  rank: 2
+  traditions: [ Arcane, Occult ]
+  traits: [ Concentrate, Manipulate ]
+  actionCost: Two
+  duration: 40 minutes
+  summary: "You gain 10 temporary Hit Points, and 3 more for each rank above 2."

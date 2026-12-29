@@ -36,3 +36,18 @@
   entity: CFGasMist
   seconds: 60
   conceals: true
+
+# Magical darkness (the Darkness spell). No light in it, so eyes without darkvision see nothing there. A wind leaves it.
+- type: surfaceGas
+  id: CFDarkness
+  entity: CFGasDarkness
+  seconds: 60
+  darkens: true
+
+# Darkness at rank 4 and up.
+- type: surfaceGas
+  id: CFDeepDarkness
+  entity: CFGasDeepDarkness
+  seconds: 60
+  darkens: true
+  foilsDarkvision: true

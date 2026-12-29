@@ -26,6 +26,14 @@ public sealed partial class CFSurfaceGasPrototype : IPrototype
     [DataField]
     public bool Conceals;
 
+    /// <summary>Magical darkness: no light gets in or out, whatever shines there (<c>CFLightSystem</c>).</summary>
+    [DataField]
+    public bool Darkens;
+
+    /// <summary>With <see cref="Darkens"/>: darkvision sees no more than shapes in it, and only greater darkvision sees clearly.</summary>
+    [DataField]
+    public bool FoilsDarkvision;
+
     /// <summary>It leaves creatures in it wet (<see cref="CFWetComponent"/>).</summary>
     [DataField]
     public bool Soaks;

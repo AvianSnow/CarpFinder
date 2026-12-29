@@ -35,6 +35,10 @@ public sealed partial class CFEffectSystem
         if (!TryComp(args.Source, out CFSpellComponent? spell))
             return 0;
 
+        // A spell from a wand or a staff takes no slot of the caster's, and has none of a slot's power.
+        if (HasComp<Content.Shared.CF.Items.CFItemSpellComponent>(args.Source))
+            return 0;
+
         if (CompOrNull<CFCombatOptionsComponent>(args.User)?.SorcerousPotency == true && !spell.Focus && spell.Rank > 0)
             return spell.ResolvedRank;
 

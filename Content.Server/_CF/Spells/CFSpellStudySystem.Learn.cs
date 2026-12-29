@@ -81,7 +81,8 @@ public sealed partial class CFSpellStudySystem
         // A spell already granted by a different source can have a different casting entry.
         foreach (var action in _actions.GetActions(user))
         {
-            if (TryComp(action, out CFSpellComponent? granted) && granted.Spell == page.Comp.Spell)
+            if (TryComp(action, out CFSpellComponent? granted) && granted.Spell == page.Comp.Spell
+                && !HasComp<Content.Shared.CF.Items.CFItemSpellComponent>(action))
                 return false;
         }
 

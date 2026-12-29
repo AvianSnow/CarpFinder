@@ -446,6 +446,8 @@ Class examples: `CFMySystem`, `CFMyServerSystem`, `CFMyClientSystem`, `CFExample
 | A small thing that unfolds into a structure, a bag gone once it is empty, a conjured item that fades once let go | `CFUnfolds` (`into`), `CFSpentWhenEmpty`, `CFFadesUnheld` (`seconds`), all in `CFMagicToySystem` |
 | Gas let out round the user by an action | `!type:CFReleaseGasEffect` (`gas`, `feet`) |
 | An effect action that needs the shield raised | `needsRaisedShield` on `CFEffectAction` |
+| A wand, staff, scroll or anything else that casts a spell and pays for it itself | `CFSpellItem` (`spells`: `action` and `rank`, `actions` for what else it lets its holder do) beside `CFWand`, `CFStaff` or `CFSpellCards`, parents `CFBaseWand`, `CFBaseMagicStaff`, `CFBaseCantripDeck` (`MagicItems/Held/`). The lent action has `CFItemSpell`, and `CFSpellSystem` asks `CFSpellItemSystem` (`WhyNot`, `TryPay`, `Casts`) before any slot. Code that walks a caster's spell actions skips those with `CFItemSpell`, or a held staff counts as knowing the spell. A wand that changes its spell casts a child of it (`Spells/wand_spells.yml`), and one that does more has its code in `CFWandEffectSystem` (server), after `CFItemSpellCastEvent` |
+| Magical darkness | A `surfaceGas` with `darkens` (`foilsDarkvision` for rank 4), let out with `!type:CFDarknessEffect` (`feet`, `fearDc`). `CFLightSystem` counts its tiles as dark and hides everything outside from whoever is in it |
 | Something to do again after a character was reset to level 1 or rebuilt | Handle `CFCharacterResetEvent` |
 | Languages | `CFLanguageSystem.Understands`, `TryGetSpoken`, `TrySpeak`. A creature with no `CFLanguages` understands everything |
 | Skill proficiency rank | `CFDefense.SkillRank(prototypes, combat, skill)` |

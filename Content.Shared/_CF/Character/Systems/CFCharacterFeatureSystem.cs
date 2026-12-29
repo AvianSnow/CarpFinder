@@ -330,6 +330,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         foreach (var existing in _actions.GetActions(mob))
         {
             if (MetaData(existing).EntityPrototype?.ID != action
+                || HasComp<Content.Shared.CF.Items.CFItemSpellComponent>(existing)
                 || !TryComp(existing, out CFSpellComponent? data)
                 || data.Entry.Length > 0)
             {
@@ -356,7 +357,7 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
         // The same spell from a second option adds no second Focus Point (Order Magic after the Untamed Form feat).
         foreach (var existing in _actions.GetActions(mob))
         {
-            if (MetaData(existing).EntityPrototype?.ID == "CF" + spell.Id)
+            if (MetaData(existing).EntityPrototype?.ID == "CF" + spell.Id && !HasComp<Content.Shared.CF.Items.CFItemSpellComponent>(existing))
                 return;
         }
 
@@ -369,7 +370,8 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
     {
         foreach (var existing in _actions.GetActions(mob))
         {
-            if (MetaData(existing).EntityPrototype?.ID != action.Id)
+            // A spell a held staff or wand lends is not the character's own.
+            if (MetaData(existing).EntityPrototype?.ID != action.Id || HasComp<Content.Shared.CF.Items.CFItemSpellComponent>(existing))
                 continue;
 
             // An action found without a grant record belongs to another system.

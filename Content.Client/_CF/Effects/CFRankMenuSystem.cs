@@ -21,6 +21,7 @@ public sealed partial class CFRankMenuSystem : EntitySystem
 
         spell.ChosenRank = 0;
         if (spell.Focus
+            || HasComp<Content.Shared.CF.Items.CFItemSpellComponent>(action)
             || spell.Rank <= 0
             || action.Comp.AttachedEntity is not { } user
             || !CFCastingEntries.TryFor(EntityManager, user, spell.Entry, out var book)

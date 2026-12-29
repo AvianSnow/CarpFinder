@@ -1,0 +1,495 @@
+# Wands: a spell a day for anyone with the spell on their list (CFWand), after GM Core. See .agent/magic-items.md.
+
+- type: entity
+  abstract: true
+  parent: CFBaseMagicItem
+  id: CFBaseWand
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Basic/wands.rsi
+    state: nothing
+  - type: Item
+    size: Small
+    sprite: Objects/Weapons/Guns/Basic/wands.rsi
+    inhandVisuals:
+      left:
+      - state: wand-inhand-left
+      right:
+      - state: wand-inhand-right
+  - type: CFTrait
+    traits: [ Magical, Wand ]
+  - type: CFWand
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3050
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfHeal1
+  name: wand of heal (rank 1)
+  description: "Casts Heal at rank 1 once a day, for anyone with that spell on their list."
+  components:
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+    category: Magical
+  - type: Sprite
+    state: nothing
+    color: "#fff0a0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFHeal, rank: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3050
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfHeal2
+  name: wand of heal (rank 2)
+  description: "Casts Heal at rank 2 once a day, for anyone with that spell on their list."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 16000 # 160 gp
+    category: Magical
+  - type: Sprite
+    state: nothing
+    color: "#fff0a0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFHeal, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3050
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfMysticArmor1
+  name: wand of mystic armor (rank 1)
+  description: "Casts Mystic Armor at rank 1 once a day, for anyone with that spell on their list."
+  components:
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+    category: Magical
+  - type: Sprite
+    state: door
+  - type: CFSpellItem
+    spells:
+    - { action: CFMysticArmor, rank: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3050
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfSoothe1
+  name: wand of soothe (rank 1)
+  description: "Casts Soothe at rank 1 once a day, for anyone with that spell on their list."
+  components:
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+    category: Magical
+  - type: Sprite
+    state: nothing
+    color: "#a0ffd0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFSoothe, rank: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3050
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfInvisibility2
+  name: wand of invisibility (rank 2)
+  description: "Casts Invisibility at rank 2 once a day, for anyone with that spell on their list."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 16000 # 160 gp
+    category: Magical
+  - type: Sprite
+    state: nothing
+    color: "#c0c0ffc0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFInvisibility, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3050
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfHaste3
+  name: wand of haste (rank 3)
+  description: "Casts Haste at rank 3 once a day, for anyone with that spell on their list."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 36000 # 360 gp
+    category: Magical
+  - type: Sprite
+    state: poly
+  - type: CFSpellItem
+    spells:
+    - { action: CFHaste, rank: 3 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3050
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfFireball3
+  name: wand of fireball (rank 3)
+  description: "Casts Fireball at rank 3 once a day, for anyone with that spell on their list."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 36000 # 360 gp
+    category: Magical
+  - type: Sprite
+    state: fire
+  - type: CFSpellItem
+    spells:
+    - { action: CFFireball, rank: 3 }
+
+# Treasure Vault: https://2e.aonprd.com/Equipment.aspx?ID=4815
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfLegerdemain1
+  name: wand of legerdemain (rank 1)
+  description: "A showman's wand. Casts Dizzying Colors once a day. Then take a bow: a limelight follows you, and enemies who look on are fascinated."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 10000 # 100 gp
+    category: Magical
+  - type: Sprite
+    state: poly
+    color: "#ffb0ff"
+  - type: CFSpellItem
+    spells:
+    - { action: CFDizzyingColors, rank: 1 }
+    actions: [ CFActLimelight ]
+
+# Treasure Vault: https://2e.aonprd.com/Equipment.aspx?ID=4815
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfLegerdemain2
+  name: wand of legerdemain (rank 2)
+  description: "A showman's wand. Casts Laughing Fit once a day. Then take a bow: a limelight follows you, and enemies who look on are fascinated."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 25000 # 250 gp
+    category: Magical
+  - type: Sprite
+    state: poly
+    color: "#ffb0ff"
+  - type: CFSpellItem
+    spells:
+    - { action: CFLaughingFit, rank: 2 }
+    actions: [ CFActLimelight ]
+
+# Treasure Vault: https://2e.aonprd.com/Equipment.aspx?ID=4815
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfLegerdemain3
+  name: wand of legerdemain (rank 3)
+  description: "A showman's wand. Casts Heroism once a day. Then take a bow: a limelight follows you, and enemies who look on are fascinated."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 50000 # 500 gp
+    category: Magical
+  - type: Sprite
+    state: poly
+    color: "#ffb0ff"
+  - type: CFSpellItem
+    spells:
+    - { action: CFHeroism, rank: 3 }
+    actions: [ CFActLimelight ]
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3053
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfWidening1
+  name: wand of widening (rank 1)
+  description: "Casts Breathe Fire once a day for one action more, as a 20-foot cone."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 10000 # 100 gp
+    category: Magical
+  - type: Sprite
+    state: fire
+  - type: CFSpellItem
+    spells:
+    - { action: CFBreatheFireWidened, rank: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3053
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfWidening2
+  name: wand of widening (rank 2)
+  description: "Casts Breathe Fire once a day for one action more, as a 20-foot cone."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 25000 # 250 gp
+    category: Magical
+  - type: Sprite
+    state: fire
+  - type: CFSpellItem
+    spells:
+    - { action: CFBreatheFireWidened, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3053
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfWidening3
+  name: wand of widening (rank 3)
+  description: "Casts Lightning Bolt once a day for one action more, as a 130-foot line."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 50000 # 500 gp
+    category: Magical
+  - type: Sprite
+    state: locker
+  - type: CFSpellItem
+    spells:
+    - { action: CFLightningBoltWidened, rank: 3 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3053
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfWidening4
+  name: wand of widening (rank 4)
+  description: "Casts Fireball once a day for one action more, as a 25-foot burst."
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+    category: Magical
+  - type: Sprite
+    state: fire
+  - type: CFSpellItem
+    spells:
+    - { action: CFFireballWidened, rank: 4 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3051
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfContinuation1
+  name: wand of continuation (rank 1)
+  description: "Casts Mystic Armor once a day for one action more. It lasts half as long again."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 16000 # 160 gp
+    category: Magical
+  - type: Sprite
+    state: door
+    color: "#c0ffc0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFMysticArmorContinued, rank: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3051
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfContinuation2
+  name: wand of continuation (rank 2)
+  description: "Casts Resist Energy once a day for one action more. It lasts half as long again."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 36000 # 360 gp
+    category: Magical
+  - type: Sprite
+    state: door
+    color: "#c0ffc0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFResistEnergyContinued, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3051
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfContinuation3
+  name: wand of continuation (rank 3)
+  description: "Casts Heroism once a day for one action more. It lasts half as long again."
+  components:
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 70000 # 700 gp
+    category: Magical
+  - type: Sprite
+    state: door
+    color: "#c0ffc0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFHeroismContinued, rank: 3 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3052
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfShardstorm
+  name: wand of shardstorm
+  description: "Casts Force Barrage once a day. For a minute after, another shard flies at the nearest enemy every 6 seconds, for as long as you hold the wand."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 16000 # 160 gp
+    category: Magical
+  - type: Sprite
+    state: locker
+    color: "#ffb0b0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFForceBarrageShardstorm, rank: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3425
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfHopelessNight2
+  name: wand of hopeless night (rank 2)
+  description: "Casts Darkness at rank 2 once a day. Enemies who linger in it are frightened (DC 20 Will)."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 25000 # 250 gp
+    category: Magical
+  - type: Sprite
+    state: death
+    color: "#8080a0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFDarknessHopeless20, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3425
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfHopelessNight4
+  name: wand of hopeless night (rank 4)
+  description: "Casts Darkness at rank 4 once a day. Enemies who linger in it are frightened (DC 27 Will)."
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+    category: Magical
+  - type: Sprite
+    state: death
+    color: "#8080a0"
+  - type: CFSpellItem
+    spells:
+    - { action: CFDarknessHopeless27, rank: 4 }
+
+# Treasure Vault: https://2e.aonprd.com/Equipment.aspx?ID=4826
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfTeemingGhosts2
+  name: wand of teeming ghosts (rank 2)
+  description: "Casts False Vitality once a day. Let the ghosts go early, and an enemy who is afraid is more afraid."
+  components:
+  - type: CFItem
+    level: 6
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 25000 # 250 gp
+    category: Magical
+  - type: Sprite
+    state: death
+  - type: CFSpellItem
+    spells:
+    - { action: CFFalseVitality, rank: 2 }
+    actions: [ CFActLooseGhosts ]
+
+# Treasure Vault: https://2e.aonprd.com/Equipment.aspx?ID=4826
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfTeemingGhosts3
+  name: wand of teeming ghosts (rank 3)
+  description: "Casts False Vitality once a day. Let the ghosts go early, and an enemy who is afraid is more afraid."
+  components:
+  - type: CFItem
+    level: 8
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 50000 # 500 gp
+    category: Magical
+  - type: Sprite
+    state: death
+  - type: CFSpellItem
+    spells:
+    - { action: CFFalseVitality, rank: 3 }
+    actions: [ CFActLooseGhosts ]
+
+# Treasure Vault: https://2e.aonprd.com/Equipment.aspx?ID=4826
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfTeemingGhosts4
+  name: wand of teeming ghosts (rank 4)
+  description: "Casts False Vitality once a day. Let the ghosts go early, and an enemy who is afraid is more afraid."
+  components:
+  - type: CFItem
+    level: 10
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+    category: Magical
+  - type: Sprite
+    state: death
+  - type: CFSpellItem
+    spells:
+    - { action: CFFalseVitality, rank: 4 }
+    actions: [ CFActLooseGhosts ]
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3428
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfSmolderingFireballs
+  name: wand of smoldering fireballs
+  description: "Casts Fireball once a day. Whoever fails the save goes on burning."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 50000 # 500 gp
+    category: Magical
+  - type: Sprite
+    state: fire
+    color: "#ffb060"
+  - type: CFSpellItem
+    spells:
+    - { action: CFFireballSmoldering, rank: 3 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3050
+- type: entity
+  parent: CFBaseWand
+  id: CFWandOfTailwind
+  name: wand of tailwind
+  description: "Casts Tailwind at rank 2 once a day: 10 feet more Speed for 40 minutes."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 16000 # 160 gp
+    category: Magical
+  - type: Sprite
+    state: nothing
+    color: "#b0e8ff"
+  - type: CFSpellItem
+    spells:
+    - { action: CFTailwind, rank: 2 }

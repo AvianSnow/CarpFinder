@@ -9,6 +9,7 @@ using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Items;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
 using Robust.Shared.Timing;
@@ -40,6 +41,7 @@ public sealed partial class CFSpellSystem : EntitySystem
     [Dependency] private Robust.Shared.Prototypes.IPrototypeManager _prototypes = default!;
     [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
     [Dependency] private CFWitchSystem _witch = default!;
+    [Dependency] private Content.Shared.CF.Items.CFSpellItemSystem _spellItems = default!;
 
     [SubscribeLocalEvent]
     private void OnInstant(Entity<CFSpellComponent> spell, ref CFSpellCastInstantEvent args)
@@ -279,6 +281,13 @@ public sealed partial class CFSpellSystem : EntitySystem
         if (spell.Comp.Rank > 0)
         {
             args.Rank = spell.Comp.ResolvedRank;
+            return;
+        }
+
+        // A cantrip card holds the cantrip at its lowest rank, whoever plays it.
+        if (TryComp(spell, out CFItemSpellComponent? lent) && HasComp<CFSpellCardsComponent>(lent.Item))
+        {
+            args.Rank = 1;
             return;
         }
 
@@ -533,6 +542,10 @@ public sealed partial class CFSpellSystem : EntitySystem
             return false;
         }
 
+        // A wand, staff or card pays for its own spells.
+        if (TryComp(spell, out CFItemSpellComponent? lent))
+            return _spellItems.TryPay(caster, spell, lent);
+
         if (spell.Comp.Focus)
         {
             if (!TryComp<CFFocusPoolComponent>(caster, out var pool))
@@ -635,6 +648,9 @@ public sealed partial class CFSpellSystem : EntitySystem
         // A running spell that can be moved stays usable, to move it.
         if (spell.Comp.Sustained && IsSustaining(caster, spell.Comp.Spell))
             return spell.Comp.MovesWhenRecast;
+
+        if (TryComp(spell, out CFItemSpellComponent? lent))
+            return _spellItems.CanCast(caster, spell, lent);
 
         if (spell.Comp.Focus)
         {

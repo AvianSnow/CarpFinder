@@ -51,6 +51,9 @@ These have no button. Change the keys under Options, Controls, CarpFinder.
 - [bold]A small item in your hand, then Conceal an Object:[/bold] Stealth against everyone who can see you (1 action). It goes in a pocket. Those you beat do not see it, and a thief may not find it.
 - [bold]A trained mount, then Train Animal, with the feat:[/bold] A Nature check that takes your job for the day. It then obeys that command from you without a check.
 - [bold]A damaged shield, then Repair:[/bold] 12 seconds and a Crafting check. A success restores 5 Hit Points and 5 more for each rank you have in Crafting.
+- [bold]A used wand, then Overcharge:[/bold] free. You can cast from it once more today, and that breaks it or burns it out for good.
+- [bold]A broken wand, then Repair:[/bold] 12 seconds and a Crafting check.
+- [bold]A magic staff, then Prepare the staff or Give up a spell:[/bold] free. Charges it, once between long rests.
 
 ## Helping
 - [bold]Click a creature with a healer's toolkit:[/bold] Treat Wounds. It takes 12 seconds and 3 actions spread across them, and needs training in Medicine. You hold your patient still until it is done, and if they break free it ends. With Risky Surgery, right-click the patient instead to cut first: 1d8 damage, then +2 to the check, and a success is a critical success.

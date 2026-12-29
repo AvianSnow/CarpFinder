@@ -178,6 +178,9 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Right-click a verdant seed in hand, or the weapon grown from it | Grow it into a staff, spear or sling, or return it to seed (1 action) | `CFVerdantSeedSystem` |
 | Throw a Frozen Lava bubble or a fireball bead | It bursts where it lands (2 actions). Putting it down is safe | `CFThrownBlastSystem` |
 | Use in hand (Z), Immovable Rod | It hangs in the air in front of you and blocks the way (1 action). Click it with a free hand to take it back | `CFMagicToySystem` |
+| Hold a wand, staff or cantrip deck | Its spells are on the HUD with the casts left, named after the item, and cost the item and not a slot | `CFSpellItemSystem` |
+| Right-click a used wand: Overcharge, or Let the overcharge go. A broken one: Repair | The next cast is one more today, and breaks or destroys the wand (free). Repair is a Crafting check, 12 seconds | `CFSpellItemServerSystem` |
+| Right-click a magic staff: Prepare the staff, Give up a rank N spell | Charges it, for a spellcaster with no staff since their last long rest, which prepares a carried one by itself. A prepared caster gives a spell for more charges once a day (free) | `CFSpellItemServerSystem` |
 | Use in hand (Z), miniature campfire | It becomes a burning one in front of you (1 action) | `CFMagicToySystem` |
 | Use in hand (Z), predictable silver piece. Right-click it: Rub | Tosses it. Rubbing a side chooses how it lands (free) | `CFMagicToySystem` |
 | Throw a potion, elixir or poison | It breaks. On a living creature a potion or elixir works as if drunk. Otherwise it is spilled, and a healing one leaves a puddle that heals the first hurt creature to step in it, friend or enemy, or to drink it (alt-click), once, within 5 minutes | `CFSmashPotionSystem` |

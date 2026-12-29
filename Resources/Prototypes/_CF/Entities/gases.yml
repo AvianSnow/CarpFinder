@@ -53,3 +53,26 @@
     gas: CFMist
   - type: Sprite
     color: "#F0F4FFA0"
+
+- type: entity
+  parent: CFBaseGas
+  id: CFGasDarkness
+  name: darkness
+  components:
+  - type: CFGasTile
+    gas: CFDarkness
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    sprite: Effects/chemsmoke.rsi
+    layers:
+    - state: chemsmoke_white
+      color: "#05030AD8"
+      shader: unshaded
+
+- type: entity
+  parent: CFGasDarkness
+  id: CFGasDeepDarkness
+  components:
+  - type: CFGasTile
+    gas: CFDeepDarkness

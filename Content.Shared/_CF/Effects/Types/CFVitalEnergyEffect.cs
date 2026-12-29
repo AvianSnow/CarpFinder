@@ -64,8 +64,13 @@ public sealed partial class CFVitalEnergyEffect : CFEffect
             // Sorcerous Potency adds the slot's rank to healing as it does to damage.
             rolled += system.PotencyBonus(args);
 
-            if (entities.HasComponent<CFSpellComponent>(args.Source))
+            var spell = entities.GetComponentOrNull<CFSpellComponent>(args.Source);
+            if (spell != null)
                 rolled += Math.Max(0, entities.System<CFBonusSystem>().Total(target, CFBonusStat.SpellHealing));
+
+            // A staff of healing adds to the Heal spells of whoever wields it.
+            if (spell?.Spell == "Heal" && (spell.Rank > 0 || spell.Focus))
+                rolled += Math.Max(0, entities.System<CFBonusSystem>().Total(args.User, CFBonusStat.HealSpells));
 
             // Invert Harm: void heals a living ally, so it is given as the healing that reaches the living.
             system.Heal(args.User, target, rolled, Energy == CFVitalEnergy.Void && !CFVitalEnergies.IsLiving(entities, target));

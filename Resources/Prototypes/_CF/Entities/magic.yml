@@ -260,3 +260,30 @@
     - "3"
     - "2"
     - "1"
+
+# The light on whoever took the limelight with a Wand of Legerdemain (CFWandEffectSystem).
+- type: entity
+  id: CFLimelightGlow
+  name: limelight
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: PointLight
+    radius: 4
+    energy: 4
+    color: "#FFF4C8"
+    castShadows: false
+
+# The middle of a Wand of Hopeless Night's darkness. The darkness itself is a gas on each tile.
+- type: entity
+  id: CFHopelessNightMarker
+  name: hopeless night
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu

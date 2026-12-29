@@ -71,7 +71,8 @@ public sealed partial class CFBloodMagicSystem : EntitySystem
 
         blood.Pending = null;
         blood.PendingAlly = null;
-        if (!blood.Spells.Contains(spell.Comp.Spell) || spell.Comp.Rank == 0 && !spell.Comp.Focus)
+        if (!blood.Spells.Contains(spell.Comp.Spell) || spell.Comp.Rank == 0 && !spell.Comp.Focus
+            || HasComp<Content.Shared.CF.Items.CFItemSpellComponent>(spell))
             return;
 
         var level = CompOrNull<CFCombatantComponent>(caster)?.Level ?? 1;

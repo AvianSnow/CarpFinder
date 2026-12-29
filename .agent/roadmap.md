@@ -636,7 +636,7 @@ Keep the five stages above first. Pull in spells, items, encounter or AI fixes a
 - [ ] **Battle forms:** the form's own damage bonus in place of Strength, more than one attack, frog, shark and snake, climb and swim Speeds, Athletics +9, a pest's skills, real sprites for each form.
 - [ ] **Command, Figment, Sigil:** a commanded player only sees the order; Figment has no sound mode and no NPC reacts; Sigil cannot go on a creature or be hidden.
 - [ ] **Rituals.**
-- [ ] **Scrolls, talismans, staves and wands** as items (Scroll Thaumaturgy, Striker's Scroll, Talisman Esoterica, the Wand implement, CP14's staves and ice bow, the Noble Branch's staves).
+- [ ] **Scrolls, talismans, staves and wands** as items (Scroll Thaumaturgy, Striker's Scroll, Talisman Esoterica, the Wand implement, CP14's ice bow, the Noble Branch's staves). Wands and staves are in: `CFSpellItem`.
 
 ### Items
 
@@ -646,7 +646,8 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Finish the potion catalog by family, including temporary flight, Oak and utility effects. Record any differences from the printed rules.
 - [x] The GM shopping list, first batch (29 December 2026): 54 of its 105 magic items, some 80 with their grades: worn and held bonuses, extradimensional bags, thrown beads, figurines, sturdy shields, an Immovable Rod and two curses. Tests: `CFMagicItemsTest`.
 - [x] Showcases in village shops and on the hand-made adventure maps hold magic items, and cabinets, closets, shelves, coffins and chests in generated sites are no longer empty (29 December 2026). Tests: `CFSiteTreasureTest`.
-- [ ] The other 51, in nine steps by the system each needs: [magic-items-plan.md](magic-items-plan.md). First wands and staves, then reactions and shield effects from gear, then flight, wall climbing and a short teleport.
+- [x] Wands, staves and cantrip decks (29 December 2026): 25 wands, 10 staves and 4 decks that pay for their own spells, and the spells Tailwind, False Vitality and Darkness. Tests: `CFSpellItemTest`. The Tools and Release builds passed, and 2,464 of 2,466 tests in the wider runs; the other two are under Known bugs. A headless client stayed in the local round for 3m23s with clean logs, and the linter reported the usual 264 errors.
+- [ ] The other 36, by the system each needs: [magic-items-plan.md](magic-items-plan.md). Next reactions and shield effects from gear, then flight, wall climbing and a short teleport.
 - [ ] The Belt of Good Health comes from the Beginner Box, whose ORC notice we have not found. Add it to `licenses/ORC.md` and `LicenseOrc.xml` before a release, or take the belt out.
 - [ ] Ring slots and investment (limit 10). Rings share the glove slot until then.
 - [ ] Precious materials (cold iron, silver, adamantine) and the weaknesses they set off.

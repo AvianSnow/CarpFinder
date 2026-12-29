@@ -1,0 +1,9 @@
+- type: cfSpell
+  id: Tailwind
+  name: Tailwind
+  rank: 1
+  traditions: [ Arcane, Primal ]
+  traits: [ Air, Concentrate, Manipulate ]
+  actionCost: Two
+  duration: 10 minutes
+  summary: "The wind at your back gives you a +10-foot status bonus to Speed. From rank 2 it lasts 40 minutes."

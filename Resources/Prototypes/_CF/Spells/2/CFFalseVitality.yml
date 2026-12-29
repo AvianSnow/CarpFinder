@@ -1,0 +1,26 @@
+- type: entity
+  parent: CFSpellInstant
+  id: CFFalseVitality
+  name: False Vitality
+  description: Gain 10 temporary Hit Points for 40 minutes, and 3 more for each rank above 2.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: harm
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 2
+  - type: CFSpell
+    spell: FalseVitality
+    rank: 2
+  - type: CFTargeting
+    filter: All
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFTemporaryHpEffect
+      amount: 10
+      heightenAmount: 3
+      durationSeconds: 2400
+  - type: CFHeighten
+    baseRank: 2

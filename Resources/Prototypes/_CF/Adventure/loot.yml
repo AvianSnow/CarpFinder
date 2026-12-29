@@ -90,6 +90,45 @@
   id: CFLootMagicItems
   table: !type:GroupSelector
     children:
+    - id: CFWandOfHeal1
+    - id: CFWandOfHeal2
+    - id: CFWandOfMysticArmor1
+    - id: CFWandOfSoothe1
+    - id: CFWandOfInvisibility2
+    - id: CFWandOfHaste3
+    - id: CFWandOfFireball3
+    - id: CFWandOfLegerdemain1
+    - id: CFWandOfLegerdemain2
+    - id: CFWandOfLegerdemain3
+    - id: CFWandOfWidening1
+    - id: CFWandOfWidening2
+    - id: CFWandOfWidening3
+    - id: CFWandOfWidening4
+    - id: CFWandOfContinuation1
+    - id: CFWandOfContinuation2
+    - id: CFWandOfContinuation3
+    - id: CFWandOfShardstorm
+    - id: CFWandOfHopelessNight2
+    - id: CFWandOfHopelessNight4
+    - id: CFWandOfTeemingGhosts2
+    - id: CFWandOfTeemingGhosts3
+    - id: CFWandOfTeemingGhosts4
+    - id: CFWandOfSmolderingFireballs
+    - id: CFWandOfTailwind
+    - id: CFStaffOfFire
+    - id: CFStaffOfFireGreater
+    - id: CFStaffOfHealing
+    - id: CFStaffOfHealingGreater
+    - id: CFStaffOfPhantasms
+    - id: CFStaffOfTheUnblinkingEye
+    - id: CFStaffOfProvidence
+    - id: CFStaffOfControl
+    - id: CFStaffOfControlGreater
+    - id: CFSpellstrikerStaff
+    - id: CFCantripDeckLight
+    - id: CFCantripDeckPrestidigitation
+    - id: CFCantripDeckStabilize
+    - id: CFCantripDeckIgnition
     - id: CFFrozenLava
     - id: CFFrozenLavaGreater
     - id: CFFrozenLavaMajor

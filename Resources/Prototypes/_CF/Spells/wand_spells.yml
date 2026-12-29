@@ -1,0 +1,145 @@
+# Spells as the named wands cast them: each is an ordinary spell with what its wand changes. An item lends them
+# (CFSpellItem), and the rank comes from the item. Wands are in Entities/Objects/MagicItems/Held/wands.yml.
+
+- type: entity
+  parent: CFBreatheFire
+  id: CFBreatheFireWidened
+  description: "3 actions. A 20-foot cone of fire. Reflex save, 2d6 fire, and 1d6 more for each rank above 1."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+    actions: 3
+  - type: CFAreaEffect
+    sizeFeet: 20
+
+- type: entity
+  parent: CFLightningBolt
+  id: CFLightningBoltWidened
+  description: "3 actions. A 130-foot line. Reflex save, 4d12 electricity."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 3
+    actions: 3
+  - type: CFAreaEffect
+    sizeFeet: 130
+
+- type: entity
+  parent: CFFireball
+  id: CFFireballWidened
+  description: "3 actions. A 25-foot burst within 500 feet. Reflex save, 6d6 fire, and 2d6 more for each rank above 3."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 3
+    actions: 3
+  - type: CFAreaEffect
+    sizeFeet: 25
+
+- type: entity
+  parent: CFMysticArmor
+  id: CFMysticArmorContinued
+  description: "3 actions. You gain a +1 item bonus to AC for 15 minutes."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+    actions: 3
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFBonusEffect
+      stat: ArmorClass
+      type: Item
+      value: 1
+      durationSeconds: 900
+
+- type: entity
+  parent: CFResistEnergy
+  id: CFResistEnergyContinued
+  description: "3 actions. Pick acid, cold, electricity, fire or sonic. The creature you touch resists 5 damage of that type for 15 minutes."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 2
+    actions: 3
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFResistanceEffect
+      amount: 5
+      heightenAmount: 5
+      durationSeconds: 900
+
+- type: entity
+  parent: CFHeroism
+  id: CFHeroismContinued
+  description: "3 actions. The target gains +1 to attack rolls and saves for 15 minutes."
+  components:
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 3
+    actions: 3
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFBonusEffect
+      stat: AttackRoll
+      type: Status
+      value: 1
+      durationSeconds: 900
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Status
+      value: 1
+      durationSeconds: 900
+
+- type: entity
+  parent: CFFireball
+  id: CFFireballSmoldering
+  description: "A 20-foot burst within 500 feet. Reflex save, 6d6 fire. Whoever fails also takes 1d6 persistent fire damage."
+  components:
+  - type: CFDegreeEffects
+    failure:
+    - !type:CFDamageEffect
+      dice: 0
+      scaleByDegree: false
+      damageType: Fire
+      persistentDice: 1
+      persistentDie: 6
+      persistentType: Fire
+    criticalFailure:
+    - !type:CFDamageEffect
+      dice: 0
+      scaleByDegree: false
+      damageType: Fire
+      persistentDice: 1
+      persistentDie: 6
+      persistentType: Fire
+
+- type: entity
+  parent: CFForceBarrage
+  id: CFForceBarrageShardstorm
+  description: "Choose one, two, or three bolts, 1d4+1 force each. Then one more flies at the nearest enemy every 6 seconds for a minute, while you hold the wand."
+  components:
+  - type: CFShardstormSpell
+
+- type: entity
+  parent: CFDarkness
+  id: CFDarknessHopeless20
+  description: "3 actions. A 20-foot burst of darkness for a minute. Every 6 seconds, enemies in it save (DC 20 Will) or are frightened 1, or 2 on a critical failure."
+  components:
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFDarknessEffect
+      feet: 20
+      fearDc: 20
+
+- type: entity
+  parent: CFDarkness
+  id: CFDarknessHopeless27
+  description: "3 actions. A 20-foot burst of darkness for a minute. Every 6 seconds, enemies in it save (DC 27 Will) or are frightened 1, or 2 on a critical failure."
+  components:
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFDarknessEffect
+      feet: 20
+      fearDc: 27

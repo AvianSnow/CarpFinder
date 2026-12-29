@@ -31,6 +31,7 @@ public sealed partial class CFGrantEvolutionSlot : CFGrant
                 foreach (var action in actions.GetActions(args.Mob))
                 {
                     if (entities.TryGetComponent<CFSpellComponent>(action.Owner, out var data)
+                        && !entities.HasComponent<Content.Shared.CF.Items.CFItemSpellComponent>(action.Owner)
                         && data.Spell == spell && data.Rank > 0 && (data.Entry == "" || data.Entry == book.Id))
                     {
                         book.KnownAtRank.Add(new CFPreparedSlot(spell, data.Rank));

@@ -733,6 +733,15 @@ public sealed partial class CFEffectSystem : EntitySystem
         RunDegreeEffects(source, args, landed);
     }
 
+    /// <summary>What a cantrip card's spell is saved against. Its attack bonus is 10 less.</summary>
+    private const int CardDc = 15;
+
+    private bool IsCard(EntityUid source)
+    {
+        return TryComp(source, out Content.Shared.CF.Items.CFItemSpellComponent? lent)
+               && HasComp<Content.Shared.CF.Items.CFSpellCardsComponent>(lent.Item);
+    }
+
     /// <summary>The effect context for a user and source, without rolling anything.</summary>
     public CFEffectArgs BuildArgs(
         EntityUid source,
@@ -748,6 +757,7 @@ public sealed partial class CFEffectSystem : EntitySystem
         {
             CFDcSource.Class => CFCasting.ClassDc(_prototypes, combat, abilities),
             CFDcSource.Fixed => CFCasting.Fixed(check.FixedDc),
+            _ when IsCard(source) => CFCasting.Fixed(CardDc),
             _ => CFCasting.Spellcasting(_prototypes, combat, abilities,
                 CFCastingEntries.For(EntityManager, user, CompOrNull<Content.Shared.CF.Spells.CFSpellComponent>(source)?.Entry ?? string.Empty)),
         };

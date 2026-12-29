@@ -637,7 +637,9 @@ public sealed partial class CFSpellsTab : BoxContainer
         var main = CFCastingEntries.For(_entities, entity)?.Id ?? string.Empty;
         foreach (var action in _entities.System<SharedActionsSystem>().GetActions(entity, actions))
         {
-            if (!_entities.TryGetComponent<CFSpellComponent>(action, out var data))
+            // A held wand's or staff's spells are on the HUD, not in the spellbook.
+            if (!_entities.TryGetComponent<CFSpellComponent>(action, out var data)
+                || _entities.HasComponent<Content.Shared.CF.Items.CFItemSpellComponent>(action))
                 continue;
 
             var source = data.Entry.Length == 0 ? main : data.Entry;

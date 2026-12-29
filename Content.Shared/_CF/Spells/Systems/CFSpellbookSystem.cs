@@ -56,7 +56,7 @@ public sealed partial class CFSpellbookSystem : EntitySystem
         var gone = new List<EntityUid>();
         foreach (var action in _actions.GetActions(mob))
         {
-            if (TryComp(action, out CFSpellComponent? spell) && spell.Entry == id)
+            if (TryComp(action, out CFSpellComponent? spell) && spell.Entry == id && !HasComp<Content.Shared.CF.Items.CFItemSpellComponent>(action))
                 gone.Add(action);
         }
 

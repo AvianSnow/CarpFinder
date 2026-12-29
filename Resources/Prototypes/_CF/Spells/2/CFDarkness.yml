@@ -1,0 +1,24 @@
+- type: entity
+  parent: CFSpellArea
+  id: CFDarkness
+  name: Darkness
+  description: 3 actions. Fill a 20-foot burst within 120 feet with darkness that no light gets into or out of, for a minute. Only eyes with darkvision see in it, and from rank 4 they make out no more than shapes.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: jaunt
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 2
+    actions: 3
+  - type: CFSpell
+    spell: Darkness
+    rank: 2
+  - type: CFTargeting
+    delivery: Point
+    rangeFeet: 120
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFDarknessEffect
+      feet: 20

@@ -168,8 +168,16 @@ public sealed partial class CFLightSystem : EntitySystem
         if (shroud && CompOrNull<CFSensesComponent>(observer)?.GreaterDarkvision != true && HasComp<MobStateComponent>(target))
             return !seesInDark && LevelAt(target) == CFLightLevel.Darkness ? CFObscured.Hidden : CFObscured.Concealed;
 
+        if (Enabled && seesInDark && CompOrNull<CFSensesComponent>(observer)?.GreaterDarkvision != true
+            && IsDarkened(Transform(target).Coordinates, deep: true))
+            return CFObscured.Concealed;
+
         if (!Enabled || seesInDark)
             return CFObscured.None;
+
+        // Nobody looks out of magical darkness either.
+        if (IsDarkened(Transform(observer).Coordinates))
+            return CFObscured.Hidden;
 
         switch (PerceivedLight(target, observer))
         {
@@ -245,6 +253,11 @@ public sealed partial class CFLightSystem : EntitySystem
 
     private const float StoreyTiles = CFFallRules.LevelFeet / CFMelee.FeetPerTile;
 
+    private bool IsDarkened(EntityCoordinates at, bool deep = false)
+    {
+        return EntityManager.System<Content.Shared.CF.Surfaces.CFSurfaceReactionSystem>().IsDarkened(at, deep);
+    }
+
     public bool InMagicalLight(EntityUid uid)
     {
         var coords = _transform.GetMapCoordinates(uid);
@@ -253,6 +266,10 @@ public sealed partial class CFLightSystem : EntitySystem
 
     private CFLightLevel Compute(MapCoordinates coords, bool magicalOnly = false)
     {
+        // The coordinates have to be the grid's: the darkness lies on its tiles.
+        if (_maps.TryFindGridAt(coords, out var grid, out _) && IsDarkened(_transform.ToCoordinates(grid, coords)))
+            return CFLightLevel.Darkness;
+
         var level = magicalOnly ? CFLightLevel.Darkness : Ambient(coords);
         if (level == CFLightLevel.Bright)
             return level;

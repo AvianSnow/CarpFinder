@@ -1,0 +1,352 @@
+# Staves: several spells, paid for with the charges a spellcaster puts in at a rest (CFStaff), after GM Core. Each is a
+# staff to fight with as well, and takes weapon runes. A spell the game lacks is left out: see .agent/magic-items.md.
+
+- type: entity
+  abstract: true
+  parent: CFStaff
+  id: CFBaseMagicStaff
+  components:
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical, Monk, Staff, TwoHandD8 ]
+  - type: CFStaff
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3041
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfFire
+  name: staff of fire
+  description: "Charred at one end and always warm. Casts Ignition, and Breathe Fire at rank 1."
+  components:
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFIgnition
+    - { action: CFBreatheFire, rank: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3041
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfFireGreater
+  name: staff of fire (greater)
+  description: "Embers crawl along it. Casts Ignition, Breathe Fire at ranks 1 and 2, Floating Flame at ranks 2 and 3, and Fireball."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 45000 # 450 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/fire_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFIgnition
+    - { action: CFBreatheFire, rank: 1 }
+    - { action: CFBreatheFire, rank: 2 }
+    - { action: CFFloatingFlame, rank: 2 }
+    - { action: CFFloatingFlame, rank: 3 }
+    - { action: CFFireball, rank: 3 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3042
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfHealing
+  name: staff of healing
+  description: "White wood topped with a warm stone. Casts Stabilize, and Heal at rank 1. Your Heal spells restore 1 Hit Point more while you hold it."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 9000 # 90 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFStabilize
+    - { action: CFHeal, rank: 1 }
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: HealSpells, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3042
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfHealingGreater
+  name: staff of healing (greater)
+  description: "White wood topped with a bright stone. Casts Stabilize, Heal at ranks 1 to 3, Restoration, and Cleanse Affliction at rank 3. Your Heal spells restore 2 Hit Points more while you hold it."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 47000 # 470 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFStabilize
+    - { action: CFHeal, rank: 1 }
+    - { action: CFHeal, rank: 2 }
+    - { action: CFRestoration, rank: 2 }
+    - { action: CFHeal, rank: 3 }
+    - { action: CFCleanseAffliction, rank: 3 }
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: HealSpells, value: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3044
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfPhantasms
+  name: staff of phantasms
+  description: "It is never quite the same length twice. Casts Figment, Dizzying Colors, Blur and Invisibility."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFFigment
+    - { action: CFDizzyingColors, rank: 1 }
+    - { action: CFBlur, rank: 2 }
+    - { action: CFInvisibility, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3048
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfTheUnblinkingEye
+  name: staff of the unblinking eye
+  description: "A carved eye near the top follows whoever holds it. Casts Detect Magic, Read Aura, Sure Strike and Darkvision."
+  components:
+  - type: CFItem
+    level: 6
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    color: "#e0d0ff"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFDetectMagic
+    - action: CFReadAura
+    - { action: CFSureStrike, rank: 1 }
+    - { action: CFDarkvision, rank: 2 }
+
+# GM Core
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfProvidence
+  name: staff of providence
+  description: "A pilgrim's staff worn smooth by many hands. Casts Guidance, Light, Bless, Sanctuary and Calm."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    color: "#fff0c0"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFGuidance
+    - action: CFLight
+    - { action: CFBless, rank: 1 }
+    - { action: CFSanctuary, rank: 1 }
+    - { action: CFCalm, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3039
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfControl
+  name: staff of control
+  description: "Looking at the spirals on it makes you want to agree. Casts Daze, Charm, Command and Laughing Fit."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+    color: "#ffc0e0"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFDaze
+    - { action: CFCharm, rank: 1 }
+    - { action: CFCommand, rank: 1 }
+    - { action: CFLaughingFit, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3039
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfControlGreater
+  name: staff of control (greater)
+  description: "Looking at the spirals on it makes you certain you agree. Casts Daze, Charm at ranks 1 and 4, Command, Laughing Fit, Paralyze and Confusion."
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+    color: "#ffa0d0"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFDaze
+    - { action: CFCharm, rank: 1 }
+    - { action: CFCommand, rank: 1 }
+    - { action: CFLaughingFit, rank: 2 }
+    - { action: CFParalyze, rank: 3 }
+    - { action: CFCharm, rank: 4 }
+    - { action: CFConfusion, rank: 4 }
+
+# Treasure Vault: https://2e.aonprd.com/Equipment.aspx?ID=4792
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFSpellstrikerStaff
+  name: spellstriker staff
+  description: "A +1 striking staff with a blade of light at its tip, made for those who fight and cast in one breath. Casts Ignition, Runic Weapon and Sure Strike."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 36000 # 360 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFIgnition
+    - { action: CFRunicWeapon, rank: 1 }
+    - { action: CFSureStrike, rank: 1 }
+  - type: CFWeaponRunes
+    potency: 1
+    striking: 1

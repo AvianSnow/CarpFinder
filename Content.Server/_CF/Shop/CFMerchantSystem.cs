@@ -52,7 +52,7 @@ public sealed partial class CFMerchantSystem : EntitySystem
             return 0;
 
         // A Figment or a toy Prestidigitation made is magic that will not last, and buys nothing.
-        if (HasComp<CFIllusionComponent>(item) || HasComp<CFConjuredItemComponent>(item))
+        if (HasComp<CFIllusionComponent>(item) || HasComp<CFConjuredItemComponent>(item) || HasComp<Content.Shared.CF.Items.CFSpentSpellItemComponent>(item))
             return 0;
 
         // A harvested part is worth what its monster and the harvest made it, not its prototype's price.

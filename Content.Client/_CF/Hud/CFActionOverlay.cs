@@ -3,6 +3,7 @@ using Content.Shared.CF.Classes;
 using System.Numerics;
 using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Items;
 using Content.Shared.CF.Spells;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -77,6 +78,15 @@ public sealed class CFActionOverlay : Control
             return;
 
         overlay._castable = entities.System<CFSpellSystem>().HasSlot(user, (action, spell));
+        if (entities.TryGetComponent(action, out CFItemSpellComponent? lent))
+        {
+            // A staff can hold more casts than there is room for nodes.
+            if (entities.System<CFSpellItemSystem>().Casts(lent) is { } casts)
+                (overlay._ready, overlay._total) = (casts.Left, Math.Min(casts.Most, 5));
+
+            return;
+        }
+
         if (!spell.Focus
             && entities.TryGetComponent(user, out CFApparitionsComponent? attuned)
             && CFApparitions.UsesSlot(attuned, CFCastingEntries.For(entities, user, spell.Entry), spell.Spell, spell.Rank))

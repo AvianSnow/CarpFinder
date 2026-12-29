@@ -661,6 +661,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         }
 
         ignoreConcealed |= HasComp<CFHobgoblinArcherComponent>(attacker);
+        ignoreConcealed |= HasComp<Content.Shared.CF.Items.CFLimelightComponent>(target);
         if (!ignoreConcealed && TryComp(target, out CFConditionComponent? cond) && cond.Concealed)
         {
             var concealment = ConcealmentDc(target, cond);

@@ -12,6 +12,23 @@ A ring, cloak, mask, belt or pair of boots works while you wear it in its own sl
 ## Held
 An instrument, a cloud pouch or a figurine works while it is in your hand. "Once a day" is every 15 minutes for these.
 
+## Wands
+A wand holds one spell. Hold it, and if that spell is on your list you can cast it once a day, at the wand's rank and with your own DC. It takes no spell slot. A long rest makes the wand ready again.
+
+Need it once more today? Right-click the used wand and overcharge it. You get the cast, and then roll a flat check: on a 10 or higher the wand breaks and has to be repaired with Crafting, below that it is gone for good.
+
+Some wands do more than cast. One keeps firing shards, one turns a limelight on you, one sets off a night that frightens whoever stands in it.
+
+## Staves
+A staff holds several spells and works for the spellcaster who prepared it. A long rest prepares the one you carry, with as many charges as your highest spell rank. A spell costs its rank in charges and cantrips are free.
+
+- If you prepare your spells, right-click the staff to give one up for more charges, once a day.
+- If you cast from a repertoire, a staff that runs short takes 1 charge and one of your slots instead.
+- It is still a staff: you can hit people with it.
+
+## Cantrip decks
+Five cards with a cantrip on each. Anyone can use them, spellcaster or not. A card burns up as you cast it.
+
 ## Bags that hold more than they should
 A spacious pouch, a knapsack of halflingkind and sleeves of storage hold their Bulk in a space of their own, so they never get heavier. One can't go inside another. Examine the bag to see how full it is.
 

@@ -609,6 +609,10 @@ public sealed partial class CFStealthSystem : EntitySystem
     /// <summary>Concealed by a condition, or by dim light or darkness the observer cannot see in.</summary>
     public bool IsConcealed(EntityUid uid, EntityUid observer)
     {
+        // A limelight is on it for everyone to see.
+        if (HasComp<Content.Shared.CF.Items.CFLimelightComponent>(uid))
+            return false;
+
         return !_light.PreciseSense(observer, uid)
             && (TryComp(uid, out CFConditionComponent? cond) && cond.Concealed
                 || _light.Obscured(uid, observer) != CFObscured.None

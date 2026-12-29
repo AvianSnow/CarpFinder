@@ -1,0 +1,34 @@
+- type: entity
+  parent: CFSpellInstant
+  id: CFTailwind
+  name: Tailwind
+  description: Gain a +10-foot status bonus to Speed for 10 minutes, or 40 minutes from rank 2.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: gustofwind
+  - type: CFRadialSlot
+    group: Spell
+    spellRank: 1
+  - type: CFSpell
+    spell: Tailwind
+    rank: 1
+  - type: CFTargeting
+    filter: All
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFBonusEffect
+      stat: Speed
+      type: Status
+      value: 10
+      durationSeconds: 600
+  - type: CFHeighten
+    baseRank: 1
+    atRank:
+      2:
+      - !type:CFBonusEffect
+        stat: Speed
+        type: Status
+        value: 10
+        durationSeconds: 2400

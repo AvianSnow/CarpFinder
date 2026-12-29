@@ -15,7 +15,7 @@ The potion shelf now has 17 entries in `Resources/Prototypes/_CF/Entities/Object
 
 ### The GM shopping list (29 December 2026)
 
-The user's spreadsheet of 105 permanent items, levels 1 to 10. 54 are in the game, with their other grades some 80 entities. The other 51 are planned in [magic items, what is left](magic-items-plan.md), by the system each needs.
+The user's spreadsheet of 105 permanent items, levels 1 to 10. 69 are in the game, with their other grades some 120 entities. The other 36 are planned in [magic items, what is left](magic-items-plan.md), by the system each needs.
 
 | File | Items |
 |---|---|
@@ -40,6 +40,24 @@ What an item does while it is on is data: `CFWornMagic` (bonuses, resistances, H
 - Fireball beads and Frozen Lava spare your party, as our Fireball does.
 - The Lion's Shield bites once in 90 seconds while it is raised, not each round of one minute a day.
 - What an item lacks is marked `TBA` in its description.
+
+### Wands, staves and cantrip decks (29 December 2026)
+
+`MagicItems/Held/wands.yml`, `staves.yml` and `cantrip_decks.yml`. `CFSpellItem` on the item lists its spells with their ranks, and the item lends them as actions while it is in a hand. `CFSpellItemSystem` says who may cast and what the item pays. Rules after GM Core and Treasure Vault.
+
+- **Wand** (`CFWand`): one cast a day by anyone with the spell on their list, with their own DC. A long rest of whoever carries it makes it ready, at most once in 15 minutes. Right-click a used one to overcharge it: one more cast, then a DC 10 flat check. A success breaks it (Repair, a Crafting check), a failure burns it out for good.
+- **Staff** (`CFStaff`): a long rest prepares the one a spellcaster carries, with as many charges as their highest spell rank. A spell costs its rank, a cantrip nothing, and nobody else can cast from it. A prepared caster can give up one spell a day for its rank in charges. A spontaneous one pays 1 charge and a slot of the spell's rank when the charges run short, by itself.
+- **Cantrip deck** (`CFSpellCards`): five cards for anybody, cast at rank 1 with DC 15 and +5.
+
+Magic wands: Heal, Mystic Armor, Soothe, Invisibility, Haste, Fireball. Named wands: Legerdemain, Widening, Continuation, Shardstorm (Manifold Missiles), Hopeless Night, Teeming Ghosts, Smoldering Fireballs, Tailwind. Staves: Fire, Healing and Control with their greater grades, Phantasms, the Unblinking Eye, Providence, Spellstriker.
+
+Where one differs from the book:
+
+- Durations are our spells': Continuation makes 10 minutes 15. Tailwind and False Vitality last 40 minutes for the book's 8 hours.
+- Shardstorm fires by itself at the nearest enemy, one shard every 6 seconds. It stops when the wand leaves the hand.
+- Legerdemain's limelight follows its owner for a minute with no action to keep it up. A creature that shakes it off is not caught again.
+- Darkness (the spell) is a gas with `darkens`, on the tiles it covers. It does not put out lights: no light counts in it, whatever its rank.
+- The Staff of Phantasms casts Dizzying Colors, Blur and Invisibility, Providence casts Sanctuary and Calm, the Unblinking Eye Read Aura, Greater Control Paralyze and the Spellstriker Runic Weapon, in place of spells the game lacks.
 
 ### Stone of Encouragement
 

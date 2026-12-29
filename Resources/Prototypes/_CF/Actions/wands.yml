@@ -1,0 +1,52 @@
+# What a wand lets its holder do beside its spell. CFWandFollowUp says when.
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActLimelight
+  name: Take the Limelight
+  description: Within 6 seconds of casting from the wand. A light picks you out for up to a minute, or until you hide. Enemies within 30 feet that fail a Will save against your spell DC are fascinated. You cannot be concealed meanwhile.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/focus.rsi
+    layers:
+    - state: dazzlingflash
+  - type: CFEffectAction
+  - type: CFWandFollowUp
+    needs: AfterCast
+  - type: CFTrait
+    traits: [ Emotion, Illusion, Light, Magical, Mental, Visual ]
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/chime.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFLimelightEffect
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActLooseGhosts
+  name: Loose the Ghosts
+  description: Free. The temporary Hit Points from the wand leave you as wailing ghosts, and an enemy within 30 feet that is frightened 1 becomes frightened 2.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: fear
+  - type: CFRadialSlot
+    group: Free
+  - type: TargetAction
+    range: 7.25
+  - type: CFTargeting
+    rangeFeet: 30
+    lineOfEffect: true
+  - type: CFEffectAction
+  - type: CFWandFollowUp
+    needs: WhileGhosts
+  - type: CFTrait
+    traits: [ Emotion, Fear, Magical, Mental ]
+  - type: CFSpellSound
+    cast:
+      path: /Audio/_CP14/Animals/ghost_ambi.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFLooseGhostsEffect

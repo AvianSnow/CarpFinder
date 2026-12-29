@@ -1,12 +1,12 @@
 # Magic items: what is left of the GM shopping list
 
-The user's spreadsheet of 29 December 2026 lists 105 permanent magic items of levels 1 to 10. 54 of them are in the game (see [magic items](magic-items.md)). The other 51 are here, sorted by the system they wait for. The numbers count spreadsheet items, not grades.
+The user's spreadsheet of 29 December 2026 lists 105 permanent magic items of levels 1 to 10. 69 of them are in the game (see [magic items](magic-items.md)). The other 36 are here, sorted by the system they wait for. The numbers count spreadsheet items, not grades.
 
 Do the steps in this order: each is playable alone, and the first three open the most items for the least work. Read an item on Archives of Nethys before building it. Write its text in our own words, name no god or place, and give everything it does something to see and hear.
 
 | Step | Builds | Opens |
 |---|---|---|
-| 1 | Casting a spell from an item | 15 |
+| 1 | Casting a spell from an item (done) | 0 |
 | 2 | Reactions and shield effects from gear | 9 |
 | 3 | Movement from gear | 5 |
 | 4 | Small items, each with one thing of its own | 7 |
@@ -16,26 +16,15 @@ Do the steps in this order: each is playable alone, and the first three open the
 | 8 | Disguise and illusion | 4 |
 | 9 | Ring slots and investment | 0, but it lets a character wear more of them |
 
-## Step 1. Casting a spell from an item
+## Step 1. Casting a spell from an item — done (29 December 2026)
 
-**Items:** Cantrip Deck. Wands: Legerdemain, Widening, Continuation, Manifold Missiles, Tailwind, Hopeless Night, Teeming Ghosts, Smoldering Fireballs. Staves: Fire, Illusion or Divination (level 4), its level 8 grade, Healing, Greater Healing, Providence, Spellstriker.
+Wands, staves and cantrip decks: see "Wands, staves and cantrip decks" in [magic items](magic-items.md). What is left of it:
 
-**Now:** a cantrip in `CFWornMagic.actions` already works, as the Mage's Hat shows, because a cantrip costs no slot. A ranked spell does not: `CFSpellSystem.HasSlot` and `TrySpendCast` look for a slot of the caster's.
-
-**Build**
-
-1. `CFItemSpellComponent` on the spell's action, added as the item gives it: `item`, `rank`, and who may use it. `HasSlot` and `TrySpendCast` ask it first and take no slot. The rank it is cast at comes from the item, never from a client's request.
-2. `CFWandComponent` on the item: `spell`, `rank`, `used`, `overcharged`. One cast between long rests. A second is a DC 10 flat check: on a success the wand is broken, on a failure destroyed. A long rest of whoever carries it resets it, as `CFDailyUseSystem.Restore` does for actions.
-3. Who may use one: the spell must be on a tradition the character casts from (`CFCastingEntries`), and its attack bonus and DC are the character's own. Trick Magic Item can come later.
-4. `CFStaffComponent`: a list of spells by rank, and charges. At a long rest a spellcaster who holds it prepares it: charges equal to their highest spell rank. A prepared caster may give up a slot for more. A cast spends charges equal to the spell's rank, and a cantrip none. One staff to a person a day.
-5. The special wands are each an effect list run after the cast, on `CFSpellCastEvent`: Widening adds to `CFSpellshapeSystem.AreaFeet`, Continuation lengthens, Smoldering leaves `CFSmoke`, Manifold repeats the bolts each 6 seconds.
-6. The Cantrip Deck is five cards in a `Storage`, each one cast and then gone.
-
-**Missing spells:** see "More spells" in `roadmap.md`. A staff leaves out a spell the game lacks and says `TBA`.
-
-**Tests:** a wand takes no slot, works once, breaks on its overcharge, and is refused to someone of the wrong tradition; its DC follows whoever holds it; a staff's charges follow the caster's rank; a forged rank in the request does nothing; handing a wand over does not refresh it.
-
-This also makes scrolls possible (Scroll Thaumaturgy, Striker's Scroll).
+- Spells the staves lack: Illusory Disguise, Illusory Object, Illusory Creature, Item Facade (Phantasms); See the Unseen, Translate (Unblinking Eye); Augury, Create Food, Create Water, See Invisibility, Status (Providence); Clear Mind, Sound Body (Greater Healing); Stupefy, Enthrall, Suggestion (Control); Echoing Weapon, Acid Grip, Telekinetic Maneuver (Spellstriker). Add each as its spell lands, and take out its stand-in.
+- The greater staves of Phantasms, the Unblinking Eye and Providence, which would hold little else.
+- The Spellstriker Staff's burst when a Spellstrike misses, and its shifting rune.
+- Trick Magic Item for wands and staves. Scrolls, which can use the same components (Scroll Thaumaturgy, Striker's Scroll).
+- A Force Barrage that grows with rank, and then a rank 3 Shardstorm wand.
 
 ## Step 2. Reactions and shield effects from gear
 

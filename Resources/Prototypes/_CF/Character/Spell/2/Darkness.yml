@@ -1,0 +1,11 @@
+- type: cfSpell
+  id: Darkness
+  name: Darkness
+  rank: 2
+  traditions: [ Arcane, Divine, Occult, Primal ]
+  traits: [ Concentrate, Darkness, Manipulate ]
+  actionCost: Three
+  range: 120 feet
+  area: 20-foot burst
+  duration: 1 minute
+  summary: "A shroud that no light gets into or out of. From rank 4 even darkvision only makes out shapes in it."

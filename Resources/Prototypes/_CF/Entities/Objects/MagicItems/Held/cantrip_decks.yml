@@ -1,0 +1,69 @@
+# Cantrip decks: five cards with one cantrip on each, for anyone at all (CFSpellCards). A card is gone once cast.
+# Treasure Vault: https://2e.aonprd.com/Equipment.aspx?ID=5140
+
+- type: entity
+  abstract: true
+  parent: CFBaseMagicItem
+  id: CFBaseCantripDeck
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/deck.rsi
+    state: deck
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 1
+  - type: CFItemPrice
+    copper: 500 # 5 gp for five cards
+    category: Magical
+  - type: CFSpellCards
+
+- type: entity
+  parent: CFBaseCantripDeck
+  id: CFCantripDeckLight
+  name: cantrip deck (light)
+  description: "Five cards that each hold the cantrip Light. Anyone can cast one, and it burns up as they do."
+  components:
+  - type: Sprite
+    color: "#fff6b0"
+  - type: CFSpellItem
+    spells:
+    - action: CFLight
+
+- type: entity
+  parent: CFBaseCantripDeck
+  id: CFCantripDeckPrestidigitation
+  name: cantrip deck (prestidigitation)
+  description: "Five cards that each hold the cantrip Prestidigitation. Anyone can cast one, and it burns up as they do."
+  components:
+  - type: Sprite
+    color: "#d0b0ff"
+  - type: CFSpellItem
+    spells:
+    - action: CFPrestidigitation
+
+- type: entity
+  parent: CFBaseCantripDeck
+  id: CFCantripDeckStabilize
+  name: cantrip deck (stabilize)
+  description: "Five cards that each hold the cantrip Stabilize. Anyone can cast one, and it burns up as they do."
+  components:
+  - type: Sprite
+    color: "#b0ffc0"
+  - type: CFSpellItem
+    spells:
+    - action: CFStabilize
+
+- type: entity
+  parent: CFBaseCantripDeck
+  id: CFCantripDeckIgnition
+  name: cantrip deck (ignition)
+  description: "Five cards that each hold the cantrip Ignition. Anyone can cast one, and it burns up as they do."
+  components:
+  - type: Sprite
+    color: "#ffb090"
+  - type: CFSpellItem
+    spells:
+    - action: CFIgnition

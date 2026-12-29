@@ -41,6 +41,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFDyingSystem _dying = default!;
+    [Dependency] private Content.Server.CF.Items.CFSpellItemServerSystem _spellItems = default!;
     [Dependency] private CFReactionSystem _reactions = default!;
     [Dependency] private CFDailyUseSystem _daily = default!;
     [Dependency] private CFDailyChoiceSystem _dailyChoices = default!;
@@ -218,5 +219,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
             pool.FocusSpent = 0;
             Dirty(mob, pool);
         }
+
+        _spellItems.Rest(mob);
     }
 }

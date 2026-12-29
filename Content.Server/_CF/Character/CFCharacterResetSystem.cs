@@ -64,6 +64,7 @@ public sealed partial class CFCharacterResetSystem : EntitySystem
         "CFPlayerBody",
         "CFPlayerCharacter",
         "CFReactionOrder",
+        "CFStaffBond",
         "CFRebuilding",
         "CFRestCooldown",
         "CFScent",

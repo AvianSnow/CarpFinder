@@ -91,6 +91,25 @@ public sealed partial class CFSurfaceReactionSystem
         return Gases(grid, tile).Any(gas => _prototypes.Index(gas.Comp.Gas).Conceals);
     }
 
+    /// <summary>Whether magical darkness lies on this spot, and with <paramref name="deep"/>, darkness that foils darkvision.</summary>
+    public bool IsDarkened(EntityCoordinates at, bool deep = false)
+    {
+        if (!TryTile(at, out var grid, out var tile))
+            return false;
+
+        // Asked for every look at a creature, so it makes no list.
+        var anchored = _maps.GetAnchoredEntities(grid.Owner, grid.Comp, tile);
+        while (anchored.MoveNext(out var uid))
+        {
+            if (TryComp(uid, out CFGasTileComponent? gas)
+                && _prototypes.Index(gas.Gas) is { Darkens: true } proto
+                && (!deep || proto.FoilsDarkvision))
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Wind over a tile: flames on the floor go out and gas is gone.</summary>
     public void Blow(Entity<MapGridComponent> grid, Vector2i tile)
     {
