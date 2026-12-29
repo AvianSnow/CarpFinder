@@ -494,7 +494,7 @@ The Tools build, 10 focused tests and 229 broader maneuver, form and rebuild tes
 
 **Complete each class** when its supported choices through level 10 have working effects, the journal matches the character and rebuilding restores the correct grants.
 
-- [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish the Thaumaturge's mirror adept option, Follow the Expert with regalia and Intensify Vulnerability.
+- [ ] **Options through level 10.** Finish class features and feats through 10. The remaining choices and active abilities include advanced domain, bloodline and revelation spells, and the Mothfolk's level 9 feats. Finish Follow the Expert with regalia and the Thaumaturge's Intensify Vulnerability.
 
 ### Shared class mechanics
 
@@ -542,7 +542,7 @@ The Tools build, 10 focused tests and 229 broader maneuver, form and rebuild tes
 - [ ] **Sorcerer:** choosing between blood magic's two effects, Tentacular Limbs, Undeath's Blessing, other elements for Elemental, Hag's damage, gifts at levels 3 and 5, Anoint Ally, Blood Rising, Tap into Blood, Occult Evolution.
 - [ ] **Summoner:** the Fey's gift spells, the Swarm, the Elemental's element, the rest of Dragon, the Ooze's immunities, the second agile attack, Act Together, Share Senses, runes and gear on an eidolon, one body per type, Magical Understudy, Vibration Sense, Meld into Eidolon, link spells.
 - [ ] **Swashbuckler:** panache from Reposition, Opportune Riposte's Disarm, Stylish Tricks' slots, Twirling Throw, Goading Feint, Cheaters Always Prosper, One for All, Antagonize.
-- [ ] **Thaumaturge:** Exploit Vulnerability's check (mortal weakness, personal antithesis), esoterica, the Mirror, the Bell's missing parts, the Lantern's toggle, exploration, Recall Knowledge and ethereal reveal, Ammunition Thaumaturgy, Paired Link, Dubious Knowledge.
+- [ ] **Thaumaturge:** Exploit Vulnerability's check (mortal weakness, personal antithesis), esoterica, the Lantern's toggle, exploration, Recall Knowledge and ethereal reveal, Ammunition Thaumaturgy, Paired Link, Dubious Knowledge.
 - [ ] **Witch:** Phase Familiar, the gifts Flowing Script, Ongoing Misery, Stalking Night, Keen Senses, the lessons of the Elements and of Vengeance, greater and major lesson hexes, missing parts of five hexes, Cauldron.
 - [ ] **Wizard:** the curriculum slot, Spell Blending, Spell Substitution, Staff Nexus, the Universalist's extra Drains, Linked Focus, Spell Protection Array, the bonded item as an object.
 - [ ] **Archetypes:** the other 23 class dedications, and archetypes that are not classes (Medic, Sentinel). Class feat slots cannot take archetype feats. The sheet only shows the main casting entry.

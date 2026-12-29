@@ -63,6 +63,7 @@ public sealed partial class CFReactionSystem : EntitySystem
     [Dependency] private CFStrikeSystem _strikes = default!;
     [Dependency] private CFAuraSystem _auras = default!;
     [Dependency] private CFImplementSystem _implements = default!;
+    [Dependency] private CFBellSystem _bells = default!;
     [Dependency] private CFTauntSystem _taunts = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private CFEffectSystem _effects = default!;
@@ -982,23 +983,56 @@ public sealed partial class CFReactionSystem : EntitySystem
         if (reaction.FreesAlly && TryComp(victim, out CFConditionComponent? condition) && condition.Grabbed)
             _maneuvers.TryEscape((victim, condition), free: true);
 
-        if (reaction.OnEnemy.Count > 0)
-        {
-            _effects.Run(reaction.OnEnemy, new CFEffectArgs
-            {
-                User = owner,
-                Source = owner,
-                Target = attacker,
-                Position = Transform(attacker).Coordinates,
-                Degree = CFDegree.Success,
-                Defense = CFDefenseType.None,
-            });
-        }
+        RunOnEnemy(owner, attacker, reaction);
 
         if (reaction.Strikes && EntityManager.System<CFSizeSystem>().InReach(owner, attacker))
             _strikes.ReactionStrike(owner, attacker);
 
         return amount;
+    }
+
+    private void RunOnEnemy(EntityUid owner, EntityUid enemy, CFReaction reaction)
+    {
+        if (reaction.OnEnemy.Count == 0)
+            return;
+
+        _effects.Run(reaction.OnEnemy, new CFEffectArgs
+        {
+            User = owner,
+            Source = owner,
+            Target = enemy,
+            Position = Transform(enemy).Coordinates,
+            Degree = CFDegree.Success,
+            Defense = CFDefenseType.None,
+            Mode = reaction.Implement == CFImplementKind.Bell ? _bells.Mode(owner) : (byte) 0,
+        });
+    }
+
+    /// <summary>An enemy marked with Exploit Vulnerability is casting a spell, which Ring Bell answers.</summary>
+    public void AnswerExploitedCast(EntityUid caster)
+    {
+        if (!_net.IsServer)
+            return;
+
+        foreach (var (uid, reactions) in _lookup.GetEntitiesInRange<CFReactionsComponent>(Transform(caster).Coordinates, AllySearchRange))
+        {
+            if (CompOrNull<CFCombatOptionsComponent>(uid)?.Exploited != caster)
+                continue;
+
+            foreach (var known in Ordered(uid, reactions))
+            {
+                if (known.Reaction.Trigger != CFReactionTrigger.ExploitedWouldDamage
+                    || !known.Reaction.OnSpellCast
+                    || !WithinFeet(uid, caster, known.Reaction.RangeFeet)
+                    || !TrySpend(uid, known))
+                {
+                    continue;
+                }
+
+                RunOnEnemy(uid, caster, known.Reaction);
+                break;
+            }
+        }
     }
 
     /// <summary>Lets a creature answer an enemy's critical miss, as Opportune Riposte does.</summary>

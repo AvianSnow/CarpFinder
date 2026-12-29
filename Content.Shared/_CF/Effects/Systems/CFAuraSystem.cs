@@ -684,7 +684,9 @@ public sealed partial class CFAuraSystem : EntitySystem
         _space.GetEntitiesInRadius(center, Radius(sizeFeet), near.List);
         foreach (var (other, mob) in near.List)
         {
-            if (other == owner || _mobState.IsDead(other, mob))
+            // A mirror image is its owner a second time: an aura reaches them where they stand.
+            if (other == owner || _mobState.IsDead(other, mob)
+                || HasComp<Content.Shared.CF.Classes.CFMirrorImageComponent>(other))
                 continue;
 
             found.Add(new Candidate

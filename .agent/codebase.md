@@ -171,6 +171,10 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Walk while hidden | Sneak, 1 action per `RegenSeconds` of walking | `CFStealthSystem.TrySneak` |
 | Click a creature with a healer's toolkit | Treat Wounds: 12 seconds, 3 actions spread across it, and the patient is held until it ends or they Escape | `CFMedicineSystem` |
 | Use a healer's toolkit in hand, combat mode, feat | Battle Medicine on the nearest hurt ally (1 action) | `CFMedicineSystem` |
+| Holding a Thaumaturge's implement, right-click a weapon, shield or armor: Attach. Right-click that item: Detach | Fixes it to the item held or worn, or takes it off (1 action each) | `CFImplementAttachSystem` |
+| Right-click a bell implement you have with you | Chooses whether it enfeebles or makes clumsy (free) | `CFBellSystem` |
+| Right-click a censer you have with you | Thicken the smoke (as Z in hand), or change its size | `CFCenserSystem` |
+| Mirror's Reflection, an action of the mirror implement, at a spot within 15 feet | 1 action: a second image for 6 seconds. Harm to it is harm to its owner, their Strikes reach from either, and walking ends it. Used again, they trade places | `CFMirrorSystem` |
 | Right-click a verdant seed in hand, or the weapon grown from it | Grow it into a staff, spear or sling, or return it to seed (1 action) | `CFVerdantSeedSystem` |
 | Throw a potion, elixir or poison | It breaks. On a living creature a potion or elixir works as if drunk. Otherwise it is spilled, and a healing one leaves a puddle that heals the first hurt creature to step in it, friend or enemy, or to drink it (alt-click), once, within 5 minutes | `CFSmashPotionSystem` |
 | Use a herb or monster parts on a mortar | Grinds it into essences, which stay in the bowl until poured out (2 seconds) | `CFMortarSystem` |

@@ -447,6 +447,13 @@ public abstract partial class SharedActionsSystem : EntitySystem
         }
     }
 
+    // CarpFinder: a Strike action may be aimed from a Thaumaturge's mirror image.
+    private bool MirrorInRange(EntityUid user, EntityUid target, EntityUid action, float range)
+        => HasComp<Content.Shared.CF.Actions.CFStrikeActionComponent>(action)
+           && EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().ImageOf(user) is { } image
+           && image != target && _transform.InRange(image, target, range);
+    // CarpFinder end
+
     public bool ValidateEntityTarget(EntityUid user, EntityUid target, Entity<EntityTargetActionComponent> ent)
     {
         var (uid, comp) = ent;
@@ -476,7 +483,8 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
         // Just check normal in range, allowing <= 0 range to mean infinite range.
         if (targetAction.Range > 0
-            && !_transform.InRange(user, target, targetAction.Range))
+            && !_transform.InRange(user, target, targetAction.Range)
+            && !MirrorInRange(user, target, uid, targetAction.Range)) // CarpFinder
             return false;
 
         // If checkCanAccess isn't set, we allow targeting things in containers

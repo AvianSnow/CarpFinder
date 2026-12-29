@@ -501,9 +501,37 @@ public sealed class CFImplementTest : GameTest
                 var reaction = SEntMan.GetComponent<CFReactionsComponent>(owner).Known.Single().Reaction;
                 var save = (CFSaveOrEffect) reaction.OnEnemy.Single();
                 var duration = owner == adept ? 18f : 6f;
-                Assert.That(((CFApplyConditionEffect) save.Failure.Single()).DurationSeconds, Is.EqualTo(duration));
-                Assert.That(((CFApplyConditionEffect) save.CriticalFailure.Single()).DurationSeconds, Is.EqualTo(duration));
+                foreach (var effect in save.Failure.Concat(save.CriticalFailure).Cast<CFApplyConditionEffect>())
+                {
+                    Assert.That(effect.DurationSeconds, Is.EqualTo(duration));
+                }
             }
+        });
+    }
+
+    [TestCase(false, CFConditionKind.Enfeebled, CFConditionKind.Clumsy)]
+    [TestCase(true, CFConditionKind.Clumsy, CFConditionKind.Enfeebled)]
+    public async Task RingBellAnswersTheExploitedEnemysSpell(bool clumsy, CFConditionKind given, CFConditionKind not)
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Spawn();
+            Choose(hero, "ImplementBell");
+            var bell = Spawn("CFImplementBell");
+            Assert.That(Hands.TryPickupAnyHand(hero, bell));
+            SEntMan.GetComponent<CFBellComponent>(bell).Clumsy = clumsy;
+            var foe = Spawn("CFImplementFoe", 1);
+            SEntMan.EnsureComponent<CFThrallComponent>(foe);
+            SEntMan.GetComponent<CFCombatOptionsComponent>(hero).Exploited = foe;
+
+            SEntMan.System<CFReactionSystem>().AnswerExploitedCast(foe);
+
+            var conditions = SEntMan.System<CFConditionSystem>();
+            var state = SEntMan.GetComponent<CFConditionComponent>(foe);
+            int Of(CFConditionKind kind) => kind == CFConditionKind.Clumsy ? state.ClumsyValue : conditions.Value(foe, kind);
+            Assert.That(Of(given), Is.Positive);
+            Assert.That(Of(not), Is.Zero);
         });
     }
 

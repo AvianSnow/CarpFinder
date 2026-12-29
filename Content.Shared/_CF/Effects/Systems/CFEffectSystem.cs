@@ -544,9 +544,11 @@ public sealed partial class CFEffectSystem : EntitySystem
         var found = new List<EntityUid>();
         using var near = _creatures.Rent();
         _space.GetEntitiesInTiles(gridEnt, tiles, near.List);
-        foreach (var (uid, _) in near.List)
+        foreach (var (shown, _) in near.List)
         {
-            if (!PassesFilter(user, uid, filter, selfAllowed))
+            // A mirror image and its owner are one creature to an area.
+            var uid = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(shown);
+            if (found.Contains(uid) || !PassesFilter(user, uid, filter, selfAllowed))
                 continue;
 
             if (whitelist != null && !_whitelist.IsValid(whitelist, uid))
@@ -616,6 +618,7 @@ public sealed partial class CFEffectSystem : EntitySystem
     public bool ResolveTarget(EntityUid source, EntityUid user, EntityUid target, MapCoordinates? areaOrigin = null)
     {
         using var zone = _prof.Group("CF.ResolveTarget");
+        target = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(target);
         if (areaOrigin == null && FormationImmune(source, target))
             return false;
 

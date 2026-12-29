@@ -251,6 +251,7 @@ public sealed partial class CFSurfaceReactionSystem
         foreach (var (uid, _) in _near.ToArray())
         {
             if (TerminatingOrDeleted(uid)
+                || HasComp<Content.Shared.CF.Classes.CFMirrorImageComponent>(uid)
                 || !TryComp(uid, out CFCombatantComponent? combat)
                 || combat.CurrentHp <= 0
                 || (_transform.GetMapCoordinates(uid).Position - center.Position).Length() > range
@@ -311,6 +312,10 @@ public sealed partial class CFSurfaceReactionSystem
 
     private bool Ready(EntityUid creature, string kind)
     {
+        // Floors and clouds do nothing to a mirror image: its owner stands on their own floor.
+        if (HasComp<Content.Shared.CF.Classes.CFMirrorImageComponent>(creature))
+            return false;
+
         return !TryComp(creature, out CFSurfaceContactComponent? contact)
                || !contact.Next.TryGetValue(kind, out var next)
                || _timing.CurTime >= next;
@@ -344,6 +349,7 @@ public sealed partial class CFSurfaceReactionSystem
         foreach (var (uid, _) in _near)
         {
             if (TerminatingOrDeleted(uid)
+                || HasComp<Content.Shared.CF.Classes.CFMirrorImageComponent>(uid)
                 || !TryComp(uid, out CFCombatantComponent? combat)
                 || combat.CurrentHp <= 0
                 || !flying && (CompOrNull<PhysicsComponent>(uid)?.BodyStatus == BodyStatus.InAir

@@ -246,6 +246,10 @@ public sealed partial class CFReaction
     [DataField]
     public CFImplementKind? Implement;
 
+    /// <summary>With <see cref="CFReactionTrigger.ExploitedWouldDamage"/>: the enemy casting a spell sets it off too (Ring Bell).</summary>
+    [DataField]
+    public bool OnSpellCast;
+
     /// <summary>Only against the creature this one is hunting.</summary>
     [DataField]
     public bool PreyOnly;

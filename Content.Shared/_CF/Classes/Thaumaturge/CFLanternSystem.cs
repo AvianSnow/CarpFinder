@@ -1,7 +1,5 @@
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
-using Content.Shared.Hands;
-using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Network;
@@ -10,7 +8,11 @@ using Robust.Shared.Timing;
 namespace Content.Shared.CF.Classes;
 
 [RegisterComponent]
-public sealed partial class CFLanternAdeptComponent : Component { }
+public sealed partial class CFLanternAdeptComponent : Component
+{
+    public HashSet<EntityUid> Lit = new();
+    public TimeSpan NextRefresh;
+}
 
 /// <summary>Light reveals a creature while it is in range. Its underlying Hide and invisibility timers keep running.</summary>
 public sealed partial class CFLanternSystem : EntitySystem
@@ -21,7 +23,6 @@ public sealed partial class CFLanternSystem : EntitySystem
 
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private CFImplementSystem _implements = default!;
     [Dependency] private SharedPointLightSystem _lights = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
@@ -30,25 +31,32 @@ public sealed partial class CFLanternSystem : EntitySystem
     public void Upgrade(EntityUid owner)
     {
         EnsureComp<CFLanternAdeptComponent>(owner);
-        foreach (var item in _hands.EnumerateHeld(owner))
+        Refresh(owner);
+    }
+
+    /// <summary>An adept's lantern shines wider while it is on them, and as usual once it is not.</summary>
+    private void Refresh(EntityUid owner)
+    {
+        var adept = EnsureComp<CFLanternAdeptComponent>(owner);
+        var now = new HashSet<EntityUid>();
+        foreach (var item in _implements.OnPerson(owner))
         {
             if (CompOrNull<CFImplementComponent>(item)?.Kind == CFImplementKind.Lantern)
-                _lights.SetRadius(item, AdeptRadius);
+                now.Add(item);
         }
-    }
 
-    [SubscribeLocalEvent]
-    private void OnEquipped(Entity<CFImplementComponent> ent, ref GotEquippedHandEvent args)
-    {
-        if (_net.IsServer && ent.Comp.Kind == CFImplementKind.Lantern && HasComp<CFLanternAdeptComponent>(args.User))
-            _lights.SetRadius(ent, AdeptRadius);
-    }
+        foreach (var item in adept.Lit)
+        {
+            if (!now.Contains(item) && !TerminatingOrDeleted(item))
+                _lights.SetRadius(item, NormalRadius);
+        }
 
-    [SubscribeLocalEvent]
-    private void OnUnequipped(Entity<CFImplementComponent> ent, ref GotUnequippedHandEvent args)
-    {
-        if (_net.IsServer && ent.Comp.Kind == CFImplementKind.Lantern && !TerminatingOrDeleted(ent))
-            _lights.SetRadius(ent, NormalRadius);
+        foreach (var item in now)
+        {
+            _lights.SetRadius(item, AdeptRadius);
+        }
+
+        adept.Lit = now;
     }
 
     public override void Update(float frameTime)
@@ -58,6 +66,16 @@ public sealed partial class CFLanternSystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
+        var adepts = EntityQueryEnumerator<CFLanternAdeptComponent>();
+        while (adepts.MoveNext(out var owner, out var adept))
+        {
+            if (adept.NextRefresh > now)
+                continue;
+
+            adept.NextRefresh = now + TimeSpan.FromSeconds(0.2);
+            Refresh(owner);
+        }
+
         var query = EntityQueryEnumerator<CFStealthComponent, CFConditionComponent>();
         while (query.MoveNext(out var uid, out var stealth, out var conditions))
         {

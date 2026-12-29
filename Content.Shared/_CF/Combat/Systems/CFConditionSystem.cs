@@ -1433,6 +1433,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         bool disarm = false)
     {
         d20 = total = 0;
+        // A check against a mirror image is against its owner's numbers.
+        target = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(target);
         if (!TryComp(user, out CFCombatantComponent? combat) || !TryComp(user, out CFAbilityScoreComponent? abilities))
             return CFDegree.Failure;
 
@@ -1584,6 +1586,9 @@ public sealed partial class CFConditionSystem : EntitySystem
         EntityUid? source = null,
         int cover = 0)
     {
+        // A save asked of a mirror image is its owner's to make.
+        uid = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(uid);
+
         // A thrall fails every check.
         if (HasComp<CFThrallComponent>(uid))
         {
@@ -1751,6 +1756,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     public bool ApplyCondition(EntityUid target, CFConditionKind kind, int value, float seconds, EntityUid source, int dc, int rank = 0,
         HashSet<ProtoId<CFTraitPrototype>>? traits = null)
     {
+        target = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(target);
         if (IsImmune(target, kind)
             || kind == CFConditionKind.Controlled && (source == target || !source.IsValid()))
             return false;

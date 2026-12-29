@@ -654,6 +654,7 @@ public sealed partial class CFBonusSystem : EntitySystem
         if (dice <= 0 && flat <= 0)
             return;
 
+        uid = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(uid);
         var comp = EnsureComp<CFPersistentDamageComponent>(uid);
         if (comp.Entries.Count == 0)
             comp.NextTick = _timing.CurTime + Round;

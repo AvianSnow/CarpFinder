@@ -76,6 +76,13 @@ These have no button. Change the keys under Options, Controls, CarpFinder.
 - [bold]A Gunslinger's initial deed:[/bold] it happens on its own as a fight begins, and draws your weapon from your belt, back or neck.
 - [bold]Courageous Anthem:[/bold] use the wheel for a minute of it, or play a held instrument and it lasts as long as the music. The music plays on with the instrument window closed, while the instrument stays in your hands.
 
+## A Thaumaturge's implement
+An implement works while you hold it, wear it on your belt, neck or back or in a pocket, or have it fixed to a weapon, shield or armor you hold or wear. In a bag it does nothing. A warding shield still has to be in your hand to raise it, and a weapon implement is the weapon you hold.
+- [bold]With the implement in hand, right-click a weapon, shield or armor, then Attach:[/bold] fix it there (1 action). One to an item. Right-click that item, then Detach, to take it off (1 action).
+- [bold]Bell:[/bold] right-click it to choose whether it enfeebles or makes clumsy.
+- [bold]Censer:[/bold] use it in hand (Z), or right-click it, to thicken the smoke. Right-click it to change the smoke's size.
+- [bold]Mirror:[/bold] use Mirror's Reflection on a spot within 15 feet (1 action). A second image of you stands there for 6 seconds. What hits it hits you, and your Strikes reach from either of you. Walking ends it. Use it again to trade places with the image.
+
 ## Languages
 Press the speech bubble button on the top bar to open the language menu, and choose the language you speak. You always read your own words. Anyone else who does not know the language hears nonsense, and the same word always sounds the same. Your ancestry teaches you some languages, and each point of Intelligence adds one more.
 

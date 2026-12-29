@@ -359,6 +359,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
         var map = _actions.MapPenalty(user, stats.Agile);
         var counted = false;
         var exacting = targets.Count == 1;
+        var struck = new HashSet<EntityUid>();
+        var mirrors = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>();
         foreach (var target in targets)
         {
             // An axe on a tree or a pick on rock is work, not an attack: no roll, and no multiple attack penalty.
@@ -367,6 +369,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
             // Party members never reach AC, the d20, or damage.
             if (!_factions.CanHarm(user, target))
+                continue;
+
+            // A swing through a creature and its mirror image is one Strike on it.
+            if (!struck.Add(mirrors.Real(target)))
                 continue;
 
             if (!counted)
@@ -842,6 +848,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         Action<EntityUid>? onSneakHit = null)
     {
         using var zone = _prof.Group("CF.Strike");
+        target = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(target);
         if (weaponUid != user && CompOrNull<CFWerewolfComponent>(user)?.Shape == CFWerewolfShape.Wolf)
             return false;
 

@@ -5,7 +5,7 @@ cf-pick-adeptcenser = Censer — choose 10, 15 or 20 feet of smoke. Enemies cast
 cf-pick-adeptchalice = Chalice — stronger healing for nearby allies after bleeding or a critical piercing or slashing hit
 cf-chalice-wait = Wait for the chalice to gather another sip.
 cf-pick-adeptlantern = Lantern — light and Perception bonus reach 30 feet. Invisible creatures in the light remain concealed.
-cf-pick-adeptmirror = Mirror — TBA
+cf-pick-adeptmirror = Mirror — an enemy beside you that hurts you shatters the image, cutting all around it
 cf-pick-adeptregalia = Regalia — +2 damage and +1 to saves against mental effects while held
 cf-shield-examine-warding = [color=orange]Broken warding shield[/color] with { $hp }/{ $max } HP. Raising it gives +{ $ac } AC. Repair it above { $bt } HP to block again.
 cf-pick-adeptshield = Shield — raise your warding shield to apply its AC bonus to saves against magic and block magical damage

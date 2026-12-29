@@ -512,6 +512,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
     protected abstract bool InRange(EntityUid user, EntityUid target, float range, ICommonSession? session);
 
+    // CarpFinder: a Strike may come from a Thaumaturge's mirror image.
+    private bool ImageInRange(EntityUid user, EntityUid target, float range)
+        => EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().ImageOf(user) is { } image
+           && image != target && Interaction.InRangeUnobstructed(image, target, SwingRange(user, range));
+
     protected virtual void DoLightAttack(EntityUid user, LightAttackEvent ev, EntityUid meleeUid, MeleeWeaponComponent component, ICommonSession? session)
     {
         // If I do not come back later to fix Light Attacks being Heavy Attacks you can throw me in the spider pit -Errant
@@ -524,7 +529,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             !HasComp<DamageableComponent>(target) ||
             !TryComp(target, out TransformComponent? targetXform) ||
             // Not in LOS.
-            !InRange(user, target.Value, SwingRange(user, component.Range), session)) // CarpFinder
+            !InRange(user, target.Value, SwingRange(user, component.Range), session) && !ImageInRange(user, target.Value, component.Range)) // CarpFinder
         {
             // Leave IsHit set to true, because the only time it's set to false
             // is when a melee weapon is examined. Misses are inferred from an
@@ -911,7 +916,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
         }
 
-        if (!InRange(user, target.Value, SwingRange(user, component.Range), session)) // CarpFinder
+        if (!InRange(user, target.Value, SwingRange(user, component.Range), session))
         {
             return false;
         }

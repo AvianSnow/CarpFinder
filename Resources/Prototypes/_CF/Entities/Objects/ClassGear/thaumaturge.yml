@@ -11,12 +11,15 @@
     bulk: 0.1
   - type: CFItemPrice
     copper: 100
+  - type: Clothing
+    slots: [ belt, neck, back ]
+    quickEquip: false
 
 - type: entity
   parent: CFBaseImplement
   id: CFImplementAmulet
   name: amulet
-  description: A charm carried for protection. An implement.
+  description: "When the enemy you Exploited is about to hurt you or an ally within 15 feet, your reaction takes 2 + your level off the damage. You don't need to press anything. It works in your hand, on your belt, neck or back, in a pocket, or fixed to a weapon, shield or armor. Hold it and right-click one to attach it, or wear it."
   components:
   - type: Sprite
     sprite: _CE/Objects/Tools/amulets.rsi
@@ -31,7 +34,7 @@
   parent: CFBaseImplement
   id: CFImplementBell
   name: bell
-  description: A small bell that rings true. An implement.
+  description: "When the enemy you Exploited hurts you or an ally within 30 feet, or casts a spell, your reaction rings it. The enemy rolls Will or is enfeebled. Right-click the bell to make it clumsy instead. It works in your hand, on your belt, neck or back, in a pocket, or fixed to a weapon, shield or armor. Hold it and right-click one to attach it, or wear it."
   components:
   - type: Sprite
     sprite: _CE/Objects/Decorations/bell.rsi
@@ -41,12 +44,13 @@
     sprite: _CE/Objects/Decorations/bell.rsi
   - type: CFImplement
     kind: Bell
+  - type: CFBell
 
 - type: entity
   parent: CFBaseImplement
   id: CFImplementCenser
   name: censer
-  description: Hold it to spread smoke. Right-click to change the smoke or use it in hand to thicken it.
+  description: "It fills 10 feet round you with smoke, which makes ranged attacks and Seeks against anyone inside harder. Right-click it to change the size or put it out. Right-click it or use it in hand to thicken the smoke for 6 seconds, once every 10 minutes. It works in your hand, on your belt, neck or back, in a pocket, or fixed to a weapon, shield or armor. Hold it and right-click one to attach it, or wear it."
   components:
   - type: Sprite
     sprite: Objects/Misc/arabianlamp.rsi
@@ -62,7 +66,7 @@
   parent: CFBaseImplement
   id: CFImplementChalice
   name: chalice
-  description: A cup that slowly fills by itself. An implement.
+  description: "Use Sip from the Chalice for temporary Hit Points on you or an adjacent ally, or Drain the Chalice to heal. Drain refills in 10 minutes. It works in your hand, on your belt, neck or back, in a pocket, or fixed to a weapon, shield or armor. Hold it and right-click one to attach it, or wear it."
   components:
   - type: Sprite
     sprite: _CE/Objects/Consumable/Drinks/goblet.rsi
@@ -78,7 +82,7 @@
   parent: CFBaseImplement
   id: CFImplementLantern
   name: lantern
-  description: A lantern whose light leaves secrets nowhere to hide. An implement.
+  description: "While you have it on you it gives light, and you and allies within 20 feet get +1 to Perception. It works in your hand, on your belt, neck or back, in a pocket, or fixed to a weapon, shield or armor. Hold it and right-click one to attach it, or wear it."
   components:
   - type: Sprite
     sprite: _CE/Objects/Tools/lantern.rsi
@@ -97,7 +101,7 @@
   parent: CFBaseImplement
   id: CFImplementMirror
   name: mirror
-  description: A small hand mirror. An implement.
+  description: "Press Mirror's Reflection and aim at a spot up to 15 feet away. For 6 seconds you are in both places: your Strikes can come from either, and what hits your image hits you. Walking ends it. Press it again to move into the image's spot. It works in your hand, on your belt, neck or back, in a pocket, or fixed to a weapon, shield or armor. Hold it and right-click one to attach it, or wear it."
   components:
   - type: Sprite
     sprite: Objects/Weapons/Melee/shields.rsi
@@ -113,7 +117,7 @@
   parent: CFBaseImplement
   id: CFImplementRegalia
   name: regalia
-  description: An orb of office. An implement.
+  description: "While you have it on you, you get +1 to Deception, Diplomacy and Intimidation, and you and allies within 15 feet get +1 to saves against fear. It works in your hand, on your belt, neck or back, in a pocket, or fixed to a weapon, shield or armor. Hold it and right-click one to attach it, or wear it."
   components:
   - type: Sprite
     sprite: Objects/Fun/pondering_orb.rsi
@@ -128,7 +132,7 @@
   parent: CFBaseImplement
   id: CFImplementWand
   name: wand
-  description: A short baton humming with stored magic. An implement.
+  description: "Use Fling Magic on a creature within 60 feet. It costs 2 actions. The boosted version hits harder, once every 12 seconds. It works in your hand, on your belt, neck or back, in a pocket, or fixed to a weapon, shield or armor. Hold it and right-click one to attach it, or wear it."
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Basic/wands.rsi
@@ -144,7 +148,7 @@
   parent: CFBaseImplement
   id: CFImplementTome
   name: tome
-  description: Lines of text appear on its pages as you read. An implement.
+  description: "Carry it, even in your backpack, for your two daily skills. Change them on the Daily tab of your sheet. Have it on you for +1 to Recall Knowledge. It works in your hand, on your belt, neck or back, in a pocket, or fixed to a weapon, shield or armor. Hold it and right-click one to attach it, or wear it."
   components:
   - type: Sprite
     sprite: _CE/Objects/Bureaucracy/books.rsi
@@ -162,7 +166,7 @@
   parent: CFSteelShield
   id: CFImplementShield
   name: warding shield
-  description: A shield with symbols of guardianship. An implement.
+  description: "You have Shield Block. Use it in hand to raise it, as any shield. It survives being destroyed at 1 Hit Point. From level 5, Exploit Vulnerability raises it for you. You can wear it on your back or neck, but it has to be in your hand to raise."
   components:
   - type: CFImplement
     kind: Shield

@@ -83,6 +83,8 @@ public sealed partial class CFBombSystem : EntitySystem
         if (bomber && (CompOrNull<CFCombatantComponent>(user)?.Level ?? 1) >= 5)
             amount = Math.Max(amount, CompOrNull<Content.Shared.CF.Character.CFAbilityScoreComponent>(user)?.GetModifier(Content.Shared.CF.Character.CFAbility.Intelligence) ?? 0);
 
+        var hurt = new HashSet<EntityUid>();
+        var mirrors = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>();
         foreach (var creature in splashed)
         {
             if (_mobState.IsDead(creature, creature.Comp))
@@ -94,7 +96,9 @@ public sealed partial class CFBombSystem : EntitySystem
                 continue;
             }
 
-            _effects.DealDamage(user ?? creature.Owner, creature, amount, damageType, critical: false, area: true);
+            // One splash over a creature and its mirror image hurts it once.
+            if (hurt.Add(mirrors.Real(creature)))
+                _effects.DealDamage(user ?? creature.Owner, creature, amount, damageType, critical: false, area: true);
         }
     }
 }

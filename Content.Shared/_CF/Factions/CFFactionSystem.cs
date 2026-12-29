@@ -158,6 +158,10 @@ public sealed partial class CFFactionSystem : EntitySystem
     /// <summary>Whose side a creature is on: its controller's while it is controlled, otherwise its own.</summary>
     public EntityUid Side(EntityUid uid)
     {
+        // A mirror image is its owner, for every purpose of sides.
+        if (TryComp(uid, out Content.Shared.CF.Classes.CFMirrorImageComponent? image) && !TerminatingOrDeleted(image.Original))
+            uid = image.Original;
+
         return TryComp(uid, out CFConditionComponent? cond)
                && cond.Controller is { } controller
                && cond.Values.ContainsKey(CFConditionKind.Controlled)

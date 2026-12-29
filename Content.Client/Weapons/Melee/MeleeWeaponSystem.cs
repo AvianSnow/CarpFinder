@@ -221,8 +221,13 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         }
         // CarpFinder end
 
-        if (mousePos.MapId != attackerPos.MapId || (attackerPos.Position - mousePos.Position).Length() > meleeComponent.Range)
+        // CarpFinder: a swing may also come from a Thaumaturge's mirror image.
+        var fromImage = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().ImageOf(attacker) is { } image
+                        && (TransformSystem.GetMapCoordinates(image).Position - mousePos.Position).Length() <= meleeComponent.Range;
+        if (mousePos.MapId != attackerPos.MapId
+            || !fromImage && (attackerPos.Position - mousePos.Position).Length() > meleeComponent.Range)
             return;
+        // CarpFinder end
 
         EntityUid? target = null;
 

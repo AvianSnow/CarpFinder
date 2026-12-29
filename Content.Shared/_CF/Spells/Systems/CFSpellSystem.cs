@@ -471,6 +471,7 @@ public sealed partial class CFSpellSystem : EntitySystem
 
         var castEv = new CFSpellCastEvent(spell);
         RaiseLocalEvent(caster, ref castEv);
+        _reactions.AnswerExploitedCast(caster);
 
         _blood.Begin(caster, spell);
         EntityManager.System<CFCurseboundSystem>().NoteSpell(caster, spell);

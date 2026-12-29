@@ -101,11 +101,23 @@
                         condition: Enfeebled
                         value: 1
                         durationSeconds: 18
+                        onlyModes: [ 0 ]
+                      - !type:CFApplyConditionEffect
+                        condition: Clumsy
+                        value: 1
+                        durationSeconds: 18
+                        onlyModes: [ 1 ]
                     criticalFailure:
                       - !type:CFApplyConditionEffect
                         condition: Enfeebled
                         value: 2
                         durationSeconds: 18
+                        onlyModes: [ 0 ]
+                      - !type:CFApplyConditionEffect
+                        condition: Clumsy
+                        value: 2
+                        durationSeconds: 18
+                        onlyModes: [ 1 ]
             AdeptRegalia:
               - !type:CFGrantWhile
                 while: RegaliaMaster

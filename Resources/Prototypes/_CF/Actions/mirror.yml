@@ -1,0 +1,50 @@
+﻿# Mirror's Reflection, the Mirror implement's action, and the image it leaves. See CFMirrorSystem.
+- type: entity
+  parent: BaseAction
+  id: CFActMirrorReflection
+  name: Mirror's Reflection
+  description: An image of you appears up to 15 feet away for 6 seconds, and you are in both places. Use it again to move into the image's spot. 1 action.
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    raiseOnAction: true
+  - type: TargetAction
+    range: 3.5
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFMirrorReflectionEvent
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFTrait
+    traits: [ Illusion, Magical, Manipulate, Thaumaturge ]
+  - type: CFRadialSlot
+    group: Free
+    costIcon: One
+  - type: CFNeedsImplement
+    kind: Mirror
+  - type: CFMirrorReflection
+
+- type: entity
+  parent: BaseMob
+  id: CFMirrorImage
+  name: reflection
+  description: A second image. Which one is real?
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/shields.rsi
+    state: mirror-icon
+  - type: MobState
+  - type: Damageable
+  - type: CFCombatant
+  - type: CFAbilityScore
+  - type: CFMirrorImage
+  # Sides go by the owner (CFFactionSystem.Side). The empty weapon gives the image a reach, so it flanks.
+  - type: CFFaction
+  - type: MeleeWeapon
+    damage:
+      types: {}

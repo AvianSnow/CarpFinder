@@ -88,7 +88,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             && CompOrNull<TargetActionComponent>(ent)?.Range <= 1.5f)
         {
             var reach = _hands.TryGetActiveItem(user, out var item) ? _weapons.ReachFeet(item.Value) : CFFlanking.DefaultReachFeet;
-            if (!_sizes.InReach(user, target, reach))
+            if (!_sizes.InReach(user, target, reach) && !EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Reaches(user, target, reach))
                 return "cf-act-cannot";
         }
 
@@ -109,7 +109,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             {
                 if (action.TwoHandedWeapon)
                     return "cf-haft-striker-two-handed";
-                if (!_sizes.InReach(user, target))
+                if (!_sizes.InReach(user, target) && !EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Reaches(user, target, 5))
                     return "cf-haft-striker-reach";
             }
         }
@@ -172,7 +172,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
                 return "cf-strike-action-needs-bomb";
 
             var feet = (_transform.GetWorldPosition(user) - _transform.GetWorldPosition(target)).Length();
-            return _interaction.InRangeUnobstructed(user, target, feet + 1f) ? null : "cf-strike-action-no-line";
+            return _interaction.InRangeUnobstructed(user, target, feet + 1f) || EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Reaches(user, target, 5) ? null : "cf-strike-action-no-line";
         }
 
         if (action.DrawsWeapon && !HoldsWeapon(user) && (HolsteredWeapon(user) == null || _hands.CountFreeHands(user) == 0))

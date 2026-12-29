@@ -118,6 +118,7 @@ public sealed partial class CFEffectSystem
     public void DealDamage(EntityUid user, EntityUid target, int amount, string damageType, bool critical,
         bool attackRoll = false, bool persistent = false, bool magical = false, bool area = false)
     {
+        target = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(target);
         if (!_bridge.TryEnsureCombatTarget(target, out var combat, out var hardness, out var isObject))
             return;
 

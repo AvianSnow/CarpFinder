@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared.Actions.Events;
 using Content.Shared.CF.Actions;
@@ -8,7 +9,6 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Spells;
 using Content.Shared.CF.Traits;
-using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs.Systems;
@@ -49,7 +49,6 @@ public sealed partial class CFCenserSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
@@ -92,9 +91,11 @@ public sealed partial class CFCenserSystem : EntitySystem
     private void OnVerbs(Entity<CFCenserComponent> item, ref GetVerbsEvent<Verb> args)
     {
         var user = args.User;
-        if (!args.CanAccess || !args.CanInteract || !_hands.IsHolding(user, item.Owner)
+        if (!args.CanAccess || !args.CanInteract || !_implements.OnPerson(user).Contains(item.Owner)
             || !TryComp(user, out CFCenserUserComponent? censer))
             return;
+
+        args.Verbs.Add(new Verb { Text = Loc.GetString("cf-censer-thicken"), Act = () => Swing(user) });
 
         var max = Adept(user) ? 20 : 10;
         for (var feet = 0; feet <= max; feet = feet == 0 ? 10 : feet + 5)
