@@ -1,0 +1,52 @@
+# What Seek shows of a quest's next thing (CFQuestHintClientSystem). Spawned by the
+# client of each player who may see it, so nobody else does.
+- type: entity
+  id: CFQuestFootprintLeft
+  name: footprint
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    sprite: _CF/Effects/footprints.rsi
+    state: footprint-left-bare-human
+    drawdepth: FloorObjects
+    color: "#ffd75ecc"
+  - type: TimedDespawn
+    lifetime: 60
+
+- type: entity
+  parent: CFQuestFootprintLeft
+  id: CFQuestFootprintRight
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    state: footprint-right-bare-human
+
+- type: entity
+  id: CFQuestGlint
+  name: glint
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    sprite: Fluids/wet_floor_sparkles.rsi
+    state: sparkles
+    drawdepth: Overlays
+    color: "#ffd75e"
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#ffd75e"
+  - type: LightBehaviour
+    behaviours:
+    - !type:PulseBehaviour
+      interpolate: Linear
+      maxDuration: 1
+      minValue: 0.3
+      maxValue: 1.5
+      property: Energy
+      isLooped: true
+      enabled: true
+  - type: TimedDespawn
+    lifetime: 4

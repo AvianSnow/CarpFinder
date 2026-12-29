@@ -263,3 +263,65 @@ public sealed class CFQuestHintTest : GameTest
         });
     }
 }
+
+/// <summary>The footprints and glint a client draws.</summary>
+[TestFixture]
+public sealed class CFQuestHintDrawTest : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    private int Drawn(string prototype)
+    {
+        var count = 0;
+        var query = CEntMan.AllEntityQueryEnumerator<MetaDataComponent>();
+        while (query.MoveNext(out _, out var meta))
+        {
+            if (meta.EntityPrototype?.ID == prototype)
+                count++;
+        }
+
+        return count;
+    }
+
+    [Test]
+    public async Task TheClientDrawsTheTrail()
+    {
+        var map = await CFDevMap.Load(Pair, new Box2i(-3, -3, 3, 3));
+        await Pair.RunTicksSync(30);
+        await Server.WaitPost(() =>
+        {
+            var points = new List<NetCoordinates>();
+            for (var x = 0; x < 4; x++)
+            {
+                points.Add(SEntMan.GetNetCoordinates(map.Local(x, 0)));
+            }
+
+            var session = Server.PlayerMan.GetSessionById(Pair.Player!.UserId);
+            SEntMan.EntityNetManager.SendSystemNetworkMessage(new CFQuestFootprintsEvent(points), session.Channel);
+            SEntMan.EntityNetManager.SendSystemNetworkMessage(new CFQuestGlintEvent(points[3]), session.Channel);
+        });
+        await Pair.RunTicksSync(30);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Drawn("CFQuestFootprintLeft"), Is.EqualTo(4));
+            Assert.That(Drawn("CFQuestFootprintRight"), Is.EqualTo(4));
+            Assert.That(Drawn("CFQuestGlint"), Is.EqualTo(1));
+
+            // The art points north, and this trail runs east.
+            var query = CEntMan.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var meta, out var xform))
+            {
+                if (meta.EntityPrototype?.ID.StartsWith("CFQuestFootprint") == true)
+                    Assert.That(xform.LocalRotation.Theta, Is.EqualTo(-Math.PI / 2).Within(0.01));
+            }
+        });
+
+        await Pair.RunTicksSync(61 * 30);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Drawn("CFQuestFootprintLeft"), Is.Zero);
+            Assert.That(Drawn("CFQuestFootprintRight"), Is.Zero);
+            Assert.That(Drawn("CFQuestGlint"), Is.Zero);
+        });
+    }
+}
