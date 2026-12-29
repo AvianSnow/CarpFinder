@@ -23,6 +23,7 @@
                     <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
                         <ui:OptionDropDown Name="DropDownHudTheme" Title="{Loc 'ui-options-hud-theme'}" />
                         <ui:OptionDropDown Name="DropDownHudLayout" Title="{Loc 'ui-options-hud-layout'}" />
+                        <ui:OptionSlider Name="HudOpacitySlider" Title="{Loc 'cf-options-hud-opacity'}" />
                     </BoxContainer>
                 </PanelContainer>
 

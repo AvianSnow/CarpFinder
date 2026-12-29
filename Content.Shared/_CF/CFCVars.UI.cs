@@ -53,6 +53,13 @@ public sealed partial class CFCVars
     /// </summary>
     public static readonly CVarDef<int> ChatSeparatedMinWidth =
         CVarDef.Create("ui.separated_chat_min_width", 610, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// How opaque the backgrounds of the game HUD and the guidebook are. Frames, words, icons and bars stay solid.
+    /// </summary>
+    public static readonly CVarDef<float> HudOpacity =
+        CVarDef.Create("ui.hud_opacity", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     /// <summary>
     /// How opaque the lobby's cards, top bar and ready panel are, so the lobby art shows through. From Starlight.
     /// </summary>

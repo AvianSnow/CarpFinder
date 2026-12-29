@@ -710,6 +710,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 ### Interface
 
 - [x] Three picture themes in the options (29 December 2026): Hearthwood with gold frames (the default), Royal blue and Journal, cut from UI assets pack 2.
+- [x] A slider for how see-through the HUD and guidebook are, and slots in the theme's own colour (29 December 2026).
 - [ ] Journal: tree and fold arrows, and check box outlines, are white on cream.
 - [ ] Common tab icons are stock placeholders (Grapple, Feint, Aid, Recall Knowledge). Throw, Stride, Reposition and Sneak have no button.
 - [ ] Deck section widths are saved for the deck, not per character. Custom / Passives only holds the hotbar. The keys follow the chosen tab while the deck is shut.

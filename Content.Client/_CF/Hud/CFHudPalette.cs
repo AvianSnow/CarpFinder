@@ -1,8 +1,10 @@
 using Content.Client.CF.Stylesheets;
 using Content.Client.Stylesheets;
+using Content.Shared.CF;
 using Content.Shared.CF.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
+using Robust.Shared.Configuration;
 
 namespace Content.Client.CF.Hud;
 
@@ -52,10 +54,14 @@ public static class CFHudPalette
         }
     }
 
+    /// <summary>How solid the backgrounds are, from the options.</summary>
+    public static float Opacity
+        => Math.Clamp(IoCManager.Resolve<IConfigurationManager>().GetCVar(CFCVars.HudOpacity), 0f, 1f);
+
     /// <summary>The deck and the defenses.</summary>
     public static StyleBox Frame()
     {
-        return Skin is { } skin ? Box(skin.Frame) : Card();
+        return Skin is { } skin ? Box(skin.Frame, Opacity) : Card();
     }
 
     /// <summary>A plain bordered panel, for something there are many of.</summary>
@@ -64,7 +70,7 @@ public static class CFHudPalette
         var theme = Theme?.Proto;
         return new StyleBoxFlat
         {
-            BackgroundColor = theme?.Surface.WithAlpha(DefaultFrame.A) ?? DefaultFrame,
+            BackgroundColor = Fade((theme?.Surface ?? DefaultFrame).WithAlpha(DefaultFrame.A)),
             BorderColor = theme?.Border.WithAlpha(DefaultBorder.A) ?? DefaultBorder,
             BorderThickness = new Thickness(1),
         };
@@ -74,7 +80,7 @@ public static class CFHudPalette
     public static StyleBox Small()
     {
         if (Skin?.Small is { } small)
-            return Box(small);
+            return Box(small, Opacity);
 
         var card = Card();
         card.SetContentMarginOverride(StyleBox.Margin.Horizontal, 8);
@@ -82,21 +88,27 @@ public static class CFHudPalette
         return card;
     }
 
-    public static StyleBox Box(CFStyleThemeBox box)
+    public static StyleBox Box(CFStyleThemeBox box, float opacity = 1f)
     {
-        return CFThemeBox.Or(box, IoCManager.Resolve<IResourceCache>(), Card());
+        return CFThemeBox.Or(box, IoCManager.Resolve<IResourceCache>(), Card(), opacity);
+    }
+
+    /// <summary>A background colour, as see-through as the player wants it.</summary>
+    public static Color Fade(Color color)
+    {
+        return color.WithAlpha(color.A * Opacity);
     }
 
     /// <summary>
     /// The dark well the action diamonds sit in.
     /// </summary>
-    public static Color Well => Skin?.Well ?? Theme?.Proto.Background.WithAlpha(DefaultWell.A) ?? DefaultWell;
+    public static Color Well => Fade(Skin?.Well ?? Theme?.Proto.Background.WithAlpha(DefaultWell.A) ?? DefaultWell);
 
     /// <summary>A strip behind a heading.</summary>
-    public static Color Strip => Theme?.Proto.Background.WithAlpha(DefaultWell.A) ?? DefaultWell;
+    public static Color Strip => Fade(Theme?.Proto.Background.WithAlpha(DefaultWell.A) ?? DefaultWell);
 
     /// <summary>
     /// The see-through strip behind the conditions.
     /// </summary>
-    public static Color Backdrop => Theme?.Proto.Background.WithAlpha(DefaultBackdrop.A) ?? DefaultBackdrop;
+    public static Color Backdrop => Fade(Theme?.Proto.Background.WithAlpha(DefaultBackdrop.A) ?? DefaultBackdrop);
 }

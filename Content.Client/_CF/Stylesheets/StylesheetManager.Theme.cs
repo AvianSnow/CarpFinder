@@ -64,6 +64,7 @@ public sealed partial class StylesheetManager
         _cfg.OnValueChanged(CFCVars.StyleSecondaryAccent, _ => QueueStyleThemeRebuild());
         _cfg.OnValueChanged(CFCVars.StyleCustomSecondaryAccent, _ => QueueStyleThemeRebuild());
         _cfg.OnValueChanged(CFCVars.LobbyOpacity, _ => QueueStyleThemeRebuild());
+        _cfg.OnValueChanged(CFCVars.HudOpacity, _ => QueueStyleThemeRebuild());
         _prototype.PrototypesReloaded += args =>
         {
             if (args.WasModified<CFStyleThemePrototype>())

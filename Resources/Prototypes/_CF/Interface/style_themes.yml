@@ -59,9 +59,11 @@
       content: 5
       contentSides: 18
     slot:
-      texture: /Textures/_CF/Interface/Pack/Slots/button_grey.png
+      texture: /Textures/_CF/Interface/Pack/Slots/button_grey_hollow.png
       patch: [ 4 ]
       scale: 2
+      fill: "#2A211AE1" # as the panel with the name of a held item
+      fillInset: 2
     selected:
       texture: /Textures/_CF/Interface/Pack/Slots/corners_gold.png
       patch: [ 6 ]
@@ -92,10 +94,12 @@
   negative: "#D0594A"
   progressFill: "#FDD179"
   window:
-    texture: /Textures/_CF/Interface/Pack/Panels/gilded_blue.png
+    texture: /Textures/_CF/Interface/Pack/Panels/gilded_blue_hollow.png
     patch: [ 16 ]
     scale: 2
     content: 8
+    fill: "#405273"
+    fillInset: 6
   header:
     texture: /Textures/_CF/Interface/Pack/Ribbons/red_gilded_swallow.png
     patch: [ 9, 6, 9, 6 ]
@@ -107,10 +111,12 @@
     scale: 2
   skin:
     frame:
-      texture: /Textures/_CF/Interface/Pack/Panels/gilded_blue.png
+      texture: /Textures/_CF/Interface/Pack/Panels/gilded_blue_hollow.png
       patch: [ 16 ]
       scale: 2
       content: 8
+      fill: "#405273"
+      fillInset: 6
     small:
       texture: /Textures/_CF/Interface/Pack/Panels/navy.png
       patch: [ 6 ]
@@ -134,9 +140,11 @@
       content: 6
       contentSides: 18
     slot:
-      texture: /Textures/_CF/Interface/Pack/Slots/button_blue.png
+      texture: /Textures/_CF/Interface/Pack/Slots/button_grey_hollow.png
       patch: [ 4 ]
       scale: 2
+      fill: "#405273" # as the panel with the name of a held item
+      fillInset: 2
     selected:
       texture: /Textures/_CF/Interface/Pack/Slots/corners_gold.png
       patch: [ 6 ]
@@ -204,9 +212,11 @@
       content: 6
       contentSides: 18
     slot:
-      texture: /Textures/_CF/Interface/Pack/Slots/button_grey.png
+      texture: /Textures/_CF/Interface/Pack/Slots/button_grey_hollow.png
       patch: [ 4 ]
       scale: 2
+      fill: "#FBDDB2E1" # as the panel with the name of a held item
+      fillInset: 2
     selected:
       texture: /Textures/_CF/Interface/Pack/Slots/corners_gold.png
       patch: [ 6 ]

@@ -45,7 +45,7 @@ public sealed class CFSlotSkin : Control
 
     private void Refresh()
     {
-        _box = CFHudPalette.Skin is { } skin ? CFHudPalette.Box(skin.Slot) : null;
+        _box = CFHudPalette.Skin is { } skin ? CFHudPalette.Box(skin.Slot, CFHudPalette.Opacity) : null;
         Changed?.Invoke();
     }
 

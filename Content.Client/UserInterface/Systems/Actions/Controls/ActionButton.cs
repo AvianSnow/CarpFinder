@@ -149,6 +149,9 @@ public sealed class ActionButton : Control, IEntityControl
         // CarpFinder: the box the UI theme's skin draws behind the action, in place of stock's.
         var skin = new Content.Client.CF.Hud.CFSlotSkin { Shown = () => _cfBackground || Parent is Content.Client.CF.Hud.CFActionGrid { ShowEmpty: true } };
         skin.Changed += UpdateBackground;
+        // The key is white, which a light theme's slot needs an edge for.
+        skin.Changed += () => Label.OutlineThicknessOverride = Content.Client.CF.Hud.CFHudPalette.Theme?.Proto.Light == true ? 2f : null;
+        Label.OutlineColorOverride = Color.Black;
         AddChild(skin);
         // CarpFinder end
         AddChild(Button);

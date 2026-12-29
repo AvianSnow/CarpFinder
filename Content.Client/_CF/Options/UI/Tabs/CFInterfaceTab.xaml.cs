@@ -62,6 +62,7 @@ public sealed partial class CFInterfaceTab : Control
         Control.AddOptionDropDown(CVars.InterfaceTheme, DropDownHudTheme, themeEntries);
         Control.AddOptionDropDown(CCVars.UILayout, DropDownHudLayout, layoutEntries);
 
+        Control.AddOptionPercentSlider(CFCVars.HudOpacity, HudOpacitySlider);
         Control.AddOptionPercentSlider(CCVars.ChatWindowOpacity, ChatWindowOpacitySlider);
         Control.AddOptionSlider(CFCVars.ChatSeparatedMinWidth, SeparatedChatWidthSlider, 300, 900);
         Control.AddOptionPercentSlider(CFCVars.LobbyOpacity, LobbyOpacitySlider);

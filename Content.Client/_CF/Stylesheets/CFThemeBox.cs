@@ -9,7 +9,10 @@ namespace Content.Client.CF.Stylesheets;
 
 public static class CFThemeBox
 {
-    public static StyleBox Create(CFStyleThemeBox decor, IResourceCache resCache)
+    /// <param name="opacity">
+    /// How solid the background is. A frame over a fill keeps its frame solid; any other picture fades whole.
+    /// </param>
+    public static StyleBox Create(CFStyleThemeBox decor, IResourceCache resCache, float opacity = 1f)
     {
         var box = new StyleBoxTexture
         {
@@ -44,19 +47,20 @@ public static class CFThemeBox
 
         // CarpFinder: a frame with an empty middle, over a colour.
         if (decor.Fill is { } fill)
-            return new CFFramedBox(box, fill, decor.FillInset);
+            return new CFFramedBox(box, fill.WithAlpha(fill.A * opacity), decor.FillInset);
 
+        box.Modulate = decor.Modulate.WithAlpha(decor.Modulate.A * opacity);
         return box;
     }
 
-    public static StyleBox Or(CFStyleThemeBox? decor, IResourceCache resCache, StyleBox fallback)
+    public static StyleBox Or(CFStyleThemeBox? decor, IResourceCache resCache, StyleBox fallback, float opacity = 1f)
     {
         if (decor == null)
             return fallback;
 
         try
         {
-            return Create(decor, resCache);
+            return Create(decor, resCache, opacity);
         }
         catch (Exception e)
         {

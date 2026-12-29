@@ -6,13 +6,13 @@ namespace Content.Client.CF.Stylesheets;
 public sealed class CFFramedBox : StyleBox
 {
     private readonly StyleBoxTexture _frame;
-    private readonly Color _fill;
+    public readonly Color Fill;
     private readonly float _inset;
 
     public CFFramedBox(StyleBoxTexture frame, Color fill, float inset)
     {
         _frame = frame;
-        _fill = fill;
+        Fill = fill;
         _inset = inset;
     }
 
@@ -20,7 +20,7 @@ public sealed class CFFramedBox : StyleBox
     {
         var inset = _inset * uiScale;
         if (box.Width > inset * 2 && box.Height > inset * 2)
-            handle.DrawRect(new UIBox2(box.Left + inset, box.Top + inset, box.Right - inset, box.Bottom - inset), _fill);
+            handle.DrawRect(new UIBox2(box.Left + inset, box.Top + inset, box.Right - inset, box.Bottom - inset), Fill);
 
         _frame.Draw(handle, box, uiScale);
     }

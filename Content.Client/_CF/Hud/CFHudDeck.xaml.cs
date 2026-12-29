@@ -100,7 +100,7 @@ public sealed partial class CFHudDeck : Control
             else
             {
                 var plain = CFHudPalette.Card();
-                plain.BackgroundColor = CFHudPalette.Theme!.Proto.SurfaceRaised;
+                plain.BackgroundColor = CFHudPalette.Fade(CFHudPalette.Theme!.Proto.SurfaceRaised);
                 plain.SetContentMarginOverride(StyleBox.Margin.Horizontal, 14);
                 plain.SetContentMarginOverride(StyleBox.Margin.Vertical, 3);
                 button.StyleBoxOverride = plain;

@@ -49,6 +49,17 @@ def picture(name, sheet, x, y, w, h, trim=True, scale=1):
     pictures[name] = piece
 
 
+def hollow(name, middle):
+    """The same panel without the flat colour in its middle, for a frame the game fills in a colour of its own."""
+    piece = pictures[name].copy()
+    pixels = piece.load()
+    for x in range(piece.width):
+        for y in range(piece.height):
+            if pixels[x, y] == (*middle, 255):
+                pixels[x, y] = (0, 0, 0, 0)
+    pictures[f"{name}_hollow"] = piece
+
+
 def icon(rsi, state, sheet, x, y):
     states = icons.setdefault(rsi, {})
     assert state not in states, f"{rsi} {state}"
@@ -136,6 +147,7 @@ def panels():
     panel("Panels/navy", UI, 416, 80)
     panel("Panels/silver", UI, 416, 144)
     picture("Panels/gilded_blue", BOOKS, 720, 16, 48, 48)
+    hollow("Panels/gilded_blue", (64, 82, 115))
     picture("Panels/gilded_silver", BOOKS, 768, 16, 48, 48)
     picture("Panels/slate", BOOKS, 720, 64, 48, 48)
     # Frames of one line, with nothing inside, to lay over a page or a panel.
@@ -332,6 +344,7 @@ def controls():
     # The UI theme skins need these as pictures of their own: a packaged client has no PNGs inside an RSI.
     picture("Slots/button_blue", UI, 16, 256, 16, 16, trim=False)
     picture("Slots/button_grey", UI, 32, 256, 16, 16, trim=False)
+    hollow("Slots/button_grey", (99, 102, 99))
     picture("Slots/corners_gold", UI, 208, 272, 16, 16, trim=False)
     row("buttons", UI, 176, 272, "corners_red corners_white corners_gold")
     row("buttons", UI, 704, 368, "key_grey")

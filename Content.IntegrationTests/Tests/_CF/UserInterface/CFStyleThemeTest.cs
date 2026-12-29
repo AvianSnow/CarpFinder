@@ -5,6 +5,9 @@ using Content.Client.Stylesheets.Stylesheets;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF;
 using Content.Client.CF.Hud;
+using Content.Client.CF.Stylesheets;
+using Content.Client.Guidebook.Controls;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
@@ -106,6 +109,59 @@ public sealed class CFStyleThemeTest : GameTest
                 }
             });
         });
+    }
+
+    /// <summary>The opacity setting fades what is behind the words and leaves the gold frame alone.</summary>
+    [Test]
+    [TestCase("Hearthwood")]
+    [TestCase("RoyalBlue")]
+    [TestCase("Graphite")]
+    public async Task TheHudAndGuidebookFade(string theme)
+    {
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var old = cfg.GetCVar(CFCVars.StyleTheme);
+        try
+        {
+            await Client.WaitPost(() =>
+            {
+                cfg.SetCVar(CFCVars.StyleTheme, theme);
+                cfg.SetCVar(CFCVars.HudOpacity, 1f);
+            });
+            await Client.WaitRunTicks(2);
+            var solid = 0f;
+            await Client.WaitPost(() => solid = CFHudPalette.Card().BackgroundColor.A);
+
+            await Client.WaitPost(() => cfg.SetCVar(CFCVars.HudOpacity, 0.5f));
+            await Client.WaitRunTicks(2);
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(CFHudPalette.Card().BackgroundColor.A, Is.EqualTo(solid / 2).Within(0.01f));
+                if (CFHudPalette.Skin is { } skin)
+                {
+                    Assert.That(((CFFramedBox) CFHudPalette.Box(skin.Frame, CFHudPalette.Opacity)).Fill.A, Is.EqualTo(0.5f).Within(0.01f));
+                    Assert.That(CFHudPalette.Box(skin.Slot), Is.InstanceOf<CFFramedBox>(), "A slot is the theme's colour, not the pack's grey.");
+                }
+
+                var guide = new GuidebookWindow();
+                ui.WindowRoot.AddChild(guide);
+                var panel = guide.Children.OfType<PanelContainer>().First();
+                panel.ForceRunStyleUpdate();
+                panel.TryGetStyleProperty<StyleBox>(PanelContainer.StylePropertyPanel, out var box);
+                var alpha = box is CFFramedBox framed ? framed.Fill.A : panel.ActualModulateSelf.A;
+                Assert.That(alpha, Is.EqualTo(0.5f).Within(0.01f));
+                guide.Orphan();
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                cfg.SetCVar(CFCVars.StyleTheme, old);
+                cfg.SetCVar(CFCVars.HudOpacity, CFCVars.HudOpacity.DefaultValue);
+            });
+            await Client.WaitRunTicks(2);
+        }
     }
 
     /// <summary>The engine draws rich text light grey, which a light theme has to darken.</summary>
