@@ -94,8 +94,8 @@
     category: Equipment
     lootOnly: true # printed by a quest board, never sold
   - type: PaperVisuals # UI assets pack 2 by dogobongocat (CC0)
-    backgroundImagePath: "/Textures/_CF/Interface/Pack/Paper/framed.png"
+    backgroundImagePath: "/Textures/_CF/Interface/Pack/Paper/torn_dashed.png"
     backgroundImageTile: true
     backgroundScale: 3, 3
     backgroundPatchMargin: 10.0, 10.0, 10.0, 10.0
-    contentMargin: 44.0, 38.0, 40.0, 38.0
+    contentMargin: 40.0, 36.0, 36.0, 34.0
