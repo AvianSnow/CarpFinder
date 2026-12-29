@@ -98,7 +98,10 @@ public sealed partial class CFBombSystem : EntitySystem
 
             // One splash over a creature and its mirror image hurts it once.
             if (hurt.Add(mirrors.Real(creature)))
-                _effects.DealDamage(user ?? creature.Owner, creature, amount, damageType, critical: false, area: true);
+            {
+                var backfire = user is { } thrower ? EntityManager.System<Content.Shared.CF.Items.CFBackfireSystem>().SplashResistance(creature, thrower) : 0;
+                _effects.DealDamage(user ?? creature.Owner, creature, Math.Max(0, amount - backfire), damageType, critical: false, area: true);
+            }
         }
     }
 }

@@ -681,7 +681,7 @@ public sealed partial class CFEffectSystem : EntitySystem
                 ? _cover.ReflexBonus(target, start)
                 : 0;
 
-            args.Degree = _conditions.RollDefense(target, check.Defense, stats.Dc + taunted - cover, out _, args.Traits, user, cover);
+            args.Degree = _conditions.RollDefense(target, check.Defense, stats.Dc + taunted - cover, out _, args.Traits, user, cover, GearSaveBonus(source, user, target, check.Defense, areaOrigin != null));
             if (CompOrNull<CFSpellComponent>(source)?.Spell.Id is "Command" or "Confusion")
                 args.Degree = _conditions.MentalControlResult(target, args.Degree);
             landed = !args.Degree.IsSuccess();

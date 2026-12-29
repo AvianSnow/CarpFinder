@@ -11,5 +11,8 @@
   grants:
     - !type:CFGrantWeaponFamiliarity
       criticalSpecializationLevel: 5
+      weapons:
+      - CFGreataxe
+      - CFRetributionAxe
       traits:
       - Orc

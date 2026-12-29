@@ -1,4 +1,5 @@
 using Content.Shared.CF.Character;
+using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Traits;
@@ -45,6 +46,25 @@ public sealed partial class CFWornMagicComponent : Component
     /// </summary>
     [DataField]
     public List<EntProtoId> Actions = new();
+
+    /// <summary>
+    /// Reactions the wearer has meanwhile. They are in the order on the Reactions tab, and what is left of their daily uses
+    /// and waits stays with the item.
+    /// </summary>
+    [DataField]
+    public List<CFReaction> Reactions = new();
+
+    /// <summary>The bonuses only count without armor, as for bands that are armor themselves.</summary>
+    [DataField]
+    public bool Unarmored;
+
+    /// <summary>The bonuses are on the wearer now.</summary>
+    [ViewVariables]
+    public bool BonusesOn;
+
+    /// <summary><see cref="Reactions"/> as they are lent, kept here with what has been used of them.</summary>
+    [ViewVariables]
+    public List<CFKnownReaction> Lent = new();
 
     /// <summary>The action entities, in the order of <see cref="Actions"/>.</summary>
     [ViewVariables]

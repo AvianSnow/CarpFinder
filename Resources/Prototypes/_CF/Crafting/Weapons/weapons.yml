@@ -153,6 +153,20 @@
   result: CFBattleAxe
 
 - type: craftingRecipe
+  id: Greataxe
+  tag: CFRecipeAnvil
+  category: Weapons
+  craftTime: 4
+  requirements:
+  - !type:CFStackRequirement
+    stack: CFIronBar
+    count: 3
+  - !type:CFStackRequirement
+    stack: CFWoodenPlanks
+    count: 2
+  result: CFGreataxe
+
+- type: craftingRecipe
   id: Warhammer
   tag: CFRecipeAnvil
   category: Weapons

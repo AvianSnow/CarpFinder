@@ -74,7 +74,7 @@ public sealed class CFMagicItemsTest : GameTest
   components:
   - type: CFCombatant
     level: 1
-    armorClass: 1
+    armorClass: -40
     maxHp: 500
     currentHp: 500
     thinkingTimer: 0

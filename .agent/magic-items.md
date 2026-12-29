@@ -15,7 +15,7 @@ The potion shelf now has 17 entries in `Resources/Prototypes/_CF/Entities/Object
 
 ### The GM shopping list (29 December 2026)
 
-The user's spreadsheet of 105 permanent items, levels 1 to 10. 69 are in the game, with their other grades some 120 entities. The other 36 are planned in [magic items, what is left](magic-items-plan.md), by the system each needs.
+The user's spreadsheet of 105 permanent items, levels 1 to 10. 78 are in the game, with their other grades some 130 entities. The other 27 are planned in [magic items, what is left](magic-items-plan.md), by the system each needs.
 
 | File | Items |
 |---|---|
@@ -40,6 +40,24 @@ What an item does while it is on is data: `CFWornMagic` (bonuses, resistances, H
 - Fireball beads and Frozen Lava spare your party, as our Fireball does.
 - The Lion's Shield bites once in 90 seconds while it is raised, not each round of one minute a day.
 - What an item lacks is marked `TBA` in its description.
+
+### Gear that reacts (29 December 2026)
+
+| Item | File | What it does |
+|---|---|---|
+| Bracers of Missile Deflection, greater | `Worn/rings.yml` | +2 AC as a reaction to a ranged attack that would hit, not a critical hit. Once a day, or every 10 minutes |
+| Bands of Force | `Worn/rings.yml` | +1 to AC and saves with no armor on. A Shove as a reaction to a critical miss in melee |
+| Ring of Counterspells | `Worn/rings.yml` | Keeps one spell and spends it to counteract the same one |
+| Backfire Mantle, greater | `Worn/cloaks.yml` | Reflex bonus against your own side's spells, resistance to its bombs' splash |
+| Spellguard Shield, Forge Warden, Spined Shield | `Shields/shields.yml` | See Shields in `Projectinstructions.md` |
+| Fighter's Fork, Retribution Axe | `Weapons/Melee/Martial/` | A trident with two lengths, and a greataxe with a grudge. The greataxe is a weapon of its own now, with a recipe and formula |
+
+Where one differs from the book:
+
+- The Bands' Shove takes no multiple attack penalty, and a bad roll never knocks their wearer down. Their Dexterity cap of +5 is left out: nobody passes it by level 10.
+- The ring's reaction reaches 60 feet. It takes no focus spell. One found on an adventure may already hold Fireball, and the shop sells only empty ones.
+- Shoot Spine rolls the user's class DC less 10, with the spikes' +1, out to 90 feet.
+- The Forge Warden has GM Core's Hardness 8 and 72 Hit Points, not the spreadsheet's numbers. The Spined Shield is level 6 there, where the spreadsheet says 7.
 
 ### Wands, staves and cantrip decks (29 December 2026)
 

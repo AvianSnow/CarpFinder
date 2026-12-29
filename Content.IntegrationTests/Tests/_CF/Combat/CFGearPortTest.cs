@@ -27,6 +27,7 @@ public sealed class CFGearPortTest : GameTest
     [TestCase("CFLongsword", 1, 8, "Slashing", 100, 1f)]
     [TestCase("CFGreatsword", 1, 12, "Slashing", 200, 2f)]
     [TestCase("CFBattleAxe", 1, 8, "Slashing", 100, 1f)]
+    [TestCase("CFGreataxe", 1, 12, "Slashing", 200, 2f)]
     [TestCase("CFWarhammer", 1, 8, "Bludgeoning", 100, 1f)]
     [TestCase("CFSpear", 1, 6, "Piercing", 10, 1f)]
     [TestCase("CFLongspear", 1, 8, "Piercing", 50, 2f)]

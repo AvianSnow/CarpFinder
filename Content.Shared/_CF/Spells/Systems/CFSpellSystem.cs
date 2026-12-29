@@ -478,6 +478,10 @@ public sealed partial class CFSpellSystem : EntitySystem
         if (hex)
             _witch.NoteHex(caster);
 
+        // A Ring of Counterspells made ready takes the spell in. It is paid for, and does nothing else.
+        if (EntityManager.System<CFStoredSpellSystem>().TryStore(caster, spell))
+            return false;
+
         var castEv = new CFSpellCastEvent(spell);
         RaiseLocalEvent(caster, ref castEv);
         _reactions.AnswerExploitedCast(caster);

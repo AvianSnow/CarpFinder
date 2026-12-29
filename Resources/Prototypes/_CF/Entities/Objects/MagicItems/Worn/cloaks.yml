@@ -118,3 +118,55 @@
   - type: CFWornMagic
     bonuses:
     - { stat: SkillChecks, skill: Diplomacy, value: 1 }
+
+# Secrets of Magic: https://2e.aonprd.com/Equipment.aspx?ID=1040
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBackfireMantle
+  name: backfire mantle
+  description: A sooty, singed cloak for anyone who fights beside a wizard. +1 to Reflex saves against your own spells and those of your allies, and resistance 3 to the splash of your side's bombs.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Cloaks/hos.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: Clothing/Neck/Cloaks/hos.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 4500 # 45 gp
+  - type: CFBackfire
+    saveBonus: 1
+    splashResistance: 3
+
+# Secrets of Magic: https://2e.aonprd.com/Equipment.aspx?ID=1040
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBackfireMantleGreater
+  name: backfire mantle (greater)
+  description: A sooty, singed cloak for anyone who fights beside a wizard. +2 to Reflex saves against your own spells and those of your allies, and resistance 10 to the splash of your side's bombs.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Cloaks/hos.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: Clothing/Neck/Cloaks/hos.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 43000 # 430 gp
+  - type: CFBackfire
+    saveBonus: 2
+    splashResistance: 10

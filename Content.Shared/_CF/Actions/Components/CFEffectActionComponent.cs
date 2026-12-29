@@ -75,6 +75,10 @@ public sealed partial class CFEffectActionComponent : Component
     [DataField]
     public bool NeedsRaisedShield;
 
+    /// <summary>Breaks a spine off the Spined Shield in hand to use as the missile. It cannot be used without one.</summary>
+    [DataField]
+    public bool SpendsSpine;
+
     /// <summary>Raises a held shield first, at no extra cost (Shielded Attrition).</summary>
     [DataField]
     public bool RaisesShield;

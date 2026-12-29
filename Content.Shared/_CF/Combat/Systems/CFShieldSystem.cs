@@ -1,5 +1,7 @@
 using Content.Shared.CF.Actions;
 using Content.Shared.CF.Classes;
+using Content.Shared.CF.Checks;
+using Content.Shared.CF.Effects;
 using Content.Shared.Examine;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
@@ -21,6 +23,8 @@ public sealed partial class CFShieldSystem : EntitySystem
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private Content.Shared.Movement.Systems.MovementSpeedModifierSystem _speed = default!;
     [Dependency] private CFEmblazonSystem _emblazon = default!;
+    [Dependency] private CFAuraSystem _auras = default!;
+    [Dependency] private CFEffectSystem _effects = default!;
 
     private bool IsImplement(EntityUid user, EntityUid item)
     {
@@ -70,6 +74,18 @@ public sealed partial class CFShieldSystem : EntitySystem
             && TryGetRaisedShield(user, out shield) && IsImplement(user, shield.Owner);
     }
 
+    /// <summary>
+    /// The raised shield that can Shield Block this damage although no Strike dealt it: an adept's warding shield when it is
+    /// magical, a Spellguard Shield when it is from a spell aimed at the holder.
+    /// </summary>
+    public bool TryGetSpellBlocker(EntityUid user, bool magical, bool aimedSpell, out Entity<CFShieldComponent> shield)
+    {
+        if (magical && TryGetRaisedAdeptShield(user, out shield))
+            return true;
+
+        return TryGetRaisedShield(user, out shield) && aimedSpell && shield.Comp.GuardsSpells;
+    }
+
     /// <summary>A shield in either hand that can be raised, including a broken warding shield.</summary>
     public bool TryGetUsableShield(EntityUid user, out Entity<CFShieldComponent> shield)
     {
@@ -111,7 +127,35 @@ public sealed partial class CFShieldSystem : EntitySystem
         if (!raised)
             shield.Comp.CoverPosition = null;
 
+        RefreshAura(shield);
         Dirty(shield);
+    }
+
+    /// <summary>What a raised shield adds to its holder's aura starts and ends with it.</summary>
+    private void RefreshAura(Entity<CFShieldComponent> shield)
+    {
+        if (!_net.IsServer || shield.Comp.WhileRaised.Count == 0)
+            return;
+
+        var source = $"shield:{shield.Owner}";
+        if (shield.Comp.AuraHolder is { } old)
+        {
+            shield.Comp.AuraHolder = null;
+            if (!TerminatingOrDeleted(old))
+                _auras.Remove(old, source);
+        }
+
+        if (!shield.Comp.Raised || Transform(shield).ParentUid is not { Valid: true } holder || !_hands.IsHolding(holder, shield))
+            return;
+
+        shield.Comp.AuraHolder = holder;
+        _auras.Add(holder, shield.Comp.WhileRaised, source: source);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnShutdown(Entity<CFShieldComponent> ent, ref ComponentShutdown args)
+    {
+        SetRaised(ent, false);
     }
 
     /// <summary>The circumstance bonus to AC the raised shield gives right now.</summary>
@@ -207,7 +251,8 @@ public sealed partial class CFShieldSystem : EntitySystem
     /// Shield Block: the damage is reduced by the shield's Hardness, then both the shield and the creature
     /// take what is left. Returns the damage that still reaches the creature.
     /// </summary>
-    public int Block(EntityUid user, Entity<CFShieldComponent> shield, int damage)
+    /// <param name="attacker">Who dealt it, for a shield that answers (<see cref="CFShieldComponent.OnBlock"/>).</param>
+    public int Block(EntityUid user, Entity<CFShieldComponent> shield, int damage, EntityUid? attacker = null)
     {
         if (damage <= 0)
             return 0;
@@ -223,8 +268,30 @@ public sealed partial class CFShieldSystem : EntitySystem
         if (blocked > 0)
             _popup.PopupEntity(Loc.GetString("cf-act-shield-block", ("amount", blocked)), user);
 
-        if (through > 0)
-            DamageShield(user, shield, through);
+        if (through <= 0)
+            return 0;
+
+        // The spines of a Spined Shield take what they can before the shield does.
+        var broken = through;
+        if (TryComp(shield, out CFSpinesComponent? spines))
+            broken = EntityManager.System<CFSpinesSystem>().Absorb((shield, spines), user, broken);
+
+        if (broken > 0)
+            DamageShield(user, shield, broken);
+
+        if (_net.IsServer && shield.Comp.OnBlock.Count > 0 && attacker is { } foe && foe != user && _effects.Adjacent(user, foe))
+        {
+            _effects.Run(shield.Comp.OnBlock, new CFEffectArgs
+            {
+                User = user,
+                Source = shield,
+                Target = foe,
+                Position = Transform(foe).Coordinates,
+                Degree = CFDegree.Success,
+                Defense = CFDefenseType.None,
+            });
+            _popup.PopupEntity(Loc.GetString("cf-shield-answers", ("shield", shield.Owner)), user);
+        }
 
         return through;
     }

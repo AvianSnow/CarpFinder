@@ -28,6 +28,8 @@ public sealed partial class CFWornMagicSystem : EntitySystem
     [Dependency] private CFTerrainSystem _terrain = default!;
     [Dependency] private SatiationSystem _satiation = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private CFArmorSystem _armor = default!;
+    [Dependency] private CFReactionSystem _reactions = default!;
 
     [SubscribeLocalEvent]
     private void OnEquipped(Entity<CFWornMagicComponent> ent, ref ClothingGotEquippedEvent args)
@@ -107,8 +109,11 @@ public sealed partial class CFWornMagicSystem : EntitySystem
         base.Update(frameTime);
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<CFWornMagicComponent>();
-        while (query.MoveNext(out var magic))
+        while (query.MoveNext(out var uid, out var magic))
         {
+            if (magic.Unarmored && magic.Wearer != null)
+                RefreshBonuses((uid, magic));
+
             if (magic.Wearer is not { } wearer || now < magic.NextMinute || magic.HealPerMinute <= 0 && !magic.Sustains)
                 continue;
 
@@ -148,9 +153,16 @@ public sealed partial class CFWornMagicSystem : EntitySystem
         ent.Comp.Wearer = wearer;
         ent.Comp.NextMinute = _timing.CurTime + Minute;
         var source = Source(ent);
-        foreach (var bonus in ent.Comp.Bonuses)
+        RefreshBonuses(ent);
+        while (ent.Comp.Lent.Count < ent.Comp.Reactions.Count)
         {
-            _bonuses.AddPermanentBonus(wearer, bonus.Stat, bonus.Type, bonus.Value, bonus.Trait, bonus.Skill?.Id, source);
+            var i = ent.Comp.Lent.Count;
+            ent.Comp.Lent.Add(new CFKnownReaction { Reaction = ent.Comp.Reactions[i], Key = $"{source}:{i}", Item = ent });
+        }
+
+        foreach (var known in ent.Comp.Lent)
+        {
+            _reactions.Lend(wearer, known, CompOrNull<CFItemComponent>(ent)?.Level ?? 1);
         }
 
         foreach (var resistance in ent.Comp.Resistances)
@@ -177,12 +189,36 @@ public sealed partial class CFWornMagicSystem : EntitySystem
         RefreshTerrain(wearer);
     }
 
+    /// <summary>Puts the item's bonuses on its wearer, or takes them off while the armor under them gets in the way.</summary>
+    private void RefreshBonuses(Entity<CFWornMagicComponent> ent)
+    {
+        if (ent.Comp.Wearer is not { } wearer)
+            return;
+
+        var on = !ent.Comp.Unarmored || !_armor.TryGetWornArmor(wearer, out var armor) || armor.Comp.Category == CFArmorCategory.Unarmored;
+        if (on == ent.Comp.BonusesOn)
+            return;
+
+        ent.Comp.BonusesOn = on;
+        if (!on)
+        {
+            _bonuses.RemoveBonusesFrom(wearer, Source(ent));
+            return;
+        }
+
+        foreach (var bonus in ent.Comp.Bonuses)
+        {
+            _bonuses.AddPermanentBonus(wearer, bonus.Stat, bonus.Type, bonus.Value, bonus.Trait, bonus.Skill?.Id, Source(ent));
+        }
+    }
+
     private void End(Entity<CFWornMagicComponent> ent)
     {
         if (ent.Comp.Wearer is not { } wearer)
             return;
 
         ent.Comp.Wearer = null;
+        ent.Comp.BonusesOn = false;
         var given = ent.Comp.GivenHitPoints;
         ent.Comp.GivenHitPoints = 0;
         if (TerminatingOrDeleted(wearer))
@@ -190,6 +226,11 @@ public sealed partial class CFWornMagicSystem : EntitySystem
 
         _bonuses.RemoveBonusesFrom(wearer, Source(ent));
         _bonuses.RemoveResistancesFrom(wearer, Source(ent));
+        foreach (var known in ent.Comp.Lent)
+        {
+            _reactions.Remove(wearer, known.Key);
+        }
+
         if (given > 0 && TryComp(wearer, out CFCombatantComponent? combat))
         {
             combat.MaxHp = Math.Max(1, combat.MaxHp - given);

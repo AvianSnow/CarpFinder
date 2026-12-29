@@ -120,7 +120,7 @@ public sealed partial class CFEffectSystem
     /// A creature already at 0 HP gains dying instead.
     /// </summary>
     public void DealDamage(EntityUid user, EntityUid target, int amount, string damageType, bool critical,
-        bool attackRoll = false, bool persistent = false, bool magical = false, bool area = false)
+        bool attackRoll = false, bool persistent = false, bool magical = false, bool area = false, bool spell = false)
     {
         target = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(target);
         if (!_bridge.TryEnsureCombatTarget(target, out var combat, out var hardness, out var isObject))
@@ -148,11 +148,11 @@ public sealed partial class CFEffectSystem
 
         if (!isObject)
         {
-            if (magical && amount > 0 && _shields.TryGetRaisedAdeptShield(target, out var shield)
+            if (amount > 0 && _shields.TryGetSpellBlocker(target, magical, spell && !area && !persistent, out var shield)
                 && !shield.Comp.Broken && !_reactions.OutranksShieldBlock(target, user, damageType, critical && attackRoll)
                 && _conditions.TrySpendReaction(target, CFReactions.Block))
             {
-                amount = _shields.Block(target, shield, amount);
+                amount = _shields.Block(target, shield, amount, user);
             }
 
             amount = _reactions.AnswerDamage(target, user, amount, damageType);
@@ -165,7 +165,7 @@ public sealed partial class CFEffectSystem
         {
             combat.CurrentHp = Math.Max(0, combat.CurrentHp - amount);
             Dirty(target, combat);
-            var damaged = new CFDamagedEvent(user, amount, damageType, critical && attackRoll, persistent);
+            var damaged = new CFDamagedEvent(user, amount, damageType, critical && attackRoll, persistent, attackRoll);
             RaiseLocalEvent(target, ref damaged);
         }
 

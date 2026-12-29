@@ -1,13 +1,13 @@
 # Magic items: what is left of the GM shopping list
 
-The user's spreadsheet of 29 December 2026 lists 105 permanent magic items of levels 1 to 10. 69 of them are in the game (see [magic items](magic-items.md)). The other 36 are here, sorted by the system they wait for. The numbers count spreadsheet items, not grades.
+The user's spreadsheet of 29 December 2026 lists 105 permanent magic items of levels 1 to 10. 78 of them are in the game (see [magic items](magic-items.md)). The other 27 are here, sorted by the system they wait for. The numbers count spreadsheet items, not grades.
 
 Do the steps in this order: each is playable alone, and the first three open the most items for the least work. Read an item on Archives of Nethys before building it. Write its text in our own words, name no god or place, and give everything it does something to see and hear.
 
 | Step | Builds | Opens |
 |---|---|---|
 | 1 | Casting a spell from an item (done) | 0 |
-| 2 | Reactions and shield effects from gear | 9 |
+| 2 | Reactions and shield effects from gear (done) | 0 |
 | 3 | Movement from gear | 5 |
 | 4 | Small items, each with one thing of its own | 7 |
 | 5 | Spellhearts | 3 |
@@ -26,24 +26,9 @@ Wands, staves and cantrip decks: see "Wands, staves and cantrip decks" in [magic
 - Trick Magic Item for wands and staves. Scrolls, which can use the same components (Scroll Thaumaturgy, Striker's Scroll).
 - A Force Barrage that grows with rank, and then a rank 3 Shardstorm wand.
 
-## Step 2. Reactions and shield effects from gear
+## Step 2. Reactions and shield effects from gear — done (29 December 2026)
 
-**Items:** Bracers of Missile Deflection, Bands of Force, Ring of Counterspells, Spellguard Shield, Forge Warden, Spined Shield, Backfire Mantle, Fighter's Fork, Retribution Axe.
-
-**Build**
-
-1. `reactions` on `CFWornMagic`, a list of `CFReaction` entries. `CFReactionSystem` keeps a creature's reactions by source. Add them under the item's source as it goes on, and take them away as it comes off. They then show on the Reactions tab with the rest.
-   - Missile Deflection: a `+2` to AC when a ranged Strike would hit, as Nimble Dodge, for ranged weapons only.
-   - Bands of Force: the Shield cantrip's block as a reaction, and `+1` to AC and saves. They count as armor, so they give nothing over armor.
-   - Counterspells: `trigger: EnemyCastsSpell` for the one spell stored in the ring. Storing it spends the slot.
-2. `whileRaised` bonuses on `CFShield`, read where `CFShieldSystem.RaisedBonus` is: Spellguard's saves against targeted spells, Forge Warden's fire resistance for its holder and allies beside them (an entry from `CFAuraSystem.Add`, gone as it is lowered).
-3. `onBlock` on `CFShield`: an effect list run on the attacker (Forge Warden's 2d6 fire).
-4. Spined Shield: a count of spines that each take 6 damage from a block, and a ranged Strike that spends one. They grow back at a long rest.
-5. Backfire Mantle: a bonus and a resistance that only count against effects whose user is an ally. `CFEffectSystem` knows the user. Harmful effects skip allies by default, so this matters for bombs and surfaces most.
-6. Fighter's Fork: a free toggle on the weapon that adds or drops Reach. `CFDamageMode` is the example.
-7. Retribution Axe: extra damage against the last creature that hurt its holder, from `CFDamagedEvent`.
-
-**Tests:** each reaction fires only while the item is on, and only when it changes the outcome; the shield's effects end as it is lowered, dropped or broken.
+All nine: see "Gear that reacts" in [magic items](magic-items.md). Nothing is left of it. `reactions` on `CFWornMagic`, and `whileRaised` and `onBlock` on `CFShield`, take the next such item as data.
 
 ## Step 3. Movement from gear
 

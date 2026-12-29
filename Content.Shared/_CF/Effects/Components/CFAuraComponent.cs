@@ -87,6 +87,10 @@ public sealed partial class CFAuraEffect
     [DataField]
     public int Value;
 
+    /// <summary>A resistance that lasts while a creature is inside (Forge Warden's fire).</summary>
+    [DataField]
+    public CFActiveResistance? Resistance;
+
     /// <summary>When set, the bonus only counts against a source with this trait.</summary>
     [DataField]
     public ProtoId<CFTraitPrototype>? Trait;

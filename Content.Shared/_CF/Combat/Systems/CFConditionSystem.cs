@@ -1573,6 +1573,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// and upgrades to the degree apply to all of them. <paramref name="total"/> is the d20 plus modifier.
     /// </summary>
     /// <param name="traits">What is being resisted: the source's traits, such as Fear or Poison.</param>
+    /// <param name="circumstance">A circumstance bonus to this one save, from a shield or a cloak.</param>
     public CFDegree MentalControlResult(EntityUid target, CFDegree degree)
     {
         return degree == CFDegree.Success && CompOrNull<CFCombatOptionsComponent>(target)?.HaughtyObstinacy == true
@@ -1586,7 +1587,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         out int total,
         HashSet<ProtoId<CFTraitPrototype>>? traits = null,
         EntityUid? source = null,
-        int cover = 0)
+        int cover = 0,
+        int circumstance = 0)
     {
         // A save asked of a mirror image is its owner's to make.
         uid = EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Real(uid);
@@ -1601,7 +1603,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         var ward = source is { } attacker && defense.IsSave()
             ? Math.Max(_bonuses.TakeSaveWard(uid, attacker), _bonuses.TakeRecognized(uid, attacker)) : 0;
         var esoteric = source is { } foe && defense.IsSave() ? _bonuses.TakeEsotericSave(uid, foe) : 0;
-        var floor = Math.Max(0, ward - cover);
+        var floor = Math.Max(0, Math.Max(ward, circumstance) - cover);
         if (defense.IsSave() && traits?.Contains("Divine") == true && floor == 0 && cover == 0
             && EntityManager.System<CFKitsuneSystem>().InvokePrivilege(uid))
             floor = 1;

@@ -94,7 +94,9 @@ public sealed partial class CFVitalEnergyEffect : CFEffect
 
         rolled += system.DamageBonus(args.User) + system.PotencyBonus(args) + system.UnleashBonus(args);
         var amount = multiplier < 1f ? (int) (rolled * multiplier) : rolled * (int) multiplier;
-        system.DealDamage(args.User, target, amount, energy.ToString(), multiplier >= 2f);
+        system.DealDamage(args.User, target, amount, energy.ToString(), multiplier >= 2f,
+            area: args.AreaDamage,
+            spell: entities.HasComponent<Content.Shared.CF.Spells.CFSpellComponent>(args.Source));
         entities.System<CFSpellshapeSystem>().NoteDamage(args.User, args.Source, amount);
         AfterHarm(entities, args, target, amount);
     }

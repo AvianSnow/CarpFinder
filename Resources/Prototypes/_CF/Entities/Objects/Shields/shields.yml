@@ -242,3 +242,104 @@
     - CFActLionsBite
   - type: CFItemPrice
     copper: 24500 # 245 gp
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2826
+- type: entity
+  parent: CFSteelShield
+  id: CFSpellguardShield
+  name: spellguard shield
+  description: Eldritch glyphs ring the mirrored face of this shield. While it is raised its bonus also counts on saves against spells aimed at you, and Shield Block stops their damage too. Use it in hand to raise it.
+  components:
+  - type: Sprite
+    state: mirror-icon
+  - type: Item
+    heldPrefix: mirror
+  - type: CFShield
+    hardness: 6
+    maxHp: 24
+    brokenThreshold: 12
+    guardsSpells: true
+  - type: CFItem
+    level: 6
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFItemPrice
+    copper: 25000 # 250 gp
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2821
+- type: entity
+  parent: CFSteelShield
+  id: CFForgeWarden
+  name: forge warden
+  description: A shield worked with anvils and flames, warm to the touch. While it is raised, you and allies beside you have resistance 5 to fire. When a Shield Block leaves it damaged, it spits 2d6 fire at an attacker beside you. Use it in hand to raise it.
+  components:
+  - type: Sprite
+    state: ratvarian-icon
+  - type: Item
+    heldPrefix: ratvarian
+  - type: CFShield
+    hardness: 8
+    maxHp: 72
+    brokenThreshold: 36
+    whileRaised:
+    - affects: Allies
+      includeSelf: true
+      sizeFeet: 5
+      resistance:
+        damageType: Fire
+        amount: 5
+    onBlock:
+    - !type:CFDamageEffect
+      dice: 2
+      damageType: Fire
+      scaleByDegree: false
+    - !type:CFFillEffect
+      tile: CFFillFlame
+      shape: Square
+  - type: CFItem
+    level: 10
+    rarity: Uncommon
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical, Fire ]
+  - type: CFItemPrice
+    copper: 97500 # 975 gp
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=326
+- type: entity
+  parent: CFSteelShield
+  id: CFSpinedShield
+  name: spined shield
+  description: Five long spines jut from this shield. One snaps off in place of every 6 damage a Shield Block would do to it, and you can shoot them at your enemies. They grow back overnight. Bash with it as a +1 striking weapon. Use it in hand to raise it.
+  components:
+  - type: Sprite
+    state: metal-icon
+    color: "#a8c890"
+  - type: Item
+    heldPrefix: metal
+  - type: CFShield
+    hardness: 6
+    maxHp: 24
+    brokenThreshold: 12
+  - type: CFSpines
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Piercing
+  - type: CFWeaponRunes
+    potency: 1
+    striking: 1
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActShootSpine
+  - type: CFItem
+    level: 6
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFItemPrice
+    copper: 36000 # 360 gp

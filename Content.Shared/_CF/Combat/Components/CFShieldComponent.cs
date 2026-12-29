@@ -1,3 +1,4 @@
+using Content.Shared.CF.Effects;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 
@@ -46,6 +47,25 @@ public sealed partial class CFShieldComponent : Component
     /// <summary>Where the holder took cover. Leaving this spot ends it.</summary>
     [DataField, AutoNetworkedField]
     public EntityCoordinates? CoverPosition;
+
+    /// <summary>
+    /// While raised, its AC bonus also counts on saves against spells aimed at the holder, and Shield Block works on them
+    /// (Spellguard Shield). An area spell is not aimed at anyone.
+    /// </summary>
+    [DataField]
+    public bool GuardsSpells;
+
+    /// <summary>What the holder's aura does while the shield is raised (Forge Warden).</summary>
+    [DataField]
+    public List<CFAuraEffect> WhileRaised = new();
+
+    /// <summary>Whose aura <see cref="WhileRaised"/> is part of now.</summary>
+    [ViewVariables]
+    public EntityUid? AuraHolder;
+
+    /// <summary>Run on an attacker beside the holder when a Shield Block leaves the shield damaged. Free (Forge Fire).</summary>
+    [DataField]
+    public List<CFEffect> OnBlock = new();
 
     public int CurrentHp => Hp < 0 ? MaxHp : Hp;
 

@@ -18,6 +18,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
     [Dependency] private CFShieldSystem _shields = default!;
+    [Dependency] private CFSpinesSystem _spines = default!;
     [Dependency] private Content.Shared.Throwing.ThrowingSystem _throwing = default!;
     [Dependency] private Content.Shared.Mobs.Systems.MobStateSystem _mobState = default!;
     [Dependency] private Content.Shared.CF.Factions.CFFactionSystem _factions = default!;
@@ -39,6 +40,13 @@ public sealed partial class CFEffectActionSystem : EntitySystem
         {
             args.Cancelled = true;
             args.Reason = Loc.GetString("cf-act-needs-raised-shield");
+            return;
+        }
+
+        if (ent.Comp.SpendsSpine && !_spines.TryGet(args.User, out _))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-spines-none");
             return;
         }
 
@@ -260,6 +268,12 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             return;
         }
 
+        if (_net.IsServer && ent.Comp.SpendsSpine && !_effects.InRange(ent, args.Performer, args.Target))
+        {
+            EntityManager.System<Content.Shared.Popups.SharedPopupSystem>().PopupEntity(Loc.GetString("cf-spell-out-of-range"), args.Performer, args.Performer);
+            return;
+        }
+
         if (_net.IsServer && ent.Comp.WhispersOfWeakness
             && !EntityManager.System<CFManeuverSystem>().Whisper(args.Performer, args.Target))
         {
@@ -279,7 +293,16 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             Rush(args.Performer, args.Target, ent.Comp.ClosesFeet);
 
         _vfx.Beam(ent, args.Performer, args.Target);
-        if (!ent.Comp.WhispersOfWeakness)
+        if (ent.Comp.SpendsSpine)
+        {
+            // The spine flies, and rolls when it gets there.
+            if (_spines.TryGet(args.Performer, out var spined))
+            {
+                _spines.Break(spined, 1);
+                _effects.DeliverToTarget(ent, args.Performer, args.Target);
+            }
+        }
+        else if (!ent.Comp.WhispersOfWeakness)
             _effects.ResolveTarget(ent, args.Performer, args.Target);
         if (ent.Comp.Cursebound)
             EntityManager.System<Content.Shared.CF.Classes.CFCurseboundSystem>().Raise(args.Performer);

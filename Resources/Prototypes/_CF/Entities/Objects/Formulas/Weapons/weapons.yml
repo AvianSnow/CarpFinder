@@ -83,6 +83,15 @@
 
 - type: entity
   parent: CFBaseFormula
+  id: CFFormulaGreataxe
+  name: formula (greataxe)
+  components:
+  - type: CFFormula
+    recipes:
+    - Greataxe
+
+- type: entity
+  parent: CFBaseFormula
   id: CFFormulaWarhammer
   name: formula (warhammer)
   components:

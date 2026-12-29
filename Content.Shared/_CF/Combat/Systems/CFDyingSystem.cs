@@ -714,7 +714,8 @@ public readonly record struct CFDamagedEvent(
     int Amount,
     string? DamageType = null,
     bool CriticalHit = false,
-    bool Persistent = false);
+    bool Persistent = false,
+    bool Attack = false);
 
 /// <summary>Raised on a monster when <see cref="Killer"/> brings it to 0 HP. The server awards XP for it.</summary>
 [ByRefEvent]

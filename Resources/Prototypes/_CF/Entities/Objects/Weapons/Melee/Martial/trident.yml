@@ -10,3 +10,45 @@
     category: Martial
   - type: CFItemPrice
     copper: 100
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2865
+- type: entity
+  parent: CFTrident
+  id: CFFightersFork
+  name: fighter's fork
+  description: A +1 trident with a shaft that slides out. Use it in hand to lengthen it, which takes both hands and gives it reach, or to shorten it again and throw it.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Melee/fork.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CF/Objects/Weapons/Melee/fork.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CF/Objects/Weapons/Melee/fork.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Melee/fork.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Melee/fork.rsi
+        state: equipped-NECK
+  - type: Wieldable
+  - type: CFReachMode
+    shortTraits: [ Thrown20 ]
+    longTraits: [ Reach ]
+  - type: CFWeaponRunes
+    potency: 1
+  - type: CFItem
+    level: 3
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Thrown20, Magical ]
+  - type: CFItemPrice
+    copper: 5000 # 50 gp

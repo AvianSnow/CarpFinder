@@ -179,6 +179,11 @@
     - CFBattleAxe
 
 - type: loadout
+  id: CFLoadoutGreataxe
+  inhand:
+    - CFGreataxe
+
+- type: loadout
   id: CFLoadoutWarhammer
   inhand:
     - CFWarhammer
@@ -540,6 +545,7 @@
     - CFLoadoutRapier
     - CFLoadoutScimitar
     - CFLoadoutGreatsword
+    - CFLoadoutGreataxe
     - CFLoadoutBattleAxe
     - CFLoadoutWarhammer
     - CFLoadoutSpear

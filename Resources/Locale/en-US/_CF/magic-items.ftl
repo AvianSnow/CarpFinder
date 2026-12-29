@@ -1,1 +1,33 @@
 cf-stone-of-encouragement-whisper = Keep going. You can do this.
+
+cf-reaction-missile-deflection = Missile Deflection
+cf-reaction-return-force = Return Force
+cf-reaction-ring-counterspell = Ring of Counterspells
+
+cf-stored-spell-verb-ready = Store the next spell
+cf-stored-spell-verb-not-ready = Stop waiting for a spell
+cf-stored-spell-verb-ready-desc = The next spell you cast goes into the ring and does nothing else. It costs what it always costs.
+cf-stored-spell-verb-empty = Let the spell go
+cf-stored-spell-verb-empty-desc = 1 action. The spell in the ring is lost.
+cf-stored-spell-ready = Your next spell goes into { THE($item) }.
+cf-stored-spell-not-ready = { CAPITALIZE(THE($item)) } is no longer waiting for a spell.
+cf-stored-spell-kept = { $spell } goes into { THE($item) }.
+cf-stored-spell-emptied = { $spell } fades from the ring.
+cf-stored-spell-examine = It holds [color=#b070e0]{ $spell }[/color], rank { $rank }.
+cf-stored-spell-examine-empty = It holds no spell.
+cf-stored-spell-examine-ready = It holds no spell. The next one you cast goes into it.
+
+cf-shield-answers = { CAPITALIZE(THE($shield)) } answers the blow!
+cf-spines-none = There are no spines left on your shield.
+cf-spines-snap = { $count ->
+        [one] A spine snaps off
+       *[other] { $count } spines snap off
+    }. { $left } left.
+cf-spines-examine = It has { $count } of its { $most } spines.
+
+cf-reach-mode-long = You lengthen { THE($weapon) }.
+cf-reach-mode-short = You shorten { THE($weapon) }.
+cf-reach-mode-examine-long = Its shaft is slid out: it has reach, needs both hands and cannot be thrown.
+cf-reach-mode-examine-short = Its shaft is slid in. It can be lengthened.
+
+cf-retribution-remembers = The face of your attacker shows in { THE($weapon) }.

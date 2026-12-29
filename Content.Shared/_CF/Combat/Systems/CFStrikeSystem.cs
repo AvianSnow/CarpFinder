@@ -1035,8 +1035,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
         var mauler = TryComp(user, out CFMaulerComponent? maul)
             && TryComp(target, out CFConditionComponent? heldTarget) && heldTarget.Grabbed && heldTarget.Grabber == user
             ? maul.Bonus : 0;
+        // A Retribution Axe remembers who hurt its wielder.
+        var grudge = weaponUid != user && TryComp(weaponUid, out CFRetributionComponent? retribution) ? retribution.BonusAgainst(target, _timing.CurTime) : 0;
         damageMod += _bonuses.Total(user, CFBonusStat.Damage, melee ? CFBonusStat.MeleeDamage : null,
-            circumstanceFloor: mauler);
+            circumstanceFloor: Math.Max(mauler, grudge));
 
         // An emblazoned weapon's +1 is a status bonus, so it adds nothing on top of another one.
         if (_emblazon.Bonus(user, weaponUid) > 0
@@ -1318,7 +1320,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             Scatter(user, target, rolled);
 
         if (degree == CFDegree.CriticalFailure && !isObject)
-            _reactions.AnswerCriticalMiss(target, user);
+            _reactions.AnswerCriticalMiss(target, user, !melee);
 
         if (!degree.IsSuccess() && melee && !isObject)
             _reactions.AnswerMiss(target, user);
@@ -1528,7 +1530,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
             _conditions.Push(target, attacker, 5, shove: true);
         }
 
-        return _shields.Block(target, shield, damage);
+        return _shields.Block(target, shield, damage, attacker);
     }
 
     /// <summary>
@@ -1704,7 +1706,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
     private void RaiseDamaged(EntityUid target, EntityUid source, int amount, string? damageType = null, bool criticalHit = false)
     {
-        var ev = new CFDamagedEvent(source, amount, damageType, criticalHit);
+        var ev = new CFDamagedEvent(source, amount, damageType, criticalHit, Attack: true);
         RaiseLocalEvent(target, ref ev);
     }
 

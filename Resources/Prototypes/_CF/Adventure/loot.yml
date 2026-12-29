@@ -219,6 +219,20 @@
     - id: CFCloakOfRepute
     - id: CFNecklaceOfKnives
     - id: CFBottomlessStein
+    - id: CFBracersOfMissileDeflection
+    - id: CFBracersOfMissileDeflectionGreater
+    - id: CFBandsOfForce
+    - id: CFRingOfCounterspells
+      weight: 0.5
+    - id: CFRingOfCounterspellsFull
+      weight: 0.5
+    - id: CFBackfireMantle
+    - id: CFBackfireMantleGreater
+    - id: CFSpellguardShield
+    - id: CFForgeWarden
+    - id: CFSpinedShield
+    - id: CFFightersFork
+    - id: CFRetributionAxe
 
 - type: entityTable
   id: CFLootCommon

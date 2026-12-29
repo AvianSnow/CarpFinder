@@ -114,6 +114,10 @@ public sealed partial class CFReaction
     [DataField]
     public bool RangedOnly;
 
+    /// <summary>With <see cref="CFReactionTrigger.AttackWouldHit"/>: not against a critical hit (Bracers of Missile Deflection).</summary>
+    [DataField]
+    public bool NotCriticalHit;
+
     /// <summary>Only against a melee attack, such as a creature that touches this one.</summary>
     [DataField]
     public bool MeleeOnly;
@@ -300,6 +304,13 @@ public sealed partial class CFReaction
     [DataField]
     public bool CounterspellSlot;
 
+    /// <summary>
+    /// With <see cref="CFReactionTrigger.EnemyCastsSpell"/>: counteracts the spell with the same one, kept in the item this
+    /// reaction comes from (<c>CFStoredSpell</c>, a Ring of Counterspells).
+    /// </summary>
+    [DataField]
+    public bool CounterspellStored;
+
     /// <summary>This attribute's modifier also comes off the damage, when it is positive.</summary>
     [DataField]
     public CFAbility? ResistAbility;
@@ -447,6 +458,10 @@ public sealed partial class CFKnownReaction
     /// <summary>Where it came from, such as <c>feat:CFNimbleDodge</c>. Its place in <see cref="CFReactionOrderComponent"/>.</summary>
     [DataField]
     public string Key = "";
+
+    /// <summary>The magic item that gives it, for as long as the item is worn or held.</summary>
+    [ViewVariables]
+    public EntityUid? Item;
 }
 
 /// <summary>

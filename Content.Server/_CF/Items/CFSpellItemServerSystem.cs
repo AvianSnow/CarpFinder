@@ -107,8 +107,10 @@ public sealed partial class CFSpellItemServerSystem : EntitySystem
         }
 
         Entity<CFStaffComponent>? staff = null;
+        var rested = new CFItemRestedEvent(mob);
         foreach (var item in carried)
         {
+            RaiseLocalEvent(item, ref rested);
             if (TryComp(item, out CFWandComponent? wand) && !Fresh(wand.RestedAt))
             {
                 wand.RestedAt = _timing.CurTime;

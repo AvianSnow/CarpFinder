@@ -140,3 +140,151 @@
   - type: CFWornMagic
     bonuses:
     - { stat: SkillChecks, skill: Athletics, value: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3061
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBracersOfMissileDeflection
+  name: bracers of missile deflection
+  description: Bracers of plated steel that pull your arm into the path of an arrow. Once a day, +2 to AC against a ranged attack that would hit you.
+  components:
+  - type: Sprite
+    sprite: _CF/Clothing/OuterClothing/LeatherArmor/bracers.rsi
+    state: icon
+    color: "#c8d0dc"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/bracelet.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 5200 # 52 gp
+  - type: CFWornMagic
+    reactions:
+    - name: cf-reaction-missile-deflection
+      trigger: AttackWouldHit
+      rangedOnly: true
+      notCriticalHit: true
+      needsToSeeAttacker: true
+      notOffGuard: true
+      acBonus: 2
+      perDay: 1
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3061
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBracersOfMissileDeflectionGreater
+  name: bracers of missile deflection (greater)
+  description: Bracers of plated steel that pull your arm into the path of an arrow. Once every 10 minutes, +2 to AC against a ranged attack that would hit you.
+  components:
+  - type: Sprite
+    sprite: _CF/Clothing/OuterClothing/LeatherArmor/bracers.rsi
+    state: icon
+    color: "#e8c868"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/bracelet.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 65000 # 650 gp
+  - type: CFWornMagic
+    reactions:
+    - name: cf-reaction-missile-deflection
+      trigger: AttackWouldHit
+      rangedOnly: true
+      notCriticalHit: true
+      needsToSeeAttacker: true
+      notOffGuard: true
+      acBonus: 2
+      cooldownSeconds: 600
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3058. They are armor in the rules, with a Dexterity cap of +5 that nobody
+# gets past by level 10, so it is left out.
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBandsOfForce
+  name: bands of force
+  description: Metal bands that hum with the shield of force around you. +1 to AC and saves while you wear no armor. As a reaction to a melee attack that misses you badly, they shove the attacker away.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/bracelet.rsi
+    state: icon
+    color: "#8ab4ff"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/bracelet.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 50000 # 500 gp
+  - type: CFTrait
+    traits: [ Force, Magical ]
+  - type: CFWornMagic
+    unarmored: true
+    bonuses:
+    - { stat: ArmorClass, value: 1 }
+    - { stat: Saves, value: 1 }
+    reactions:
+    - name: cf-reaction-return-force
+      trigger: AttackCriticallyMissed
+      meleeOnly: true
+      onEnemy:
+      - !type:CFItemShoveEffect
+        modifier: 14
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=454
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRingOfCounterspells
+  name: ring of counterspells
+  description: Rings inside rings, set with a dull stone. Right-click it while you wear it to store the next spell you cast. When an enemy casts the same spell, the ring spends the one inside to stop it.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Rings/basic.rsi
+    layers:
+    - state: ring
+    - state: gem
+      color: "#b070e0"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: Clothing/Hands/Rings/basic.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 92500 # 925 gp
+  - type: CFStoredSpell
+  - type: CFWornMagic
+    reactions:
+    - name: cf-reaction-ring-counterspell
+      trigger: EnemyCastsSpell
+      counterspellStored: true
+      rangeFeet: 60
+
+# In the book half of the rings found on adventures hold a spell. The shop has only empty ones.
+- type: entity
+  parent: CFRingOfCounterspells
+  id: CFRingOfCounterspellsFull
+  suffix: Fireball
+  components:
+  - type: CFStoredSpell
+    spell: Fireball
+    rank: 3
+  - type: CFItemPrice
+    copper: 92500 # 925 gp
+    lootOnly: true

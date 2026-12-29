@@ -582,3 +582,56 @@
       prototype: CFNecklaceDagger
       at: User
       toHand: true
+
+# The Spined Shield. The attack roll is the user's class DC less 10 and the spikes' +1.
+- type: entity
+  parent: CFActivityTarget
+  id: CFActShootSpine
+  name: Shoot Spine
+  description: Shoots a spine from the shield at an enemy within 90 feet for 2d6 piercing. The shield has five, and they grow back overnight.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
+    layers:
+    - state: spell
+      color: "#a8c890"
+  - type: TargetAction
+    range: 18
+  - type: CFTargeting
+    delivery: Projectile
+    rangeFeet: 90
+    lineOfEffect: true
+  - type: CFProjectileDelivery
+    boltPrototype: CFShieldSpine
+    speed: 24
+  - type: CFTrait
+    traits: [ Attack, Magical ]
+  - type: CFEffectAction
+    spendsSpine: true
+  - type: CFCheck
+    defense: ArmorClass
+    dcSource: Class
+    attackModifier: 1
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Weapons/click.ogg
+    impact:
+      path: /Audio/Weapons/pierce.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 2
+      damageType: Piercing
+
+- type: entity
+  parent: CFSpellBolt
+  id: CFShieldSpine
+  categories: [ HideSpawnMenu ]
+  name: spine
+  description: A long spine off a shield.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - state: shard
+      color: "#a8c890"

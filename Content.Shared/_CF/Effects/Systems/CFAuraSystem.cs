@@ -719,6 +719,15 @@ public sealed partial class CFAuraSystem : EntitySystem
         if (effect.Stat is { } stat)
             _bonuses.AddPermanentBonus(target, stat, effect.Type, effect.Value, effect.Trait, effect.Skill, source: Source(owner, entry));
 
+        if (effect.Resistance is { } resistance)
+        {
+            _bonuses.AddSourcedResistance(target, Source(owner, entry), new CFActiveResistance
+            {
+                DamageType = resistance.DamageType,
+                Amount = resistance.Amount,
+            });
+        }
+
         if (effect.RetaliateDie > 0 && effect.RetaliateType is { } type)
         {
             var retaliation = EnsureComp<CFAuraRetaliationComponent>(target);
@@ -758,6 +767,9 @@ public sealed partial class CFAuraSystem : EntitySystem
         var effect = entry.Effect;
         if (effect.Stat != null)
             _bonuses.RemoveBonusesFrom(target, Source(owner, entry));
+
+        if (effect.Resistance != null)
+            _bonuses.RemoveResistancesFrom(target, Source(owner, entry));
 
         if (effect.RetaliateDie > 0 && CompOrNull<CFAuraRetaliationComponent>(target)?.AuraOwner == owner)
             RemComp<CFAuraRetaliationComponent>(target);

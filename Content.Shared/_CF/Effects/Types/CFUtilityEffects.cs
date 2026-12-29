@@ -55,6 +55,19 @@ public sealed partial class CFForcedMovementEffect : CFEffect
     }
 }
 
+/// <summary>The user's item Shoves the target with a modifier of its own, at no cost (Bands of Force).</summary>
+public sealed partial class CFItemShoveEffect : CFEffect
+{
+    [DataField(required: true)]
+    public int Modifier;
+
+    public override void Apply(IEntityManager entities, CFEffectArgs args)
+    {
+        if (args.Target is { } target && target != args.User)
+            entities.System<Content.Shared.CF.Actions.CFManeuverSystem>().ItemShove(args.User, target, Modifier);
+    }
+}
+
 /// <summary>
 /// For a while the user can leave an enemy's reach at no cost and without setting off a reaction: a free Step, or a Stride
 /// that does not provoke.

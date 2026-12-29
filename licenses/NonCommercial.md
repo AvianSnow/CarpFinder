@@ -377,6 +377,7 @@ Carps & Crypts is a free, non-commercial game. The files below are under licence
 - `Resources/Textures/_CF/Mobs/Creatures/Animal/rat-swarm.rsi`: Rat by infrared_baron, adapted from _CF/Mobs/Creatures/Animal/rat.rsi into five-rat swarm frames for CarpFinder.
 - `Resources/Textures/_CF/Mobs/Creatures/Animal/rat.rsi`: Created by infrared_baron
 - `Resources/Textures/_CF/Mobs/Creatures/Animal/wolf.rsi`: Taken from Nukapop at commit https://github.com/SeeminglyTypicalUsername/Nukapop13/commit/89d05271fdfd8d662a32139e8ecc0cf9a31e002b
+- `Resources/Textures/_CF/Objects/Weapons/Melee/greataxe.rsi`: Made by patogrone for N14
 - `Resources/Textures/_CF/Tiles/Concrete/big.png`: Mojave-Sun contributors
 - `Resources/Textures/_CF/Tiles/Concrete/bricks.png`: Mojave-Sun contributors
 - `Resources/Textures/_CP14/Mobs/Pets/rat.rsi`: Created by infrared_baron

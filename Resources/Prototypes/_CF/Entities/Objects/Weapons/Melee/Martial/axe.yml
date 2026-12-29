@@ -92,3 +92,84 @@
   # Fells a tree in a few swings with no attack roll, and splits a log into planks.
   - type: CFWorkTool
     kinds: [ Chop ]
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryNeck ]
+  id: CFGreataxe
+  name: greataxe
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=23
+  description: A broad axe on a haft as long as its wielder's leg, swung in both hands.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Melee/greataxe.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: _CF/Objects/Weapons/Melee/greataxe.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: _CF/Objects/Weapons/Melee/greataxe.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Melee/greataxe.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _CF/Objects/Weapons/Melee/greataxe.rsi
+        state: equipped-BACKPACK
+  - type: CFWeapon
+    damageDie: 12
+    damageType: Slashing
+    category: Martial
+    group: Axe
+    hands: Two
+  - type: CFBulk
+    bulk: 2
+  - type: CFTrait
+    traits:
+    - Sweep
+  - type: CFItemPrice
+    copper: 200
+  - type: Wieldable
+  - type: MeleeRequiresWield
+  # Fells a tree in a few swings with no attack roll, and splits a log into planks.
+  - type: CFWorkTool
+    kinds: [ Chop ]
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2869
+- type: entity
+  parent: CFGreataxe
+  id: CFRetributionAxe
+  name: retribution axe
+  description: The face of the last creature to hurt you takes shape in the steel of this +1 greataxe. Your next hit on it within 6 seconds deals 2 more damage.
+  components:
+  - type: Sprite
+    color: "#d8a0a0"
+  - type: CFWeaponRunes
+    potency: 1
+  - type: CFRetribution
+  - type: CFItem
+    level: 3
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Sweep, Magical ]
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+  - type: Clothing
+    quickEquip: false
+    sprite: _CF/Objects/Weapons/Melee/greataxe.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Melee/greataxe.rsi
+        state: equipped-BACKPACK
+      neck:
+      - sprite: _CF/Objects/Weapons/Melee/greataxe.rsi
+        state: equipped-BACKPACK

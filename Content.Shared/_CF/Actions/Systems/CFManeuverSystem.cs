@@ -210,6 +210,27 @@ public sealed partial class CFManeuverSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("cf-act-shove"), target);
     }
 
+    /// <summary>
+    /// A Shove made by a magic item, with a modifier of its own. It is no attack of the user's, so it takes no multiple
+    /// attack penalty, and it fires by itself, so even its worst roll never puts them on the floor.
+    /// </summary>
+    public CFDegree ItemShove(EntityUid user, EntityUid target, int modifier, int? d20 = null)
+    {
+        if (!_net.IsServer || !_sizes.CanManeuver(user, target))
+            return CFDegree.Failure;
+
+        var dc = 10 + _conditions.DefenseModifier(target, CFDefenseType.Fortitude)
+            + EntityManager.System<CFBonusSystem>().Total(target, CFBonusStat.ManeuverDc);
+        var degree = CFDegrees.DegreeOfSuccess(d20 ?? _random.Next(1, 21), modifier, dc);
+        if (!degree.IsSuccess())
+            return degree;
+
+        _conditions.ReleaseGrab(target);
+        _conditions.Push(user, target, degree == CFDegree.CriticalSuccess ? 10 : 5, shove: true);
+        _popup.PopupEntity(Loc.GetString("cf-act-shove"), target);
+        return degree;
+    }
+
     [SubscribeLocalEvent]
     private void OnManeuverWeaponVerbs(Entity<CFMeleeWeaponComponent> ent, ref GetVerbsEvent<Verb> args)
     {

@@ -397,6 +397,30 @@ public sealed partial class CFReactionSystem : EntitySystem
         AddEntry(uid, key, reaction.Name, level);
     }
 
+    /// <summary>
+    /// Lends a reaction an item gives. The item keeps <paramref name="known"/>, so what is left of its daily uses and its
+    /// wait go wherever the item goes. End it with <see cref="Remove"/>.
+    /// </summary>
+    public void Lend(EntityUid uid, CFKnownReaction known, int level)
+    {
+        var comp = EnsureComp<CFReactionsComponent>(uid);
+        if (comp.Known.Contains(known))
+            return;
+
+        comp.Known.Add(known);
+        AddEntry(uid, known.Key, known.Reaction.Name, level);
+    }
+
+    /// <summary>Takes a reaction away, by its key, and its place in the order.</summary>
+    public void Remove(EntityUid uid, string key)
+    {
+        if (TryComp(uid, out CFReactionsComponent? comp))
+            comp.Known.RemoveAll(known => known.Key == key);
+
+        if (TryComp(uid, out CFReactionOrderComponent? order) && order.Entries.RemoveAll(entry => entry.Key == key) > 0)
+            Dirty(uid, order);
+    }
+
     /// <summary>Puts a reaction in the order, above every one of a lower level.</summary>
     public void AddEntry(EntityUid uid, string key, LocId name, int level)
     {
@@ -537,6 +561,7 @@ public sealed partial class CFReactionSystem : EntitySystem
             }
 
             if (candidate.Reaction.Trigger != CFReactionTrigger.AttackWouldHit
+                || candidate.Reaction.NotCriticalHit && degree == CFDegree.CriticalSuccess
                 || !MeetsAttackNeeds(target, attacker, ranged, candidate.Reaction))
             {
                 continue;
@@ -770,11 +795,29 @@ public sealed partial class CFReactionSystem : EntitySystem
             {
                 if (known.Reaction.Trigger != CFReactionTrigger.EnemyCastsSpell
                     || !WithinFeet(uid, caster, known.Reaction.RangeFeet)
-                    || !CFCastingEntries.TryMain(EntityManager, uid, out var book)
                     || !CanFire(uid, known))
                 {
                     continue;
                 }
+
+                // A ring that holds the same spell needs no caster behind it.
+                if (known.Reaction.CounterspellStored)
+                {
+                    if (known.Item is not { } ring
+                        || !TryComp(ring, out CFStoredSpellComponent? stored)
+                        || stored.Spell != spell.Spell
+                        || !TrySpend(uid, known))
+                    {
+                        continue;
+                    }
+
+                    var storedRank = stored.Rank;
+                    EntityManager.System<CFStoredSpellSystem>().Empty((ring, stored));
+                    return Counter(caster, spell, stored.Modifier, storedRank, d20);
+                }
+
+                if (!CFCastingEntries.TryMain(EntityManager, uid, out var book))
+                    continue;
 
                 int rank;
                 if (known.Reaction.CounterspellPrepared)
@@ -807,15 +850,21 @@ public sealed partial class CFReactionSystem : EntitySystem
                 }
 
                 var mine = CFCasting.Spellcasting(_prototypes, CompOrNull<CFCombatantComponent>(uid), CompOrNull<CFAbilityScoreComponent>(uid));
-                var theirs = CFCasting.Spellcasting(_prototypes, CompOrNull<CFCombatantComponent>(caster), CompOrNull<CFAbilityScoreComponent>(caster));
-                var degree = CFDegrees.DegreeOfSuccess(d20 ?? _random.Next(1, 21), mine.AttackBonus, theirs.Dc);
-                var countered = CFCounteractSystem.Counteracts(degree, Math.Max(1, rank), Math.Max(1, spell.ResolvedRank));
-                _popup.PopupEntity(Loc.GetString(countered ? "cf-reaction-countered" : "cf-reaction-counter-failed"), caster);
-                return countered;
+                return Counter(caster, spell, mine.AttackBonus, rank, d20);
             }
         }
 
         return false;
+    }
+
+    /// <summary>The counteract check against a spell as it is cast. True when the spell does nothing.</summary>
+    private bool Counter(EntityUid caster, CFSpellComponent spell, int modifier, int rank, int? d20)
+    {
+        var theirs = CFCasting.Spellcasting(_prototypes, CompOrNull<CFCombatantComponent>(caster), CompOrNull<CFAbilityScoreComponent>(caster));
+        var degree = CFDegrees.DegreeOfSuccess(d20 ?? _random.Next(1, 21), modifier, theirs.Dc);
+        var countered = CFCounteractSystem.Counteracts(degree, Math.Max(1, rank), Math.Max(1, spell.ResolvedRank));
+        _popup.PopupEntity(Loc.GetString(countered ? "cf-reaction-countered" : "cf-reaction-counter-failed"), caster);
+        return countered;
     }
 
     private bool CoversType(CFReaction reaction, string damageType)
@@ -1036,7 +1085,7 @@ public sealed partial class CFReactionSystem : EntitySystem
     }
 
     /// <summary>Lets a creature answer an enemy's critical miss, as Opportune Riposte does.</summary>
-    public void AnswerCriticalMiss(EntityUid target, EntityUid attacker)
+    public void AnswerCriticalMiss(EntityUid target, EntityUid attacker, bool ranged = false)
     {
         if (!TryComp(target, out CFReactionsComponent? reactions)
             || !_mobState.IsAlive(target)
@@ -1050,14 +1099,18 @@ public sealed partial class CFReactionSystem : EntitySystem
         foreach (var known in Ordered(target, reactions))
         {
             if (known.Reaction.Trigger != CFReactionTrigger.AttackCriticallyMissed
-                || !known.Reaction.Strikes
+                || !known.Reaction.Strikes && known.Reaction.OnEnemy.Count == 0
+                || !MeetsAttackNeeds(target, attacker, ranged, known.Reaction)
                 || !CanFire(target, known)
                 || !TrySpend(target, known))
             {
                 continue;
             }
 
-            _strikes.ReactionStrike(target, attacker);
+            RunOnEnemy(target, attacker, known.Reaction);
+            if (known.Reaction.Strikes)
+                _strikes.ReactionStrike(target, attacker);
+
             return;
         }
     }
