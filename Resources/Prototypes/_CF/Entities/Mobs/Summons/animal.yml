@@ -24,3 +24,38 @@
   - type: NpcFactionMember
     factions:
     - Passive
+
+# Wondrous figurines.
+- type: entity
+  parent: CFSummonedWolf
+  id: CFSummonedOnyxDog
+  name: onyx dog
+  suffix: Figurine
+  description: A hound as black and glossy as polished stone.
+  components:
+  - type: Sprite
+    color: "#6a6a78"
+
+- type: entity
+  parent: [ CFMobGiantViper, CFSummonedCreature ]
+  id: CFSummonedJadeSerpent
+  name: jade serpent
+  suffix: Figurine
+  description: A giant viper with scales of living jade.
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive
+  - type: Sprite
+    color: "#8fe8b4"
+
+# What a Bag of Weasels hands out. It wants to be somewhere else, and soon is.
+- type: entity
+  parent: MobFerret
+  id: CFBagWeasel
+  name: weasel
+  suffix: Bag of Weasels
+  description: Small, brown and furious.
+  components:
+  - type: TimedDespawn
+    lifetime: 60

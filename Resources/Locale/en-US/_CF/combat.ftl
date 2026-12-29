@@ -454,3 +454,4 @@ cf-monster-elite = elite { $name }
 cf-monster-weak = weak { $name }
 cf-recognize-spell = You recognize the spell: { $spell }
 cf-recognize-failed = You do not recognize the spell.
+cf-act-needs-raised-shield = Raise your shield first.

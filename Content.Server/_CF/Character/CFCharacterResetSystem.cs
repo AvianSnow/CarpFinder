@@ -128,6 +128,10 @@ public sealed partial class CFCharacterResetSystem : EntitySystem
         _spawn.ApplyBuild(mob, profile);
         RemComp<CFRebuildingComponent>(mob);
 
+        // What it wears was given to the components that are gone.
+        var reset = new CFCharacterResetEvent(mob);
+        RaiseLocalEvent(ref reset);
+
         xp.Xp = 0;
         xp.DailyPlan.Clear();
         Dirty(mob, xp);
@@ -289,3 +293,7 @@ public sealed partial class CFCharacterResetSystem : EntitySystem
         }
     }
 }
+
+/// <summary>Raised once a character was sent back to level 1 on the body it has: its bonuses are those of its build alone.</summary>
+[ByRefEvent]
+public readonly record struct CFCharacterResetEvent(EntityUid Mob);

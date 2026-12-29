@@ -35,6 +35,13 @@ public sealed partial class CFEffectActionSystem : EntitySystem
             return;
         }
 
+        if (ent.Comp.NeedsRaisedShield && !_shields.TryGetRaisedShield(args.User, out _))
+        {
+            args.Cancelled = true;
+            args.Reason = Loc.GetString("cf-act-needs-raised-shield");
+            return;
+        }
+
         if (ent.Comp.NeedsThrallFeet > 0 && _thralls.Nearest(args.User, _transform.GetMapCoordinates(args.User), ent.Comp.NeedsThrallFeet) == null)
         {
             args.Cancelled = true;
@@ -271,6 +278,7 @@ public sealed partial class CFEffectActionSystem : EntitySystem
         if (ent.Comp.ClosesFeet > 0)
             Rush(args.Performer, args.Target, ent.Comp.ClosesFeet);
 
+        _vfx.Beam(ent, args.Performer, args.Target);
         if (!ent.Comp.WhispersOfWeakness)
             _effects.ResolveTarget(ent, args.Performer, args.Target);
         if (ent.Comp.Cursebound)

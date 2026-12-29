@@ -1,0 +1,584 @@
+# What magic items let their wearer or holder do. An item lists its action in CFWornMagic. "Once a day" is CFDailyUses on
+# a worn item, which a long rest gives back, and a cooldown of 15 minutes (as often as anyone may rest) on a held one,
+# which is not in hand while its owner sleeps. An hour in the book is 5 minutes here.
+
+# Worn
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActRingOfTheRam
+  name: Ram
+  description: 1 to 3 actions, once a minute. A ram of force hits an enemy within 60 feet for 2d6 force and pushes it 5 feet, for each action. DC 22 Fortitude.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: repulse
+  - type: Action
+    useDelay: 60
+  - type: TargetAction
+    range: 12.25
+  - type: CFTargeting
+    rangeFeet: 60
+    lineOfEffect: true
+  - type: CFTrait
+    traits: [ Force, Magical ]
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-ram-1, tooltip: cf-mode-ram-1-desc, actions: 1 }
+    - { value: 2, name: cf-mode-ram-2, tooltip: cf-mode-ram-2-desc, actions: 2 }
+    - { value: 3, name: cf-mode-ram-3, tooltip: cf-mode-ram-3-desc, actions: 3 }
+  - type: CFEffectAction
+  - type: CFCheck
+    defense: Fortitude
+    dcSource: Fixed
+    fixedDc: 22
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/hit_kick.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFFillEffect
+      tile: CFFillGust
+    - !type:CFDamageEffect
+      dice: 2
+      damageType: Force
+      onlyModes: [ 1 ]
+    - !type:CFDamageEffect
+      dice: 4
+      damageType: Force
+      onlyModes: [ 2 ]
+    - !type:CFDamageEffect
+      dice: 6
+      damageType: Force
+      onlyModes: [ 3 ]
+    success:
+    - !type:CFForcedMovementEffect
+      feet: 5
+      onlyModes: [ 2, 3 ]
+    failure:
+    - !type:CFForcedMovementEffect
+      feet: 5
+      onlyModes: [ 1 ]
+    - !type:CFForcedMovementEffect
+      feet: 10
+      onlyModes: [ 2 ]
+    - !type:CFForcedMovementEffect
+      feet: 15
+      onlyModes: [ 3 ]
+    criticalFailure:
+    - !type:CFForcedMovementEffect
+      feet: 10
+      onlyModes: [ 1 ]
+    - !type:CFForcedMovementEffect
+      feet: 20
+      onlyModes: [ 2 ]
+    - !type:CFForcedMovementEffect
+      feet: 30
+      onlyModes: [ 3 ]
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActJanglingDash
+  name: Jangling Dash
+  description: Once a day. 10 feet more Speed for a minute.
+  components:
+  - type: CFDailyUses
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/chime.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: Speed
+      value: 10
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActHealersTouch
+  name: Healer's Touch
+  description: Once a day. You or an ally beside you regain 2d6+7 Hit Points.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: heal
+  - type: CFDailyUses
+  - type: CFTargeting
+    filter: Allies
+  - type: EntityTargetAction
+    canTargetSelf: true
+  - type: CFTrait
+    traits: [ Healing, Magical, Vitality ]
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFHealEffect
+      dice: 2
+      die: 6
+      flat: 7
+
+- type: entity
+  parent: CFActHealersTouch
+  id: CFActHealersTouchGreater
+  description: Once a day. You or an ally beside you regain 4d6+15 Hit Points.
+  components:
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFHealEffect
+      dice: 4
+      die: 6
+      flat: 15
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActDrawHood
+  name: Draw Hood
+  description: Once a day, 2 actions. You are invisible for a minute, or until you attack.
+  components:
+  - type: CFRadialSlot
+    group: Action
+    actions: 2
+  - type: CFDailyUses
+  - type: CFEffectAction
+  - type: CFTrait
+    traits: [ Illusion, Magical ]
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/stealthoff.ogg
+      params:
+        volume: -4
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFApplyConditionEffect
+      condition: Invisible
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActObsidianDarkvision
+  name: Obsidian Lenses
+  description: Once a day. Darkvision for an hour.
+  components:
+  - type: CFDailyUses
+  - type: CFEffectAction
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFApplyConditionEffect
+      condition: Darkvision
+      durationSeconds: 3600
+
+- type: entity
+  parent: CFActBreathBase
+  id: CFActCassisianBeams
+  name: Eye Beams
+  description: 2 actions, once every 5 minutes. A 15-foot line of fire or frost, 2d6 damage, DC 20 basic Reflex.
+  components:
+  # A fixed 5 minutes where a breath rolls its recharge.
+  - type: CFBreathWeapon
+    rechargeDice: 50
+    rechargeDie: 1
+  - type: CFTrait
+    traits: [ Holy, Magical ]
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-beam-fire, tooltip: cf-mode-beam-fire-desc }
+    - { value: 2, name: cf-mode-beam-cold, tooltip: cf-mode-beam-cold-desc }
+  - type: CFAreaEffect
+    shape: Line
+    sizeFeet: 15
+  - type: CFAreaFill
+    tile: CFFillMotes
+    spreadSeconds: 0.2
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Fixed
+    fixedDc: 20
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/holy.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 2
+      damageType: Fire
+      onlyModes: [ 1 ]
+    - !type:CFDamageEffect
+      dice: 2
+      damageType: Cold
+      onlyModes: [ 2 ]
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActLeeringMask
+  name: Leering Mask
+  description: Once a day, 2 actions. A creature within 30 feet makes a DC 20 Will save against fear.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: fear
+  - type: CFRadialSlot
+    group: Action
+    actions: 2
+  - type: CFDailyUses
+  - type: TargetAction
+    range: 6.25
+  - type: CFTargeting
+    rangeFeet: 30
+    lineOfEffect: true
+  - type: CFTrait
+    traits: [ Emotion, Fear, Magical, Mental ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFVfxFearScream
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/demon_attack1.ogg
+      params:
+        volume: -4
+  - type: CFCheck
+    defense: Will
+    basicSave: false
+    dcSource: Fixed
+    fixedDc: 20
+  - type: CFDegreeEffects
+    success:
+    - !type:CFApplyConditionEffect
+      condition: Frightened
+      value: 1
+    failure:
+    - !type:CFApplyConditionEffect
+      condition: Frightened
+      value: 2
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Frightened
+      value: 3
+    - !type:CFApplyConditionEffect
+      condition: Fleeing
+      durationSeconds: 6
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActLeeringMaskGreater
+  name: Leering Mask
+  description: Once a day, 2 actions. Up to five enemies within 30 feet make a DC 29 Will save against fear.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: fear
+  - type: CFRadialSlot
+    group: Action
+    actions: 2
+  - type: CFDailyUses
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 30
+    maxTargets: 5
+  - type: CFTrait
+    traits: [ Emotion, Fear, Magical, Mental ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFVfxFearScream
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/demon_attack1.ogg
+      params:
+        volume: -4
+  - type: CFCheck
+    defense: Will
+    basicSave: false
+    dcSource: Fixed
+    fixedDc: 29
+  - type: CFDegreeEffects
+    success:
+    - !type:CFApplyConditionEffect
+      condition: Frightened
+      value: 1
+    failure:
+    - !type:CFApplyConditionEffect
+      condition: Frightened
+      value: 2
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Frightened
+      value: 3
+    - !type:CFApplyConditionEffect
+      condition: Fleeing
+      durationSeconds: 6
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActBerryTart
+  name: Unwrap a Tart
+  description: Four a day. A fresh berry tart, still warm, for you or someone who needs it more.
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/bay_food.rsi
+    layers:
+    - state: gappletart
+  - type: CFDailyUses
+    uses: 4
+  - type: CFEffectAction
+    needsFreeHand: true
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFSpawnEffect
+      prototype: CFBerryTart
+      at: User
+      toHand: true
+
+# Held
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActDisperseCloud
+  name: Disperse
+  description: 2 actions, once every 5 minutes. A cloud fills 20 feet around you for a minute. Everything in it is concealed, you included.
+  components:
+  - type: Sprite
+    sprite: Effects/chemsmoke.rsi
+    layers:
+    - state: chemsmoke_white
+  - type: Action
+    useDelay: 300
+  - type: CFRadialSlot
+    group: Action
+    actions: 2
+  - type: CFTrait
+    traits: [ Magical, Water ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/quick_exhale.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFReleaseGasEffect
+      gas: CFMist
+      feet: 20
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActGeyser
+  name: Geyser
+  description: Once every 6 seconds. +15 to hit a creature within 60 feet. 3d6 bludgeoning, and it is soaked and pushed 5 feet, or 10 on a critical hit.
+  components:
+  - type: Sprite
+    sprite: Effects/extinguisherSpray.rsi
+    layers:
+    - state: extinguish
+  - type: Action
+    useDelay: 6
+  - type: TargetAction
+    range: 12.25
+  - type: CFTargeting
+    rangeFeet: 60
+    lineOfEffect: true
+  - type: CFTrait
+    traits: [ Attack, Magical, Water ]
+  - type: CFEffectAction
+  - type: CFCheck
+    defense: ArmorClass
+    dcSource: Fixed
+    fixedDc: 25 # an attack bonus of 15
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/extinguish.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFFillEffect
+      tile: CFFillWater
+    landed:
+    - !type:CFDamageEffect
+      dice: 3
+      damageType: Bludgeoning
+    - !type:CFSoakEffect
+    success:
+    - !type:CFForcedMovementEffect
+      feet: 5
+    criticalSuccess:
+    - !type:CFForcedMovementEffect
+      feet: 10
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActCharmingPerformanceLesser
+  name: Charming Performance
+  description: Once a day, 2 actions. A creature within 30 feet makes a DC 17 Will save or is charmed by your playing.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: charm
+  - type: Action
+    useDelay: 900
+  - type: CFRadialSlot
+    group: Action
+    actions: 2
+  - type: TargetAction
+    range: 6.25
+  - type: CFTargeting
+    rangeFeet: 30
+    lineOfEffect: true
+  - type: CFTrait
+    traits: [ Emotion, Incapacitation, Magical, Mental ]
+  - type: CFEffectAction
+  - type: CFCheck
+    defense: Will
+    basicSave: false
+    dcSource: Fixed
+    fixedDc: 17
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/chime.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFFillEffect
+      tile: CFFillMotes
+    landed:
+    - !type:CFApplyConditionEffect
+      condition: Charmed
+
+- type: entity
+  parent: CFActCharmingPerformanceLesser
+  id: CFActCharmingPerformanceModerate
+  description: Once a day, 2 actions. A creature within 30 feet makes a DC 27 Will save or is charmed by your playing.
+  components:
+  - type: CFCheck
+    fixedDc: 27
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActFigurineOnyxDog
+  name: Onyx Dog
+  description: Once a day, 2 actions. The figurine becomes a hound that fights for you for 10 minutes.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/corgiplushie.rsi
+    color: "#5a5a68"
+    layers:
+    - state: corgi
+  - type: Action
+    useDelay: 900
+  - type: CFRadialSlot
+    group: Action
+    actions: 2
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/pop.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFSummonEffect
+      durationSeconds: 600
+      creatures:
+      - { rank: 0, prototype: CFSummonedOnyxDog }
+
+- type: entity
+  parent: CFActFigurineOnyxDog
+  id: CFActFigurineJadeSerpent
+  name: Jade Serpent
+  description: Once a day, 2 actions. The figurine becomes a giant viper that fights for you for 10 minutes.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/toys.rsi
+    color: "#7fd8a4"
+    layers:
+    - state: plushie_snake
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFSummonEffect
+      durationSeconds: 600
+      creatures:
+      - { rank: 0, prototype: CFSummonedJadeSerpent }
+
+# The Lion's Shield bites for a minute once a day in the book, each time it is raised. Here that is spread out.
+- type: entity
+  parent: CFActivityTarget
+  id: CFActLionsBite
+  name: Lion's Bite
+  description: Free, once every 90 seconds, with the shield raised. The lion bites a creature beside you for 2d6 piercing, deadly d6.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/shields.rsi
+    layers:
+    - state: riot-icon
+    color: "#e8b84a"
+  - type: Action
+    useDelay: 90
+  - type: CFRadialSlot
+    group: Free
+  - type: CFTargeting
+    rangeFeet: 5
+    touch: true
+  - type: CFTrait
+    traits: [ Attack, Magical ]
+  - type: CFEffectAction
+    needsRaisedShield: true
+  - type: CFCheck
+    defense: ArmorClass
+    dcSource: Class
+    attackModifier: 1
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/bite.ogg
+  - type: CFUseVfx
+    effect: CFVfxLionsBite
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFDamageEffect
+      dice: 2
+      damageType: Piercing
+    criticalSuccess:
+    - !type:CFDamageEffect
+      dice: 1
+      damageType: Piercing
+      scaleByDegree: false
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActDripPoison
+  name: Drip Poison
+  description: Free, once a day. The serpent's venom wets the blade. The next creature it wounds makes a DC 21 Fortitude save against 1d8 poison and enfeebled 1 every 6 seconds.
+  components:
+  - type: Action
+    useDelay: 900
+  - type: CFRadialSlot
+    group: Free
+  - type: CFTrait
+    traits: [ Magical, Poison ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/plant_rustle.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFCoatOwnWeaponEffect
+      affliction: SerpentDaggerVenom
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActPluckKnife
+  name: Pluck a Knife
+  description: A bead from the necklace grows into a dagger in your free hand. It fades 6 seconds after it leaves it.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Weapons/Melee/Dagger/iron.rsi
+    layers:
+    - state: icon
+  - type: CFEffectAction
+    needsFreeHand: true
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/pop.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFSpawnEffect
+      prototype: CFNecklaceDagger
+      at: User
+      toHand: true

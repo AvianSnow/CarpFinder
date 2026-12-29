@@ -43,3 +43,13 @@
     sprite: Effects/chemsmoke.rsi
     state: chemsmoke_white
     color: "#FFFFFF60"
+
+- type: entity
+  parent: CFGasSteam
+  id: CFGasMist
+  name: cloud
+  components:
+  - type: CFGasTile
+    gas: CFMist
+  - type: Sprite
+    color: "#F0F4FFA0"

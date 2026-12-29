@@ -1494,11 +1494,11 @@ public sealed partial class CFConditionSystem : EntitySystem
 
     /// <summary>The check modifier before deciding which roll to make or spending Aid.</summary>
     public int SkillCheckModifier(EntityUid user, string skill, CFAbility ability,
-        bool attackTrait = false, int itemBonus = 0)
+        bool attackTrait = false, int itemBonus = 0, CFBonusStat? also = null)
     {
         var mod = 0;
         if (TryComp(user, out CFCombatantComponent? combat) && TryComp(user, out CFAbilityScoreComponent? abilities))
-            mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill), Frightened(user));
+            mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + SkillBonus(user, skill, also), Frightened(user));
         else
             mod -= Frightened(user);
 
@@ -1522,18 +1522,19 @@ public sealed partial class CFConditionSystem : EntitySystem
         int dc,
         out int total,
         bool attackTrait = false,
-        int itemBonus = 0)
-        => RollSkillAgainst(user, skill, ability, dc, out total, out _, attackTrait, itemBonus);
+        int itemBonus = 0,
+        CFBonusStat? also = null)
+        => RollSkillAgainst(user, skill, ability, dc, out total, out _, attackTrait, itemBonus, also);
 
     /// <summary>Retain the final die after reactions for checks against more than one DC.</summary>
     public CFDegree RollSkillAgainst(EntityUid user, string skill, CFAbility ability, int dc,
-        out int total, out int d20, bool attackTrait = false, int itemBonus = 0)
+        out int total, out int d20, bool attackTrait = false, int itemBonus = 0, CFBonusStat? also = null)
     {
         var altered = true;
         d20 = AssuredDie;
         if (!IsAssured(user, skill, out var mod, out var cancelled))
         {
-            mod = SkillCheckModifier(user, skill, ability, attackTrait, itemBonus) + TakeAid(user);
+            mod = SkillCheckModifier(user, skill, ability, attackTrait, itemBonus, also) + TakeAid(user);
             d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: cancelled, out altered);
         }
 

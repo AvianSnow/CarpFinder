@@ -1,0 +1,49 @@
+# Magic items: belts. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3091
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFLiftingBelt
+  name: lifting belt
+  description: A wide leather belt that takes the strain. +1 to Athletics, and you can carry 1 more Bulk. TBA - lifting a boulder over your head.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/waist.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Belt/waist.rsi
+    quickEquip: false
+    slots: [ belt ]
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 8000 # 80 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Athletics, value: 1 }
+    - { stat: BulkLimit, value: 1 }
+
+# Beginner Box: https://2e.aonprd.com/Equipment.aspx?ID=4350
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBeltOfGoodHealth
+  name: belt of good health
+  description: A belt with a silver buckle and a heart-shaped jewel that glows once it is on. 4 more Hit Points while you wear it.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/champion.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Belt/champion.rsi
+    quickEquip: false
+    slots: [ belt ]
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 8500 # 85 gp
+  - type: CFWornMagic
+    hitPoints: 4

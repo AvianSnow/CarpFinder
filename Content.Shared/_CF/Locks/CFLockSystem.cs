@@ -201,7 +201,7 @@ public sealed partial class CFLockSystem : EntitySystem
         if (!_actions.TrySpendActions(user, PickActions))
             return false;
 
-        var degree = _conditions.RollSkillAgainst(user, skill, ability, ent.Comp.Dc, out var total, itemBonus: -ent.Comp.BlastPenalty);
+        var degree = _conditions.RollSkillAgainst(user, skill, ability, ent.Comp.Dc, out var total, itemBonus: -ent.Comp.BlastPenalty, also: Content.Shared.CF.Effects.CFBonusStat.PickLock);
         PopupRoll(user, skill, total, degree);
 
         // A critical success leaves no trace of itself, though earlier marks stay.

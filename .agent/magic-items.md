@@ -13,6 +13,34 @@ The potion shelf now has 17 entries in `Resources/Prototypes/_CF/Entities/Object
 | [Quickness](https://2e.aonprd.com/Equipment.aspx?ID=2950) | 8 | Uses the same minute of Quickened as Haste. CarpFinder currently raises the action cap and does not restrict the extra action to Stride or Strike. |
 | Gecko, Emergency Escape, Invisibility | 1, 1, 4 | Existing potions. Revisit Gecko's broad Athletics bonus and the Calmed approximation for fleeing when those rules support narrower effects. |
 
+### The GM shopping list (29 December 2026)
+
+The user's spreadsheet of 105 permanent items, levels 1 to 10. 54 are in the game, with their other grades some 80 entities. The other 51 are planned in [magic items, what is left](magic-items-plan.md), by the system each needs.
+
+| File | Items |
+|---|---|
+| `Worn/rings.yml` | Ring of the Ram, Messenger's Ring, Ring of Sustenance, Bracelet of Dashing, Armbands of Athleticism |
+| `Worn/gloves.yml` | Charlatan's Gloves, Healer's Gloves, Gloves of Carelessness |
+| `Worn/cloaks.yml` | Coyote Cloak, Cloak of Illusions (Elvenkind), Cloak of Repute |
+| `Worn/eyepieces.yml` | Obsidian Goggles (of Night), Crafter's Eyepiece, Tracker's Goggles, Glasses of Sociability |
+| `Worn/headwear.yml`, `masks.yml` | Cassisian Helmet, Mage's Hat (of the Magi), Phylactery of Faithfulness, Demon Mask, Persona Mask |
+| `Worn/necklaces.yml` | Pendant of the Occult, Diplomat's Badge, Charms of Resistance (Ring of Energy Resistance), Necklace of Fireballs, Necklace of Knives |
+| `Worn/belts.yml`, `boots.yml` | Lifting Belt, Belt of Good Health, Arboreal Boots (Elvenkind), Boots of Bounding, Daredevil Boots |
+| `Worn/aeon_stones.yml` | Dusty Rose Prism, Pearly White Spindle |
+| `Worn/extradimensional.yml` | Spacious Pouch I and II, Sleeves of Storage, Knapsack of Halflingkind, Bag of Weasels |
+| `Held/wonders.yml` | Everlight Crystal, Skeleton Key, Traveler's Any-Tool, Immovable Rod, Cloud Pouch (for the Horn of Fog), Decanter of Endless Water, Predictable Silver Piece, Miniature Campfire, Flask of Fellowship, Bottomless Stein |
+| `Held/instruments.yml`, `figurines.yml`, `beads.yml` | Maestro's Instrument, Onyx Dog, Jade Serpent, Frozen Lava, the necklace's beads |
+| `Objects/Shields/shields.yml`, `Weapons/Melee/Simple/knife.yml` | Sturdy Shields, Lion's Shield, Serpent Dagger (of Venom) |
+
+What an item does while it is on is data: `CFWornMagic` (bonuses, resistances, Hit Points, terrain, actions, `held: true` for one that works in the hand). Its actions are in `Actions/magic_items.yml`. All are in `CFLootMagicItems` and in the merchant's shop. Where one differs from the book:
+
+- Rings, bracelets and armbands use the glove slot, and aeon stones an ear or the head, until there are ring slots. Nothing counts investment.
+- An hour in the book is 5 minutes. A daily action on a worn item comes back with a long rest, and on a held one after 15 minutes. The uses stay with the item, whoever has it.
+- The Bag of Weasels gives you a weasel and keeps your item, where the book destroys it.
+- Fireball beads and Frozen Lava spare your party, as our Fireball does.
+- The Lion's Shield bites once in 90 seconds while it is raised, not each round of one minute a day.
+- What an item lacks is marked `TBA` in its description.
+
 ### Stone of Encouragement
 
 This is a CarpFinder artifact from [Payton82341's PR #7](https://github.com/AvianSnow/CarpFinder/pull/7). The [contributor's commit](https://github.com/Payton82341/funycarp/commit/711d463578c3e214dd590cd6b8ebfcd7f5782183) supplies a marble block prototype and a test. It references missing action and speech code. The local version uses `CFStoneOfEncouragement` under `MagicItems/Held/`. Keep the author credit and use that path because Git ignores directories named `Artifacts`.
@@ -24,7 +52,7 @@ This is a CarpFinder artifact from [Payton82341's PR #7](https://github.com/Avia
 ## Next batches
 
 1. **Finish potion coverage.** Compare every grade through level 10 with the [potion list](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=18). Prioritize [Flying](https://2e.aonprd.com/Equipment.aspx?ID=2948) with temporary flight, expiry and safe landing, then [Oak](https://2e.aonprd.com/Equipment.aspx?ID=2945) with both resistances, fire weakness and the [dismissal after fire damage](https://2e.aonprd.com/Spells.aspx?ID=1617). Check Leaping, water breathing and vision effects against existing movement and senses. Track GM interactions and unavailable rules explicitly.
-2. **Held and worn gear.** Use [held items](https://2e.aonprd.com/Equipment.aspx?Category=21) for activations with charges and cooldowns. Add [worn gear](https://2e.aonprd.com/Equipment.aspx?Category=41) with investment, a ten-item daily limit, and rules for losing the benefit on removal. Start with bonuses to a single skill or sense. Test removing, transferring, re-equipping and resting, plus stacking with existing potency and resilient runes.
+2. **Held and worn gear.** Begun: see the GM shopping list above and [what is left](magic-items-plan.md). Use [held items](https://2e.aonprd.com/Equipment.aspx?Category=21) for activations with charges and cooldowns. Add [worn gear](https://2e.aonprd.com/Equipment.aspx?Category=41) with investment, a ten-item daily limit, and rules for losing the benefit on removal. Start with bonuses to a single skill or sense. Test removing, transferring, re-equipping and resting, plus stacking with existing potency and resilient runes.
 3. **Spell items.** Build [scrolls](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=52) on existing spell effects. Check tradition, rank, targeting, cancellation and authorization before consuming the scroll. Then add [wands](https://2e.aonprd.com/Equipment.aspx?Category=34) with daily use and overcharge, followed by staves and their preparation and charges. Keep spell pages as their own mechanic.
 4. **Attached and single-use items.** Start with [talismans](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=19), oils and magical ammunition. Specify valid hosts, triggering events and consumption. Test swapping the host, missing a target, cancelling, and multiple triggers on one strike. Follow with spellhearts.
 5. **Expand the catalog.** Work through specific magic weapons, armor, shields, remaining rune grades, utility gear, alchemical grades and the rest of the equipment index by source. Track rare, unique and story-specific items separately from shop stock. Keep names and art credits with their sources, and identify any content that needs replacement art or setting adaptation.

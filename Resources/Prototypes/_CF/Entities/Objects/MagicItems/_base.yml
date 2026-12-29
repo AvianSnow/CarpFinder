@@ -1,0 +1,17 @@
+# What every magic item here shares. CFWornMagic says what one does while it is worn (or, with held: true, in hand).
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFBaseMagicItem
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    noRot: true
+  - type: Item
+    size: Small
+  - type: CFBulk
+    bulk: 0.1
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]

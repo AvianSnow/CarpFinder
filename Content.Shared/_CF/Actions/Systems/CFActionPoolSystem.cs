@@ -526,6 +526,14 @@ public sealed partial class CFActionPoolSystem : EntitySystem
     [SubscribeLocalEvent(after: [typeof(PacificationSystem)])]
     private void OnBeforeThrow(Entity<CFActionPoolComponent> ent, ref BeforeThrowEvent args)
     {
+        // An exploding bead is activated and then hurled.
+        if (!args.Cancelled && HasComp<Content.Shared.CF.Items.CFThrownBlastComponent>(args.ItemUid))
+        {
+            if (!TrySpendActions(ent, Content.Shared.CF.Items.CFThrownBlastComponent.Actions))
+                args.Cancelled = true;
+            return;
+        }
+
         // These activities pay through the radial action once the throw succeeds.
         if (args.Cancelled || _weapons.ThrownIncrement(args.ItemUid) <= 0
             || CompOrNull<CFReboundingFlightComponent>(args.ItemUid)?.Thrower == ent.Owner

@@ -1,0 +1,123 @@
+# Magic items: eyepieces. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3097 (the Goggles of Night before the remaster)
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFObsidianGoggles
+  name: obsidian goggles
+  description: Goggles with sleek black lenses that somehow make everything brighter. +1 to Perception, and once a day an hour of darkvision.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/obsidian_goggles.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/obsidian_goggles.rsi
+    quickEquip: false
+    slots: [ eyes ]
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 15000 # 150 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: Perception, value: 1 }
+    actions:
+    - CFActObsidianDarkvision
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3072
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCraftersEyepiece
+  name: crafter's eyepiece
+  description: A rugged metal eyepiece that shows the outline of whatever you mean to build. +1 to Crafting. TBA - better repairs.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/crafters_eyepiece.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/crafters_eyepiece.rsi
+    quickEquip: false
+    slots: [ eyes ]
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Crafting, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3113
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFTrackersGoggles
+  name: tracker's goggles
+  description: Lenses of forest-green glass bound in rough leather. +1 to Survival checks to Track.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/trackers_goggles.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/trackers_goggles.rsi
+    quickEquip: false
+    slots: [ eyes ]
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: Track, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3113
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFTrackersGogglesGreater
+  name: tracker's goggles (greater)
+  description: Lenses of forest-green glass bound in rough leather. +2 to Survival checks to Track.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/trackers_goggles.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/trackers_goggles.rsi
+    quickEquip: false
+    slots: [ eyes ]
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 66000 # 660 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: Track, value: 2 }
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=5185
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFGlassesOfSociability
+  name: glasses of sociability
+  description: Wire-rim glasses with large round lenses, made to spare you awkward moments. +1 to Diplomacy. TBA - remembering the name of anyone you have met.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/glasses_of_sociability.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/glasses_of_sociability.rsi
+    quickEquip: false
+    slots: [ eyes ]
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Diplomacy, value: 1 }

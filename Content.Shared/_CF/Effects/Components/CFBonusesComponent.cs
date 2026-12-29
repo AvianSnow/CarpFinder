@@ -162,6 +162,24 @@ public enum CFBonusStat : byte
 
     /// <summary>Extra damage dice on unarmed attacks, as a striking rune would give (Runic Body). The highest applies.</summary>
     UnarmedDice,
+
+    /// <summary>Survival checks to Track only (Tracker's Goggles). Counts as one stat with <see cref="SkillChecks"/>.</summary>
+    Track,
+
+    /// <summary>Athletics checks to High Jump and Long Jump only (Boots of Bounding). As <see cref="Track"/>.</summary>
+    Jump,
+
+    /// <summary>Thievery checks to Pick a Lock only (Skeleton Key). As <see cref="Track"/>.</summary>
+    PickLock,
+
+    /// <summary>Feet added to a Leap, in steps of 5.</summary>
+    LeapFeet,
+
+    /// <summary>Feet a fall counts as shorter.</summary>
+    FallFeet,
+
+    /// <summary>Added to both Bulk limits (Lifting Belt).</summary>
+    BulkLimit,
 }
 
 /// <summary>Bonuses of the same type do not stack: the highest bonus and the worst penalty of each type apply.</summary>

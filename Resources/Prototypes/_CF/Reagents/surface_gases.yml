@@ -29,3 +29,10 @@
     save: Reflex
     traits: [ Fire ]
     effect: CFFillFlame
+
+# A Cloud Pouch's bank of cloud. It only hides, and fire or cold do nothing to it.
+- type: surfaceGas
+  id: CFMist
+  entity: CFGasMist
+  seconds: 60
+  conceals: true

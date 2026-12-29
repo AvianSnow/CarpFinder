@@ -1,0 +1,437 @@
+# Magic items: necklaces. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3098
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFPendantOfTheOccult
+  name: pendant of the occult
+  description: A hollow amulet shaped like an unblinking eye, with a scrap of occult text inside. +1 to Occultism, and you can offer guidance at will.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/pendant_of_the_occult.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/pendant_of_the_occult.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+  - type: CFTrait
+    traits: [ Magical, Occult ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Occultism, value: 1 }
+    actions:
+    - CFGuidance
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3098
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFPendantOfTheOccultGreater
+  name: pendant of the occult (greater)
+  description: A hollow amulet shaped like an unblinking eye, with a scrap of occult text inside. +2 to Occultism, and you can offer guidance at will. TBA - messages in dreams.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/pendant_of_the_occult.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/pendant_of_the_occult.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 65000 # 650 gp
+  - type: CFTrait
+    traits: [ Magical, Occult ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Occultism, value: 2 }
+    actions:
+    - CFGuidance
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3078
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFDiplomatsBadge
+  name: diplomat's badge
+  description: A brass badge that makes people find you more agreeable. +1 to Diplomacy. TBA - +2 with a people you know about.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/lawyerbadge.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/lawyerbadge.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 12500 # 125 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Diplomacy, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3065 (the Ring of Energy Resistance before the remaster)
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceAcid
+  name: charm of acid resistance
+  description: A charm carved as a coiled worm of green glass. Resistance 5 to acid.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#8fe04a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 24500 # 245 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Acid, amount: 5 }
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceAcidGreater
+  name: charm of acid resistance (greater)
+  description: A charm carved as a coiled worm of green glass. Resistance 10 to acid.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#8fe04a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 97500 # 975 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Acid, amount: 10 }
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceCold
+  name: charm of cold resistance
+  description: A charm carved as a snarling yeti in white stone. Resistance 5 to cold.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#9fdcff"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 24500 # 245 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Cold, amount: 5 }
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceColdGreater
+  name: charm of cold resistance (greater)
+  description: A charm carved as a snarling yeti in white stone. Resistance 10 to cold.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#9fdcff"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 97500 # 975 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Cold, amount: 10 }
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceElectricity
+  name: charm of electricity resistance
+  description: A charm carved as a jagged bolt of amber. Resistance 5 to electricity.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#ffe95a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 24500 # 245 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Electricity, amount: 5 }
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceElectricityGreater
+  name: charm of electricity resistance (greater)
+  description: A charm carved as a jagged bolt of amber. Resistance 10 to electricity.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#ffe95a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 97500 # 975 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Electricity, amount: 10 }
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceFire
+  name: charm of fire resistance
+  description: A charm carved as a flame of volcanic glass. Resistance 5 to fire.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#ff7a3a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 24500 # 245 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Fire, amount: 5 }
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceFireGreater
+  name: charm of fire resistance (greater)
+  description: A charm carved as a flame of volcanic glass. Resistance 10 to fire.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#ff7a3a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 97500 # 975 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Fire, amount: 10 }
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceSonic
+  name: charm of sonic resistance
+  description: A charm carved as a tiny bell with no tongue. Resistance 5 to sonic.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#d8a0ff"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 24500 # 245 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Sonic, amount: 5 }
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharmOfResistanceSonicGreater
+  name: charm of sonic resistance (greater)
+  description: A charm carved as a tiny bell with no tongue. Resistance 10 to sonic.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    layers:
+    - state: icon
+    - state: amethyst_stone
+      color: "#d8a0ff"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charm_of_resistance.rsi
+    quickEquip: false
+    slots: [ neck, belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 97500 # 975 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Sonic, amount: 10 }
+
+# Core Rulebook, type I: one bead of 6d6 and two of 4d6, DC 21. The string is spent with its last bead.
+- type: entity
+  parent: [ CFBaseMagicItem, BaseStorageItem ]
+  id: CFNecklaceOfFireballs
+  name: necklace of fireballs
+  description: A string of small red beads that are warm to the touch. Open it, pluck a bead and throw it. Stand well back.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/necklace_of_fireballs.rsi
+    state: icon
+    color: "#ff8a5a"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/necklace_of_fireballs.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 14000 # 140 gp
+  - type: CFTrait
+    traits: [ Fire, Magical ]
+  - type: Storage
+    maxItemSize: Tiny
+    grid:
+    - 0,0,2,0
+    whitelist:
+      components:
+      - CFThrownBlast
+  - type: CFSpentWhenEmpty
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CFFireballBeadGreater
+        - id: CFFireballBead
+          amount: 2
+
+# Lost Omens Gods & Magic: https://2e.aonprd.com/Equipment.aspx?ID=572. Anyone may wear it here, whomever they follow.
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFNecklaceOfKnives
+  name: necklace of knives
+  description: A string of tiny stone throwing knives. Pluck one and it grows into a real dagger, for as long as you hold it. The string never gets shorter.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/necklace_of_fireballs.rsi
+    state: icon
+    color: "#a8adb8"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/necklace_of_fireballs.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 2
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 2500 # 25 gp
+  - type: CFWornMagic
+    actions:
+    - CFActPluckKnife

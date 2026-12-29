@@ -1,5 +1,6 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
@@ -28,6 +29,7 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
+    [Dependency] private CFBonusSystem _bonuses = default!;
 
     public override void Update(float frameTime)
     {
@@ -148,10 +150,26 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
         return ItemTenths(item) + ContentsTenths(item);
     }
 
+    /// <summary>The Bulk of what is inside an extradimensional space, which the item itself does not count.</summary>
+    public int InsideTenths(Entity<CFExtradimensionalComponent> space)
+    {
+        var total = 0;
+        foreach (var container in _containers.GetAllContainers(space))
+        {
+            foreach (var inner in container.ContainedEntities)
+            {
+                total += ItemAndContentsTenths(inner);
+            }
+        }
+
+        return total;
+    }
+
     private int ContentsTenths(EntityUid item)
     {
         var total = 0;
-        if (!TryComp(item, out ContainerManagerComponent? manager))
+        // What is in another space weighs nothing here.
+        if (HasComp<CFExtradimensionalComponent>(item) || !TryComp(item, out ContainerManagerComponent? manager))
             return total;
 
         foreach (var container in _containers.GetAllContainers(item, manager))
@@ -184,6 +202,7 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
     public int Strength(EntityUid uid)
     {
         var strength = TryComp(uid, out CFAbilityScoreComponent? abilities) ? abilities.GetModifier(CFAbility.Strength) : 0;
+        strength += _bonuses.Total(uid, CFBonusStat.BulkLimit);
         if (!TryComp(uid, out CFCombatOptionsComponent? options))
             return strength;
 

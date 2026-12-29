@@ -45,3 +45,36 @@ public sealed partial class CFGasFlaskSystem : EntitySystem
             _shatter.Shatter((flask, shatter), args.User);
     }
 }
+
+/// <summary>Lets a gas out around the user, as a Cloud Pouch does.</summary>
+public sealed partial class CFReleaseGasEffect : Content.Shared.CF.Effects.CFEffect
+{
+    [DataField(required: true)]
+    public ProtoId<CFSurfaceGasPrototype> Gas;
+
+    [DataField]
+    public int Feet = 5;
+
+    public override void Apply(IEntityManager entities, Content.Shared.CF.Effects.CFEffectArgs args)
+    {
+        entities.System<CFSurfaceReactionSystem>()
+            .ReleaseAround(entities.GetComponent<TransformComponent>(args.User).Coordinates, Gas, Feet);
+    }
+}
+
+/// <summary>Coats the weapon the action belongs to with a poison for its next hit (the Serpent Dagger's own venom).</summary>
+public sealed partial class CFCoatOwnWeaponEffect : Content.Shared.CF.Effects.CFEffect
+{
+    [DataField(required: true)]
+    public ProtoId<Content.Shared.CF.Afflictions.CFAfflictionPrototype> Affliction;
+
+    public override void Apply(IEntityManager entities, Content.Shared.CF.Effects.CFEffectArgs args)
+    {
+        // The action is kept in a container of the weapon.
+        var weapon = entities.GetComponent<TransformComponent>(args.Source).ParentUid;
+        if (!entities.HasComponent<Content.Shared.CF.Combat.CFWeaponComponent>(weapon))
+            return;
+
+        entities.EnsureComponent<Content.Shared.CF.Afflictions.CFWeaponCoatingComponent>(weapon).Affliction = Affliction;
+    }
+}

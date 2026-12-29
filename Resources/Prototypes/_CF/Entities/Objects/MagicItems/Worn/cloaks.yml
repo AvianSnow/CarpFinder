@@ -1,0 +1,120 @@
+# Magic items: cloaks. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3071
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCoyoteCloak
+  name: coyote cloak
+  description: A dusty cloak of mangy brown and gray fur. +1 to Survival. TBA - feeding more people when you Subsist.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/coyote_cloak.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/coyote_cloak.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Survival, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3071
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCoyoteCloakGreater
+  name: coyote cloak (greater)
+  description: A dusty cloak of mangy brown and gray fur. +2 to Survival. TBA - feeding more people when you Subsist.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/coyote_cloak.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/coyote_cloak.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 65000 # 650 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Survival, value: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3069 (the Cloak of Elvenkind before the remaster)
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCloakOfIllusions
+  name: cloak of illusions
+  description: A flowing gray cloak that takes on the colors around it. +1 to Stealth, you can conjure figments, and once a day you can draw the hood and vanish.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/cloak_of_illusions.rsi
+    state: icon
+    color: "#a9b0b8"
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/cloak_of_illusions.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+        color: "#a9b0b8"
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 36000 # 360 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Stealth, value: 1 }
+    actions:
+    - CFFigment
+    - CFActDrawHood
+
+# Lost Omens Character Guide: https://2e.aonprd.com/Equipment.aspx?ID=510. The bonus is only to Make an Impression in the book.
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCloakOfRepute
+  name: cloak of repute
+  description: A gaudy cloak with a fur trim and too many gems. People are sure they have heard of you. +1 to Diplomacy. TBA - a request few can turn down, once a day.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/cloak_of_repute.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/cloak_of_repute.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 9000 # 90 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Diplomacy, value: 1 }

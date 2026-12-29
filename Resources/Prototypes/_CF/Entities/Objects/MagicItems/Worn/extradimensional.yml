@@ -1,0 +1,214 @@
+# Magic items: extradimensional. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3032 (the Bag of Holding before the remaster)
+- type: entity
+  parent: [ CFBaseMagicItem, BaseStorageItem ]
+  id: CFSpaciousPouchI
+  name: spacious pouch (type I)
+  description: A cloth bag with panels of colored silk. It holds 25 Bulk in a space of its own and never gets heavier.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/spacious_pouch.rsi
+    state: icon
+  - type: Item
+    size: Huge
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/spacious_pouch.rsi
+    quickEquip: false
+    slots: [ belt, back ]
+    clothingVisuals:
+      back:
+      - state: equipped-BACKPACK
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 7500 # 75 gp
+    category: Container
+  - type: CFTrait
+    traits: [ Extradimensional, Magical ]
+  - type: Storage
+    maxItemSize: Huge
+    grid:
+    - 0,0,9,4
+  - type: CFExtradimensional
+    bulk: 25
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3032 (the Bag of Holding before the remaster)
+- type: entity
+  parent: [ CFBaseMagicItem, BaseStorageItem ]
+  id: CFSpaciousPouchII
+  name: spacious pouch (type II)
+  description: A cloth bag with panels of colored silk. It holds 50 Bulk in a space of its own and never gets heavier.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/spacious_pouch.rsi
+    state: icon
+  - type: Item
+    size: Huge
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/spacious_pouch.rsi
+    quickEquip: false
+    slots: [ belt, back ]
+    clothingVisuals:
+      back:
+      - state: equipped-BACKPACK
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 30000 # 300 gp
+    category: Container
+  - type: CFTrait
+    traits: [ Extradimensional, Magical ]
+  - type: Storage
+    maxItemSize: Huge
+    grid:
+    - 0,0,14,5
+  - type: CFExtradimensional
+    bulk: 50
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3110
+- type: entity
+  parent: [ CFBaseMagicItem, BaseStorageItem ]
+  id: CFSleevesOfStorage
+  name: sleeves of storage
+  description: A loose robe with wide sleeves that open into spaces of their own. They hold 10 Bulk between them, nothing larger than 1 Bulk. TBA - room for a familiar.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/sleeves_of_storage.rsi
+    state: icon
+  - type: Item
+    size: Large
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/sleeves_of_storage.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 10000 # 100 gp
+    category: Container
+  - type: CFTrait
+    traits: [ Extradimensional, Magical ]
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,7,1
+  - type: CFExtradimensional
+    bulk: 10
+    maxItemBulk: 1
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3110
+- type: entity
+  parent: [ CFBaseMagicItem, BaseStorageItem ]
+  id: CFSleevesOfStorageGreater
+  name: sleeves of storage (greater)
+  description: A loose robe with wide sleeves that open into spaces of their own. They hold 40 Bulk between them, nothing larger than 1 Bulk. TBA - room for a familiar.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/sleeves_of_storage.rsi
+    state: icon
+  - type: Item
+    size: Large
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/sleeves_of_storage.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 60000 # 600 gp
+    category: Container
+  - type: CFTrait
+    traits: [ Extradimensional, Magical ]
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,9,3
+  - type: CFExtradimensional
+    bulk: 40
+    maxItemBulk: 1
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=446
+- type: entity
+  parent: [ CFBaseMagicItem, BaseStorageItem ]
+  id: CFKnapsackOfHalflingkind
+  name: knapsack of halflingkind
+  description: A sturdy satchel with three clasped compartments. One holds 50 Bulk in a space of its own, and one has four fresh berry tarts in it every day. TBA - the compartment of cookware.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/knapsack_of_halflingkind.rsi
+    state: icon
+  - type: Item
+    size: Huge
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/knapsack_of_halflingkind.rsi
+    quickEquip: false
+    slots: [ back ]
+    clothingVisuals:
+      back:
+      - state: equipped-BACKPACK
+  - type: CFItem
+    level: 9
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 67500 # 675 gp
+  - type: CFTrait
+    traits: [ Extradimensional, Healing, Magical ]
+  - type: CFWornMagic
+    actions:
+    - CFActBerryTart
+  - type: Storage
+    maxItemSize: Huge
+    grid:
+    - 0,0,14,5
+  - type: CFExtradimensional
+    bulk: 50
+
+# Bag of Weasels, a cursed item, GM Core. Half the time a weasel comes out. The rules turn the item into the weasel for good: here it stays in the bag.
+- type: entity
+  parent: [ CFBaseMagicItem, BaseStorageItem ]
+  id: CFBagOfWeasels
+  name: spacious pouch
+  description: A cloth bag with panels of colored silk. It holds 25 Bulk in a space of its own and never gets heavier. Something inside is moving.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/spacious_pouch.rsi
+    state: icon
+    color: "#d8c8a8"
+  - type: Item
+    size: Huge
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/spacious_pouch.rsi
+    quickEquip: false
+    slots: [ belt, back ]
+    clothingVisuals:
+      back:
+      - state: equipped-BACKPACK
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 3
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 5000 # 50 gp
+    lootOnly: true
+  - type: CFTrait
+    traits: [ Cursed, Extradimensional, Magical ]
+  - type: Storage
+    maxItemSize: Huge
+    grid:
+    - 0,0,9,4
+  - type: CFExtradimensional
+    bulk: 25
+  - type: CFWeaselBag
+    weasel: CFBagWeasel

@@ -59,6 +59,10 @@ public sealed partial class CFTerrainWalkerComponent : Component
     [DataField]
     public HashSet<CFTerrainCause> IgnoresNonMagical = new();
 
+    /// <summary>As <see cref="Ignores"/>, but from what the creature wears (Arboreal Boots). <c>CFWornMagicSystem</c> sets it.</summary>
+    [DataField]
+    public HashSet<CFTerrainCause> GearIgnores = new();
+
     /// <summary>Every difficult terrain is ignored until this time (Light Paws).</summary>
     [DataField, AutoNetworkedField]
     public TimeSpan IgnoreAllUntil;

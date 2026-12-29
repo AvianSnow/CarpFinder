@@ -1,0 +1,107 @@
+# Magic items: boots. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3056 (the Boots of Elvenkind before the remaster)
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFArborealBoots
+  name: arboreal boots
+  description: Soft leather boots stamped with woodland scenes. +1 to Acrobatics, and undergrowth never slows you.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/arboreal_boots.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/arboreal_boots.rsi
+    quickEquip: false
+    slots: [ FEET ]
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 16000 # 160 gp
+  - type: CFTrait
+    traits: [ Magical, Primal ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Acrobatics, value: 1 }
+    ignoresTerrain: [ Plants ]
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3056 (the Boots of Elvenkind before the remaster)
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFArborealBootsGreater
+  name: arboreal boots (greater)
+  description: Soft leather boots stamped with woodland scenes. +2 to Acrobatics, and undergrowth never slows you. TBA - climbing plants with no hands.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/arboreal_boots.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/arboreal_boots.rsi
+    quickEquip: false
+    slots: [ FEET ]
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 70000 # 700 gp
+  - type: CFTrait
+    traits: [ Magical, Primal ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Acrobatics, value: 2 }
+    ignoresTerrain: [ Plants ]
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3059
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBootsOfBounding
+  name: boots of bounding
+  description: Sturdy boots with springy soles. 5 feet more Speed, 5 feet more on every Leap, and +2 to High Jump and Long Jump.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/boots_of_bounding.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/boots_of_bounding.rsi
+    quickEquip: false
+    slots: [ FEET ]
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 34000 # 340 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: Speed, value: 5 }
+    - { stat: LeapFeet, value: 5 }
+    - { stat: Jump, value: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3075
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFDaredevilBoots
+  name: daredevil boots
+  description: Bright, soft-soled boots that dare you to try it. +2 to Acrobatics, +1 to Tumble Through, and a fall counts as 10 feet shorter. TBA - catching an edge with your hands full.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/daredevil_boots.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/daredevil_boots.rsi
+    quickEquip: false
+    slots: [ FEET ]
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Acrobatics, value: 2 }
+    - { stat: TumbleThrough, type: Circumstance, value: 1 }
+    - { stat: FallFeet, value: 10 }

@@ -1,0 +1,67 @@
+# Magic items: instruments. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3026
+- type: entity
+  parent: CFLuteInstrument
+  id: CFMaestrosLuteLesser
+  name: maestro's lute (lesser)
+  description: A lute that flatters whoever plays it. +1 to Performance while you hold it, and once a day a tune that charms a listener (DC 17).
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Fun/Instruments/lute.rsi
+    state: icon
+    color: "#ffd98a"
+  - type: Item
+    size: Normal
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+    category: Magical
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: SkillChecks, skill: Performance, value: 1 }
+    actions:
+    - CFActCharmingPerformanceLesser
+  - type: Tag
+    tags:
+    - CFMagical
+    - StringInstrument
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3026
+- type: entity
+  parent: CFLuteInstrument
+  id: CFMaestrosLuteModerate
+  name: maestro's lute (moderate)
+  description: A lute that flatters whoever plays it. +2 to Performance while you hold it, and once a day a tune that charms a listener (DC 27).
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Fun/Instruments/lute.rsi
+    state: icon
+    color: "#ffd98a"
+  - type: Item
+    size: Normal
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+    category: Magical
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: SkillChecks, skill: Performance, value: 2 }
+    actions:
+    - CFActCharmingPerformanceModerate
+  - type: Tag
+    tags:
+    - CFMagical
+    - StringInstrument

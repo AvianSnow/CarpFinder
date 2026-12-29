@@ -1,0 +1,26 @@
+<Document>
+# Magic items
+Look for them in the treasure crates of an adventure, or buy one from the Merchant or the shopkeeper. An uncommon or rare one has to be identified before you can see what it does.
+
+## Worn
+A ring, cloak, mask, belt or pair of boots works while you wear it in its own slot, and stops when you take it off. In a bag or a pocket it does nothing. Its action, if it has one, appears with your others.
+
+- Rings and bracelets go where gloves go, so you wear one of them at a time.
+- Item bonuses don't add up. With two of them to the same skill, only the higher counts.
+- "Once a day" comes back with a long rest while you are wearing the item. The uses belong to the item: handing it to a friend doesn't refresh it.
+
+## Held
+An instrument, a cloud pouch or a figurine works while it is in your hand. "Once a day" is every 15 minutes for these.
+
+## Bags that hold more than they should
+A spacious pouch, a knapsack of halflingkind and sleeves of storage hold their Bulk in a space of their own, so they never get heavier. One can't go inside another. Examine the bag to see how full it is.
+
+## Beads and bubbles
+Throw a bead from a necklace of fireballs, or a frozen lava bubble, and it bursts where it lands. That takes 2 actions. Dropping one or putting it down is safe.
+
+## Odd ones
+- [bold]Immovable rod:[/bold] use it in hand and it hangs in the air in front of you. Nothing moves it. Click it with a free hand to take it back.
+- [bold]Marvelous miniature:[/bold] use it in hand and it is the real thing, once.
+- [bold]Predictable silver piece:[/bold] right-click it to choose a side, then use it in hand to toss it.
+- Some bags and gloves are cursed. You'll know.
+</Document>

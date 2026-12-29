@@ -34,6 +34,7 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFEffectSystem _effects = default!;
+    [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -162,6 +163,7 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
     /// <summary>The distance a fall counts as for damage: half for a creature that falls well.</summary>
     public int FallFeet(EntityUid creature, int feet)
     {
+        feet = Math.Max(0, feet - _bonuses.Total(creature, CFBonusStat.FallFeet));
         if (!TryComp(creature, out CFSafeFallComponent? safe))
             return feet;
 

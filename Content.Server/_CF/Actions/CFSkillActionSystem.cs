@@ -497,7 +497,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
         var now = _timing.CurTime;
         skills.NextTrack = now + TrackCooldown;
         var degree = _conditions.RollSkillAgainst(user, "Survival", CFAbility.Wisdom, WildernessDc, out _,
-            itemBonus: TrackPenalty(user, moving));
+            itemBonus: TrackPenalty(user, moving), also: CFBonusStat.Track);
         if (!degree.IsSuccess())
         {
             _popup.PopupEntity(Loc.GetString("cf-skill-track-fail"), user, user);

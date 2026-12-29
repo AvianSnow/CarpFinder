@@ -147,3 +147,98 @@
     slots:
     - back
     - neck
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2828
+- type: entity
+  parent: CFSteelShield
+  id: CFSturdyShieldMinor
+  name: sturdy shield (minor)
+  description: A steel shield so well made that it shrugs off blows that would fold another. Hardness 8, 64 Hit Points. Use it in hand to raise it.
+  components:
+  - type: Sprite
+    color: "#c8d8f0"
+  - type: CFShield
+    hardness: 8
+    maxHp: 64
+    brokenThreshold: 32
+  - type: CFItem
+    level: 4
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFItemPrice
+    copper: 10000 # 100 gp
+
+- type: entity
+  parent: CFSteelShield
+  id: CFSturdyShieldLesser
+  name: sturdy shield (lesser)
+  description: A steel shield so well made that it shrugs off blows that would fold another. Hardness 10, 80 Hit Points. Use it in hand to raise it.
+  components:
+  - type: Sprite
+    color: "#c8d8f0"
+  - type: CFShield
+    hardness: 10
+    maxHp: 80
+    brokenThreshold: 40
+  - type: CFItem
+    level: 7
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFItemPrice
+    copper: 36000 # 360 gp
+
+- type: entity
+  parent: CFSteelShield
+  id: CFSturdyShieldModerate
+  name: sturdy shield (moderate)
+  description: A steel shield so well made that it shrugs off blows that would fold another. Hardness 13, 104 Hit Points. Use it in hand to raise it.
+  components:
+  - type: Sprite
+    color: "#c8d8f0"
+  - type: CFShield
+    hardness: 13
+    maxHp: 104
+    brokenThreshold: 52
+  - type: CFItem
+    level: 10
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2823. Its boss is a +1 striking weapon that no rune can change.
+- type: entity
+  parent: CFSteelShield
+  id: CFLionsShield
+  name: lion's shield
+  description: A steel shield forged as a roaring lion's head. While it is raised the lion can bite. Bash with it as a +1 striking weapon. Use it in hand to raise it.
+  components:
+  - type: Sprite
+    color: "#e8b84a"
+  - type: CFShield
+    hardness: 6
+    maxHp: 36
+    brokenThreshold: 18
+  - type: CFWeapon
+    damageDie: 6
+  - type: CFWeaponRunes
+    potency: 1
+    striking: 1
+  - type: CFItem
+    level: 6
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActLionsBite
+  - type: CFItemPrice
+    copper: 24500 # 245 gp

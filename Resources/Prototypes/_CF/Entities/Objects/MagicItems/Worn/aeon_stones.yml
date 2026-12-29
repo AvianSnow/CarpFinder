@@ -1,0 +1,58 @@
+# Magic items: aeon stones. See .agent/magic-items.md.
+
+# Core Rulebook and Pathfinder Society Guide: https://2e.aonprd.com/Equipment.aspx?ID=407
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFAeonStoneDustyRosePrism
+  name: aeon stone (dusty rose prism)
+  description: A cut crystal that drifts in a circle round your head. You can raise a shield of force with no hands. TBA - its resonant power.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#e39aa8"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    quickEquip: false
+    slots: [ ears, head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 5000 # 50 gp
+  - type: CFWornMagic
+    actions:
+    - CFShield
+
+# Core Rulebook and Pathfinder Society Guide: https://2e.aonprd.com/Equipment.aspx?ID=407
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFAeonStonePearlyWhiteSpindle
+  name: aeon stone (pearly white spindle)
+  description: A cut crystal that drifts in a circle round your head. It gives back 1 Hit Point every minute. TBA - its resonant power.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#f4f4ff"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    quickEquip: false
+    slots: [ ears, head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+  - type: CFTrait
+    traits: [ Healing, Magical ]
+  - type: CFWornMagic
+    healPerMinute: 1

@@ -1,0 +1,142 @@
+# Rings, bracelets and armbands. All go in the gloves slot, so a character wears one of them, or gloves, until there are ring slots. See .agent/magic-items.md.
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=461
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRingOfTheRam
+  name: ring of the ram
+  description: A heavy iron ring shaped like a ram's head, with curling horns. Point it at someone and it butts them across the room.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Rings/basic.rsi
+    layers:
+    - state: ring
+    - state: gem
+      color: "#8a8f98"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: Clothing/Hands/Rings/basic.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 22000 # 220 gp
+  - type: CFTrait
+    traits: [ Force, Magical ]
+  - type: CFWornMagic
+    actions:
+    - CFActRingOfTheRam
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3096
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFMessengersRing
+  name: messenger's ring
+  description: A silver signet that takes on the crest of whoever you serve, or your own face if you serve nobody. +2 to Diplomacy, and it carries whispered messages. TBA - an animal messenger once a day.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Rings/basic.rsi
+    layers:
+    - state: ring
+    - state: gem
+      color: "#e8e8f0"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: Clothing/Hands/Rings/basic.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 70000 # 700 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Diplomacy, value: 2 }
+    actions:
+    - CFMessage
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3106. It works at once here, not after a week.
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRingOfSustenance
+  name: ring of sustenance
+  description: A polished wooden ring. While you wear it you are never hungry or thirsty. TBA - it also cuts the sleep you need to 2 hours.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Rings/basic.rsi
+    layers:
+    - state: ring
+      color: "#a8743c"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: Clothing/Hands/Rings/basic.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 7
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 32500 # 325 gp
+  - type: CFWornMagic
+    sustains: true
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3060
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBraceletOfDashing
+  name: bracelet of dashing
+  description: A jangling silvery bracelet that makes you light on your feet. +1 to Acrobatics, and once a day a burst of speed.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Rings/basic.rsi
+    layers:
+    - state: ring
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Hands/Rings/basic.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 5800 # 58 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Acrobatics, value: 1 }
+    actions:
+    - CFActJanglingDash
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3057
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFArmbandsOfAthleticism
+  name: armbands of athleticism
+  description: Tiered leather bands worked with the image of a weightlifter. +2 to Athletics. TBA - climbing and swimming further on a success.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/bracelet.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/bracelet.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 64500 # 645 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Athletics, value: 2 }

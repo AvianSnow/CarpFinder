@@ -85,6 +85,102 @@
     - id: CFSpellPageResistEnergy
     - id: CFSpellPageFireball
 
+# Permanent magic items and beads (Entities/Objects/MagicItems/). The level and budget of the crate pick what fits.
+- type: entityTable
+  id: CFLootMagicItems
+  table: !type:GroupSelector
+    children:
+    - id: CFFrozenLava
+    - id: CFFrozenLavaGreater
+    - id: CFFrozenLavaMajor
+    - id: CFFigurineOnyxDog
+    - id: CFFigurineJadeSerpent
+    - id: CFMaestrosLuteLesser
+    - id: CFMaestrosLuteModerate
+    - id: CFEverlightCrystal
+    - id: CFSkeletonKey
+    - id: CFTravelersAnyTool
+    - id: CFImmovableRod
+    - id: CFCloudPouch
+    - id: CFPredictableSilverPiece
+    - id: CFMarvelousMiniatureCampfire
+    - id: CFFlaskOfFellowship
+    - id: CFDecanterOfEndlessWater
+    - id: CFAeonStoneDustyRosePrism
+    - id: CFAeonStonePearlyWhiteSpindle
+    - id: CFLiftingBelt
+    - id: CFBeltOfGoodHealth
+    - id: CFArborealBoots
+    - id: CFArborealBootsGreater
+    - id: CFBootsOfBounding
+    - id: CFDaredevilBoots
+    - id: CFCoyoteCloak
+    - id: CFCoyoteCloakGreater
+    - id: CFCloakOfIllusions
+    - id: CFSpaciousPouchI
+    - id: CFSpaciousPouchII
+    - id: CFSleevesOfStorage
+    - id: CFSleevesOfStorageGreater
+    - id: CFKnapsackOfHalflingkind
+    - id: CFBagOfWeasels
+      weight: 0.5
+    - id: CFObsidianGoggles
+    - id: CFCraftersEyepiece
+    - id: CFTrackersGoggles
+    - id: CFTrackersGogglesGreater
+    - id: CFGlassesOfSociability
+    - id: CFCharlatansGloves
+    - id: CFCharlatansGlovesGreater
+    - id: CFHealersGloves
+    - id: CFHealersGlovesGreater
+    - id: CFGlovesOfCarelessness
+      weight: 0.3
+    - id: CFCassisianHelmet
+    - id: CFMagesHat
+    - id: CFMagesHatGreater
+    - id: CFPhylacteryOfFaithfulness
+    - id: CFDemonMask
+    - id: CFDemonMaskGreater
+    - id: CFPersonaMask
+    - id: CFPersonaMaskGreater
+    - id: CFPendantOfTheOccult
+    - id: CFPendantOfTheOccultGreater
+    - id: CFDiplomatsBadge
+    - id: CFCharmOfResistanceAcid
+      weight: 0.25
+    - id: CFCharmOfResistanceAcidGreater
+      weight: 0.25
+    - id: CFCharmOfResistanceCold
+      weight: 0.25
+    - id: CFCharmOfResistanceColdGreater
+      weight: 0.25
+    - id: CFCharmOfResistanceElectricity
+      weight: 0.25
+    - id: CFCharmOfResistanceElectricityGreater
+      weight: 0.25
+    - id: CFCharmOfResistanceFire
+      weight: 0.25
+    - id: CFCharmOfResistanceFireGreater
+      weight: 0.25
+    - id: CFCharmOfResistanceSonic
+      weight: 0.25
+    - id: CFCharmOfResistanceSonicGreater
+      weight: 0.25
+    - id: CFNecklaceOfFireballs
+    - id: CFRingOfTheRam
+    - id: CFMessengersRing
+    - id: CFRingOfSustenance
+    - id: CFBraceletOfDashing
+    - id: CFArmbandsOfAthleticism
+    - id: CFSturdyShieldMinor
+    - id: CFSturdyShieldLesser
+    - id: CFSturdyShieldModerate
+    - id: CFLionsShield
+    - id: CFSerpentDagger
+    - id: CFCloakOfRepute
+    - id: CFNecklaceOfKnives
+    - id: CFBottomlessStein
+
 - type: entityTable
   id: CFLootCommon
   table: !type:GroupSelector
@@ -107,6 +203,9 @@
     - !type:NestedSelector
       tableId: CFLootGems
       weight: 1
+    - !type:NestedSelector
+      tableId: CFLootMagicItems
+      weight: 3
 
 # Art objects (Entities/Objects/Treasure/Art/), priced as GM Core's art object grades.
 - type: entityTable

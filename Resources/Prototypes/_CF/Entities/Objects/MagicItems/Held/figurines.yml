@@ -1,0 +1,45 @@
+# Magic items: figurines. See .agent/magic-items.md.
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=270
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFFigurineOnyxDog
+  name: wondrous figurine (onyx dog)
+  description: An inch-high hound of black onyx. Set it down and speak its name, and it gets up and follows you for ten minutes.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/corgiplushie.rsi
+    state: corgi
+    color: "#5a5a68"
+  - type: Item
+    size: Tiny
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 3400 # 34 gp
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActFigurineOnyxDog
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=270
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFFigurineJadeSerpent
+  name: wondrous figurine (jade serpent)
+  description: What looks like a lump of jade is a coiled snake. Speak its name, and a giant viper unwinds from it and serves you for ten minutes.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/toys.rsi
+    state: plushie_snake
+    color: "#7fd8a4"
+  - type: Item
+    size: Tiny
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 34000 # 340 gp
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActFigurineJadeSerpent

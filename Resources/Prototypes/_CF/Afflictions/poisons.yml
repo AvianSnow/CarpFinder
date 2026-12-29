@@ -35,3 +35,22 @@
     - !type:CFApplyConditionEffect
       condition: Clumsy
       durationSeconds: 6
+
+# The Serpent Dagger's own venom, GM Core.
+- type: cfAffliction
+  id: SerpentDaggerVenom
+  dc: 21
+  traits: [ Poison, Injury, Magical ]
+  maxSeconds: 24
+  exposureCooldownSeconds: 0
+  stages:
+  - seconds: 6
+    effects:
+    - !type:CFDamageEffect
+      dice: 1
+      die: 8
+      damageType: Poison
+      scaleByDegree: false
+    - !type:CFApplyConditionEffect
+      condition: Enfeebled
+      durationSeconds: 6

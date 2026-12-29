@@ -504,6 +504,7 @@ public sealed partial class CFActivitySystem : EntitySystem
         if (tiles == 0)
             return 0;
 
+        tiles += _bonuses.Total(user, CFBonusStat.LeapFeet) / 5;
         var options = CompOrNull<CFCombatOptionsComponent>(user);
         if (options?.DancingLeaf == true)
             tiles++;

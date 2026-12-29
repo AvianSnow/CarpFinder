@@ -644,7 +644,10 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 
 - [x] Sending Stone: worn in the ear, `;` to every stone and `:p` to the party, 10 gp (28 December 2026).
 - [ ] Finish the potion catalog by family, including temporary flight, Oak and utility effects. Record any differences from the printed rules.
-- [ ] More held activations and worn magic items, including investment (limit 10), transferring items and daily uses.
+- [x] The GM shopping list, first batch (29 December 2026): 54 of its 105 magic items, some 80 with their grades: worn and held bonuses, extradimensional bags, thrown beads, figurines, sturdy shields, an Immovable Rod and two curses. Tests: `CFMagicItemsTest`.
+- [ ] The other 51, in nine steps by the system each needs: [magic-items-plan.md](magic-items-plan.md). First wands and staves, then reactions and shield effects from gear, then flight, wall climbing and a short teleport.
+- [ ] The Belt of Good Health comes from the Beginner Box, whose ORC notice we have not found. Add it to `licenses/ORC.md` and `LicenseOrc.xml` before a release, or take the belt out.
+- [ ] Ring slots and investment (limit 10). Rings share the glove slot until then.
 - [ ] Precious materials (cold iron, silver, adamantine) and the weaknesses they set off.
 - [ ] Missing weapons: khopesh, mambele, advanced weapons, the monk trait, combination and capacity firearms, a one-handed ranged weapon. The flail and war flail have no art, formula or recipe.
 - [ ] Alchemy: higher grades of each item, a bomb used in melee that breaks and splashes, bombs' larger splash on a critical hit.
@@ -768,6 +771,7 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - `ItBreaksGlassAndClimbsThroughTheFrame` and `CFHazardTest.SteppingOnItSetsItOff` fail now and then in full runs; the messages were not caught.
 - `CFBarbarianTest.ADragonsRageDamageIsItsOwnType` fails about 1 run in 8 with its class.
 - `CFMonsterGhostRoleTest.DeadMonsterLeavesTheMenu` failed once in a run of 555. Another run failed during setup in the client font cache with a duplicate glyph key. Retry the group with `-- NUnit.NumberOfTestWorkers=1` if that happens.
+- `CFMegaDungeonTest.TheMouthStandsAtTheTrailsEndAndClearsNothing` (seeds 7 and 19) failed once in a run of 2,300 (29 December 2026), and passes on its own.
 - `CFNecromancerTest.MasteryHurtsEnemiesAndInvertHarmHealsAllies` failed once in a full run.
 - The outcome of a roll can still change `CFCriticalSpecializationTest.ACriticalStrikeAppliesIt` and `CFSummonerTest.RangedCombatantShootsFromAfar`. Fix by forcing the roll.
 - `CFProneTest.NpcWithNoRoomKeepsTryingToStand` and `NpcStandsOnceItHasAnAction`: a stand-up attempt touches a mob being deleted. Left alone; only stock NPCs.

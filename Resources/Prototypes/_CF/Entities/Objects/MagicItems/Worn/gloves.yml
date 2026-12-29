@@ -1,0 +1,131 @@
+# Magic items: gloves. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3064
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharlatansGloves
+  name: charlatan's gloves
+  description: Fine silk gloves with tiny silver hooks. +1 to Thievery, and you can move small things without touching them.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Gloves/evening_gloves.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Hands/Gloves/evening_gloves.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 5000 # 50 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Thievery, value: 1 }
+    actions:
+    - CFTelekineticHand
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3064
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharlatansGlovesGreater
+  name: charlatan's gloves (greater)
+  description: Fine silk gloves with tiny silver hooks. +2 to Thievery, and you can move small things without touching them.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Gloves/evening_gloves.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Hands/Gloves/evening_gloves.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 60000 # 600 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Thievery, value: 2 }
+    actions:
+    - CFTelekineticHand
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3087
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFHealersGloves
+  name: healer's gloves
+  description: Clean white gloves that never show blood. +1 to Medicine, and once a day your touch heals 2d6+7 Hit Points.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Gloves/latex.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Hands/Gloves/latex.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 8000 # 80 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Medicine, value: 1 }
+    actions:
+    - CFActHealersTouch
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3087
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFHealersGlovesGreater
+  name: healer's gloves (greater)
+  description: Clean white gloves that never show blood. +2 to Medicine, and once a day your touch heals 4d6+15 Hit Points.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Gloves/latex.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Hands/Gloves/latex.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 70000 # 700 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Medicine, value: 2 }
+    actions:
+    - CFActHealersTouchGreater
+
+# Gloves of Carelessness, a cursed item, GM Core. Half of what the wearer picks up flies 15 feet away (DC 11 flat check). The name is the lie it tells.
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFGlovesOfCarelessness
+  name: gloves of storing
+  description: Supple leather gloves, said to keep an item ready in another space. They feel a little slippery.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/careless_gloves.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/careless_gloves.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 7
+    rarity: Rare
+  - type: CFItemPrice
+    copper: 34000 # 340 gp
+    lootOnly: true
+  - type: CFTrait
+    traits: [ Cursed, Magical ]
+  - type: CFCarelessGloves

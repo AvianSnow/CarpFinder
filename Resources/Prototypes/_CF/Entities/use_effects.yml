@@ -46,3 +46,24 @@
     duration: 0.8
     states:
     - tongue
+
+# The Lion's Shield biting: teeth snapping shut beside its bearer.
+- type: entity
+  id: CFVfxLionsBite
+  name: bite
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: TimedDespawn
+    lifetime: 0.4
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    sprite: Effects/arcs.rsi
+    layers:
+    - state: bite

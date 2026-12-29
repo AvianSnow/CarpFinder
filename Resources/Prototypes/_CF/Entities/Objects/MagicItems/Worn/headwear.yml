@@ -1,0 +1,116 @@
+# Magic items: headwear. See .agent/magic-items.md.
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=2333
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCassisianHelmet
+  name: cassisian helmet
+  description: An ornate brass helmet with a small feathered wing on either side. +1 to AC and saves against the unholy, and beams of fire or frost from the lowered visor.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/cassisian_helmet.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/cassisian_helmet.rsi
+    quickEquip: false
+    slots: [ head ]
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 22500 # 225 gp
+  - type: CFTrait
+    traits: [ Holy, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: ArmorClass, type: Status, value: 1, trait: Unholy }
+    - { stat: Saves, type: Status, value: 1, trait: Unholy }
+    actions:
+    - CFActCassisianBeams
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3094 (the Hat of the Magi before the remaster)
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFMagesHat
+  name: mage's hat
+  description: A pointed hat with a proper brim and rather a lot of stars. +1 to Arcana, and small tricks come to you as you like.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/wizard_blue.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Head/Hats/wizard_blue.rsi
+    quickEquip: false
+    slots: [ head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 5000 # 50 gp
+  - type: CFTrait
+    traits: [ Arcane, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Arcana, value: 1 }
+    actions:
+    - CFPrestidigitation
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3094 (the Hat of the Magi before the remaster)
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFMagesHatGreater
+  name: mage's hat (greater)
+  description: A pointed hat with a proper brim and rather a lot of stars. +2 to Arcana, and small tricks come to you as you like. TBA - a summoning spell kept in the hat.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/wizard_blue.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Head/Hats/wizard_blue.rsi
+    quickEquip: false
+    slots: [ head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 65000 # 650 gp
+  - type: CFTrait
+    traits: [ Arcane, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Arcana, value: 2 }
+    actions:
+    - CFPrestidigitation
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=452
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFPhylacteryOfFaithfulness
+  name: phylactery of faithfulness
+  description: A tiny box of scripture on a cord, worn just above the brow. +2 to Religion. TBA - a warning before you anger your god, and an omen once a day.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/phylactery_of_faithfulness.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/phylactery_of_faithfulness.rsi
+    quickEquip: false
+    slots: [ head ]
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 68000 # 680 gp
+  - type: CFTrait
+    traits: [ Divine, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Religion, value: 2 }

@@ -71,6 +71,10 @@ public sealed partial class CFEffectActionComponent : Component
     [DataField]
     public int ClosesFeet;
 
+    /// <summary>Needs a raised shield, as the Lion's Shield does to bite.</summary>
+    [DataField]
+    public bool NeedsRaisedShield;
+
     /// <summary>Raises a held shield first, at no extra cost (Shielded Attrition).</summary>
     [DataField]
     public bool RaisesShield;

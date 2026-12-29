@@ -67,3 +67,21 @@
     dice: 1
     die: 6
     damageType: Sonic
+
+# The Serpent Dagger's fang. It is part of that dagger, and no rune item gives it.
+- type: cfPropertyRune
+  id: SerpentFang
+  name: serpent's fang
+  level: 5
+  price: 0
+  summary: "On a critical hit, sickened 1 unless the target succeeds at a DC 19 Fortitude save."
+  onCriticalHit:
+  - !type:CFSaveOrEffect
+    defense: Fortitude
+    dc: 19
+    failure:
+    - !type:CFApplyConditionEffect
+      condition: Sickened
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Sickened

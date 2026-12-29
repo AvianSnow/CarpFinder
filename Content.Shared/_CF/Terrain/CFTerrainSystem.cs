@@ -306,7 +306,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
                 return level - 1;
         }
 
-        if (walker != null && (walker.Ignores.Contains(cause) || !magical && walker.IgnoresNonMagical.Contains(cause))
+        if (walker != null && (walker.Ignores.Contains(cause) || walker.GearIgnores.Contains(cause) || !magical && walker.IgnoresNonMagical.Contains(cause))
             || HasComp<CFMountComponent>(uid) && TryComp(uid, out CFCompanionComponent? pet)
             && pet.PetId.Length > 0 && TryComp(pet.Summoner, out CFAcclimatedMountComponent? acclimated)
             && Array.IndexOf(acclimated.Causes, cause) >= 0)

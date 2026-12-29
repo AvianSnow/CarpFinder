@@ -1,0 +1,238 @@
+# Magic items: beads. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3000. The higher grades are named after volcanoes in the book.
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFFrozenLava
+  name: frozen lava
+  description: 'A glass bubble the size of a blueberry, with a drop of an eruption held inside. Thrown, it bursts where it lands: 5d6 fire in a 20-foot burst, DC 21. 2 actions.'
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#ff7a3a"
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 3000 # 30 gp
+  - type: CFTrait
+    traits: [ Consumable, Fire, Magical ]
+  - type: LandAtCursor
+  - type: CFThrownBlast
+  - type: CFTargeting
+    delivery: Point
+  - type: CFAreaEffect
+    shape: Burst
+    sizeFeet: 20
+  - type: CFAreaFill
+    tile: CFFillFlame
+    spreadSeconds: 0.3
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Fixed
+    fixedDc: 21
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 5
+      die: 6
+      damageType: Fire
+  - type: CFSpellSound
+    impact:
+      collection: ExplosionSmall
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#ff9a4a"
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFFrozenLavaGreater
+  name: frozen lava (greater)
+  description: 'A glass bubble the size of a blueberry, with a drop of an eruption held inside. Thrown, it bursts where it lands: 7d6 fire in a 20-foot burst, DC 25. 2 actions.'
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#ff7a3a"
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 7000 # 70 gp
+  - type: CFTrait
+    traits: [ Consumable, Fire, Magical ]
+  - type: LandAtCursor
+  - type: CFThrownBlast
+  - type: CFTargeting
+    delivery: Point
+  - type: CFAreaEffect
+    shape: Burst
+    sizeFeet: 20
+  - type: CFAreaFill
+    tile: CFFillFlame
+    spreadSeconds: 0.3
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Fixed
+    fixedDc: 25
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 7
+      die: 6
+      damageType: Fire
+  - type: CFSpellSound
+    impact:
+      collection: ExplosionSmall
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#ff9a4a"
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFFrozenLavaMajor
+  name: frozen lava (major)
+  description: 'A glass bubble the size of a blueberry, with a drop of an eruption held inside. Thrown, it bursts where it lands: 9d6 fire in a 20-foot burst, DC 27. 2 actions.'
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#ff7a3a"
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 15000 # 150 gp
+  - type: CFTrait
+    traits: [ Consumable, Fire, Magical ]
+  - type: LandAtCursor
+  - type: CFThrownBlast
+  - type: CFTargeting
+    delivery: Point
+  - type: CFAreaEffect
+    shape: Burst
+    sizeFeet: 20
+  - type: CFAreaFill
+    tile: CFFillFlame
+    spreadSeconds: 0.3
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Fixed
+    fixedDc: 27
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 9
+      die: 6
+      damageType: Fire
+  - type: CFSpellSound
+    impact:
+      collection: ExplosionSmall
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#ff9a4a"
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFFireballBead
+  name: bead of fireball
+  description: 'A bead from a necklace of fireballs. Thrown, it bursts where it lands: 4d6 fire in a 20-foot burst, DC 21. 2 actions.'
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#ff4a3a"
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 5
+  - type: CFTrait
+    traits: [ Consumable, Fire, Magical ]
+  - type: LandAtCursor
+  - type: CFThrownBlast
+  - type: CFTargeting
+    delivery: Point
+  - type: CFAreaEffect
+    shape: Burst
+    sizeFeet: 20
+  - type: CFAreaFill
+    tile: CFFillFlame
+    spreadSeconds: 0.3
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Fixed
+    fixedDc: 21
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 4
+      die: 6
+      damageType: Fire
+  - type: CFSpellSound
+    impact:
+      collection: ExplosionSmall
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#ff9a4a"
+
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFFireballBeadGreater
+  name: bead of fireball (large)
+  description: 'A bead from a necklace of fireballs. Thrown, it bursts where it lands: 6d6 fire in a 20-foot burst, DC 21. 2 actions.'
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#ff4a3a"
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 5
+  - type: CFTrait
+    traits: [ Consumable, Fire, Magical ]
+  - type: LandAtCursor
+  - type: CFThrownBlast
+  - type: CFTargeting
+    delivery: Point
+  - type: CFAreaEffect
+    shape: Burst
+    sizeFeet: 20
+  - type: CFAreaFill
+    tile: CFFillFlame
+    spreadSeconds: 0.3
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Fixed
+    fixedDc: 21
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 6
+      die: 6
+      damageType: Fire
+  - type: CFSpellSound
+    impact:
+      collection: ExplosionSmall
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#ff9a4a"

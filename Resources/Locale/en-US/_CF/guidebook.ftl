@@ -48,6 +48,7 @@ guide-entry-cf-quests = Quests
 guide-entry-cf-parties = Parties
 guide-entry-cf-money = Money and trade
 guide-entry-cf-phylactery = The phylactery
+guide-entry-cf-magic-items = Magic items
 guide-entry-cf-resurrection = Resurrection
 guide-entry-cf-credits = Credits and licences
 guide-entry-cf-license-orc = ORC License

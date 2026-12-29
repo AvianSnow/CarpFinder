@@ -1,0 +1,286 @@
+# Magic items: wonders. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3021
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFEverlightCrystal
+  name: everlight crystal
+  description: A crystal that sheds bright light and never goes out. It needs no air and gives no heat, and can hang from a belt or round the neck.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    layers:
+    - state: medium
+      shader: unshaded
+    color: "#fff3c0"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    quickEquip: false
+    slots: [ belt, neck ]
+  - type: CFItem
+    level: 1
+  - type: CFItemPrice
+    copper: 1500 # 15 gp
+  - type: CFTrait
+    traits: [ Light, Magical ]
+  - type: PointLight
+    radius: 8 # bright 20 feet, dim 20 more
+    energy: 1.5
+    color: "#fff3c0"
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3030
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFSkeletonKey
+  name: skeleton key
+  description: A macabre key with a grinning skull for a bow. It picks locks as a thieves' toolkit does, at +1 while it is in your hand. TBA - opening a lock by itself once a day.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/keys.rsi
+    state: lockpick_skeleton
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 12500 # 125 gp
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: PickLock, value: 1 }
+  - type: CFThievesToolkit
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3034
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFTravelersAnyTool
+  name: traveler's any-tool
+  description: An ash rod capped with steel at both ends. Picture a simple tool, tap the rod, and that is what you are holding.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/immovable_rod.rsi
+    state: icon
+    color: "#c9a878"
+  - type: Item
+    size: Normal
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 20000 # 200 gp
+  - type: Tool
+    qualities:
+    - Prying
+  - type: MultipleTool
+    statusShowBehavior: true
+    entries:
+    - behavior: [ Prying ]
+    - behavior: [ Anchoring ]
+    - behavior: [ Screwing ]
+    - behavior: [ Cutting ]
+    - behavior: [ Slicing ]
+    - behavior: [ Sawing ]
+    - behavior: [ CFHammering ]
+    - behavior: [ CFDigging ]
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=259
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFImmovableRod
+  name: immovable rod
+  description: A flat iron bar with one small button. Press it, and the rod hangs where it is in midair. Nothing gets it out of the way but another press.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/immovable_rod.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 60000 # 600 gp
+  - type: CFImmovableRod
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3018 (in place of the Horn of Fog)
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCloudPouch
+  name: cloud pouch
+  description: A small bag of fine silvery powder that feels like silk. Scatter it, and a bank of cloud rolls out around you.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/cloud_pouch.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 22500 # 225 gp
+  - type: CFTrait
+    traits: [ Magical, Water ]
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActDisperseCloud
+
+# Player Core 2: https://2e.aonprd.com/Equipment.aspx?ID=3418
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFPredictableSilverPiece
+  name: predictable silver piece
+  description: A worn silver coin with a monarch on one side and a fine bird on the other. It always lands as you want it to. Rub a side (right-click), then toss it.
+  components:
+  - type: Sprite
+    sprite: _CP14/Objects/Economy/sp_coin.rsi
+    state: coin1
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 1
+  - type: CFItemPrice
+    copper: 300 # 3 gp
+    category: Fun
+  - type: CFTrickCoin
+
+# GM Core, marvelous miniatures
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFMarvelousMiniatureCampfire
+  name: marvelous miniature (campfire)
+  description: A thumb-sized campfire of painted wood. Set it down with a word and it is a real one, already burning.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/miniature_campfire.rsi
+    state: base
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 1
+  - type: CFItemPrice
+    copper: 100 # 1 gp
+  - type: CFTrait
+    traits: [ Consumable, Magical ]
+  - type: CFUnfolds
+    into: CFBonfireLit
+    sound:
+      path: /Audio/_CP14/Items/campfire_whoosh.ogg
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=5143. The bonus is only to Make an Impression in the book.
+- type: entity
+  parent: [ CFBaseMagicItem, FlaskBase ]
+  id: CFFlaskOfFellowship
+  name: flask of fellowship
+  description: A tall metal flask with four nesting cups for a lid. Whatever your guest would like best is what comes out. +1 to Diplomacy while you hold it, and it never runs dry.
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Drinks/mreflask.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 2500 # 25 gp
+    category: Magical
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: SkillChecks, skill: Diplomacy, value: 1 }
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Tea
+        Quantity: 30
+  - type: Openable
+    opened: true
+  - type: SolutionRegeneration
+    duration: 6
+    generated:
+      reagents:
+      - ReagentId: Tea
+        Quantity: 5
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=254
+- type: entity
+  parent: [ CFBaseMagicItem, DrinkBaseMaterialStrongMetal, SolutionSmall, DrinkBase ]
+  id: CFDecanterOfEndlessWater
+  name: decanter of endless water
+  description: A glass flask that is always full of water. Pour from it, or speak the third word and let a geyser knock someone off their feet.
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Drinks/pitcher.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 32000 # 320 gp
+    category: Magical
+  - type: CFTrait
+    traits: [ Magical, Water ]
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActGeyser
+  - type: Solution
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: Water
+        Quantity: 120
+  - type: SolutionRegeneration
+    duration: 6
+    generated:
+      reagents:
+      - ReagentId: Water
+        Quantity: 20
+
+# Lost Omens Gods & Magic: https://2e.aonprd.com/Equipment.aspx?ID=563
+- type: entity
+  parent: [ CFBaseMagicItem, DrinkBaseMaterialStrongMetal, SolutionSmall, DrinkBase ]
+  id: CFBottomlessStein
+  name: bottomless stein
+  description: An ornate stein, full to the brim with very good ale. Drink it, spill it or lose a bet over it, and it fills again.
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Drinks/beerstein.rsi
+    layers:
+    - state: icon_empty
+    - state: fill-5
+      color: "#c8862a"
+  - type: Item
+    size: Small
+  - type: CFItem
+    level: 2
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 2500 # 25 gp
+    category: Magical
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Ale
+        Quantity: 30
+  - type: SolutionRegeneration
+    duration: 6
+    generated:
+      reagents:
+      - ReagentId: Ale
+        Quantity: 30

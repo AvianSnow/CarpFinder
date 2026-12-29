@@ -1,0 +1,105 @@
+# Magic items: masks. See .agent/magic-items.md.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3076
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFDemonMask
+  name: demon mask
+  description: The face of a leering demon. +1 to Intimidation, and once a day its stare terrifies one creature.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/demon_mask.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/demon_mask.rsi
+    quickEquip: false
+    slots: [ mask ]
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 8500 # 85 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Intimidation, value: 1 }
+    actions:
+    - CFActLeeringMask
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3076
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFDemonMaskGreater
+  name: demon mask (greater)
+  description: The face of a leering demon. +2 to Intimidation, and once a day its stare terrifies up to five creatures.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/demon_mask.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/demon_mask.rsi
+    quickEquip: false
+    slots: [ mask ]
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Intimidation, value: 2 }
+    actions:
+    - CFActLeeringMaskGreater
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3099
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFPersonaMask
+  name: persona mask
+  description: An alabaster mask that hides the whole face and none of your sight. +1 to Performance.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/persona_mask.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/persona_mask.rsi
+    quickEquip: false
+    slots: [ mask ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 5000 # 50 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Performance, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3099
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFPersonaMaskGreater
+  name: persona mask (greater)
+  description: An alabaster mask that hides the whole face and none of your sight. +2 to Performance. TBA - a second try at a failed performance once a day.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/persona_mask.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/persona_mask.rsi
+    quickEquip: false
+    slots: [ mask ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 65000 # 650 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Performance, value: 2 }

@@ -127,3 +127,51 @@
     - VersatileB
   - type: CFItemPrice
     copper: 200
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2871 (the Dagger of Venom before the remaster). Its venom is SerpentDaggerVenom.
+- type: entity
+  parent: CFDagger
+  id: CFSerpentDagger
+  name: serpent dagger
+  description: A +1 striking dagger with a green tinge to its serrated blade and a hilt like a snake about to strike. Its critical hits sicken, and once a day it drips venom.
+  components:
+  - type: Sprite
+    color: "#b8e8a0"
+  - type: CFWeaponRunes
+    potency: 1
+    striking: 1
+    property: [ SerpentFang ]
+  - type: CFItem
+    level: 5
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits:
+    - Agile
+    - Finesse
+    - Thrown10
+    - VersatileS
+    - Magical
+    - Poison
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActDripPoison
+  - type: CFItemPrice
+    copper: 15000 # 150 gp
+
+# What a Necklace of Knives grows into. It is gone 6 seconds after it leaves the hand, and nobody pays for one.
+- type: entity
+  parent: CFDagger
+  id: CFNecklaceDagger
+  name: stone dagger
+  suffix: Necklace of Knives
+  description: A dagger of smooth gray stone that was a bead a moment ago. It will not last long out of your hand.
+  components:
+  - type: Sprite
+    color: "#a8adb8"
+  - type: CFItemPrice
+    copper: 0
+    lootOnly: true
+  - type: CFFadesUnheld
+  - type: CFConjuredItem

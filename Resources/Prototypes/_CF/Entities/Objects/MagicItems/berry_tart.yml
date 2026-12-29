@@ -1,0 +1,27 @@
+# What the Knapsack of Halflingkind makes, four a day. They are gone by the next.
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBerryTart
+  name: berry tart
+  description: A berry tart in parchment, still warm. Eating it restores 2d8+4 Hit Points. It keeps for a quarter of an hour.
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/bay_food.rsi
+    state: gappletart
+  - type: Item
+    size: Tiny
+  - type: CFTrait
+    traits: [ Consumable, Healing, Magical ]
+  - type: CFItem
+    level: 9
+  - type: CFAlchemicalItem
+    itemLevel: 9
+    consumable: true
+    delay: 1
+    forceFeedDelay: 3
+  - type: CFHealConsumable
+    healDice: 2
+    healDie: 8
+    healBonus: 4
+  - type: TimedDespawn
+    lifetime: 900
