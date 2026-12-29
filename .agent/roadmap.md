@@ -677,6 +677,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [ ] Sky asteroids, and building a site on a map that is not a planet.
 - [ ] Generated sites: hand-mapped rooms (`CFDungeonPrefab`, `CFCryptPrefab`), monsters following between floors, sealing the core until the last fight falls, forks on the ground in a mega dungeon, more bosses. The room dresser can block a small room's only doorway with a bed. The catalog's 5×3 and 3×3 room blocks never fit; the `Stairwell` room kind is in no building; procedural ladders rarely come up.
 - [ ] The planet below: monsters outside sites, a sign of a region's level. The ring borders and site mix are guesses. Its ground's roof grows with every region players change; past about 150 changed regions it would be too large to send.
+- [x] Quest hints (29 December 2026): Seek leaves footprints toward the next quest thing, mysteries are five readable clue papers laid from the entrance, and signs lie round quest things.
 - [ ] Quests: chosen by party level, expiring, an open one swapped; a lost parcel handed over again; things left behind when a quest is given up; the ward cannot be repaired; an escorted person who falls is not carried.
 - [ ] Airships: a cooldown, sound and animation for climbing; where a landing hull would come down; a ship coming home arrives on the island's level whatever it left from; the level arrows show on stock shuttle consoles too.
 - [ ] Docks: an opening animation, a recipe, bolts.

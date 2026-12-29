@@ -7,6 +7,17 @@ Click a quest board with an empty hand to see its quests. Sort them by level, an
 - [bold]Kill[/bold]: your party's kills count by themselves.
 - [bold]Quests in an adventure[/bold]: deliver a parcel, press a button, solve a mystery, find lore, escort a lost person back to an airship, or hold a warding stone against waves of monsters. Set course for that adventure, and its objectives are waiting there.
 
+## Finding what a quest needs
+Inside the adventure, [bold]Seek[/bold] looks for your company's next quest thing as well as for hidden creatures and traps. Use it from the Common tab, or point at the ground in combat mode. It costs 1 action.
+- [bold]Critical success:[/bold] footprints toward it, up to 15 tiles long.
+- [bold]Success:[/bold] footprints up to 6 tiles long.
+- [bold]Failure:[/bold] only a feeling for the direction, such as east, or below you.
+
+The footprints fade after a minute, and only you and your company see them. They show the next stretch, not the whole way, so walk to the end and Seek again. When you Seek within 30 feet of it and succeed, it glints. Watch the floor too: blood, torn cloth and dropped lanterns lie near what you are after.
+
+## Papers and clues
+A mystery's clues are papers. Click one to read it. Each says where the next one is, so read them in turn or follow your nose. All of them have to be read before the culprit's stash will give up its secret.
+
 ## Signing the contract
 When every task is done, the quest is not paid yet. Open its contract, press [bold]sign[/bold] on the signature line, and click the quest board with it. Anyone in the party may sign and hand it in. Lost it? Print it again from the board.
 
