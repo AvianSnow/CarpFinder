@@ -21,17 +21,20 @@ using Robust.Shared.Physics.Dynamics;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 
 namespace Content.Shared.CF.Combat;
 
 /// <summary>
 /// Off-guard while a creature is flanked. Reach is a sensor fixture. The line test runs only for bodies
 /// that sensor is touching, and only when a contact or a move says the geometry may have changed.
+/// A flank that breaks still counts for <see cref="CFFlanking.LingerSeconds"/>.
 /// </summary>
 public sealed partial class CFFlankingSystem : EntitySystem
 {
     [Dependency] private CFSizeSystem _sizes = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private CFReactionSystem _reactions = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private FixtureSystem _fixtures = default!;
@@ -56,6 +59,7 @@ public sealed partial class CFFlankingSystem : EntitySystem
     private readonly List<EntityUid> _dirtyCopy = new();
     private readonly List<EntityUid> _pair = new();
     private readonly HashSet<EntityUid> _flankers = new();
+    private readonly List<EntityUid> _expired = new();
 
     public override void Initialize()
     {
@@ -65,7 +69,25 @@ public sealed partial class CFFlankingSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
-        if (!_net.IsServer || _dirty.Count == 0)
+        if (!_net.IsServer)
+            return;
+
+        // Nothing has to move for a broken flank to run out.
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<CFOffGuardComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            foreach (var until in comp.Lingering.Values)
+            {
+                if (until > now)
+                    continue;
+
+                _dirty.Add(uid);
+                break;
+            }
+        }
+
+        if (_dirty.Count == 0)
             return;
 
         _dirtyCopy.Clear();
@@ -239,9 +261,6 @@ public sealed partial class CFFlankingSystem : EntitySystem
     }
 
     /// <summary>
-    /// True when <paramref name="attacker"/> is flanking <paramref name="target"/> with an ally.
-    /// </summary>
-    /// <summary>
     /// The hostile creatures inside this one's reach sensor. The physics engine keeps this up to date,
     /// so it costs nothing to read. Server only.
     /// </summary>
@@ -271,13 +290,18 @@ public sealed partial class CFFlankingSystem : EntitySystem
         return count;
     }
 
+    /// <summary>
+    /// True when <paramref name="attacker"/> is flanking <paramref name="target"/> with an ally, or was within the last
+    /// <see cref="CFFlanking.LingerSeconds"/>. Server only.
+    /// </summary>
     public bool IsOffGuardTo(EntityUid target, EntityUid attacker)
     {
         if (!_net.IsServer)
             return false;
 
         Evaluate(target);
-        return TryComp(target, out CFOffGuardComponent? comp) && comp.FlankedBy.Contains(attacker);
+        return TryComp(target, out CFOffGuardComponent? comp)
+               && (comp.FlankedBy.Contains(attacker) || comp.Lingering.ContainsKey(attacker));
     }
 
     public void RefreshReach(EntityUid uid)
@@ -435,15 +459,16 @@ public sealed partial class CFFlankingSystem : EntitySystem
             }
         }
 
-        if (_flankers.Count == 0)
+        if (TryComp(target, out CFOffGuardComponent? existing))
+            UpdateLingering(existing);
+
+        if (_flankers.Count == 0 && (existing == null || existing.Lingering.Count == 0))
         {
             Clear(target);
             return;
         }
 
-        if (TryComp(target, out CFOffGuardComponent? existing)
-            && existing.Active
-            && existing.FlankedBy.SetEquals(_flankers))
+        if (existing is { Active: true } && existing.FlankedBy.SetEquals(_flankers))
             return;
 
         var comp = existing ?? EnsureComp<CFOffGuardComponent>(target);
@@ -459,6 +484,30 @@ public sealed partial class CFFlankingSystem : EntitySystem
 
         Dirty(target, comp);
         _popup.PopupEntity(Loc.GetString("cf-combat-off-guard"), target, PopupType.Medium);
+    }
+
+    /// <summary>
+    /// Starts the clock for anyone who was flanking and no longer is, stops it for anyone flanking again, and drops
+    /// those whose time is up. Reads <see cref="_flankers"/>, so it runs before FlankedBy is replaced.
+    /// </summary>
+    private void UpdateLingering(CFOffGuardComponent comp)
+    {
+        var now = _timing.CurTime;
+        foreach (var flanker in comp.FlankedBy)
+        {
+            if (!_flankers.Contains(flanker))
+                comp.Lingering[flanker] = now + TimeSpan.FromSeconds(CFFlanking.LingerSeconds);
+        }
+
+        _expired.Clear();
+        foreach (var (flanker, until) in comp.Lingering)
+        {
+            if (until <= now || _flankers.Contains(flanker))
+                _expired.Add(flanker);
+        }
+
+        foreach (var flanker in _expired)
+            comp.Lingering.Remove(flanker);
     }
 
     private bool TryFlanker(EntityUid uid, EntityUid target, out Vector2 position)

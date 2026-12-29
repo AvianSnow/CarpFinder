@@ -91,7 +91,8 @@ public sealed class CFWolfStanceTest : GameTest
             Assert.That(strikes.UnarmedStats(_monk, _ally).Traits.Trip, Is.False);
             SEntMan.System<SharedTransformSystem>().SetCoordinates(_ally, _map.Local(5, 0));
         });
-        await Pair.RunTicksSync(3);
+        // A broken flank still counts for a moment.
+        await Pair.RunSeconds(CFFlanking.LingerSeconds + 0.5f);
         await Server.WaitAssertion(() =>
         {
             var conditions = SEntMan.System<CFConditionSystem>();

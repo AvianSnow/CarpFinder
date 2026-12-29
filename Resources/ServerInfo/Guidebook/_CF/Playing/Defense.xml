@@ -5,7 +5,7 @@ Your AC is 10 plus your Dexterity modifier (up to your armor's cap), your profic
 
 ## Off-guard
 An off-guard creature takes -2 to AC. You are off-guard to an enemy when:
-- two of its allies stand on opposite sides of you (flanking),
+- it and an ally stand on roughly opposite sides of you (flanking), and for 2 seconds after they stop,
 - you are prone, grabbed, or restrained,
 - it attacks while hidden from you,
 - or it Feinted you and won.

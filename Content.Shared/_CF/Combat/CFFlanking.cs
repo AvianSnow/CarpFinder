@@ -4,7 +4,7 @@ namespace Content.Shared.CF.Combat;
 
 /// <summary>
 /// Carpfinder 2e flanking on free movement.
-/// Two allies flank when each is within reach and the line between them passes through the foe.
+/// Two allies flank when each is within reach and they stand on roughly opposite sides of the foe.
 /// </summary>
 public static class CFFlanking
 {
@@ -18,10 +18,21 @@ public static class CFFlanking
     public const float SearchRange = 8f;
 
     /// <summary>
-    /// The line between the allies must pass within this distance of the foe's position.
-    /// About a quarter of a tile, so it has to cross the creature rather than merely pass nearby.
+    /// Allies whose line passes within this distance of the foe's position flank it whatever their angle, which
+    /// matters when they stand almost on top of it. About a quarter of a tile, so the line crosses the creature.
     /// </summary>
     public const float BodyRadius = 0.25f;
+
+    /// <summary>
+    /// Allies at least this many degrees apart, seen from the foe, flank it. 180 is exactly opposite. Wider than the
+    /// printed rule, because nobody stands on a grid here.
+    /// </summary>
+    public const float MinAngleDegrees = 120f;
+
+    /// <summary>How long a creature stays off-guard to those who flanked it once the flank breaks.</summary>
+    public const float LingerSeconds = 2f;
+
+    private static readonly float MaxCosine = MathF.Cos(MinAngleDegrees * MathF.PI / 180f);
 
     public static int ReachInTiles(int reachFeet)
     {
@@ -62,11 +73,18 @@ public static class CFFlanking
     }
 
     /// <summary>
-    /// True when the segment from <paramref name="a"/> to <paramref name="b"/> crosses the foe.
-    /// The foe has to lie between the two allies, not off to one side.
+    /// True when <paramref name="a"/> and <paramref name="b"/> stand far enough round the foe from each other, or the
+    /// segment between them crosses it. The foe has to lie between the two allies, not off to one side.
     /// </summary>
     public static bool LineFlanks(Vector2 a, Vector2 b, Vector2 target)
     {
+        var toA = a - target;
+        var toB = b - target;
+        var lengths = toA.Length() * toB.Length();
+        // The small slack keeps a pair at exactly the angle from failing on rounding.
+        if (lengths > 0.0001f && Vector2.Dot(toA, toB) <= (MaxCosine + 0.0001f) * lengths)
+            return true;
+
         var ab = b - a;
         var lengthSq = ab.LengthSquared();
         if (lengthSq < 0.0001f)
