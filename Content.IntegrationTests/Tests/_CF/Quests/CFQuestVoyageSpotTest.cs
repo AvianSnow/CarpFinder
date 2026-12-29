@@ -55,6 +55,8 @@ public sealed class CFQuestVoyageSpotTest : GameTest
     amount: 3
 ";
 
+    private bool _walk;
+
     private async Task<(Entity<CFPlanetBelowComponent> World, List<CFQuestEntry> Entries, EntityCoordinates Core)> Build(ProtoId<CFAdventurePrototype> adventureId, List<string> pool, int seed)
     {
         EntityUid taker = default;
@@ -94,6 +96,9 @@ public sealed class CFQuestVoyageSpotTest : GameTest
         await Server.WaitPost(() =>
         {
             world = (planet.Map, SEntMan.GetComponent<CFPlanetBelowComponent>(planet.Map));
+            // The walk hints follow, from the site's entrance to its deepest point, stairs and all.
+            _walk = SEntMan.System<CFQuestRouteSystem>()
+                .Find(planet.Entrance, new List<EntityCoordinates> { planet.Deepest }, 2000, out _) != null;
             // The navigator's order: place the quests, then queue the whole world.
             SEntMan.System<CFQuestBoardSystem>().PlaceQuests(adventureId, planet.Map, planet.Deepest, taker, below.QuestGround(planet.Map));
             below.QueueWorld(world);
@@ -269,7 +274,7 @@ public sealed class CFQuestVoyageSpotTest : GameTest
     /// the kinds stands for every adventure that names a quest.
     /// </summary>
     [Test]
-    public async Task EveryKindOfWorldPlacesItsQuestsOnKeptGround([Values("AbandonedHamlet", "BarrowOfTheNameless", "OvergrownHollow", "PinewoodRidges", "GoblinCellars")] string id)
+    public async Task EveryKindOfWorldPlacesItsQuestsOnKeptGround([Values("AbandonedHamlet", "BarrowOfTheNameless", "OvergrownHollow", "PinewoodRidges", "GoblinCellars", "HobgoblinHold", "FrozenOssuary")] string id)
     {
         var pool = SProtoMan.EnumeratePrototypes<CFQuestPrototype>()
             .Where(q => q.Adventure == id).Select(q => q.ID).OrderBy(q => q).ToList();
@@ -298,6 +303,7 @@ public sealed class CFQuestVoyageSpotTest : GameTest
             }
 
             Assert.That(placed, Is.GreaterThan(0), $"{id}: quest objects were placed.");
+            Assert.That(_walk, Is.True, $"{id}: the deepest point can be walked to from the entrance.");
         });
     }
 }

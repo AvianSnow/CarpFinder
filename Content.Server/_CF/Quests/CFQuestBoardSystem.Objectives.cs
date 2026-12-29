@@ -33,6 +33,7 @@ public sealed partial class CFQuestBoardSystem
     [Dependency] private SharedStorageSystem _storage = default!;
     [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
     [Dependency] private CFAdjustmentSystem _adjustment = default!;
+    [Dependency] private CFQuestRouteSystem _route = default!;
 
     /// <summary>What a fetch quest's item is left in, in its adventure.</summary>
     public static readonly EntProtoId QuestCache = "CFLargeWoodenCrate";
@@ -374,7 +375,7 @@ public sealed partial class CFQuestBoardSystem
                 foreach (var step in Steps)
                 {
                     var next = tile + step;
-                    if (distance.ContainsKey(next) || !Walkable(gridUid, grid, next))
+                    if (distance.ContainsKey(next) || !_route.Walkable(gridUid, grid, next))
                         continue;
 
                     // The way there stays on ground that is allowed too: a tile the terrain will raise a hill or a tree
@@ -441,28 +442,6 @@ public sealed partial class CFQuestBoardSystem
         }
 
         return spots;
-    }
-
-    /// <summary>Floor a creature can cross: not empty, with nothing impassable on it but a door.</summary>
-    private bool Walkable(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
-    {
-        if (_maps.GetTileRef(gridUid, grid, tile).Tile.IsEmpty)
-            return false;
-
-        var anchored = _maps.GetAnchoredEntities(gridUid, grid, tile);
-        while (anchored.MoveNext(out var uid))
-        {
-            if (HasComp<DoorComponent>(uid))
-                continue;
-
-            if (TryComp(uid, out PhysicsComponent? body) && body.CanCollide && body.Hard &&
-                (body.CollisionLayer & (int) CollisionGroup.Impassable) != 0)
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /// <summary>Floor with nothing solid and no door on it, where a quest's thing can stand.</summary>
