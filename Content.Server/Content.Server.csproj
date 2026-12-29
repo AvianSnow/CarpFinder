@@ -7,6 +7,9 @@
     <NoWarn>1998</NoWarn>
     <WarningsAsErrors>RA0032;nullable;CS8785</WarningsAsErrors>
     <ServerGarbageCollection>true</ServerGarbageCollection>
+    <!-- CarpFinder: compile methods with loops fully the first time. Compiling them again mid-tick took 15 to 30 ms. -->
+    <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
+    <!-- CarpFinder end -->
   </PropertyGroup>
   <Import Project="../MSBuild/Content.props" />
   <ItemGroup>

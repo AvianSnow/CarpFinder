@@ -155,6 +155,9 @@ public static class ServerPackaging
                 "-c", configuration,
                 $"/p:TargetOs={targetOs}",
                 "/p:FullRelease=True",
+                // CarpFinder: a packaged server runs with Robust.Server's runtime settings, not Content.Server.csproj's.
+                "/p:TieredCompilationQuickJitForLoops=false",
+                // CarpFinder end
                 "/m",
                 "RobustToolbox/Robust.Server/Robust.Server.csproj"
             }

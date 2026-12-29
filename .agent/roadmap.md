@@ -596,9 +596,11 @@ Design in `docs/superpowers/specs/2026-12-28-alchemy-reagents-design.md` (git-ig
 Measured with `CFHeroBrawlStressTest` (`ai-testing.md`, "Finding what a tick costs").
 
 - [x] Bounded creature queries and sight lines (`Content.Shared/_CF/Algorithms/`), used by cover, areas, auras, Tumble Through, aim assist, Hide and GOAP's senses.
-- [ ] Turn off `TieredCompilationQuickJitForLoops` in `Content.Server.csproj`: the runtime recompiles long loops in the middle of a tick, 15 to 30 ms at a time. Measure how much slower the server starts first.
-- [ ] Spread GOAP's thinking over ticks: 0.27 ms on average but 1.1 ms at p95 with 6 monsters, so it bunches. Its worst ticks (about 10 ms) were mostly the runtime compiling, so do the line above first and measure again.
-- [ ] About 60 engine range lookups are left, on events and not each tick: `CFReactionSystem`, Commander tactics, society sensors. `CFLightSystem` still casts engine rays.
+- [x] `TieredCompilationQuickJitForLoops` is off for the server (`Content.Server.csproj`, and `ServerPackaging.cs` for a packaged one, which runs on `Robust.Server`'s settings): the runtime recompiled long loops in the middle of a tick, 15 to 30 ms at a time. Starting a server and client pair takes 0 to 3 seconds longer in 28.
+- [ ] Check a packaged server's `Robust.Server.runtimeconfig.json` has `QuickJitForLoops: false`, and play a round on it.
+- [ ] Spread GOAP's thinking over ticks: 0.27 ms on average but 1.1 ms at p95 with 6 monsters, so it bunches. Its worst ticks (about 10 ms) were mostly the runtime compiling, so measure again now that it is off.
+- [ ] About 60 engine range lookups are left, on events and not each tick: `CFReactionSystem`, Commander tactics, society sensors. `CFLightSystem` still casts engine rays. Left on purpose (the user, 29 December 2026).
+- Tried and not used: walking grid tiles for sight lines (Amanatides and Woo). No faster than the tree walk (0.9 to 2.2 against 1.1 to 1.7 microseconds), and wrong on 10 to 16% of lines in the Sky Castle, where windows, doors and fences fill only an edge of their tile. A cache of cover per creature: cover is asked about one attacker at a time, about 5 times a tick at 3 microseconds.
 
 ## Later work
 
