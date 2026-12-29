@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "UI assets pack 2 by dogobongocat, cut into pieces for CarpFinder. https://dogobongocat.itch.io/ui-assets-pack-2",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+    {
+      "name": "blue_round_off"
+    },
+    {
+      "name": "blue_round_on"
+    },
+    {
+      "name": "blue_round_raised_off"
+    },
+    {
+      "name": "blue_round_raised_on"
+    },
+    {
+      "name": "blue_square_off"
+    },
+    {
+      "name": "blue_square_on"
+    },
+    {
+      "name": "blue_square_raised_off"
+    },
+    {
+      "name": "blue_square_raised_on"
+    },
+    {
+      "name": "gold_round_off"
+    },
+    {
+      "name": "gold_round_on"
+    },
+    {
+      "name": "gold_round_raised_off"
+    },
+    {
+      "name": "gold_round_raised_on"
+    },
+    {
+      "name": "gold_square_off"
+    },
+    {
+      "name": "gold_square_on"
+    },
+    {
+      "name": "gold_square_raised_off"
+    },
+    {
+      "name": "gold_square_raised_on"
+    },
+    {
+      "name": "red_green_round_off"
+    },
+    {
+      "name": "red_green_round_on"
+    },
+    {
+      "name": "red_green_round_raised_off"
+    },
+    {
+      "name": "red_green_round_raised_on"
+    },
+    {
+      "name": "red_green_square_off"
+    },
+    {
+      "name": "red_green_square_on"
+    },
+    {
+      "name": "red_green_square_raised_off"
+    },
+    {
+      "name": "red_green_square_raised_on"
+    }
+  ]
+}

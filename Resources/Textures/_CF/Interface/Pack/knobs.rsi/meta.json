@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "UI assets pack 2 by dogobongocat, cut into pieces for CarpFinder. https://dogobongocat.itch.io/ui-assets-pack-2",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+    {
+      "name": "blank"
+    },
+    {
+      "name": "minus"
+    },
+    {
+      "name": "plus"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "red_down"
+    },
+    {
+      "name": "red_left"
+    },
+    {
+      "name": "red_right"
+    },
+    {
+      "name": "red_up"
+    },
+    {
+      "name": "steel_down"
+    },
+    {
+      "name": "steel_left"
+    },
+    {
+      "name": "steel_right"
+    },
+    {
+      "name": "steel_up"
+    }
+  ]
+}

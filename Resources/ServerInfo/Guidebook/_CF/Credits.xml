@@ -23,5 +23,7 @@ Carps & Crypts is a fork of Space Station 14, by Space Wizards Federation and it
 - Einstein Engines
 - Goob Station
 
+The pages, seals and many interface pieces are from UI assets pack 2 by dogobongocat (CC0). The handwriting on papers is set in Caveat, La Belle Aurore, Shadows Into Light, Covered By Your Grace, Nothing You Could Do and Petit Formal Script (SIL Open Font License), and Rock Salt and Schoolbell (Apache License 2.0).
+
 The code is under the [textlink="MIT License" link="CFLicenseMit"], and the code from Starlight under its Starlight License. Every sprite and sound keeps its own licence and author in the meta.json or attributions file beside it. Some art may only be used for free, as Carps & Crypts is: see [textlink="Non-commercial art" link="CFLicenseNonCommercial"].
 </Document>

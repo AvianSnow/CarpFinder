@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "UI assets pack 2 by dogobongocat, cut into pieces for CarpFinder. https://dogobongocat.itch.io/ui-assets-pack-2",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+    {
+      "name": "bolt"
+    },
+    {
+      "name": "bolt_empty"
+    },
+    {
+      "name": "bolt_outlined"
+    },
+    {
+      "name": "bolt_outlined_empty"
+    },
+    {
+      "name": "boot"
+    },
+    {
+      "name": "boot_empty"
+    },
+    {
+      "name": "boot_outlined"
+    },
+    {
+      "name": "boot_outlined_empty"
+    },
+    {
+      "name": "buckler"
+    },
+    {
+      "name": "buckler_empty"
+    },
+    {
+      "name": "buckler_outlined"
+    },
+    {
+      "name": "buckler_outlined_empty"
+    },
+    {
+      "name": "flask"
+    },
+    {
+      "name": "flask_empty"
+    },
+    {
+      "name": "flask_outlined"
+    },
+    {
+      "name": "flask_outlined_empty"
+    },
+    {
+      "name": "orb"
+    },
+    {
+      "name": "orb_empty"
+    },
+    {
+      "name": "orb_outlined"
+    },
+    {
+      "name": "orb_outlined_empty"
+    },
+    {
+      "name": "shield"
+    },
+    {
+      "name": "shield_empty"
+    },
+    {
+      "name": "shield_outlined"
+    },
+    {
+      "name": "shield_outlined_empty"
+    },
+    {
+      "name": "vial"
+    },
+    {
+      "name": "vial_empty"
+    },
+    {
+      "name": "vial_outlined"
+    },
+    {
+      "name": "vial_outlined_empty"
+    }
+  ]
+}

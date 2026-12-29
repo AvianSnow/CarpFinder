@@ -1,0 +1,140 @@
+# The hands a paper can be written in: [hand="Quill"]words[/hand]. Licences are beside the fonts.
+- type: paperHand
+  id: Quill # careful, joined up
+  font: /Fonts/_CF/Handwriting/LaBelleAurore.ttf
+  size: 20
+
+- type: paperHand
+  id: Clerk # tidy and quick
+  font: /Fonts/_CF/Handwriting/Caveat.ttf
+  size: 20
+
+- type: paperHand
+  id: Plain # thin, upright, in pencil
+  font: /Fonts/_CF/Handwriting/ShadowsIntoLight.ttf
+  size: 19
+
+- type: paperHand
+  id: Blunt # heavy and cramped
+  font: /Fonts/_CF/Handwriting/CoveredByYourGrace.ttf
+  size: 20
+
+- type: paperHand
+  id: Loose # spread out, unsure
+  font: /Fonts/_CF/Handwriting/NothingYouCouldDo.ttf
+  size: 17
+
+- type: paperHand
+  id: Child
+  font: /Fonts/_CF/Handwriting/Schoolbell-Regular.ttf
+  size: 21
+
+- type: paperHand
+  id: Goblin # scratched capitals
+  font: /Fonts/_CF/Handwriting/RockSalt-Regular.ttf
+  size: 14
+
+- type: paperHand
+  id: Formal # a lord's script
+  font: /Fonts/_CF/Handwriting/PetitFormalScript-Regular.ttf
+  size: 16
+
+# The pages, cut from UI assets pack 2 by dogobongocat (CC0) with .agent/port-scripts/ui_pack.py: a text that begins [page="Diary"/] is shown on one.
+# It may name another hand or ink: [page="Diary" hand="Loose" ink=#444444/].
+
+- type: paperLook
+  id: Diary # torn out of a book
+  background: /Textures/_CF/Interface/Pack/Paper/torn.png
+  tint: "#f0dcb4"
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 30, 28, 28, 28
+  hand: Plain
+
+- type: paperLook
+  id: Scrap # dirty, torn off anything
+  background: /Textures/_CF/Interface/Pack/Paper/ragged.png
+  tint: "#e4caa8"
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 32, 30, 28, 28
+  ink: "#33241a"
+  hand: Goblin
+
+- type: paperLook
+  id: Bloodied
+  background: /Textures/_CF/Interface/Pack/Paper/ragged.png
+  tint: "#e0a890"
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 32, 30, 28, 28
+  ink: "#3a1c18"
+  hand: Plain
+
+- type: paperLook
+  id: Burnt # what a fire left
+  background: /Textures/_CF/Interface/Pack/Paper/ragged.png
+  tint: "#d8c0a4"
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 32, 30, 28, 28
+  ink: "#1c110b"
+  hand: Blunt
+
+- type: paperLook
+  id: Ledger
+  background: /Textures/_CF/Interface/Pack/Paper/notebook.png
+  tint: "#ffffff"
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 46, 28, 28, 28
+  hand: Clerk
+
+- type: paperLook
+  id: Letter
+  background: /Textures/_CF/Interface/Pack/Paper/cut.png
+  tint: "#fff4e0"
+  scale: 3
+  edge: 13, 13, 13, 13
+  margin: 34, 28, 30, 28
+  hand: Quill
+
+- type: paperLook
+  id: Deed
+  background: /Textures/_CF/Interface/Pack/Paper/ornate.png
+  tint: "#ffffff"
+  tile: true
+  scale: 3
+  edge: 14, 14, 14, 14
+  margin: 60, 56, 56, 48
+  ink: "#33231a"
+  hand: Formal
+  header: /Textures/_CF/Interface/Pack/Paper/divider_large.png
+  footer: /Textures/_CF/Interface/Pack/Paper/sword_seal_large.png
+
+- type: paperLook
+  id: Orders
+  background: /Textures/_CF/Interface/Pack/Paper/rollers.png
+  tint: "#ffffff"
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 44, 40, 40, 34
+  ink: "#33231a"
+  hand: Formal
+
+- type: paperLook
+  id: Drawing
+  background: /Textures/_CF/Interface/Pack/Paper/notebook.png
+  tint: "#ffffff"
+  tile: true
+  scale: 3
+  edge: 10, 10, 10, 10
+  margin: 46, 28, 28, 28
+  ink: "#3b5f9a"
+  hand: Child

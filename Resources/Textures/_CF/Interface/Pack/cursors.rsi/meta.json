@@ -1,0 +1,323 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "UI assets pack 2 by dogobongocat, cut into pieces for CarpFinder. https://dogobongocat.itch.io/ui-assets-pack-2",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+    {
+      "name": "arrow_down_left"
+    },
+    {
+      "name": "arrow_down_left_raised"
+    },
+    {
+      "name": "arrow_down_right"
+    },
+    {
+      "name": "arrow_down_right_raised"
+    },
+    {
+      "name": "arrow_up_left"
+    },
+    {
+      "name": "arrow_up_left_raised"
+    },
+    {
+      "name": "arrow_up_right"
+    },
+    {
+      "name": "arrow_up_right_raised"
+    },
+    {
+      "name": "dot"
+    },
+    {
+      "name": "dot_raised"
+    },
+    {
+      "name": "fist"
+    },
+    {
+      "name": "fist_mirrored"
+    },
+    {
+      "name": "fist_mirrored_raised"
+    },
+    {
+      "name": "fist_raised"
+    },
+    {
+      "name": "hand_down"
+    },
+    {
+      "name": "hand_down_raised"
+    },
+    {
+      "name": "hand_left"
+    },
+    {
+      "name": "hand_left_raised"
+    },
+    {
+      "name": "hand_right"
+    },
+    {
+      "name": "hand_right_raised"
+    },
+    {
+      "name": "hand_up"
+    },
+    {
+      "name": "hand_up_raised"
+    },
+    {
+      "name": "hourglass"
+    },
+    {
+      "name": "hourglass_raised"
+    },
+    {
+      "name": "hourglass_turned"
+    },
+    {
+      "name": "hourglass_turned_raised"
+    },
+    {
+      "name": "left_long"
+    },
+    {
+      "name": "left_long_raised"
+    },
+    {
+      "name": "left_short"
+    },
+    {
+      "name": "left_short_raised"
+    },
+    {
+      "name": "move"
+    },
+    {
+      "name": "move_all"
+    },
+    {
+      "name": "move_all_raised"
+    },
+    {
+      "name": "move_raised"
+    },
+    {
+      "name": "pack_arrow_up_left"
+    },
+    {
+      "name": "pack_arrow_up_right"
+    },
+    {
+      "name": "pack_hand_left"
+    },
+    {
+      "name": "pack_hand_right"
+    },
+    {
+      "name": "pack_hourglass"
+    },
+    {
+      "name": "pack_hourglass_turned"
+    },
+    {
+      "name": "pack_pointer"
+    },
+    {
+      "name": "pack_pointer_mirrored"
+    },
+    {
+      "name": "pack_zoom"
+    },
+    {
+      "name": "pack_zoom_in"
+    },
+    {
+      "name": "pack_zoom_in_mirrored"
+    },
+    {
+      "name": "pack_zoom_mirrored"
+    },
+    {
+      "name": "pack_zoom_out"
+    },
+    {
+      "name": "pack_zoom_out_mirrored"
+    },
+    {
+      "name": "pointer"
+    },
+    {
+      "name": "pointer_barred"
+    },
+    {
+      "name": "pointer_barred_raised"
+    },
+    {
+      "name": "pointer_help"
+    },
+    {
+      "name": "pointer_help_raised"
+    },
+    {
+      "name": "pointer_mirrored"
+    },
+    {
+      "name": "pointer_mirrored_barred"
+    },
+    {
+      "name": "pointer_mirrored_barred_raised"
+    },
+    {
+      "name": "pointer_mirrored_help"
+    },
+    {
+      "name": "pointer_mirrored_help_raised"
+    },
+    {
+      "name": "pointer_mirrored_raised"
+    },
+    {
+      "name": "pointer_raised"
+    },
+    {
+      "name": "resize_across"
+    },
+    {
+      "name": "resize_across_raised"
+    },
+    {
+      "name": "resize_falling"
+    },
+    {
+      "name": "resize_falling_large"
+    },
+    {
+      "name": "resize_falling_large_raised"
+    },
+    {
+      "name": "resize_falling_raised"
+    },
+    {
+      "name": "resize_rising"
+    },
+    {
+      "name": "resize_rising_large"
+    },
+    {
+      "name": "resize_rising_large_raised"
+    },
+    {
+      "name": "resize_rising_raised"
+    },
+    {
+      "name": "resize_upright"
+    },
+    {
+      "name": "resize_upright_raised"
+    },
+    {
+      "name": "right_long"
+    },
+    {
+      "name": "right_long_raised"
+    },
+    {
+      "name": "right_short"
+    },
+    {
+      "name": "right_short_raised"
+    },
+    {
+      "name": "scroll"
+    },
+    {
+      "name": "scroll_raised"
+    },
+    {
+      "name": "tag_left"
+    },
+    {
+      "name": "tag_left_raised"
+    },
+    {
+      "name": "tag_right"
+    },
+    {
+      "name": "tag_right_raised"
+    },
+    {
+      "name": "target"
+    },
+    {
+      "name": "target_far"
+    },
+    {
+      "name": "target_far_raised"
+    },
+    {
+      "name": "target_near"
+    },
+    {
+      "name": "target_near_raised"
+    },
+    {
+      "name": "target_raised"
+    },
+    {
+      "name": "text"
+    },
+    {
+      "name": "text_raised"
+    },
+    {
+      "name": "text_sideways"
+    },
+    {
+      "name": "text_sideways_raised"
+    },
+    {
+      "name": "zoom"
+    },
+    {
+      "name": "zoom_in"
+    },
+    {
+      "name": "zoom_in_mirrored"
+    },
+    {
+      "name": "zoom_in_mirrored_raised"
+    },
+    {
+      "name": "zoom_in_raised"
+    },
+    {
+      "name": "zoom_mirrored"
+    },
+    {
+      "name": "zoom_mirrored_raised"
+    },
+    {
+      "name": "zoom_out"
+    },
+    {
+      "name": "zoom_out_mirrored"
+    },
+    {
+      "name": "zoom_out_mirrored_raised"
+    },
+    {
+      "name": "zoom_out_raised"
+    },
+    {
+      "name": "zoom_raised"
+    }
+  ]
+}

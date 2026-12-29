@@ -24,7 +24,7 @@ public sealed partial class CFQuestBoardComponent : Component
 
     /// <summary>What a taken quest is written on.</summary>
     [DataField]
-    public EntProtoId Paper = "CFPaper";
+    public EntProtoId Paper = "CFQuestContract";
 
     [DataField]
     public SoundSpecifier PrintSound = new SoundCollectionSpecifier("PaperScribbles");

@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "UI assets pack 2 by dogobongocat, cut into pieces for CarpFinder. https://dogobongocat.itch.io/ui-assets-pack-2",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+    {
+      "name": "back_navy"
+    },
+    {
+      "name": "back_white"
+    },
+    {
+      "name": "cart_navy"
+    },
+    {
+      "name": "cart_white"
+    },
+    {
+      "name": "cross_navy"
+    },
+    {
+      "name": "cross_white"
+    },
+    {
+      "name": "dot_dark"
+    },
+    {
+      "name": "dot_light"
+    },
+    {
+      "name": "folder_navy"
+    },
+    {
+      "name": "folder_white"
+    },
+    {
+      "name": "forward_navy"
+    },
+    {
+      "name": "forward_white"
+    },
+    {
+      "name": "heart_navy"
+    },
+    {
+      "name": "heart_white"
+    },
+    {
+      "name": "help_navy"
+    },
+    {
+      "name": "help_white"
+    },
+    {
+      "name": "home_navy"
+    },
+    {
+      "name": "home_white"
+    },
+    {
+      "name": "left_long_dark"
+    },
+    {
+      "name": "left_long_light"
+    },
+    {
+      "name": "left_short_dark"
+    },
+    {
+      "name": "left_short_light"
+    },
+    {
+      "name": "letter_navy"
+    },
+    {
+      "name": "letter_new_navy"
+    },
+    {
+      "name": "letter_new_white"
+    },
+    {
+      "name": "letter_white"
+    },
+    {
+      "name": "list_navy"
+    },
+    {
+      "name": "list_white"
+    },
+    {
+      "name": "lock_navy"
+    },
+    {
+      "name": "lock_white"
+    },
+    {
+      "name": "money_navy"
+    },
+    {
+      "name": "money_white"
+    },
+    {
+      "name": "more_navy"
+    },
+    {
+      "name": "more_white"
+    },
+    {
+      "name": "mute_navy"
+    },
+    {
+      "name": "mute_white"
+    },
+    {
+      "name": "pause_navy"
+    },
+    {
+      "name": "pause_white"
+    },
+    {
+      "name": "person_navy"
+    },
+    {
+      "name": "person_white"
+    },
+    {
+      "name": "play_navy"
+    },
+    {
+      "name": "play_white"
+    },
+    {
+      "name": "repeat_navy"
+    },
+    {
+      "name": "repeat_white"
+    },
+    {
+      "name": "return_navy"
+    },
+    {
+      "name": "return_white"
+    },
+    {
+      "name": "rewind_navy"
+    },
+    {
+      "name": "rewind_white"
+    },
+    {
+      "name": "right_long_dark"
+    },
+    {
+      "name": "right_long_light"
+    },
+    {
+      "name": "right_short_dark"
+    },
+    {
+      "name": "right_short_light"
+    },
+    {
+      "name": "save_navy"
+    },
+    {
+      "name": "save_white"
+    },
+    {
+      "name": "settings_navy"
+    },
+    {
+      "name": "settings_white"
+    },
+    {
+      "name": "sound_navy"
+    },
+    {
+      "name": "sound_white"
+    },
+    {
+      "name": "stop_navy"
+    },
+    {
+      "name": "stop_white"
+    },
+    {
+      "name": "tag_left_dark"
+    },
+    {
+      "name": "tag_left_light"
+    },
+    {
+      "name": "tag_right_dark"
+    },
+    {
+      "name": "tag_right_light"
+    },
+    {
+      "name": "tick_navy"
+    },
+    {
+      "name": "tick_white"
+    }
+  ]
+}

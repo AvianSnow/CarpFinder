@@ -536,7 +536,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
         _audio.PlayPvs(ent.Comp.PrintSound, ent);
     }
 
-    private const string Gold = "#d4af37";
+    private const string Gold = "#94650c";
     // Em dashes: the paper font has them, where box-drawing lines come out as missing glyphs. Short enough not to wrap.
     private const string Rule = "——————————————————————";
 
@@ -615,7 +615,7 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
 
         for (var i = 0; i < quest.Items.Count; i++)
         {
-            Task(quest.Items[i].Name, At(entry.Delivered, i), quest.Items[i].Amount, "cf-quest-paper-task-bring", "#d4af37");
+            Task(quest.Items[i].Name, At(entry.Delivered, i), quest.Items[i].Amount, "cf-quest-paper-task-bring", "#94650c");
         }
 
         for (var i = 0; i < quest.Kills.Count; i++)

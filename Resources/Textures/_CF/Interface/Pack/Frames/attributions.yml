@@ -1,0 +1,41 @@
+# Written by .agent/port-scripts/ui_pack.py.
+- files:
+  - bracket.png
+  - bracket_low.png
+  - bracket_narrow.png
+  - bracket_small.png
+  - hatched.png
+  - hatched_low.png
+  - hatched_narrow.png
+  - hatched_small.png
+  - key.png
+  - key_low.png
+  - key_narrow.png
+  - key_small.png
+  - knotted.png
+  - knotted_low.png
+  - knotted_narrow.png
+  - knotted_small.png
+  - line.png
+  - line_low.png
+  - line_narrow.png
+  - line_small.png
+  - looped.png
+  - looped_low.png
+  - looped_narrow.png
+  - looped_small.png
+  - stair.png
+  - stair_low.png
+  - stair_narrow.png
+  - stair_small.png
+  - stepped.png
+  - stepped_low.png
+  - stepped_narrow.png
+  - stepped_small.png
+  - studded.png
+  - studded_low.png
+  - studded_narrow.png
+  - studded_small.png
+  license: "CC0-1.0"
+  copyright: "UI assets pack 2 by dogobongocat, cut into pieces for CarpFinder"
+  source: "https://dogobongocat.itch.io/ui-assets-pack-2"

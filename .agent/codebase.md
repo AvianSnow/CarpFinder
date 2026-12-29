@@ -354,7 +354,7 @@ All edits carry `// CarpFinder` markers, so `grep -rn CarpFinder Content.Client 
 | Docking | `Content.Server/Shuttles/Systems/DockingSystem.cs` | A dock anchored or unanchored sends every helm its dock list again |
 | Prone | `Content.Shared/Stunnable/SharedStunSystem.Knockdown.cs` | Do not force a creature up while it is being deleted. "No room to stand" ignores sensors |
 | Pointing | `Content.Shared/Pointing/SharedPointingSystem.cs` | An event for pointing at the ground, for Seek |
-| Paper | `Content.Client/Paper/UI/PaperWindow.xaml.cs`, `PaperBoundUserInterface.cs` | The paper draws CarpFinder's paperwork tags and sends their clicks (`Content.Client/_CF/Paper/PaperWindow.CF.cs`) |
+| Paper | `Content.Client/Paper/UI/PaperWindow.xaml.cs`, `PaperBoundUserInterface.cs` | The paper draws CarpFinder's paperwork tags and sends their clicks, and a text that begins with a page tag is shown handwritten on that sheet (`Content.Client/_CF/Paper/PaperWindow.Look.cs`) (`Content.Client/_CF/Paper/PaperWindow.CF.cs`) |
 | Guidebook | `Content.Client/Guidebook/GuidebookSystem.cs`, `Content.Client/UserInterface/Controls/FancyWindow.xaml.cs`, `Resources/ServerInfo/Guidebook/ServerRules/DefaultRules.xml` | A help verb, an activation or a window's "?" button skips guides that do not exist, since the stock guides were deleted, and a window with none left has no "?"; the rules link our medium roleplay section |
 | Examine | `Content.Shared/Examine/ExamineSystemShared.cs` | `CFExamineDescriptionEvent` before the description, so an unidentified magic item shows the examiner another one |
 | Anthropomorphic Shape | `Content.Shared/Humanoid/HumanoidProfileSystem.cs` | Examine reads the visible ancestry from `CFHumanoidFormComponent`. The real profile, equipment and name stay intact. The client takes body layers from the character builder's doll and puts them back on dismissal. |
@@ -394,7 +394,7 @@ Match `Resources/Prototypes/_CF/Entities/Mobs/Creatures/<type>/` with `Resources
 
 ## Prototype kinds
 
-`adventure`, `adventureSite`, `planetSite`, `siteRoom`, `siteDecals`, `surfaceGas`, `surfaceLiquid`, `archetype`, `cookingRecipe`, `craftingRecipe`, `cfAbility`, `cfAbilitySkill`, `cfAncestry`, `cfBackground`, `cfClass`, `cfClassChoice`, `cfDamageType`, `cfDeity`, `cfDomain`, `cfFaction`, `cfFeat`, `cfGoapAction`, `cfGoapGoal`, `cfGoapProfile`, `encounter`, `floorBreak`, `goapTactics`, `cfHeritage`, `cfIkon`, `cfJobGroup`, `cfRune`, `imbuedPower`, `language`, `cfMaterial`, `cfPet`, `cfPetGear`, `cfPropertyRune`, `cfSpell`, `cfTrait`, `premadeHero`, `quest`.
+`adventure`, `adventureSite`, `planetSite`, `siteRoom`, `siteDecals`, `surfaceGas`, `surfaceLiquid`, `archetype`, `cookingRecipe`, `craftingRecipe`, `cfAbility`, `cfAbilitySkill`, `cfAncestry`, `cfBackground`, `cfClass`, `cfClassChoice`, `cfDamageType`, `cfDeity`, `cfDomain`, `cfFaction`, `cfFeat`, `cfGoapAction`, `cfGoapGoal`, `cfGoapProfile`, `encounter`, `floorBreak`, `goapTactics`, `cfHeritage`, `cfIkon`, `cfJobGroup`, `cfRune`, `imbuedPower`, `language`, `cfMaterial`, `paperHand`, `paperLook`, `cfPet`, `cfPetGear`, `cfPropertyRune`, `cfSpell`, `cfTrait`, `premadeHero`, `quest`.
 
 Radial actions are entities in `Resources/Prototypes/_CF/Actions/activities.yml`. Feats with `pendingAction: true` have data but no behaviour yet.
 

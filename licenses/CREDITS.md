@@ -15,6 +15,11 @@ Each keeps its own licence; every sprite and sound names its licence and author 
 - Einstein Engines
 - Goob Station
 
+## Interface art and fonts
+
+- [UI assets pack 2](https://dogobongocat.itch.io/ui-assets-pack-2) by dogobongocat, CC0-1.0 (`Textures/_CF/Interface/Pack/`).
+- The handwriting fonts in `Resources/Fonts/_CF/Handwriting/`, under the SIL Open Font License 1.1 or the Apache License 2.0. The authors are in the `attributions.yml` there, beside the licences.
+
 ## Art made for us
 
 - Leather armor and its pieces (`Textures/_CF/Clothing/OuterClothing/LeatherArmor/`): Hanz (hanz5579), CC-BY-SA-3.0.

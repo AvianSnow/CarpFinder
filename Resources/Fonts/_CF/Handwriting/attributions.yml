@@ -1,0 +1,39 @@
+- files: ["Caveat.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)"
+  source: "https://fonts.google.com/specimen/Caveat"
+
+- files: ["LaBelleAurore.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)"
+  source: "https://fonts.google.com/specimen/La+Belle+Aurore"
+
+- files: ["ShadowsIntoLight.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)"
+  source: "https://fonts.google.com/specimen/Shadows+Into+Light"
+
+- files: ["CoveredByYourGrace.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)"
+  source: "https://fonts.google.com/specimen/Covered+By+Your+Grace"
+
+- files: ["NothingYouCouldDo.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)"
+  source: "https://fonts.google.com/specimen/Nothing+You+Could+Do"
+
+- files: ["PetitFormalScript-Regular.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright (c) 2011, Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida, with Reserved Font Name Petit Formal Script"
+  source: "https://fonts.google.com/specimen/Petit+Formal+Script"
+
+- files: ["RockSalt-Regular.ttf"]
+  license: "Apache-2.0"
+  copyright: "Copyright (c) 2010 by Font Diner, Inc DBA Sideshow"
+  source: "https://fonts.google.com/specimen/Rock+Salt"
+
+- files: ["Schoolbell-Regular.ttf"]
+  license: "Apache-2.0"
+  copyright: "Copyright (c) 2010 by Font Diner, Inc"
+  source: "https://fonts.google.com/specimen/Schoolbell"

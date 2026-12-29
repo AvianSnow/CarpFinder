@@ -1,0 +1,40 @@
+# Written by .agent/port-scripts/ui_pack.py.
+- files:
+  - close_right.png
+  - cover_blue.png
+  - cover_brown.png
+  - cover_gold.png
+  - cover_green.png
+  - cover_large.png
+  - cover_navy.png
+  - cover_red.png
+  - notebook_blue.png
+  - notebook_brown.png
+  - notebook_gold.png
+  - notebook_green.png
+  - notebook_navy.png
+  - notebook_open.png
+  - notebook_open_lined.png
+  - notebook_red.png
+  - open.png
+  - open_large.png
+  - parts_cover_blue.png
+  - parts_cover_brown.png
+  - parts_cover_gold.png
+  - parts_cover_green.png
+  - parts_cover_navy.png
+  - parts_cover_red.png
+  - parts_notebook.png
+  - parts_notebook_blue.png
+  - parts_notebook_brown.png
+  - parts_notebook_gold.png
+  - parts_notebook_green.png
+  - parts_notebook_lined.png
+  - parts_notebook_navy.png
+  - parts_notebook_red.png
+  - parts_open.png
+  - tab_brown.png
+  - tab_cream.png
+  license: "CC0-1.0"
+  copyright: "UI assets pack 2 by dogobongocat, cut into pieces for CarpFinder"
+  source: "https://dogobongocat.itch.io/ui-assets-pack-2"

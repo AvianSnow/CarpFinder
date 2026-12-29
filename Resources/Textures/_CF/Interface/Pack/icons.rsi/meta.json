@@ -1,0 +1,503 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "UI assets pack 2 by dogobongocat, cut into pieces for CarpFinder. https://dogobongocat.itch.io/ui-assets-pack-2",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+    {
+      "name": "alert"
+    },
+    {
+      "name": "alert_outlined_gold"
+    },
+    {
+      "name": "alert_outlined_silver"
+    },
+    {
+      "name": "anvil"
+    },
+    {
+      "name": "anvil_outlined_gold"
+    },
+    {
+      "name": "anvil_outlined_silver"
+    },
+    {
+      "name": "arrow_up"
+    },
+    {
+      "name": "arrow_up_outlined_gold"
+    },
+    {
+      "name": "arrow_up_outlined_silver"
+    },
+    {
+      "name": "bar_bronze"
+    },
+    {
+      "name": "bar_bronze_outlined_gold"
+    },
+    {
+      "name": "bar_bronze_outlined_silver"
+    },
+    {
+      "name": "bar_gold"
+    },
+    {
+      "name": "bar_gold_outlined_gold"
+    },
+    {
+      "name": "bar_gold_outlined_silver"
+    },
+    {
+      "name": "bar_silver"
+    },
+    {
+      "name": "bar_silver_outlined_gold"
+    },
+    {
+      "name": "bar_silver_outlined_silver"
+    },
+    {
+      "name": "book_blue"
+    },
+    {
+      "name": "book_blue_outlined_gold"
+    },
+    {
+      "name": "book_blue_outlined_silver"
+    },
+    {
+      "name": "book_brown"
+    },
+    {
+      "name": "book_brown_outlined_gold"
+    },
+    {
+      "name": "book_brown_outlined_silver"
+    },
+    {
+      "name": "book_green"
+    },
+    {
+      "name": "book_green_outlined_gold"
+    },
+    {
+      "name": "book_green_outlined_silver"
+    },
+    {
+      "name": "book_open"
+    },
+    {
+      "name": "book_open_outlined_gold"
+    },
+    {
+      "name": "book_open_outlined_silver"
+    },
+    {
+      "name": "book_red"
+    },
+    {
+      "name": "book_red_outlined_gold"
+    },
+    {
+      "name": "book_red_outlined_silver"
+    },
+    {
+      "name": "book_yellow"
+    },
+    {
+      "name": "book_yellow_outlined_gold"
+    },
+    {
+      "name": "book_yellow_outlined_silver"
+    },
+    {
+      "name": "cart"
+    },
+    {
+      "name": "cart_outlined_gold"
+    },
+    {
+      "name": "cart_outlined_silver"
+    },
+    {
+      "name": "chest"
+    },
+    {
+      "name": "chest_outlined_gold"
+    },
+    {
+      "name": "chest_outlined_silver"
+    },
+    {
+      "name": "close"
+    },
+    {
+      "name": "coin_bronze"
+    },
+    {
+      "name": "coin_bronze_outlined_gold"
+    },
+    {
+      "name": "coin_bronze_outlined_silver"
+    },
+    {
+      "name": "coin_gold"
+    },
+    {
+      "name": "coin_gold_outlined_gold"
+    },
+    {
+      "name": "coin_gold_outlined_silver"
+    },
+    {
+      "name": "coin_silver"
+    },
+    {
+      "name": "coin_silver_outlined_gold"
+    },
+    {
+      "name": "coin_silver_outlined_silver"
+    },
+    {
+      "name": "coins_bronze"
+    },
+    {
+      "name": "coins_bronze_outlined_gold"
+    },
+    {
+      "name": "coins_bronze_outlined_silver"
+    },
+    {
+      "name": "coins_gold"
+    },
+    {
+      "name": "coins_gold_outlined_gold"
+    },
+    {
+      "name": "coins_gold_outlined_silver"
+    },
+    {
+      "name": "coins_silver"
+    },
+    {
+      "name": "coins_silver_outlined_gold"
+    },
+    {
+      "name": "coins_silver_outlined_silver"
+    },
+    {
+      "name": "cross"
+    },
+    {
+      "name": "cross_gold"
+    },
+    {
+      "name": "cross_iron"
+    },
+    {
+      "name": "cross_raised"
+    },
+    {
+      "name": "gem"
+    },
+    {
+      "name": "gem_outlined_gold"
+    },
+    {
+      "name": "gem_outlined_silver"
+    },
+    {
+      "name": "hearts"
+    },
+    {
+      "name": "hearts_outlined_gold"
+    },
+    {
+      "name": "hearts_outlined_silver"
+    },
+    {
+      "name": "letter"
+    },
+    {
+      "name": "letter_open"
+    },
+    {
+      "name": "letter_open_outlined_gold"
+    },
+    {
+      "name": "letter_open_outlined_silver"
+    },
+    {
+      "name": "letter_outlined_gold"
+    },
+    {
+      "name": "letter_outlined_silver"
+    },
+    {
+      "name": "letter_sealed"
+    },
+    {
+      "name": "letter_sealed_outlined_gold"
+    },
+    {
+      "name": "letter_sealed_outlined_silver"
+    },
+    {
+      "name": "lock"
+    },
+    {
+      "name": "lock_outlined_gold"
+    },
+    {
+      "name": "lock_outlined_silver"
+    },
+    {
+      "name": "marker"
+    },
+    {
+      "name": "marker_outlined_gold"
+    },
+    {
+      "name": "marker_outlined_silver"
+    },
+    {
+      "name": "medal_cross"
+    },
+    {
+      "name": "medal_sword"
+    },
+    {
+      "name": "money_gold"
+    },
+    {
+      "name": "money_gold_outlined_gold"
+    },
+    {
+      "name": "money_gold_outlined_silver"
+    },
+    {
+      "name": "money_pile_gold"
+    },
+    {
+      "name": "money_pile_gold_outlined_gold"
+    },
+    {
+      "name": "money_pile_gold_outlined_silver"
+    },
+    {
+      "name": "money_pile_silver"
+    },
+    {
+      "name": "money_pile_silver_outlined_gold"
+    },
+    {
+      "name": "money_pile_silver_outlined_silver"
+    },
+    {
+      "name": "money_silver"
+    },
+    {
+      "name": "money_silver_outlined_gold"
+    },
+    {
+      "name": "money_silver_outlined_silver"
+    },
+    {
+      "name": "notebook_blue"
+    },
+    {
+      "name": "notebook_blue_outlined_gold"
+    },
+    {
+      "name": "notebook_blue_outlined_silver"
+    },
+    {
+      "name": "notebook_brown"
+    },
+    {
+      "name": "notebook_brown_outlined_gold"
+    },
+    {
+      "name": "notebook_brown_outlined_silver"
+    },
+    {
+      "name": "notebook_green"
+    },
+    {
+      "name": "notebook_green_outlined_gold"
+    },
+    {
+      "name": "notebook_green_outlined_silver"
+    },
+    {
+      "name": "notebook_open"
+    },
+    {
+      "name": "notebook_open_outlined_gold"
+    },
+    {
+      "name": "notebook_open_outlined_silver"
+    },
+    {
+      "name": "notebook_red"
+    },
+    {
+      "name": "notebook_red_outlined_gold"
+    },
+    {
+      "name": "notebook_red_outlined_silver"
+    },
+    {
+      "name": "notebook_yellow"
+    },
+    {
+      "name": "notebook_yellow_outlined_gold"
+    },
+    {
+      "name": "notebook_yellow_outlined_silver"
+    },
+    {
+      "name": "notice"
+    },
+    {
+      "name": "notice_outlined_gold"
+    },
+    {
+      "name": "notice_outlined_silver"
+    },
+    {
+      "name": "page_back"
+    },
+    {
+      "name": "page_on"
+    },
+    {
+      "name": "pawn"
+    },
+    {
+      "name": "pawn_outlined_gold"
+    },
+    {
+      "name": "pawn_outlined_silver"
+    },
+    {
+      "name": "redo"
+    },
+    {
+      "name": "skull"
+    },
+    {
+      "name": "skull_outlined_gold"
+    },
+    {
+      "name": "skull_outlined_silver"
+    },
+    {
+      "name": "small_flag_blue"
+    },
+    {
+      "name": "small_flag_red"
+    },
+    {
+      "name": "small_lock"
+    },
+    {
+      "name": "small_skull"
+    },
+    {
+      "name": "small_skull_red"
+    },
+    {
+      "name": "small_star_bronze"
+    },
+    {
+      "name": "small_star_gold"
+    },
+    {
+      "name": "small_star_silver"
+    },
+    {
+      "name": "stamp_blank"
+    },
+    {
+      "name": "stamp_day"
+    },
+    {
+      "name": "stamp_fox"
+    },
+    {
+      "name": "stamp_night"
+    },
+    {
+      "name": "star_bronze"
+    },
+    {
+      "name": "star_bronze_outlined_gold"
+    },
+    {
+      "name": "star_bronze_outlined_silver"
+    },
+    {
+      "name": "star_gold"
+    },
+    {
+      "name": "star_gold_outlined_gold"
+    },
+    {
+      "name": "star_gold_outlined_silver"
+    },
+    {
+      "name": "star_silver"
+    },
+    {
+      "name": "star_silver_outlined_gold"
+    },
+    {
+      "name": "star_silver_outlined_silver"
+    },
+    {
+      "name": "tick"
+    },
+    {
+      "name": "tick_raised"
+    },
+    {
+      "name": "tome"
+    },
+    {
+      "name": "tome_open"
+    },
+    {
+      "name": "tome_open_outlined_gold"
+    },
+    {
+      "name": "tome_open_outlined_silver"
+    },
+    {
+      "name": "tome_outlined_gold"
+    },
+    {
+      "name": "tome_outlined_silver"
+    },
+    {
+      "name": "turn_left"
+    },
+    {
+      "name": "turn_right"
+    },
+    {
+      "name": "undo"
+    },
+    {
+      "name": "wax_seal_blue"
+    },
+    {
+      "name": "wax_seal_red"
+    }
+  ]
+}

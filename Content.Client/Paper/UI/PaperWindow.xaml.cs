@@ -269,7 +269,7 @@ namespace Content.Client.Paper.UI
                 Input.InsertAtCursor(state.Text);
             }
 
-            WrittenTextLabel.SetMessage(msg, CFPaperTags, _writtenTextColor); // CarpFinder: paperwork tags, PaperWindow.CF.cs
+            WrittenTextLabel.SetMessage(CFDress(msg), CFPaperTags, _writtenTextColor); // CarpFinder: paperwork tags and handwritten pages, PaperWindow.CF.cs
 
             WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
             BlankPaperIndicator.Visible = !isEditing && state.Text.Length == 0;

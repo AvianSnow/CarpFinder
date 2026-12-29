@@ -91,6 +91,7 @@ public sealed class CFTickTag : IMarkupTagHandler
         {
             Text = CFCheckGlyphs.For(node.Value.StringValue ?? string.Empty),
             Margin = new Thickness(1, 0, 3, 0),
+            FontColorOverride = Color.FromHex("#33241a"), // a label is drawn light, which does not show on paper
         };
         return true;
     }

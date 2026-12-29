@@ -23,6 +23,8 @@ When every task is done, the quest is not paid yet. Open its contract, press [bo
 
 Paper has more you can click without a pen: a box to tick or cross, a [bold]write[/bold] blank, and a [bold]date[/bold] line. Write [mono]\[check][/mono], [mono]\[form][/mono], [mono]\[signature][/mono] or [mono]\[datetime][/mono] on your own paper to use them.
 
+You can write by hand too. [mono]\[hand="Quill"]words\[/hand][/mono] changes the handwriting: Quill, Clerk, Plain, Blunt, Loose, Child, Goblin or Formal. [mono]\[strike]words\[/strike][/mono] crosses words out and [mono]\[underline]words\[/underline][/mono] underlines them. Start a paper with [mono]\[page="Diary"/][/mono] to change the whole sheet: Diary, Scrap, Bloodied, Burnt, Ledger, Letter, Deed, Orders or Drawing.
+
 ## Rewards
 A finished quest pays coins to whoever hands in its contract and experience to their party. The experience depends on the quest's level and tier, so a higher-level party earns less from an easy quest.
 

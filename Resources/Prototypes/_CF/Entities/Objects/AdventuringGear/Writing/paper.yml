@@ -82,3 +82,20 @@
     - state: paper_stamp-generic
       map: ["enum.PaperVisualLayers.Stamp"]
       visible: false
+
+- type: entity
+  parent: CFPaper
+  id: CFQuestContract
+  name: quest contract
+  description: A contract from a quest board. Sign it and bring it back when the work is done.
+  components:
+  - type: CFItemPrice
+    copper: 1
+    category: Equipment
+    lootOnly: true # printed by a quest board, never sold
+  - type: PaperVisuals # UI assets pack 2 by dogobongocat (CC0)
+    backgroundImagePath: "/Textures/_CF/Interface/Pack/Paper/framed.png"
+    backgroundImageTile: true
+    backgroundScale: 3, 3
+    backgroundPatchMargin: 10.0, 10.0, 10.0, 10.0
+    contentMargin: 44.0, 38.0, 40.0, 38.0

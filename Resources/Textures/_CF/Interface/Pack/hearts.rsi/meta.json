@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "UI assets pack 2 by dogobongocat, cut into pieces for CarpFinder. https://dogobongocat.itch.io/ui-assets-pack-2",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+    {
+      "name": "blue_dithered_full"
+    },
+    {
+      "name": "blue_dithered_half"
+    },
+    {
+      "name": "blue_dithered_outlined_full"
+    },
+    {
+      "name": "blue_dithered_outlined_half"
+    },
+    {
+      "name": "blue_dithered_outlined_quarter"
+    },
+    {
+      "name": "blue_dithered_outlined_three_quarters"
+    },
+    {
+      "name": "blue_dithered_quarter"
+    },
+    {
+      "name": "blue_dithered_three_quarters"
+    },
+    {
+      "name": "blue_smooth_full"
+    },
+    {
+      "name": "blue_smooth_half"
+    },
+    {
+      "name": "blue_smooth_outlined_full"
+    },
+    {
+      "name": "blue_smooth_outlined_half"
+    },
+    {
+      "name": "blue_smooth_outlined_quarter"
+    },
+    {
+      "name": "blue_smooth_outlined_three_quarters"
+    },
+    {
+      "name": "blue_smooth_quarter"
+    },
+    {
+      "name": "blue_smooth_three_quarters"
+    },
+    {
+      "name": "gold_dithered_full"
+    },
+    {
+      "name": "gold_dithered_half"
+    },
+    {
+      "name": "gold_dithered_outlined_full"
+    },
+    {
+      "name": "gold_dithered_outlined_half"
+    },
+    {
+      "name": "gold_dithered_outlined_quarter"
+    },
+    {
+      "name": "gold_dithered_outlined_three_quarters"
+    },
+    {
+      "name": "gold_dithered_quarter"
+    },
+    {
+      "name": "gold_dithered_three_quarters"
+    },
+    {
+      "name": "gold_smooth_full"
+    },
+    {
+      "name": "gold_smooth_half"
+    },
+    {
+      "name": "gold_smooth_outlined_full"
+    },
+    {
+      "name": "gold_smooth_outlined_half"
+    },
+    {
+      "name": "gold_smooth_outlined_quarter"
+    },
+    {
+      "name": "gold_smooth_outlined_three_quarters"
+    },
+    {
+      "name": "gold_smooth_quarter"
+    },
+    {
+      "name": "gold_smooth_three_quarters"
+    },
+    {
+      "name": "green_dithered_full"
+    },
+    {
+      "name": "green_dithered_half"
+    },
+    {
+      "name": "green_dithered_outlined_full"
+    },
+    {
+      "name": "green_dithered_outlined_half"
+    },
+    {
+      "name": "green_dithered_outlined_quarter"
+    },
+    {
+      "name": "green_dithered_outlined_three_quarters"
+    },
+    {
+      "name": "green_dithered_quarter"
+    },
+    {
+      "name": "green_dithered_three_quarters"
+    },
+    {
+      "name": "green_smooth_full"
+    },
+    {
+      "name": "green_smooth_half"
+    },
+    {
+      "name": "green_smooth_outlined_full"
+    },
+    {
+      "name": "green_smooth_outlined_half"
+    },
+    {
+      "name": "green_smooth_outlined_quarter"
+    },
+    {
+      "name": "green_smooth_outlined_three_quarters"
+    },
+    {
+      "name": "green_smooth_quarter"
+    },
+    {
+      "name": "green_smooth_three_quarters"
+    },
+    {
+      "name": "red_dithered_full"
+    },
+    {
+      "name": "red_dithered_half"
+    },
+    {
+      "name": "red_dithered_outlined_full"
+    },
+    {
+      "name": "red_dithered_outlined_half"
+    },
+    {
+      "name": "red_dithered_outlined_quarter"
+    },
+    {
+      "name": "red_dithered_outlined_three_quarters"
+    },
+    {
+      "name": "red_dithered_quarter"
+    },
+    {
+      "name": "red_dithered_three_quarters"
+    },
+    {
+      "name": "red_smooth_full"
+    },
+    {
+      "name": "red_smooth_half"
+    },
+    {
+      "name": "red_smooth_outlined_full"
+    },
+    {
+      "name": "red_smooth_outlined_half"
+    },
+    {
+      "name": "red_smooth_outlined_quarter"
+    },
+    {
+      "name": "red_smooth_outlined_three_quarters"
+    },
+    {
+      "name": "red_smooth_quarter"
+    },
+    {
+      "name": "red_smooth_three_quarters"
+    }
+  ]
+}
