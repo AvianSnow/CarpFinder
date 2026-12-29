@@ -645,6 +645,7 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [x] Sending Stone: worn in the ear, `;` to every stone and `:p` to the party, 10 gp (28 December 2026).
 - [ ] Finish the potion catalog by family, including temporary flight, Oak and utility effects. Record any differences from the printed rules.
 - [x] The GM shopping list, first batch (29 December 2026): 54 of its 105 magic items, some 80 with their grades: worn and held bonuses, extradimensional bags, thrown beads, figurines, sturdy shields, an Immovable Rod and two curses. Tests: `CFMagicItemsTest`.
+- [x] Showcases in village shops and on the hand-made adventure maps hold magic items, and cabinets, closets, shelves, coffins and chests in generated sites are no longer empty (29 December 2026). Tests: `CFSiteTreasureTest`.
 - [ ] The other 51, in nine steps by the system each needs: [magic-items-plan.md](magic-items-plan.md). First wands and staves, then reactions and shield effects from gear, then flight, wall climbing and a short teleport.
 - [ ] The Belt of Good Health comes from the Beginner Box, whose ORC notice we have not found. Add it to `licenses/ORC.md` and `LicenseOrc.xml` before a release, or take the belt out.
 - [ ] Ring slots and investment (limit 10). Rings share the glove slot until then.

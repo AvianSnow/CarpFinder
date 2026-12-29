@@ -13,7 +13,7 @@
     # Chair or pew: the catalog uses C for both. Chairs and stools in a house or tavern; a church plan whose pews
     # should be benches can name a legend of its own.
     C: [ CFChairWooden, CFStoolWooden ]
-    S: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFWoodenCloset ]
+    S: [ CFBookshelfWoodenFilled, CFBookshelfWoodenFew, CFWoodenCabinetStocked, CFWoodenClosetStocked ]
     H: [ CFFurnace ]
     # Altar or podium: the angel statues the nave already uses as its altar.
     A: [ CFStatueAngelMarble, CFStatueAngelLimestone ]
@@ -32,7 +32,7 @@
     B: [ CFWoodenBed ]
     T: [ CFTableWooden ]
     C: [ CFBenchWood ]
-    S: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFWoodenCloset ]
+    S: [ CFBookshelfWoodenFilled, CFBookshelfWoodenFew, CFWoodenCabinetStocked, CFWoodenClosetStocked ]
     H: [ CFFurnace ]
     A: [ CFStatueAngelMarble, CFStatueAngelLimestone ]
     "~": [ CFBarrelWater ]
@@ -50,7 +50,7 @@
     B: [ CFWoodenBed ]
     T: [ CFWorkbenchCooking ]
     C: [ CFChairWooden, CFStoolWooden ]
-    S: [ CFBookshelfWoodenFilled, CFBookshelfWooden, CFWoodenCabinet, CFWoodenCloset ]
+    S: [ CFBookshelfWoodenFilled, CFBookshelfWoodenFew, CFWoodenCabinetStocked, CFWoodenClosetStocked ]
     H: [ CFFurnace ]
     "~": [ CFBarrelWater ]
     "*": [ CFCandelabraIgnited ]
@@ -64,6 +64,6 @@
 - type: buildingPlanLegend
   id: Pantry
   furniture:
-    S: [ CFWoodenCabinet, CFSmallWoodenCrateJunk, CFCraneBarrelSmall, CFBarrelWater ]
+    S: [ CFWoodenCabinetStocked, CFSmallWoodenCrateJunk, CFCraneBarrelSmall, CFBarrelWater ]
   painting:
   - CFWallmountPaintingCandle

@@ -130,7 +130,7 @@ public sealed partial class CFAdventureSiteSystem
             var stage = mega.Stages[i];
             var link = CFMegaLinkShaper.Carve(mega, stage.Link, stage.Width, stages[i - 1].Layout.Exit!.Value,
                 stages[i].Layout.Entrance, axis, claimed, floor, random);
-            BuildLink(grid, link, floor);
+            BuildLink(grid, link, floor, partyLevel);
 
             var tiles = new HashSet<Vector2i>(link.Path);
             tiles.UnionWith(link.Walls);
@@ -204,7 +204,7 @@ public sealed partial class CFAdventureSiteSystem
     /// edge), lays the way's floor and what is set along it, raises its walls, and roofs a walled one.
     /// A stage's own floor is left as it is.
     /// </summary>
-    private void BuildLink(Entity<MapGridComponent> grid, CFMegaLinkShaper.Link link, HashSet<Vector2i> stageFloor)
+    private void BuildLink(Entity<MapGridComponent> grid, CFMegaLinkShaper.Link link, HashSet<Vector2i> stageFloor, int partyLevel)
     {
         var cleared = new List<EntityUid>();
         foreach (var tile in link.Path.Concat(link.Walls))
@@ -224,7 +224,7 @@ public sealed partial class CFAdventureSiteSystem
             Del(uid);
         }
 
-        Lay(grid, link.Shape);
+        Lay(grid, link.Shape, partyLevel);
         foreach (var (tile, wall) in link.Shape.WallOverrides)
         {
             SpawnAtPosition(wall, _maps.GridTileToLocal(grid, grid.Comp, tile));

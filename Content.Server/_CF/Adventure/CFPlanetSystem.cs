@@ -92,6 +92,8 @@ public sealed partial class CFPlanetSystem : EntitySystem
             }
         }
 
+        var levels = network is { } net ? Comp<CFZMapNetworkComponent>(net).ZLevelByEntity.Keys.ToList() : [];
+        _sites.FillMapped(levels.Append(map).ToHashSet(), adventure.Level);
         _sending.Hide(map, network is { } linked ? Comp<CFZMapNetworkComponent>(linked).ZLevelByEntity.Keys : [], network);
 
         var landings = EntityQueryEnumerator<CFAirshipLandingComponent, TransformComponent>();

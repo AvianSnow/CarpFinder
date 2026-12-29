@@ -1,0 +1,79 @@
+# Furniture of generated sites with something in it. Rooms (site_rooms.yml) and building plans set these out in place of
+# the plain ones, which players build and which start empty. What is worth finding is CFTreasure, filled at the party's
+# level as the site is laid; the rest is household goods (loot.yml).
+
+# A shop's showcase in a ruined store: a simple lock with no key left, to pick, force or smash. What is in it is on
+# the base, CFClosetGlassShowcase.
+- type: entity
+  parent: CFClosetGlassShowcase
+  id: CFClosetGlassShowcaseShop
+  name: glass showcase
+  categories: [ ForkFiltered ]
+
+- type: entity
+  parent: CFWoodenCabinet
+  id: CFWoodenCabinetStocked
+  suffix: Stocked
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: CFSiteHouseholdTable
+        rolls: !type:RangeNumberSelector
+          range: 1, 3
+  - type: CFTreasure
+    finds:
+    - tables: [ CFLootCommon ]
+      chance: 0.2
+
+- type: entity
+  parent: CFWoodenCloset
+  id: CFWoodenClosetStocked
+  suffix: Stocked
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: CFSiteHouseholdTable
+        rolls: !type:RangeNumberSelector
+          range: 1, 3
+  - type: CFTreasure
+    finds:
+    - tables: [ CFLootCommon ]
+      chance: 0.2
+
+- type: entity
+  parent: CFWallmountBarShelfA
+  id: CFWallmountBarShelfAStocked
+  suffix: Stocked
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: CFSiteTavernTable
+        rolls: !type:RangeNumberSelector
+          range: 2, 4
+
+- type: entity
+  parent: CFWallmountBarShelfB
+  id: CFWallmountBarShelfBStocked
+  suffix: Stocked
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: CFSiteTavernTable
+        rolls: !type:RangeNumberSelector
+          range: 2, 4
+
+- type: entity
+  parent: CFBookshelfWooden
+  id: CFBookshelfWoodenFew
+  suffix: A few books
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: CFBookRandom
+        amount: !type:RangeNumberSelector
+          range: 1, 4

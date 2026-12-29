@@ -112,7 +112,7 @@ public sealed partial class CFAdventureSiteSystem
             {
                 var onGiven = _maps.CreateGridEntity(Comp<MapComponent>(given).MapId);
                 SetUpLevelGrid(onGiven);
-                Lay(onGiven, shape.Levels[depth]);
+                Lay(onGiven, shape.Levels[depth], partyLevel);
                 grids[depth] = onGiven;
                 if (underground)
                 {
@@ -172,7 +172,7 @@ public sealed partial class CFAdventureSiteSystem
             var grid = _maps.CreateGridEntity(mapId);
             SetUpLevelGrid(grid);
 
-            Lay(grid, shape.Levels[depth]);
+            Lay(grid, shape.Levels[depth], partyLevel);
             grids[depth] = grid;
 
             // Under the ground it is dark: every tile and the wall round it roofed, so the sky's light stays out.

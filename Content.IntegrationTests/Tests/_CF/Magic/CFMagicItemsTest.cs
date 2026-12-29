@@ -257,7 +257,7 @@ public sealed class CFMagicItemsTest : GameTest
         await Server.WaitAssertion(() =>
         {
             hero = Put("CFMagicItemsTestHero");
-            boar = Put("CFMagicItemsTestBoar", 3);
+            boar = Put("CFMagicItemsTestVictim", 3);
             necklace = Put("CFNecklaceOfFireballs");
             var beads = SEntMan.GetComponent<StorageComponent>(necklace).Container.ContainedEntities.ToList();
             Assert.That(beads, Is.Not.Empty);
@@ -279,8 +279,7 @@ public sealed class CFMagicItemsTest : GameTest
         {
             Assert.That(SEntMan.EntityExists(necklace), Is.False);
             Assert.That(SEntMan.EntityExists(bead), Is.False);
-            // DC 21 or more: only a critical success takes nothing, and the boar has no such Reflex save.
-            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(boar).CurrentHp, Is.LessThan(200));
+            Assert.That(SEntMan.GetComponent<CFCombatantComponent>(boar).CurrentHp, Is.LessThan(500));
         });
     }
 
@@ -313,11 +312,11 @@ public sealed class CFMagicItemsTest : GameTest
         });
     }
 
-    /// <summary>What an item's action does to an enemy it cannot fail against.</summary>
-    [TestCase("CFRingOfTheRam", "CFActRingOfTheRam", 2, 12, 72)]
-    [TestCase("CFRingOfTheRam", "CFActRingOfTheRam", 3, 12, 72)]
-    [TestCase("CFDecanterOfEndlessWater", "CFActGeyser", 2, 6, 36)]
-    [TestCase("CFLionsShield", "CFActLionsBite", 1, 5, 30)]
+    /// <summary>What an item's action does to an enemy it cannot fail against. The least is without a critical: a natural 1 or 20 moves the result a step.</summary>
+    [TestCase("CFRingOfTheRam", "CFActRingOfTheRam", 2, 6, 72)]
+    [TestCase("CFRingOfTheRam", "CFActRingOfTheRam", 3, 6, 72)]
+    [TestCase("CFDecanterOfEndlessWater", "CFActGeyser", 2, 3, 36)]
+    [TestCase("CFLionsShield", "CFActLionsBite", 1, 2, 30)]
     public async Task AnItemsActionHurtsAnEnemy(string item, string id, int distance, int least, int most)
     {
         await Load();

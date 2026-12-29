@@ -262,7 +262,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
                 return null;
         }
 
-        Lay(grid, shape);
+        Lay(grid, shape, partyLevel);
         Stamp(grid, shape, stamps);
 
         // The area a creature can get round, wading and crossing bridges included, and the free floor in it,
@@ -699,7 +699,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     /// Gives tiles the site gave up back to the map's own ground, lays the shape's tiles in one batch,
     /// then spawns what stands on them.
     /// </summary>
-    private void Lay(Entity<MapGridComponent> grid, CFSiteShape shape)
+    private void Lay(Entity<MapGridComponent> grid, CFSiteShape shape, int partyLevel)
     {
         if (shape.Cleared.Count > 0)
         {
@@ -764,6 +764,9 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
             var uid = SpawnAtPosition(placement.Id, _maps.GridTileToLocal(grid, grid.Comp, placement.Tile));
             if (rotation != Angle.Zero)
                 _transform.SetLocalRotation(uid, rotation);
+
+            if (TryComp(uid, out CFTreasureComponent? treasure))
+                FillFurniture((uid, treasure), partyLevel);
         }
     }
 
@@ -1692,6 +1695,64 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
     }
 
     /// <summary>
+    /// Puts a piece of furniture's finds in it: each rolls its chance, then picks an item the party could use that what is
+    /// left of its worth can pay for. Something too big for it is left out.
+    /// </summary>
+    public void FillFurniture(Entity<CFTreasureComponent> furniture, int partyLevel)
+    {
+        var left = CFEncounterRules.TreasureCopper(partyLevel, furniture.Comp.Worth);
+        var coordinates = Transform(furniture).Coordinates;
+        foreach (var find in furniture.Comp.Finds)
+        {
+            if (!_random.Prob(find.Chance))
+                continue;
+
+            var pool = Candidates(find.Tables, partyLevel).FindAll(c => c.Price <= left);
+            if (find.Within is { } within)
+            {
+                var near = pool.FindAll(c => LevelOf(c.Id) >= partyLevel - within);
+                if (near.Count > 0)
+                    pool = near;
+            }
+
+            if (pool.Count == 0)
+                continue;
+
+            var (id, price, _) = PickWeighted(pool);
+            var item = SpawnAtPosition(id, coordinates);
+            if (Stow(furniture, item))
+                left -= price;
+            else
+                Del(item);
+        }
+    }
+
+    /// <summary>Fills the furniture of a hand-made adventure's maps, where the mapper left it empty.</summary>
+    public void FillMapped(HashSet<EntityUid> maps, int partyLevel)
+    {
+        var bare = new List<Entity<CFTreasureComponent>>();
+        var query = AllEntityQuery<CFTreasureComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var treasure, out var xform))
+        {
+            if (xform.MapUid is { } map && maps.Contains(map)
+                && !(TryComp(uid, out EntityStorageComponent? box) && box.Contents.ContainedEntities.Count > 0))
+            {
+                bare.Add((uid, treasure));
+            }
+        }
+
+        foreach (var furniture in bare)
+        {
+            FillFurniture(furniture, partyLevel);
+        }
+    }
+
+    private int LevelOf(EntProtoId id)
+    {
+        return _prototypes.Index(id).TryComp(out CFItemComponent? item, Factory) ? item.Level : 0;
+    }
+
+    /// <summary>
     /// Every item the loot tables can give, with its chance among them (nested tables and groups included).
     /// An item in more than one place adds its chances up.
     /// </summary>
@@ -1717,7 +1778,7 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         {
             var proto = _prototypes.Index(id);
             var price = CFCoins.EntityPrice(proto);
-            var level = proto.TryComp(out CFItemComponent? item, Factory) ? item.Level : 0;
+            var level = LevelOf(id);
             if (price > 0 && weight > 0 && level <= partyLevel + 1)
                 candidates.Add((id, price, weight));
         }
@@ -1745,17 +1806,16 @@ public sealed partial class CFAdventureSiteSystem : EntitySystem
         return pool[^1];
     }
 
-    /// <summary>Puts an item in a crate's storage or a chest. If it does not fit it stays on the floor beside it.</summary>
-    private void Stow(EntityUid crate, EntityUid item)
+    /// <summary>Puts an item in a crate's storage or a chest. If it does not fit it stays on the floor beside it, and this is false.</summary>
+    private bool Stow(EntityUid crate, EntityUid item)
     {
         if (TryComp(crate, out StorageComponent? storage)
             && _storage.Insert(crate, item, out _, storageComp: storage, playSound: false))
         {
-            return;
+            return true;
         }
 
-        if (TryComp(crate, out EntityStorageComponent? box))
-            _entityStorage.Insert(item, crate, box);
+        return TryComp(crate, out EntityStorageComponent? box) && _entityStorage.Insert(item, crate, box);
     }
 
     /// <summary>Spawns the fewest coins that make <paramref name="copper"/>.</summary>

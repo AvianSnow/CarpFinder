@@ -74,6 +74,16 @@
         occludes: True
   - type: Lock
     locked: true
+  # In an adventure: one magic item, always, and often something beside it. Nothing on the round's own map.
+  - type: CFTreasure
+    worth: Severe
+    finds:
+    - tables: [ CFLootMagicItems ]
+      within: 3
+    - tables: [ CFLootPotions, CFLootGems, CFLootArtFigurines ]
+      chance: 0.75
+    - tables: [ CFLootPotions, CFLootGems, CFLootArtFigurines ]
+      chance: 0.35
 
 - type: entity
   parent: CFClosetGlassShowcase

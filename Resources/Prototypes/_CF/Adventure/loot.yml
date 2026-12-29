@@ -291,6 +291,36 @@
     - id: CFCopperCoin1
       weight: 0.5
 
+# What people keep in a cabinet, a closet and on a tavern's shelf.
+- type: entityTable
+  id: CFSiteHouseholdTable
+  table: !type:GroupSelector
+    children:
+    - id: CFFoodBread
+    - id: CFFoodCheesePart
+    - id: CFRation
+    - id: CFCloth1
+      weight: 2
+    - id: CFCandle
+      weight: 2
+    - id: CFTorch
+    - id: CFRope
+    - id: CFSteelBeerMug
+      weight: 2
+    - id: CFLeather1
+    - id: CFCopperCoin1
+      weight: 2
+
+- type: entityTable
+  id: CFSiteTavernTable
+  table: !type:GroupSelector
+    children:
+    - id: CFSteelBeerMug
+      weight: 3
+    - id: CFFoodBread
+    - id: CFFoodCheesePart
+    - id: CFCandle
+
 - type: entityTable
   id: CFCryptRemainsTable
   table: !type:GroupSelector
