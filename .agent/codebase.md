@@ -177,6 +177,8 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Mirror's Reflection, an action of the mirror implement, at a spot within 15 feet | 1 action: a second image for 6 seconds. Harm to it is harm to its owner, their Strikes reach from either, and walking ends it. Used again, they trade places | `CFMirrorSystem` |
 | Right-click a verdant seed in hand, or the weapon grown from it | Grow it into a staff, spear or sling, or return it to seed (1 action) | `CFVerdantSeedSystem` |
 | Throw a Frozen Lava bubble or a fireball bead | It bursts where it lands (2 actions). Putting it down is safe | `CFThrownBlastSystem` |
+| Wear Slippers of Spider Climbing or Boots of Free Running, use their action, then push into a wall | Goes up it, however many levels, where there is open air overhead and floor on the wall's top. Stepping off the top beside a wall runs back down unhurt | `CFWallClimbSystem`, `CFWallGripSystem` (server) |
+| Vanishing Act, the Charlatan's Cape's action, at a spot in sight within 120 feet | 2 actions, once a day: its wearer is there. A spot that will not do costs nothing | `CFTranslocateSystem` |
 | Use in hand (Z), Immovable Rod | It hangs in the air in front of you and blocks the way (1 action). Click it with a free hand to take it back | `CFMagicToySystem` |
 | Use in hand (Z), Fighter's Fork | Lengthens it, which takes both hands and gives reach, or shortens it to throw (1 action) | `CFReachModeSystem` |
 | Right-click a ring of counterspells you wear: Store the next spell, or Let the spell go | Storing: the next spell cast goes into the ring and does nothing else (the cast's cost). Letting go: 1 action. An enemy casting the same spell sets off the reaction | `CFStoredSpellSystem` |

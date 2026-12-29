@@ -42,8 +42,8 @@ public sealed partial class CFTerrainSystem
             return;
 
         var feet = combat.SpeedFeet;
-        if (combat.FlySpeedFeet > 0 && _flight.CanFly(uid) && _flight.OverGap(uid, Transform(uid)))
-            feet = combat.FlySpeedFeet;
+        if (_flight.FlyFeet(uid, combat) > 0 && _flight.CanFly(uid) && _flight.OverGap(uid, Transform(uid)))
+            feet = _flight.FlyFeet(uid, combat);
         else if (TryComp(uid, out CFTerrainWalkerComponent? swimmer)
             && swimmer.Water is CFWaterState.Swimming or CFWaterState.Submerged)
             feet = swimmer.ActiveSwimFeet;

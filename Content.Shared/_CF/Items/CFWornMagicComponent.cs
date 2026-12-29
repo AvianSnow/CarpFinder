@@ -80,6 +80,19 @@ public sealed partial class CFWornMagicComponent : Component
 
     [ViewVariables]
     public TimeSpan NextMinute;
+
+    /// <summary>The worn magic item an action comes from, which keeps the action in a container of its own.</summary>
+    public static EntityUid? ItemOf(IEntityManager entities, EntityUid action)
+    {
+        var parent = entities.GetComponent<TransformComponent>(action).ParentUid;
+        return entities.HasComponent<CFWornMagicComponent>(parent) ? parent : null;
+    }
+
+    /// <summary>Whether something begun with a worn item may go on: it is still worn, or no item was behind it. Server only.</summary>
+    public static bool StillWorn(IEntityManager entities, EntityUid? item, EntityUid wearer)
+    {
+        return item is not { } uid || entities.TryGetComponent(uid, out CFWornMagicComponent? magic) && magic.Wearer == wearer;
+    }
 }
 
 /// <summary>One bonus of a worn magic item. Two item bonuses to the same thing do not add up: the higher counts.</summary>

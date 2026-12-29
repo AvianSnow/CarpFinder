@@ -76,3 +76,10 @@
   components:
   - type: CFGasTile
     gas: CFDeepDarkness
+
+- type: entity
+  parent: CFGasSmoke
+  id: CFGasCapeSmoke
+  components:
+  - type: CFGasTile
+    gas: CFCapeSmoke

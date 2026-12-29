@@ -120,7 +120,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
         TryComp(uid, out CFTerrainWalkerComponent? walker);
         var airborne = Airborne(uid, physics);
         var combat = CompOrNull<CFCombatantComponent>(uid);
-        var flying = combat is { FlySpeedFeet: > 0 } && _flight.CanFly(uid) && _flight.OverGap(uid, xform);
+        var flying = combat != null && _flight.FlyFeet(uid, combat) > 0 && _flight.CanFly(uid) && _flight.OverGap(uid, xform);
         airborne |= flying;
         Entity<CFWaterTileComponent> tile = default;
         var water = !airborne && combat != null ? _water.State(uid, xform, walker, out tile) : CFWaterState.Dry;
@@ -141,7 +141,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
 
         var multiplier = level switch
         {
-            0 when flying => combat!.FlySpeedFeet / (float) Math.Max(5, combat.SpeedFeet),
+            0 when flying => _flight.FlyFeet(uid, combat) / (float) Math.Max(5, combat!.SpeedFeet),
             0 => 1f,
             1 => Difficult,
             _ => Greater,

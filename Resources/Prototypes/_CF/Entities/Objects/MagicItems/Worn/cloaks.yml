@@ -170,3 +170,66 @@
   - type: CFBackfire
     saveBonus: 2
     splashResistance: 10
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=425
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCloakOfTheBat
+  name: cloak of the bat
+  description: A dark cloak with a high collar that flutters with no wind. +2 to Stealth. Once a day it becomes a pair of bat wings, or you become a bat, for 10 minutes. TBA - hanging from a ceiling.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/cloak_of_the_bat.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/cloak_of_the_bat.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 95000 # 950 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Stealth, value: 2 }
+    actions:
+    - CFActCloakOfTheBat
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3063
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCharlatansCape
+  name: charlatan's cape
+  description: A showy red cape that smells of smoke. +2 to Deception. Once a day you vanish in a puff of smoke and step out of another, up to 120 feet away.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/charlatans_cape.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/charlatans_cape.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItem
+    level: 10
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 98000 # 980 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Deception, value: 2 }
+    actions:
+    - CFActCharlatansCape

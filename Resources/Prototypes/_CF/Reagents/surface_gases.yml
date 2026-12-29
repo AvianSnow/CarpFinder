@@ -51,3 +51,10 @@
   seconds: 60
   darkens: true
   foilsDarkvision: true
+
+# The puffs a Charlatan's Cape leaves behind.
+- type: surfaceGas
+  id: CFCapeSmoke
+  entity: CFGasCapeSmoke
+  seconds: 12
+  conceals: true

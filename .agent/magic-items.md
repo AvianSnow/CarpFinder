@@ -15,7 +15,7 @@ The potion shelf now has 17 entries in `Resources/Prototypes/_CF/Entities/Object
 
 ### The GM shopping list (29 December 2026)
 
-The user's spreadsheet of 105 permanent items, levels 1 to 10. 78 are in the game, with their other grades some 130 entities. The other 27 are planned in [magic items, what is left](magic-items-plan.md), by the system each needs.
+The user's spreadsheet of 105 permanent items, levels 1 to 10. 83 are in the game, with their other grades some 135 entities. The other 22 are planned in [magic items, what is left](magic-items-plan.md), by the system each needs.
 
 | File | Items |
 |---|---|
@@ -40,6 +40,23 @@ What an item does while it is on is data: `CFWornMagic` (bonuses, resistances, H
 - Fireball beads and Frozen Lava spare your party, as our Fireball does.
 - The Lion's Shield bites once in 90 seconds while it is raised, not each round of one minute a day.
 - What an item lacks is marked `TBA` in its description.
+
+### Movement gear (29 December 2026)
+
+| Item | File | What it does |
+|---|---|---|
+| Winged Sandals (Winged Boots before the remaster) | `Worn/boots.yml` | Once a day, 10 minutes of flight at 30 feet. Catches a harmful fall once in 10 minutes (`CFGentleLanding`) |
+| Cloak of the Bat | `Worn/cloaks.yml` | +2 to Stealth. Once a day, bat wings or a bat's shape for 10 minutes |
+| Slippers of Spider Climbing | `Worn/boots.yml` | Every 5 minutes, a minute of climbing walls at 20 feet with no hands |
+| Boots of Free Running | `Worn/boots.yml` | +1 to Balance and jumps. Once a day, a minute of running up walls at full Speed |
+| Charlatan's Cape | `Worn/cloaks.yml` | +2 to Deception. Once a day, a teleport of up to 120 feet that leaves smoke at both ends for 12 seconds |
+
+Where one differs from the book:
+
+- Flight crosses holes, chasms and open sky. It does not go up a level.
+- Flight that ends over a drop carries the flyer to floor within 60 feet, if there is any.
+- The slippers follow the Archives of Nethys (level 7, 325 gp), not the spreadsheet (level 6, 225 gp). Greased walls do not stop them.
+- The Cloak of the Bat has no Maneuver in Flight bonus, and hanging from a ceiling is `TBA`. The bat is a 4th rank Pest Form: no Strikes, AC 15 plus the level, weakness 5 to physical damage.
 
 ### Gear that reacts (29 December 2026)
 

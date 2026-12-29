@@ -20,8 +20,18 @@ public sealed partial class CFCreatureFlightSystem : EntitySystem
     public bool CanFly(EntityUid uid)
     {
         var active = CompOrNull<CFTraitComponent>(uid)?.HasTrait("Flying") == true
-            || CompOrNull<CFCombatantComponent>(uid)?.TrueFlightUntil > _timing.CurTime;
+            || CompOrNull<CFCombatantComponent>(uid)?.TrueFlightUntil > _timing.CurTime
+            || HasComp<CFBorrowedFlightComponent>(uid);
         return active && !_mobs.IsIncapacitated(uid);
+    }
+
+    /// <summary>The creature's fly Speed in feet: its own, or a better one it has for a while. 0 when it has none.</summary>
+    public int FlyFeet(EntityUid uid, CFCombatantComponent? combat = null)
+    {
+        var own = Resolve(uid, ref combat, false) ? combat.FlySpeedFeet : 0;
+        return TryComp(uid, out CFBorrowedFlightComponent? borrowed)
+            ? Math.Max(own, borrowed.Feet)
+            : own;
     }
 
     public void TrueFlight(EntityUid uid)
@@ -59,7 +69,7 @@ public sealed partial class CFCreatureFlightSystem : EntitySystem
         if (!TryComp(uid, out CFCombatantComponent? combat) || combat.FlightBurstFeet <= 0)
             return 0;
         if (CanFly(uid))
-            return combat.FlySpeedFeet > 0 ? combat.FlySpeedFeet : combat.SpeedFeet;
+            return FlyFeet(uid, combat) is > 0 and var feet ? feet : combat.SpeedFeet;
         return combat.FlightBurstFeet;
     }
 

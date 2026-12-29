@@ -50,8 +50,8 @@ public sealed partial class CFActivitySystem
 
         var terrain = CompOrNull<CFTerrainWalkerComponent>(user);
         var feet = combat.SpeedFeet;
-        if (!groundOnly && _flight.CanFly(user) && combat.FlySpeedFeet > 0)
-            feet = combat.FlySpeedFeet;
+        if (!groundOnly && _flight.CanFly(user) && _flight.FlyFeet(user, combat) > 0)
+            feet = _flight.FlyFeet(user, combat);
         else if (terrain is { Water: CFWaterState.Swimming or CFWaterState.Submerged })
             feet = groundOnly ? 0 : terrain.ActiveSwimFeet;
 

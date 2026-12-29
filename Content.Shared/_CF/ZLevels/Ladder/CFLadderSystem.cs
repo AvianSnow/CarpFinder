@@ -254,7 +254,7 @@ public sealed partial class CFLadderSystem : EntitySystem
     /// World-space direction of the held movement keys. Built from the networked buttons instead of
     /// <see cref="InputMoverComponent.WishDir"/>, so other players' climbing is simulated the same way on clients.
     /// </summary>
-    private Vector2 GetInputDirection(EntityUid climber, InputMoverComponent mover)
+    public Vector2 GetInputDirection(EntityUid climber, InputMoverComponent mover)
     {
         var buttons = mover.HeldMoveButtons;
         var dir = Vector2.Zero;

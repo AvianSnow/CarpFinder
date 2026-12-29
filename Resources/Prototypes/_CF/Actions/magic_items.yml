@@ -635,3 +635,162 @@
     layers:
     - state: shard
       color: "#a8c890"
+
+# Movement (29 December 2026). Taking the item off ends each of them.
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActWingedSandals
+  name: Spread Wings
+  description: 2 actions, once a day. You fly at 30 feet for 10 minutes, over holes, chasms and open sky.
+  components:
+  - type: Sprite
+    sprite: _CE/Actions/zlevels.rsi
+    layers:
+    - state: toggle_flight
+  - type: CFDailyUses
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFTrait
+    traits: [ Air, Concentrate, Magical ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillGust
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Weapons/punchmiss.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFFlightEffect
+      feet: 30
+      durationSeconds: 600
+      color: "#F4F8FFD0"
+      wings:
+      - { sprite: _CF/Effects/borrowed_wings.rsi, state: whitescale_harpy }
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActCloakOfTheBat
+  name: Bat Shape
+  description: 2 actions, once a day, for 10 minutes. The cloak turns into bat wings and you fly at 30 feet, or you turn into a bat yourself.
+  components:
+  - type: Sprite
+    sprite: Mobs/Animals/bat.rsi
+    layers:
+    - state: bat
+  - type: CFDailyUses
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFTrait
+    traits: [ Concentrate, Magical, Manipulate ]
+  - type: CFModeChoice
+    modes:
+    - { value: 1, name: cf-mode-bat-wings, tooltip: cf-mode-bat-wings-desc, actions: 2 }
+    - { value: 2, name: cf-mode-bat-form, tooltip: cf-mode-bat-form-desc, actions: 2 }
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillGust
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Weapons/punchmiss.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFFlightEffect
+      onlyModes: [ 1 ]
+      feet: 30
+      durationSeconds: 600
+      color: "#5A4E66"
+      wings:
+      - { sprite: _CF/Effects/borrowed_wings.rsi, state: bat_wings_tone_1 }
+      - { sprite: _CF/Effects/borrowed_wings.rsi, state: bat_wings_tone_2 }
+    # A 4th rank Pest Form: no Strikes, AC 15 plus the level, weakness 5 to blows, and wings of its own.
+    - !type:CFBattleFormEffect
+      onlyModes: [ 2 ]
+      form:
+        mode: 2
+        name: cf-battle-form-bat
+        noStrikes: true
+        speedFeet: 20
+        durationSeconds: 600
+        physicalWeakness: 5
+        sprite: { sprite: Mobs/Animals/bat.rsi, state: bat }
+    - !type:CFFlightEffect
+      onlyModes: [ 2 ]
+      feet: 20
+      durationSeconds: 600
+      withForm: true
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSpiderClimb
+  name: Spider Climb
+  description: 1 action, once every 5 minutes. For a minute you climb walls at 20 feet with no hands. Push into a wall with open air beside it and a floor on top to go up, and step off the top to run back down.
+  components:
+  - type: Sprite
+    sprite: _CE/Actions/zlevels.rsi
+    layers:
+    - state: up
+  - type: Action
+    useDelay: 300
+  - type: CFTrait
+    traits: [ Concentrate, Magical ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillGust
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Weapons/click.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWallClimbEffect
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActFreeRunning
+  name: Free Running
+  description: 1 action, once a day. For a minute you run up walls at your full Speed. Push into a wall with open air beside it and a floor on top to go up, and step off the top to run back down.
+  components:
+  - type: Sprite
+    sprite: _CE/Actions/zlevels.rsi
+    layers:
+    - state: up
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Concentrate, Magical ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillGust
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Weapons/punchmiss.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWallClimbEffect
+      durationSeconds: 60
+      grip: CFWallGripRunning
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActCharlatansCape
+  name: Vanishing Act
+  description: 2 actions, once a day. You are at once on open floor you can see within 120 feet. Smoke hides both places for 12 seconds.
+  components:
+  - type: Sprite
+    sprite: Effects/chemsmoke.rsi
+    layers:
+    - state: chemsmoke
+  - type: CFDailyUses
+  - type: TargetAction
+    range: 24.5
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFTranslocateEvent
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFTrait
+    traits: [ Magical, Manipulate, Teleportation ]
+  - type: CFTranslocate
+    rangeFeet: 120
+    gas: CFCapeSmoke

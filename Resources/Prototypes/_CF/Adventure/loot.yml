@@ -226,6 +226,11 @@
       weight: 0.5
     - id: CFRingOfCounterspellsFull
       weight: 0.5
+    - id: CFWingedSandals
+    - id: CFSlippersOfSpiderClimbing
+    - id: CFBootsOfFreeRunning
+    - id: CFCloakOfTheBat
+    - id: CFCharlatansCape
     - id: CFBackfireMantle
     - id: CFBackfireMantleGreater
     - id: CFSpellguardShield

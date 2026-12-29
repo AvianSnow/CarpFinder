@@ -7,10 +7,12 @@
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.ZLevels.Flight;
+using Content.Shared.CF.ZLevels.Ladder;
 using Content.Shared.CF.ZLevels.Void;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.DamageTypes;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Items;
 using Content.Shared.CF.Planet;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.ZLevels.Core;
@@ -40,6 +42,8 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFLongDropSystem _longDrop = default!;
+    [Dependency] private CFWallClimbSystem _climb = default!;
+    [Dependency] private CFGentleLandingSystem _landings = default!;
 
     /// <summary>Arrest a Fall is automatic on a damaging landing while the creature can fly.</summary>
     public const int ArrestDc = 15;
@@ -78,7 +82,7 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
         // A fall from the sky castle to the planet below is a long one, though the levels are only a few apart.
         var feet = CFFallRules.FeetFromImpact(args.ImpactPower, CFSharedZLevelsSystem.ZGravityForce)
                    + _longDrop.TakeExtraFeet(ent);
-        var damage = _water.LandDive(ent, impact: true) || FallsSafely(ent) ? 0 : CFFallRules.Damage(FallFeet(ent, feet));
+        var damage = _water.LandDive(ent, impact: true) || FallsSafely(ent) || _climb.CameDownAWall(ent) ? 0 : CFFallRules.Damage(FallFeet(ent, feet));
 
         // What the creature landed on can soften the fall, as the soft landing effect does.
         var selfEv = new CFZFallingDamageCalculateEvent(ent, args.ImpactPower);
@@ -102,7 +106,7 @@ public sealed partial class CFZLevelDamageSystem : EntitySystem
         }
 
         // Soft landings and small drops never consume a reaction. Slowing a fall also protects anyone below.
-        if (MathF.Round(damage * multiplier) > 0 && ArrestFall(ent))
+        if (MathF.Round(damage * multiplier) > 0 && (_landings.TryCatch(ent) || ArrestFall(ent)))
             damage = 0;
 
         foreach (var victim in landedOn)

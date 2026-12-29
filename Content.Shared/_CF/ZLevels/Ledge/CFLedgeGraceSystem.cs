@@ -84,6 +84,7 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
 
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private CFCreatureFlightSystem _flight = default!;
+    [Dependency] private CFWallClimbSystem _climb = default!;
 
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
@@ -141,6 +142,10 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
         // The AI crossing a level by a hole means to fall, so it neither rolls nor is held.
         if (HasComp<CFDropOnPurposeComponent>(ent) || CompOrNull<CFTerrainWalkerComponent>(ent)?.DiveUntil > _timing.CurTime
             || CompOrNull<CFGlidingComponent>(ent)?.Until > _timing.CurTime)
+            return;
+
+        // Someone who climbs walls runs down the one beside the opening.
+        if (_climb.RunsDown(ent))
             return;
 
         var flying = _flight.CanFly(ent);

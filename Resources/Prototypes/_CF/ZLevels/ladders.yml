@@ -62,3 +62,41 @@
   - type: Construction
     graph: CFWoodenLadder
     node: CFWoodenLadder
+
+# What a creature that climbs walls holds on to (CFWallClimber): a ladder nobody sees, laid by the server on the wall it
+# pushes into and gone once it has left. Only such a creature can hold it. The wall is to the north, as with a ladder.
+- type: entity
+  id: CFWallGrip
+  name: handhold
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Physics
+    bodyType: Static
+    canCollide: true
+  - type: Fixtures
+    fixtures:
+      ladder:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,0.1,0.4,0.5"
+        hard: false
+        layer:
+        - SlipLayer
+  - type: CFWallGrip
+  - type: CFLadder
+    climbSpeedModifier: 0.8 # a 20-foot climb Speed
+    stepSound:
+      collection: FootstepWood
+
+- type: entity
+  parent: CFWallGrip
+  id: CFWallGripRunning
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: CFLadder
+    climbSpeedModifier: 1

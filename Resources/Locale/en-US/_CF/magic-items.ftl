@@ -31,3 +31,16 @@ cf-reach-mode-examine-long = Its shaft is slid out: it has reach, needs both han
 cf-reach-mode-examine-short = Its shaft is slid in. It can be lengthened.
 
 cf-retribution-remembers = The face of your attacker shows in { THE($weapon) }.
+
+cf-flight-soon = Your wings are failing! 6 seconds left.
+cf-flight-ends = You can no longer fly.
+cf-flight-glides = Your wings give out, and the last of them carries you to solid ground.
+cf-gentle-landing = { CAPITALIZE(THE($item)) } set you down gently.
+cf-wall-climb-soon = Your grip on walls is going! 6 seconds left.
+cf-wall-climb-ends = You no longer cling to walls.
+cf-translocate-cannot = You need open floor you can see, with nobody on it.
+cf-mode-bat-wings = Bat wings
+cf-mode-bat-wings-desc = Fly at 30 feet for 10 minutes
+cf-mode-bat-form = Bat
+cf-mode-bat-form-desc = Tiny and hard to hit. You cannot attack or cast, and blows hurt you more
+cf-battle-form-bat = Bat

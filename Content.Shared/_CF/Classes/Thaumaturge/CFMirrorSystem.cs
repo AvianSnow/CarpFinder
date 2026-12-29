@@ -101,10 +101,10 @@ public sealed partial class CFMirrorSystem : EntitySystem
         return ImageOf(user) is { } image && image != target && _sizes.InReach(image, target, feet);
     }
 
-    // Open floor the user can see to: an image is never a way through a wall, a locked door or over a drop.
-    private bool CanStand(EntityUid user, EntityCoordinates at)
+    /// <summary>Open floor the user can see to: never a way through a wall, a locked door or over a drop.</summary>
+    public bool CanStand(EntityUid user, EntityCoordinates at, float range = RangeTiles + MovedTiles)
     {
-        if (!_interaction.InRangeUnobstructed(user, at, RangeTiles + MovedTiles)
+        if (!_interaction.InRangeUnobstructed(user, at, range)
             || _turf.GetTileRef(at) is not { } tile || tile.Tile.IsEmpty
             || _turf.IsTileBlocked(tile, CollisionGroup.Impassable | CollisionGroup.MidImpassable)
             || !TryComp(tile.GridUid, out MapGridComponent? grid))

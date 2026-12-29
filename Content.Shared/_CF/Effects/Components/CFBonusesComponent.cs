@@ -183,6 +183,9 @@ public enum CFBonusStat : byte
 
     /// <summary>Hit Points added to what this creature's own Heal spells restore (staff of healing).</summary>
     HealSpells,
+
+    /// <summary>Acrobatics to Balance only.</summary>
+    Balance,
 }
 
 /// <summary>Bonuses of the same type do not stack: the highest bonus and the worst penalty of each type apply.</summary>

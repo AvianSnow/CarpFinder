@@ -267,6 +267,12 @@ Class examples: `CFMySystem`, `CFMyServerSystem`, `CFMyClientSystem`, `CFExample
 | An effect action that rushes at its target first, or raises the shield as it goes | `closesFeet` and `raisesShield` on `CFEffectAction` (Flying Tackle, Shielded Attrition) |
 | A Trip whose success is a critical success | `successIsCritical` on `!type:CFTripEffect` |
 | A save upgrade that only counts while the shield is raised | `whileShieldRaised` on `!type:CFGrantSaveUpgrade` (Shield Your Eyes) |
+| Flight for a while (an item, a potion) | `!type:CFFlightEffect` (`feet`, `durationSeconds`, `wings`, `color`, `withForm`), kept on `CFBorrowedFlightComponent`. `CFBorrowedFlightSystem` warns, ends it (time, the item taken off, the battle form over) and carries whoever is over a drop to floor in reach. Read a fly Speed with `CFCreatureFlightSystem.FlyFeet`, never `FlySpeedFeet` alone |
+| Climbing bare walls for a while | `!type:CFWallClimbEffect` (`durationSeconds`, `grip`). The server lays unseen ladders (`CFWallGrip`) on the wall being pushed into. See "Wall grips" in `zlevels.md` |
+| A teleport of its user to a point in sight | `CFTranslocate` (`rangeFeet`, `gas`) on an action with `WorldTargetAction` and `!type:CFTranslocateEvent`. `CFTranslocateSystem.TryGo` for code |
+| Footwear that takes the harm out of a fall now and then | `CFGentleLanding` (`cooldownSeconds`) |
+| A battle form from something that is not a spell | `!type:CFBattleFormEffect` with one inline `form` (Cloak of the Bat) |
+| An effect of a worn item's action that ends as the item comes off | `CFWornMagicComponent.ItemOf(entities, action)` when it begins, `StillWorn` while it lasts |
 | Making an enemy spend its reaction | `!type:CFSpendEnemyReactionsEffect` with `feet` |
 | An ally a Guardian has sworn to protect | `CFCombatOptions.Charge`, set by the Swear to protect verb (`CFTauntSystem.SwearToProtect`), and `Bodyguard` for the stronger Taunt |
 | Something that needs an Inventor's innovation | `CFInnovation` on the item or construct, `CFInventorSystem.IsUsing`, and `unstable: true` on a `CFStrikeAction` |
@@ -446,7 +452,7 @@ Class examples: `CFMySystem`, `CFMyServerSystem`, `CFMyClientSystem`, `CFExample
 | Gear that guards against its wearer's own side | `CFBackfireSystem.SaveBonus` and `SplashResistance` read the Backfire Mantle. A bonus a piece of gear gives to one save goes in `CFEffectSystem.GearSaveBonus` |
 | A Shove an item makes by itself, with a printed modifier | `!type:CFItemShoveEffect` (`modifier`), `CFManeuverSystem.ItemShove`. No multiple attack penalty, and its user never falls |
 | A spell kept in an item to counter the same one | `CFStoredSpell` with a reaction that has `counterspellStored`. `CFStoredSpellSystem.TryStore` takes the cast once its slot is paid |
-| A bonus to Track, High and Long Jump, picking locks, a Leap's length, a fall's height or how much one can carry | `CFBonusStat` `Track`, `Jump`, `PickLock`, `LeapFeet`, `FallFeet`, `BulkLimit` |
+| A bonus to Track, High and Long Jump, Balance, picking locks, a Leap's length, a fall's height or how much one can carry | `CFBonusStat` `Track`, `Jump`, `Balance`, `PickLock`, `LeapFeet`, `FallFeet`, `BulkLimit` |
 | A bag whose contents weigh nothing | `CFExtradimensional` (`bulk`, `maxItemBulk`) beside its `Storage`. Never one inside another |
 | A bead or bubble that bursts where it is thrown | `CFThrownBlast` beside `CFAreaEffect`, `CFCheck` and `CFDegreeEffects`. It costs 2 actions as it leaves the hand |
 | A small thing that unfolds into a structure, a bag gone once it is empty, a conjured item that fades once let go | `CFUnfolds` (`into`), `CFSpentWhenEmpty`, `CFFadesUnheld` (`seconds`), all in `CFMagicToySystem` |

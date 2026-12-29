@@ -1,6 +1,6 @@
 # Magic items: what is left of the GM shopping list
 
-The user's spreadsheet of 29 December 2026 lists 105 permanent magic items of levels 1 to 10. 78 of them are in the game (see [magic items](magic-items.md)). The other 27 are here, sorted by the system they wait for. The numbers count spreadsheet items, not grades.
+The user's spreadsheet of 29 December 2026 lists 105 permanent magic items of levels 1 to 10. 83 of them are in the game (see [magic items](magic-items.md)). The other 22 are here, sorted by the system they wait for. The numbers count spreadsheet items, not grades.
 
 Do the steps in this order: each is playable alone, and the first three open the most items for the least work. Read an item on Archives of Nethys before building it. Write its text in our own words, name no god or place, and give everything it does something to see and hear.
 
@@ -8,7 +8,7 @@ Do the steps in this order: each is playable alone, and the first three open the
 |---|---|---|
 | 1 | Casting a spell from an item (done) | 0 |
 | 2 | Reactions and shield effects from gear (done) | 0 |
-| 3 | Movement from gear | 5 |
+| 3 | Movement from gear (done) | 0 |
 | 4 | Small items, each with one thing of its own | 7 |
 | 5 | Spellhearts | 3 |
 | 6 | Tools for casters | 5 |
@@ -30,15 +30,12 @@ Wands, staves and cantrip decks: see "Wands, staves and cantrip decks" in [magic
 
 All nine: see "Gear that reacts" in [magic items](magic-items.md). Nothing is left of it. `reactions` on `CFWornMagic`, and `whileRaised` and `onBlock` on `CFShield`, take the next such item as data.
 
-## Step 3. Movement from gear
+## Step 3. Movement from gear — done (29 December 2026)
 
-**Items:** Winged Boots, Cloak of the Bat, Slippers of Spider Climbing, Boots of Free Running, Charlatan's Cape.
+All five: see "Movement gear" in [magic items](magic-items.md). `!type:CFFlightEffect`, `!type:CFWallClimbEffect` and `CFTranslocate` take the next such item as data. They also open:
 
-1. **Flight for a while.** `CFGrantMovement.flyFeet` gives flight for good. Add `!type:CFFlightEffect` (`feet`, `durationSeconds`), kept as `FlyUntil` and read by `CFCreatureFlightSystem`. Warn 6 seconds before it ends. When it ends over nothing, the wearer glides to the nearest floor or drops with half damage. This also opens the Potion of Flying. Winged Boots' safe fall is a `FallFeet` bonus.
-2. **Walls.** We have ladders but no wall climbing. Let a creature with a climb Speed climb one z-level at a wall with floor above it, through the same check ladders use. On a map with one level the slippers give a climb Speed and ignore holes beside a wall.
-3. **A short teleport.** `!type:CFTeleportEffect` to a point in sight within range, on the same level, onto open floor, checked on the server. It never crosses a wall the user cannot see past. Charlatan's Cape leaves `CFSmoke` at both ends. This also opens Warp Step.
-
-**Tests:** flight ending over a chasm never kills outright; a teleport into a wall, off the map or out of sight is refused and costs nothing.
+- The Potion of Flying: `!type:CFFlightEffect` in its `CFDrinkEffects`.
+- Warp Step and other teleports of the caster: an action with `CFTranslocate`.
 
 ## Step 4. Small items
 

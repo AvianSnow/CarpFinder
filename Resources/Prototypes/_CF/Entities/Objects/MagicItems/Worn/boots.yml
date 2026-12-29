@@ -105,3 +105,82 @@
     - { stat: SkillChecks, skill: Acrobatics, value: 2 }
     - { stat: TumbleThrough, type: Circumstance, value: 1 }
     - { stat: FallFeet, value: 10 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3119 (the Winged Boots before the remaster)
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFWingedSandals
+  name: winged sandals
+  description: Soft shoes with a small pair of wings at each heel. A fall that would hurt you sets you down gently, once every 10 minutes. Once a day the wings grow, and you fly at 30 feet for 10 minutes.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/winged_sandals.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/winged_sandals.rsi
+    quickEquip: false
+    slots: [ FEET ]
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 85000 # 850 gp
+  - type: CFTrait
+    traits: [ Air, Magical ]
+  - type: CFGentleLanding
+  - type: CFWornMagic
+    actions:
+    - CFActWingedSandals
+
+# Core Rulebook: https://2e.aonprd.com/Equipment.aspx?ID=465
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFSlippersOfSpiderClimbing
+  name: slippers of spider climbing
+  description: "Dark slippers whose soles cling to your fingers. Once every 5 minutes, climb walls for a minute without using your hands: push into a wall to go up it."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/slippers_of_spider_climbing.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/slippers_of_spider_climbing.rsi
+    quickEquip: false
+    slots: [ FEET ]
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 32500 # 325 gp
+  - type: CFWornMagic
+    actions:
+    - CFActSpiderClimb
+
+# Firebrands: https://2e.aonprd.com/Equipment.aspx?ID=2456. The notice of that book is still to be added: see roadmap.md.
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFBootsOfFreeRunning
+  name: boots of free running
+  description: "Light boots with worn, grippy soles. +1 to Balance, High Jump and Long Jump. Once a day, run up walls at your full Speed for a minute: push into a wall to go up it."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/boots_of_free_running.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/boots_of_free_running.rsi
+    quickEquip: false
+    slots: [ FEET ]
+  - type: CFItem
+    level: 5
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 13500 # 135 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: Balance, value: 1 }
+    - { stat: Jump, value: 1 }
+    actions:
+    - CFActFreeRunning

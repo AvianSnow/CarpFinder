@@ -77,7 +77,7 @@ public sealed partial class CFTerrainSystem
             return false;
 
         var conditions = EntityManager.System<CFConditionSystem>();
-        var degree = conditions.RollSkillAgainst(uid, "Acrobatics", CFAbility.Dexterity, floor.BalanceDc, out var total);
+        var degree = conditions.RollSkillAgainst(uid, "Acrobatics", CFAbility.Dexterity, floor.BalanceDc, out var total, also: CFBonusStat.Balance);
         degree = BalanceResult(walker, floor.Cause, degree);
         walker.BalanceCause = floor.Cause;
         walker.BalanceDc = floor.BalanceDc;
