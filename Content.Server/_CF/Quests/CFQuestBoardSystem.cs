@@ -489,7 +489,23 @@ public sealed partial class CFQuestBoardSystem : EntitySystem
     /// The taker, or anyone in the taker's company, may hand in, print or give up a quest. A taker who is gone
     /// leaves it to whoever comes along.
     /// </summary>
-    private bool MayWorkOn(EntityUid user, CFQuestEntry entry)
+    /// <summary>
+    /// The quest of that number on <paramref name="board"/>, if it is taken, not yet done and
+    /// <paramref name="user"/>'s company's to work on.
+    /// </summary>
+    public (CFQuestEntry Entry, CFQuestPrototype Quest)? OpenEntry(EntityUid user, EntityUid board, int id)
+    {
+        if (!TryComp(board, out CFQuestBoardComponent? comp) ||
+            Find((board, comp), id) is not { Taker: not null, Ready: false } entry ||
+            !MayWorkOn(user, entry) || !_prototypes.TryIndex(entry.Quest, out var quest))
+        {
+            return null;
+        }
+
+        return (entry, quest);
+    }
+
+    public bool MayWorkOn(EntityUid user, CFQuestEntry entry)
     {
         if (entry.Taker is not { } taker || taker == user || Deleted(taker))
             return true;

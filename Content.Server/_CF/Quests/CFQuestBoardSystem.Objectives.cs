@@ -156,6 +156,8 @@ public sealed partial class CFQuestBoardSystem
             {
                 Stow(crate, SpawnAtPosition(id, Transform(crate).Coordinates));
             }
+
+            Hint(crate, board, entry);
         }
 
         // The quarry still to be slain: one fight, built to the quest's threat for the party. It must all appear, so
@@ -200,7 +202,9 @@ public sealed partial class CFQuestBoardSystem
                 var spots = Spots(centre, quarry.Count, taken, ApartFromDeepest, ApartMaxSteps, allowed, spacing);
                 for (var n = 0; n < quarry.Count; n++)
                 {
-                    mobs.Add(SpawnQuestMob(quarry[n], spots[n], weak[n]));
+                    var mob = SpawnQuestMob(quarry[n], spots[n], weak[n]);
+                    Hint(mob, board, entry);
+                    mobs.Add(mob);
                 }
 
                 held = new HashSet<Vector2i>(taken);
@@ -257,6 +261,7 @@ public sealed partial class CFQuestBoardSystem
                 comp.EntryId = entry.Id;
                 comp.Objective = i;
                 comp.Index = n;
+                Hint(target, board, entry);
                 comp.Used = n < entry.Done[i];
                 if (objective.Texts.Count > 0)
                     comp.Text = objective.Texts[n % objective.Texts.Count];
@@ -281,6 +286,14 @@ public sealed partial class CFQuestBoardSystem
                 Write((target, clue), Loc.GetString(story, ("where", where)));
             }
         }
+    }
+
+    /// <summary>Lets Seek find a thing this quest put down.</summary>
+    private void Hint(EntityUid uid, EntityUid board, CFQuestEntry entry)
+    {
+        var hint = EnsureComp<CFQuestHintComponent>(uid);
+        hint.Board = board;
+        hint.EntryId = entry.Id;
     }
 
     /// <summary>Whether an objective is papers leading to the objective after it.</summary>

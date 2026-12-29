@@ -16,6 +16,7 @@ using Content.Shared.CF.Effects.Areas;
 using Content.Shared.CF.Factions;
 using Content.Shared.CF.Hazards;
 using Content.Shared.CF.Lighting;
+using Content.Shared.CF.Party;
 using Content.Shared.Chat;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.CombatMode;
@@ -460,6 +461,12 @@ public sealed partial class CFStealthSystem : EntitySystem
         }
 
         _popup.PopupEntity(Loc.GetString("cf-stealth-seek"), user, user);
+        if (handler == null && HasComp<CFPlayerCharacterComponent>(user))
+        {
+            var sought = new CFSeekEvent(user, spot);
+            RaiseLocalEvent(ref sought);
+        }
+
         return true;
     }
 

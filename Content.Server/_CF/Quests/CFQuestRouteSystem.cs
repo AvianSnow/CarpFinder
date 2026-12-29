@@ -127,6 +127,27 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
         return ($"cf-quest-where-{key}", dir);
     }
 
+    /// <summary>Whether two maps are one, or levels of one stack.</summary>
+    public bool SameStack(EntityUid map, EntityUid other)
+    {
+        if (map == other)
+            return true;
+
+        for (var at = map; _levels.TryMapUp(at, out var above); at = above.Owner)
+        {
+            if (above.Owner == other)
+                return true;
+        }
+
+        for (var at = map; _levels.TryMapDown(at, out var below); at = below.Owner)
+        {
+            if (below.Owner == other)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>The middle of a step's tile, on the grid under it.</summary>
     public EntityCoordinates ToCoordinates(CFRouteStep step)
     {

@@ -293,3 +293,9 @@ cf-quest-dir-sw = south-west
 cf-quest-dir-w = west
 cf-quest-dir-nw = north-west
 
+# What Seek says about a quest's next thing.
+cf-quest-hint-trail = You pick out tracks.
+cf-quest-hint-level = The trail leads { $where }.
+cf-quest-hint-fail = You find nothing sure, but something went { $where }.
+cf-quest-hint-glint = Something glints close by.
+
