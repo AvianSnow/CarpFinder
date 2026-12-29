@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CF.Quests;
 using Robust.Shared.GameObjects;
@@ -52,6 +53,48 @@ public sealed class CFQuestRouteTest : GameTest
     private void Wall(int x, int y)
     {
         SEntMan.SpawnAttachedTo("WallSolid", _map.Local(x, y));
+    }
+
+    [Test]
+    [TestCase("FloorChasmEntity")]
+    [TestCase("FloorLavaEntity")]
+    public async Task ARouteNeverCrossesDangerousFloor(string danger)
+    {
+        await Arena();
+        await Server.WaitAssertion(() =>
+        {
+            for (var y = -1; y <= 1; y++)
+            {
+                SEntMan.SpawnAttachedTo(danger, _map.Local(0, y));
+            }
+
+            var route = Route.Find(_map.Local(-2, 0), new List<EntityCoordinates> { _map.Local(2, 0) }, 100, out _);
+            Assert.That(route, Is.Not.Null);
+            foreach (var step in route!)
+            {
+                var tile = step.Tile - _map.Origin;
+                Assert.That(tile.X == 0 && tile.Y >= -1 && tile.Y <= 1, Is.False, $"Step on {danger} at {tile}.");
+            }
+        });
+    }
+
+    /// <summary>A plank bridge lies on the chasm tile it spans, and is walked over like any floor.</summary>
+    [Test]
+    public async Task ARouteCrossesABridgeOverAChasm()
+    {
+        await Arena();
+        await Server.WaitAssertion(() =>
+        {
+            for (var y = -1; y <= 1; y++)
+            {
+                SEntMan.SpawnAttachedTo("FloorChasmEntity", _map.Local(0, y));
+            }
+
+            SEntMan.SpawnAttachedTo("CFBridgeWooden", _map.Local(0, 0));
+            var route = Route.Find(_map.Local(-2, 0), new List<EntityCoordinates> { _map.Local(2, 0) }, 100, out _);
+            Assert.That(route, Is.Not.Null);
+            Assert.That(route!.Select(step => step.Tile - _map.Origin), Does.Contain(new Vector2i(0, 0)));
+        });
     }
 
     [Test]

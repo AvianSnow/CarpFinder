@@ -1,11 +1,15 @@
+using Content.Shared.CF.GOAP;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CF.ZLevels.Ladder;
 using Content.Shared.Doors.Components;
 using Content.Shared.Physics;
+using Content.Shared.Tag;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Profiling;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.CF.Quests;
 
@@ -13,18 +17,22 @@ namespace Content.Server.CF.Quests;
 public readonly record struct CFRouteStep(EntityUid Map, Vector2i Tile);
 
 /// <summary>
-/// The walk quest hints follow: breadth first over floor, through doors, round walls, and up and down stairs and
-/// ladders. It chains a mystery's clues from the entrance of a site, and lays the footprints Seek finds.
+/// The walk quest hints follow: the shortest over floor, through doors, round walls and dangerous floor, and up and
+/// down stairs and ladders. It chains a mystery's clues from the entrance of a site, and lays the footprints Seek finds.
 /// </summary>
 public sealed partial class CFQuestRouteSystem : EntitySystem
 {
     [Dependency] private CFSharedZLevelsSystem _levels = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ProfManager _prof = default!;
+    [Dependency] private TagSystem _tags = default!;
     [Dependency] private EntityQuery<MapGridComponent> _grids = default!;
 
     /// <summary>How many tiles one search looks at before giving up.</summary>
     private const int MaxNodes = 40000;
+
+    private static readonly ProtoId<TagPrototype> CatwalkTag = "Catwalk";
 
     private static readonly Vector2i[] Sides = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
@@ -44,12 +52,15 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
         if (goals.Count == 0 || Step(from) is not { } start)
             return null;
 
+        using var zone = _prof.Group("CF.QuestRoute");
         var ends = new Dictionary<CFRouteStep, int>();
+        var bases = new List<Vector2i>(goals.Count);
         for (var i = 0; i < goals.Count; i++)
         {
             if (Step(goals[i]) is not { } end)
                 continue;
 
+            bases.Add(end.Tile);
             ends.TryAdd(end, i);
             foreach (var side in Sides)
             {
@@ -57,13 +68,34 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
             }
         }
 
-        var came = new Dictionary<CFRouteStep, (CFRouteStep From, int Steps)> { [start] = (start, 0) };
-        var open = new Queue<CFRouteStep>();
-        open.Enqueue(start);
-        var links = new List<CFRouteStep>();
-        while (open.TryDequeue(out var at))
+        if (bases.Count == 0)
+            return null;
+
+        // Aimed at the goals (A*): a step, a stair's too, moves at most one tile, so no walk is shorter than the
+        // tiles between here and beside a goal. Open ground far from any goal is then never looked at.
+        int Least(Vector2i tile)
         {
-            var steps = came[at].Steps;
+            var least = int.MaxValue;
+            foreach (var end in bases)
+            {
+                least = Math.Min(least, Math.Abs(end.X - tile.X) + Math.Abs(end.Y - tile.Y));
+            }
+
+            return Math.Max(least - 1, 0);
+        }
+
+        var tiles = new Dictionary<CFRouteStep, TileInfo>();
+        var came = new Dictionary<CFRouteStep, (CFRouteStep From, int Steps)> { [start] = (start, 0) };
+        var open = new PriorityQueue<(CFRouteStep At, int Steps), (int Total, int Left)>();
+        open.Enqueue((start, 0), (Least(start.Tile), Least(start.Tile)));
+        var links = new List<CFRouteStep>();
+        while (open.TryDequeue(out var entry, out _))
+        {
+            var (at, steps) = entry;
+            // A shorter way here was found after this one was queued.
+            if (steps > came[at].Steps)
+                continue;
+
             // A tile beside a goal only counts when it can be stood on; the start always can.
             if (ends.TryGetValue(at, out var found))
             {
@@ -79,17 +111,20 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
                 return route;
             }
 
-            if (steps >= maxSteps)
-                continue;
-
             links.Clear();
-            Links(at, links, allowed);
+            Links(at, links, allowed, tiles);
             foreach (var next in links)
             {
-                if (came.Count >= MaxNodes || !came.TryAdd(next, (at, steps + 1)))
+                var far = steps + 1;
+                var left = Least(next.Tile);
+                if (far + left > maxSteps || came.TryGetValue(next, out var old) && old.Steps <= far ||
+                    came.Count >= MaxNodes)
+                {
                     continue;
+                }
 
-                open.Enqueue(next);
+                came[next] = (at, far);
+                open.Enqueue((next, far), (far + left, left));
             }
         }
 
@@ -171,29 +206,59 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
             new Vector2i((int) MathF.Floor(position.Position.X), (int) MathF.Floor(position.Position.Y)));
     }
 
-    /// <summary>Floor a creature can cross: not empty, with nothing impassable on it but a door or stairs.</summary>
+    /// <summary>
+    /// Floor a creature can cross: not empty, with nothing dangerous on it, and nothing impassable but a door or
+    /// stairs.
+    /// </summary>
     public bool Walkable(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
-        if (_maps.GetTileRef(gridUid, grid, tile).Tile.IsEmpty)
-            return false;
+        return Read(gridUid, grid, tile).Walkable;
+    }
 
+    /// <summary>What a search needs of one tile, read in one pass over what stands on it.</summary>
+    /// <param name="Back">Which side is a straight stair's top edge, or null where there is none.</param>
+    private readonly record struct TileInfo(bool Walkable, Vector2i? Back, bool WayUp);
+
+    private TileInfo Read(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    {
+        var walkable = !_maps.GetTileRef(gridUid, grid, tile).Tile.IsEmpty;
+        Vector2i? back = null;
+        var wayUp = false;
+        var danger = false;
+        var catwalk = false;
         var anchored = _maps.GetAnchoredEntities(gridUid, grid, tile);
         while (anchored.MoveNext(out var uid))
         {
-            if (HasComp<DoorComponent>(uid) || HasComp<CFZLevelHighGroundComponent>(uid) ||
-                HasComp<CFLadderComponent>(uid))
+            // A chasm or lava is not solid, but no trail leads over one, unless a bridge lies across it. A passing
+            // danger, such as a live puddle, may be crossed.
+            if (TryComp(uid, out CFDangerousTileComponent? hazard) && !hazard.Temporary)
+                danger = true;
+
+            if (_tags.HasTag(uid.Value, CatwalkTag))
+                catwalk = true;
+
+            var high = TryComp(uid, out CFZLevelHighGroundComponent? stair);
+            if (high || HasComp<CFLadderComponent>(uid))
             {
+                wayUp = true;
+                // Unturned, a stair climbs north. A corner's thin post stops nobody.
+                if (high && !stair!.Corner && IsStair(uid.Value))
+                {
+                    var climb = _transform.GetWorldRotation(uid.Value).RotateVec(System.Numerics.Vector2.UnitY);
+                    back ??= new Vector2i((int) MathF.Round(climb.X), (int) MathF.Round(climb.Y));
+                }
+
                 continue;
             }
 
-            if (TryComp(uid, out PhysicsComponent? body) && body.CanCollide && body.Hard &&
-                (body.CollisionLayer & (int) CollisionGroup.Impassable) != 0)
+            if (!HasComp<DoorComponent>(uid) && TryComp(uid, out PhysicsComponent? body) && body.CanCollide &&
+                body.Hard && (body.CollisionLayer & (int) CollisionGroup.Impassable) != 0)
             {
-                return false;
+                walkable = false;
             }
         }
 
-        return true;
+        return new TileInfo(walkable && (!danger || catwalk), back, wayUp);
     }
 
     /// <summary>The grid under a step (a level above the ground is many small ones) and its tile there.</summary>
@@ -211,32 +276,22 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
         return true;
     }
 
-    private bool Open(CFRouteStep step, Func<EntityUid, Vector2i, bool>? allowed)
+    /// <summary>A step's tile, read once a search. Walkable there also means allowed.</summary>
+    private TileInfo Info(CFRouteStep step, Func<EntityUid, Vector2i, bool>? allowed,
+        Dictionary<CFRouteStep, TileInfo> tiles)
     {
-        return TryGrid(step, out var grid, out var tile) && Walkable(grid.Owner, grid.Comp, tile) &&
-               (allowed == null || allowed(grid.Owner, tile));
-    }
+        if (tiles.TryGetValue(step, out var info))
+            return info;
 
-    /// <summary>
-    /// Which side of a straight stair's tile is its top edge, or null where there is none. Unturned, a stair climbs
-    /// north. A corner's thin post stops nobody.
-    /// </summary>
-    private Vector2i? BackOf(CFRouteStep step)
-    {
-        if (!TryGrid(step, out var grid, out var tile))
-            return null;
-
-        var anchored = _maps.GetAnchoredEntities(grid.Owner, grid.Comp, tile);
-        while (anchored.MoveNext(out var uid))
+        if (TryGrid(step, out var grid, out var tile))
         {
-            if (!TryComp(uid, out CFZLevelHighGroundComponent? stair) || stair.Corner || !IsStair(uid.Value))
-                continue;
-
-            var climb = _transform.GetWorldRotation(uid.Value).RotateVec(System.Numerics.Vector2.UnitY);
-            return new Vector2i((int) MathF.Round(climb.X), (int) MathF.Round(climb.Y));
+            info = Read(grid.Owner, grid.Comp, tile);
+            if (info.Walkable && allowed != null && !allowed(grid.Owner, tile))
+                info = info with { Walkable = false };
         }
 
-        return null;
+        tiles[step] = info;
+        return info;
     }
 
     private bool IsStair(EntityUid uid)
@@ -244,42 +299,28 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
         return TryComp(uid, out PhysicsComponent? body) && body.Hard && body.CanCollide;
     }
 
-    private bool HasWayUp(CFRouteStep step)
-    {
-        if (!TryGrid(step, out var grid, out var tile))
-            return false;
-
-        var anchored = _maps.GetAnchoredEntities(grid.Owner, grid.Comp, tile);
-        while (anchored.MoveNext(out var uid))
-        {
-            if (HasComp<CFZLevelHighGroundComponent>(uid) || HasComp<CFLadderComponent>(uid))
-                return true;
-        }
-
-        return false;
-    }
-
     /// <summary>
     /// Where one step leads: its four neighbours, and from stairs or a ladder the tiles round it on the level above,
     /// with the same way back down.
     /// </summary>
-    private void Links(CFRouteStep at, List<CFRouteStep> into, Func<EntityUid, Vector2i, bool>? allowed)
+    private void Links(CFRouteStep at, List<CFRouteStep> into, Func<EntityUid, Vector2i, bool>? allowed,
+        Dictionary<CFRouteStep, TileInfo> tiles)
     {
+        var here = Info(at, allowed, tiles);
         foreach (var side in Sides)
         {
             var next = at with { Tile = at.Tile + side };
+            var there = Info(next, allowed, tiles);
             // A stair's top edge is a thin wall on its own level, from either side.
-            if (Open(next, allowed) && BackOf(at) != side && BackOf(next) != -side)
+            if (there.Walkable && here.Back != side && there.Back != -side)
                 into.Add(next);
         }
 
-        if (HasWayUp(at) && _levels.TryMapUp(at.Map, out var above))
-        {
-            Around(above.Owner, at.Tile, into, allowed, false);
-        }
+        if (here.WayUp && _levels.TryMapUp(at.Map, out var above))
+            Around(above.Owner, at.Tile, into, allowed, tiles, false);
 
         if (_levels.TryMapDown(at.Map, out var below))
-            Around(below.Owner, at.Tile, into, allowed, true);
+            Around(below.Owner, at.Tile, into, allowed, tiles, true);
     }
 
     /// <summary>
@@ -287,12 +328,13 @@ public sealed partial class CFQuestRouteSystem : EntitySystem
     /// those with a way up.
     /// </summary>
     private void Around(EntityUid map, Vector2i tile, List<CFRouteStep> into, Func<EntityUid, Vector2i, bool>? allowed,
-        bool waysOnly)
+        Dictionary<CFRouteStep, TileInfo> tiles, bool waysOnly)
     {
         for (var i = -1; i < Sides.Length; i++)
         {
             var next = new CFRouteStep(map, i < 0 ? tile : tile + Sides[i]);
-            if (Open(next, allowed) && (!waysOnly || HasWayUp(next)))
+            var info = Info(next, allowed, tiles);
+            if (info.Walkable && (!waysOnly || info.WayUp))
                 into.Add(next);
         }
     }

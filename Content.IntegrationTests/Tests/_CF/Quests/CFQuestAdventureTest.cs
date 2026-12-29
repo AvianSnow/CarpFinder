@@ -665,7 +665,7 @@ public sealed class CFQuestAdventureTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var entrance = _map.Local(-3, 0);
+            var entrance = _map.Local(-1, 0);
             var (clues, stash) = Chain(entrance);
             var whole = Walk(entrance, stash);
             Assert.That(Walk(entrance, clues[0]), Is.LessThan(Walk(entrance, clues[4])));
@@ -682,7 +682,7 @@ public sealed class CFQuestAdventureTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var (clues, stash) = Chain(_map.Local(-3, 0));
+            var (clues, stash) = Chain(_map.Local(-1, 0));
             for (var n = 0; n < clues.Count; n++)
             {
                 var next = n + 1 < clues.Count ? clues[n + 1].Owner : stash.Owner;
@@ -698,7 +698,7 @@ public sealed class CFQuestAdventureTest : GameTest
         _map = await CFDevMap.Load(Pair, Footprint);
         await Server.WaitAssertion(() =>
         {
-            var (clues, stash) = Chain(_map.Local(-3, 0));
+            var (clues, stash) = Chain(_map.Local(-1, 0));
             var things = clues.Select(c => c.Owner).Append(stash.Owner).ToList();
             var signs = new List<EntityUid>();
             var query = SEntMan.AllEntityQueryEnumerator<MetaDataComponent>();
@@ -720,8 +720,34 @@ public sealed class CFQuestAdventureTest : GameTest
             {
                 Assert.That(taken.Add(At(sign).Position), Is.True, "two things on one tile");
                 Assert.That(SEntMan.HasComponent<ItemComponent>(sign), Is.False);
+                // Without it nobody can shift-click a sign to examine it.
+                // The server drops that component, so it is asked of the client's prototype.
+                var id = SEntMan.GetComponent<MetaDataComponent>(sign).EntityPrototype!.ID;
+                Assert.That(CProtoMan.Index<EntityPrototype>(id).Components.ContainsKey("Clickable"));
                 Assert.That(SEntMan.GetComponent<TransformComponent>(sign).Anchored, Is.True);
                 Assert.That(SEntMan.GetComponent<MetaDataComponent>(sign).EntityDescription, Is.Not.Empty);
+            }
+        });
+    }
+
+    /// <summary>With no walk on kept ground, no clue is laid where the terrain will rise over it.</summary>
+    [Test]
+    public async Task CluesKeepToAllowedGroundWithNoWalkThere()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint);
+        await Server.WaitAssertion(() =>
+        {
+            var taker = Human();
+            var (board, entry) = TakenBoard("QuestAdvTestChain", taker);
+            var world = SEntMan.System<SharedMapSystem>().CreateMap(out _);
+            // Only just east of the middle, so the stash is near and the walk to it starts on ground not kept.
+            bool East(EntityUid grid, Vector2i tile) =>
+                tile.X >= _map.Origin.X && Math.Abs(tile.X - _map.Origin.X) + Math.Abs(tile.Y - _map.Origin.Y) <= 4;
+            Assert.That(Board.PlaceQuests("MeadowWarren", world, _map.Local(0, 0), taker, East,
+                entrance: _map.Local(-3, 0)), Is.EqualTo(1));
+            foreach (var clue in Targets(board, entry, 0))
+            {
+                Assert.That(At(clue).Position.X, Is.GreaterThanOrEqualTo(_map.Origin.X));
             }
         });
     }

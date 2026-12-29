@@ -3,6 +3,7 @@ using Content.Shared.CF.Adventure;
 using Content.Shared.CF.Airship;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.GOAP;
 using Content.Shared.CF.Quests;
 using Content.Shared.Doors.Components;
 using Content.Shared.DoAfter;
@@ -384,7 +385,8 @@ public sealed partial class CFQuestBoardSystem
         if (entrance is { } from)
         {
             var goals = new List<EntityCoordinates> { end };
-            walk = _route.Find(from, goals, ChainMaxSteps, out _, allowed) ?? _route.Find(from, goals, ChainMaxSteps, out _);
+            // Only on ground that is kept: a walk that crosses a coming hill or tree would leave a clue under it.
+            walk = _route.Find(from, goals, ChainMaxSteps, out _, allowed);
         }
 
         if (walk == null)
@@ -625,8 +627,11 @@ public sealed partial class CFQuestBoardSystem
         var anchored = _maps.GetAnchoredEntities(gridUid, grid, tile);
         while (anchored.MoveNext(out var uid))
         {
-            if (HasComp<DoorComponent>(uid) || HasComp<CFQuestTargetComponent>(uid))
+            if (HasComp<DoorComponent>(uid) || HasComp<CFQuestTargetComponent>(uid) ||
+                TryComp(uid, out CFDangerousTileComponent? danger) && !danger.Temporary)
+            {
                 return false;
+            }
 
             if (TryComp(uid, out PhysicsComponent? body) && body.CanCollide && body.Hard)
                 return false;

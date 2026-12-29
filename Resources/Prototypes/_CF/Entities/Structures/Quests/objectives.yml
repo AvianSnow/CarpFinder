@@ -159,6 +159,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: Clickable
   - type: Transform
     anchored: true
   - type: Sprite
@@ -175,6 +176,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: Clickable
   - type: Transform
     anchored: true
   - type: Sprite
@@ -191,6 +193,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: Clickable
   - type: Transform
     anchored: true
   - type: Sprite
