@@ -98,3 +98,784 @@
   - type: CFFormula
     recipes:
     - AttachThundering
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachAstral
+  name: formula (attach astral rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachAstral
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachDecaying
+  name: formula (attach decaying rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachDecaying
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachExtending
+  name: formula (attach extending rune)
+  components:
+  - type: CFItemPrice
+    copper: 3500
+  - type: CFFormula
+    recipes:
+    - AttachExtending
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachFearsome
+  name: formula (attach fearsome rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachFearsome
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachGhostTouch
+  name: formula (attach ghost touch rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachGhostTouch
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachGrievous
+  name: formula (attach grievous rune)
+  components:
+  - type: CFItemPrice
+    copper: 3500
+  - type: CFFormula
+    recipes:
+    - AttachGrievous
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachReturning
+  name: formula (attach returning rune)
+  components:
+  - type: CFItemPrice
+    copper: 300
+  - type: CFFormula
+    recipes:
+    - AttachReturning
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachShifting
+  name: formula (attach shifting rune)
+  components:
+  - type: CFItemPrice
+    copper: 1300
+  - type: CFFormula
+    recipes:
+    - AttachShifting
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachVitalizing
+  name: formula (attach vitalizing rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachVitalizing
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachWounding
+  name: formula (attach wounding rune)
+  components:
+  - type: CFItemPrice
+    copper: 1800
+  - type: CFFormula
+    recipes:
+    - AttachWounding
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneAberration
+  name: formula (attach aberration bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneAberration
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneAnimal
+  name: formula (attach animal bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneAnimal
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneBeast
+  name: formula (attach beast bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneBeast
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneConstruct
+  name: formula (attach construct bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneConstruct
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneDragon
+  name: formula (attach dragon bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneDragon
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneElemental
+  name: formula (attach elemental bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneElemental
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneFey
+  name: formula (attach fey bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneFey
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneFiend
+  name: formula (attach fiend bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneFiend
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneGiant
+  name: formula (attach giant bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneGiant
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBaneOoze
+  name: formula (attach ooze bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBaneOoze
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachBanePlant
+  name: formula (attach plant bane rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachBanePlant
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachAcidVulnerability
+  name: formula (attach acid vulnerability rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachAcidVulnerability
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachColdVulnerability
+  name: formula (attach cold vulnerability rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachColdVulnerability
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachElectricityVulnerability
+  name: formula (attach electricity vulnerability rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachElectricityVulnerability
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachFireVulnerability
+  name: formula (attach fire vulnerability rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachFireVulnerability
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachSonicVulnerability
+  name: formula (attach sonic vulnerability rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachSonicVulnerability
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachImpactful
+  name: formula (attach impactful rune)
+  components:
+  - type: CFItemPrice
+    copper: 5000
+  - type: CFFormula
+    recipes:
+    - AttachImpactful
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachDeflecting
+  name: formula (attach deflecting rune)
+  components:
+  - type: CFItemPrice
+    copper: 1300
+  - type: CFFormula
+    recipes:
+    - AttachDeflecting
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachAuthorized
+  name: formula (attach authorized rune)
+  components:
+  - type: CFItemPrice
+    copper: 300
+  - type: CFFormula
+    recipes:
+    - AttachAuthorized
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachEarthbinding
+  name: formula (attach earthbinding rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachEarthbinding
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachMerciful
+  name: formula (attach merciful rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachMerciful
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachPacifying
+  name: formula (attach pacifying rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachPacifying
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachSwarming
+  name: formula (attach swarming rune)
+  components:
+  - type: CFItemPrice
+    copper: 3500
+  - type: CFFormula
+    recipes:
+    - AttachSwarming
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachCunning
+  name: formula (attach cunning rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachCunning
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachConducting
+  name: formula (attach conducting rune)
+  components:
+  - type: CFItemPrice
+    copper: 1800
+  - type: CFFormula
+    recipes:
+    - AttachConducting
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachSerrating
+  name: formula (attach serrating rune)
+  components:
+  - type: CFItemPrice
+    copper: 5000
+  - type: CFFormula
+    recipes:
+    - AttachSerrating
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachAcidResistant
+  name: formula (attach acid-resistant rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachAcidResistant
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachColdResistant
+  name: formula (attach cold-resistant rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachColdResistant
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachElectricityResistant
+  name: formula (attach electricity-resistant rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachElectricityResistant
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachFireResistant
+  name: formula (attach fire-resistant rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachFireResistant
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachInvisibility
+  name: formula (attach invisibility rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachInvisibility
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachInvisibilityGreater
+  name: formula (attach greater invisibility rune)
+  components:
+  - type: CFItemPrice
+    copper: 5000
+  - type: CFFormula
+    recipes:
+    - AttachInvisibilityGreater
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachShadow
+  name: formula (attach shadow rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachShadow
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachShadowGreater
+  name: formula (attach greater shadow rune)
+  components:
+  - type: CFItemPrice
+    copper: 3500
+  - type: CFFormula
+    recipes:
+    - AttachShadowGreater
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachSlick
+  name: formula (attach slick rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachSlick
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachSlickGreater
+  name: formula (attach greater slick rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachSlickGreater
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachSizeChanging
+  name: formula (attach size-changing rune)
+  components:
+  - type: CFItemPrice
+    copper: 1800
+  - type: CFFormula
+    recipes:
+    - AttachSizeChanging
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachAdvancing
+  name: formula (attach advancing rune)
+  components:
+  - type: CFItemPrice
+    copper: 3500
+  - type: CFFormula
+    recipes:
+    - AttachAdvancing
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachAimAiding
+  name: formula (attach aim-aiding rune)
+  components:
+  - type: CFItemPrice
+    copper: 1300
+  - type: CFFormula
+    recipes:
+    - AttachAimAiding
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachAssisting
+  name: formula (attach assisting rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachAssisting
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachGliding
+  name: formula (attach gliding rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachGliding
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachQuenching
+  name: formula (attach quenching rune)
+  components:
+  - type: CFItemPrice
+    copper: 1300
+  - type: CFFormula
+    recipes:
+    - AttachQuenching
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachQuenchingGreater
+  name: formula (attach greater quenching rune)
+  components:
+  - type: CFItemPrice
+    copper: 5000
+  - type: CFFormula
+    recipes:
+    - AttachQuenchingGreater
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachSwallowSpike
+  name: formula (attach swallow-spike rune)
+  components:
+  - type: CFItemPrice
+    copper: 1300
+  - type: CFFormula
+    recipes:
+    - AttachSwallowSpike
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachConvincing
+  name: formula (attach convincing rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachConvincing
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachConvincingGreater
+  name: formula (attach greater convincing rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachConvincingGreater
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachMoonweave
+  name: formula (attach moonweave rune)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachMoonweave
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachSunweave
+  name: formula (attach sunweave rune)
+  components:
+  - type: CFItemPrice
+    copper: 1800
+  - type: CFFormula
+    recipes:
+    - AttachSunweave
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachUnnerving
+  name: formula (attach unnerving rune)
+  components:
+  - type: CFItemPrice
+    copper: 1800
+  - type: CFFormula
+    recipes:
+    - AttachUnnerving
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachSinisterKnight
+  name: formula (attach sinister knight rune)
+  components:
+  - type: CFItemPrice
+    copper: 2500
+  - type: CFFormula
+    recipes:
+    - AttachSinisterKnight
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachMenacing
+  name: formula (attach menacing rune)
+  components:
+  - type: CFItemPrice
+    copper: 300
+  - type: CFFormula
+    recipes:
+    - AttachMenacing
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachMenacingGreater
+  name: formula (attach greater menacing rune)
+  components:
+  - type: CFItemPrice
+    copper: 5000
+  - type: CFFormula
+    recipes:
+    - AttachMenacingGreater
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachTrackless
+  name: formula (attach trackless rune)
+  components:
+  - type: CFItemPrice
+    copper: 1300
+  - type: CFFormula
+    recipes:
+    - AttachTrackless
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachPontoon
+  name: formula (attach pontoon rune)
+  components:
+  - type: CFItemPrice
+    copper: 3500
+  - type: CFFormula
+    recipes:
+    - AttachPontoon
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachFiligreeHearth
+  name: formula (attach hearth filigree)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachFiligreeHearth
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachFiligreeOath
+  name: formula (attach oath filigree)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachFiligreeOath
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachFiligreeShield
+  name: formula (attach shield filigree)
+  components:
+  - type: CFItemPrice
+    copper: 800
+  - type: CFFormula
+    recipes:
+    - AttachFiligreeShield
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachWeaponPotency2
+  name: formula (attach weapon potency rune (+2))
+  components:
+  - type: CFItemPrice
+    copper: 5000
+  - type: CFFormula
+    recipes:
+    - AttachWeaponPotency2
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachReinforcingMinor
+  name: formula (attach minor reinforcing rune)
+  components:
+  - type: CFItemPrice
+    copper: 500
+  - type: CFFormula
+    recipes:
+    - AttachReinforcingMinor
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachReinforcingLesser
+  name: formula (attach lesser reinforcing rune)
+  components:
+  - type: CFItemPrice
+    copper: 1800
+  - type: CFFormula
+    recipes:
+    - AttachReinforcingLesser
+
+- type: entity
+  parent: CFBaseFormula
+  id: CFFormulaAttachReinforcingModerate
+  name: formula (attach moderate reinforcing rune)
+  components:
+  - type: CFItemPrice
+    copper: 5000
+  - type: CFFormula
+    recipes:
+    - AttachReinforcingModerate

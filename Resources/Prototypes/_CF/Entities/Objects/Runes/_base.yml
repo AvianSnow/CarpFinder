@@ -1,0 +1,12 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFBaseRuneItem
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _CP14/Effects/Magic/magic_trap.rsi
+    state: rune_energia
+  - type: CFBulk
+    bulk: 0

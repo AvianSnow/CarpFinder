@@ -125,3 +125,997 @@
     rune: CFRuneItemThundering
     count: 0
   result: CFRuneItemThundering
+
+- type: craftingRecipe
+  id: AttachAstral
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemAstral
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemAstral
+    count: 0
+  result: CFRuneItemAstral
+
+- type: craftingRecipe
+  id: AttachDecaying
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemDecaying
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemDecaying
+    count: 0
+  result: CFRuneItemDecaying
+
+- type: craftingRecipe
+  id: AttachExtending
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemExtending
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemExtending
+    count: 0
+  result: CFRuneItemExtending
+
+- type: craftingRecipe
+  id: AttachFearsome
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemFearsome
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemFearsome
+    count: 0
+  result: CFRuneItemFearsome
+
+- type: craftingRecipe
+  id: AttachGhostTouch
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemGhostTouch
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemGhostTouch
+    count: 0
+  result: CFRuneItemGhostTouch
+
+- type: craftingRecipe
+  id: AttachGrievous
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemGrievous
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemGrievous
+    count: 0
+  result: CFRuneItemGrievous
+
+- type: craftingRecipe
+  id: AttachReturning
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemReturning
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemReturning
+    count: 0
+  result: CFRuneItemReturning
+
+- type: craftingRecipe
+  id: AttachShifting
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemShifting
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemShifting
+    count: 0
+  result: CFRuneItemShifting
+
+- type: craftingRecipe
+  id: AttachVitalizing
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemVitalizing
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemVitalizing
+    count: 0
+  result: CFRuneItemVitalizing
+
+- type: craftingRecipe
+  id: AttachWounding
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemWounding
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemWounding
+    count: 0
+  result: CFRuneItemWounding
+
+- type: craftingRecipe
+  id: AttachBaneAberration
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneAberration
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneAberration
+    count: 0
+  result: CFRuneItemBaneAberration
+
+- type: craftingRecipe
+  id: AttachBaneAnimal
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneAnimal
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneAnimal
+    count: 0
+  result: CFRuneItemBaneAnimal
+
+- type: craftingRecipe
+  id: AttachBaneBeast
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneBeast
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneBeast
+    count: 0
+  result: CFRuneItemBaneBeast
+
+- type: craftingRecipe
+  id: AttachBaneConstruct
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneConstruct
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneConstruct
+    count: 0
+  result: CFRuneItemBaneConstruct
+
+- type: craftingRecipe
+  id: AttachBaneDragon
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneDragon
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneDragon
+    count: 0
+  result: CFRuneItemBaneDragon
+
+- type: craftingRecipe
+  id: AttachBaneElemental
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneElemental
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneElemental
+    count: 0
+  result: CFRuneItemBaneElemental
+
+- type: craftingRecipe
+  id: AttachBaneFey
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneFey
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneFey
+    count: 0
+  result: CFRuneItemBaneFey
+
+- type: craftingRecipe
+  id: AttachBaneFiend
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneFiend
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneFiend
+    count: 0
+  result: CFRuneItemBaneFiend
+
+- type: craftingRecipe
+  id: AttachBaneGiant
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneGiant
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneGiant
+    count: 0
+  result: CFRuneItemBaneGiant
+
+- type: craftingRecipe
+  id: AttachBaneOoze
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBaneOoze
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBaneOoze
+    count: 0
+  result: CFRuneItemBaneOoze
+
+- type: craftingRecipe
+  id: AttachBanePlant
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemBanePlant
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemBanePlant
+    count: 0
+  result: CFRuneItemBanePlant
+
+- type: craftingRecipe
+  id: AttachAcidVulnerability
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemAcidVulnerability
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemAcidVulnerability
+    count: 0
+  result: CFRuneItemAcidVulnerability
+
+- type: craftingRecipe
+  id: AttachColdVulnerability
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemColdVulnerability
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemColdVulnerability
+    count: 0
+  result: CFRuneItemColdVulnerability
+
+- type: craftingRecipe
+  id: AttachElectricityVulnerability
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemElectricityVulnerability
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemElectricityVulnerability
+    count: 0
+  result: CFRuneItemElectricityVulnerability
+
+- type: craftingRecipe
+  id: AttachFireVulnerability
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemFireVulnerability
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemFireVulnerability
+    count: 0
+  result: CFRuneItemFireVulnerability
+
+- type: craftingRecipe
+  id: AttachSonicVulnerability
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemSonicVulnerability
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemSonicVulnerability
+    count: 0
+  result: CFRuneItemSonicVulnerability
+
+- type: craftingRecipe
+  id: AttachImpactful
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemImpactful
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemImpactful
+    count: 0
+  result: CFRuneItemImpactful
+
+- type: craftingRecipe
+  id: AttachDeflecting
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemDeflecting
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemDeflecting
+    count: 0
+  result: CFRuneItemDeflecting
+
+- type: craftingRecipe
+  id: AttachAuthorized
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemAuthorized
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemAuthorized
+    count: 0
+  result: CFRuneItemAuthorized
+
+- type: craftingRecipe
+  id: AttachEarthbinding
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemEarthbinding
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemEarthbinding
+    count: 0
+  result: CFRuneItemEarthbinding
+
+- type: craftingRecipe
+  id: AttachMerciful
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemMerciful
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemMerciful
+    count: 0
+  result: CFRuneItemMerciful
+
+- type: craftingRecipe
+  id: AttachPacifying
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemPacifying
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemPacifying
+    count: 0
+  result: CFRuneItemPacifying
+
+- type: craftingRecipe
+  id: AttachSwarming
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemSwarming
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemSwarming
+    count: 0
+  result: CFRuneItemSwarming
+
+- type: craftingRecipe
+  id: AttachCunning
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemCunning
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemCunning
+    count: 0
+  result: CFRuneItemCunning
+
+- type: craftingRecipe
+  id: AttachConducting
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemConducting
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemConducting
+    count: 0
+  result: CFRuneItemConducting
+
+- type: craftingRecipe
+  id: AttachSerrating
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemSerrating
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemSerrating
+    count: 0
+  result: CFRuneItemSerrating
+
+- type: craftingRecipe
+  id: AttachAcidResistant
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemAcidResistant
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemAcidResistant
+    count: 0
+  result: CFRuneItemAcidResistant
+
+- type: craftingRecipe
+  id: AttachColdResistant
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemColdResistant
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemColdResistant
+    count: 0
+  result: CFRuneItemColdResistant
+
+- type: craftingRecipe
+  id: AttachElectricityResistant
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemElectricityResistant
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemElectricityResistant
+    count: 0
+  result: CFRuneItemElectricityResistant
+
+- type: craftingRecipe
+  id: AttachFireResistant
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemFireResistant
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemFireResistant
+    count: 0
+  result: CFRuneItemFireResistant
+
+- type: craftingRecipe
+  id: AttachInvisibility
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemInvisibility
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemInvisibility
+    count: 0
+  result: CFRuneItemInvisibility
+
+- type: craftingRecipe
+  id: AttachInvisibilityGreater
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemInvisibilityGreater
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemInvisibilityGreater
+    count: 0
+  result: CFRuneItemInvisibilityGreater
+
+- type: craftingRecipe
+  id: AttachShadow
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemShadow
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemShadow
+    count: 0
+  result: CFRuneItemShadow
+
+- type: craftingRecipe
+  id: AttachShadowGreater
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemShadowGreater
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemShadowGreater
+    count: 0
+  result: CFRuneItemShadowGreater
+
+- type: craftingRecipe
+  id: AttachSlick
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemSlick
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemSlick
+    count: 0
+  result: CFRuneItemSlick
+
+- type: craftingRecipe
+  id: AttachSlickGreater
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemSlickGreater
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemSlickGreater
+    count: 0
+  result: CFRuneItemSlickGreater
+
+- type: craftingRecipe
+  id: AttachSizeChanging
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemSizeChanging
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemSizeChanging
+    count: 0
+  result: CFRuneItemSizeChanging
+
+- type: craftingRecipe
+  id: AttachAdvancing
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemAdvancing
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemAdvancing
+    count: 0
+  result: CFRuneItemAdvancing
+
+- type: craftingRecipe
+  id: AttachAimAiding
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemAimAiding
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemAimAiding
+    count: 0
+  result: CFRuneItemAimAiding
+
+- type: craftingRecipe
+  id: AttachAssisting
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemAssisting
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemAssisting
+    count: 0
+  result: CFRuneItemAssisting
+
+- type: craftingRecipe
+  id: AttachGliding
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemGliding
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemGliding
+    count: 0
+  result: CFRuneItemGliding
+
+- type: craftingRecipe
+  id: AttachQuenching
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemQuenching
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemQuenching
+    count: 0
+  result: CFRuneItemQuenching
+
+- type: craftingRecipe
+  id: AttachQuenchingGreater
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemQuenchingGreater
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemQuenchingGreater
+    count: 0
+  result: CFRuneItemQuenchingGreater
+
+- type: craftingRecipe
+  id: AttachSwallowSpike
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemSwallowSpike
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemSwallowSpike
+    count: 0
+  result: CFRuneItemSwallowSpike
+
+- type: craftingRecipe
+  id: AttachConvincing
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemConvincing
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemConvincing
+    count: 0
+  result: CFRuneItemConvincing
+
+- type: craftingRecipe
+  id: AttachConvincingGreater
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemConvincingGreater
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemConvincingGreater
+    count: 0
+  result: CFRuneItemConvincingGreater
+
+- type: craftingRecipe
+  id: AttachMoonweave
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemMoonweave
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemMoonweave
+    count: 0
+  result: CFRuneItemMoonweave
+
+- type: craftingRecipe
+  id: AttachSunweave
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemSunweave
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemSunweave
+    count: 0
+  result: CFRuneItemSunweave
+
+- type: craftingRecipe
+  id: AttachUnnerving
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemUnnerving
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemUnnerving
+    count: 0
+  result: CFRuneItemUnnerving
+
+- type: craftingRecipe
+  id: AttachSinisterKnight
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemSinisterKnight
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemSinisterKnight
+    count: 0
+  result: CFRuneItemSinisterKnight
+
+- type: craftingRecipe
+  id: AttachMenacing
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemMenacing
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemMenacing
+    count: 0
+  result: CFRuneItemMenacing
+
+- type: craftingRecipe
+  id: AttachMenacingGreater
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemMenacingGreater
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemMenacingGreater
+    count: 0
+  result: CFRuneItemMenacingGreater
+
+- type: craftingRecipe
+  id: AttachTrackless
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemTrackless
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemTrackless
+    count: 0
+  result: CFRuneItemTrackless
+
+- type: craftingRecipe
+  id: AttachPontoon
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemPontoon
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemPontoon
+    count: 0
+  result: CFRuneItemPontoon
+
+- type: craftingRecipe
+  id: AttachFiligreeHearth
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemFiligreeHearth
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemFiligreeHearth
+    count: 0
+  result: CFRuneItemFiligreeHearth
+
+- type: craftingRecipe
+  id: AttachFiligreeOath
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemFiligreeOath
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemFiligreeOath
+    count: 0
+  result: CFRuneItemFiligreeOath
+
+- type: craftingRecipe
+  id: AttachFiligreeShield
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemFiligreeShield
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemFiligreeShield
+    count: 0
+  result: CFRuneItemFiligreeShield
+
+- type: craftingRecipe
+  id: AttachWeaponPotency2
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemWeaponPotency2
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemWeaponPotency2
+    count: 0
+  result: CFRuneItemWeaponPotency2
+
+- type: craftingRecipe
+  id: AttachReinforcingMinor
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemReinforcingMinor
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemReinforcingMinor
+    count: 0
+  result: CFRuneItemReinforcingMinor
+
+- type: craftingRecipe
+  id: AttachReinforcingLesser
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemReinforcingLesser
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemReinforcingLesser
+    count: 0
+  result: CFRuneItemReinforcingLesser
+
+- type: craftingRecipe
+  id: AttachReinforcingModerate
+  tag: CFRecipeWorkbench
+  category: Runes
+  craftTime: 4
+  attachRune: true
+  requirements:
+  - !type:CFItemRequirement
+    protoId: CFRuneItemReinforcingModerate
+  - !type:CFRuneTargetRequirement
+    rune: CFRuneItemReinforcingModerate
+    count: 0
+  result: CFRuneItemReinforcingModerate

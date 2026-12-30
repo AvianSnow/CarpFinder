@@ -5,25 +5,25 @@ item of level 0 to 10 on Archives of Nethys that no prototype names yet. A page 
 Items of level 11 and up are never listed, though a page may have such grades too. Nothing here is decided: some need
 a system we do not have, and some make no sense in real time. See `magic-items-plan.md` for those that were looked at.
 
-133 pages are in the game. 1513 are not: 894 from books whose licence notice we have, and 619 from others.
+179 pages are in the game. 1466 are not: 848 from books whose licence notice we have, and 618 from others.
 
 | Book | Pages left |
 | --- | ---: |
-| Treasure Vault (Remastered) | 286 |
-| Impossible Magic | 164 |
+| Treasure Vault (Remastered) | 272 |
+| Impossible Magic | 156 |
 | Battlecry! | 118 |
-| GM Core | 96 |
+| GM Core | 79 |
 | Player Core 2 | 35 |
 | Howl of the Wild | 29 |
 | Guns & Gears (Remastered) | 25 |
 | Rival Academies | 25 |
-| Shining Kingdoms | 15 |
 | Dark Archive (Remastered) | 15 |
 | Core Rulebook | 12 |
-| PFS Guide | 11 |
-| Character Guide | 11 |
+| Shining Kingdoms | 12 |
+| PFS Guide | 10 |
 | High Seas | 10 |
 | Cheliax, Infernal Inheritance | 10 |
+| Character Guide | 9 |
 | Gods & Magic | 8 |
 | Tian Xia Character Guide | 7 |
 | Gamemastery Guide | 5 |
@@ -31,12 +31,11 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 | Draconic Codex | 3 |
 | War of Immortals | 2 |
 | Divine Mysteries | 1 |
-| Ancestry Guide | 1 |
 | Bestiary | 1 |
 
 ## Books we have the notice of
 
-### Treasure Vault (Remastered) (286)
+### Treasure Vault (Remastered) (272)
 
 **Artifacts**
 
@@ -188,25 +187,11 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 
 **Runes**
 
-- [Advancing](https://2e.aonprd.com/Equipment.aspx?ID=1827): L9 625 gp
-- [Aim-Aiding](https://2e.aonprd.com/Equipment.aspx?ID=1828): L6 225 gp
-- [Assisting](https://2e.aonprd.com/Equipment.aspx?ID=1829): L5 125 gp
-- [Authorized](https://2e.aonprd.com/Equipment.aspx?ID=1864): L3 50 gp
 - [Coating](https://2e.aonprd.com/Equipment.aspx?ID=1865): L9 700 gp
-- [Earthbinding](https://2e.aonprd.com/Equipment.aspx?ID=1866): L5 125 gp
 - [Flurrying](https://2e.aonprd.com/Equipment.aspx?ID=1867): L7 360 gp
-- [Gliding](https://2e.aonprd.com/Equipment.aspx?ID=1831): L8 450 gp
 - [Magnetizing](https://2e.aonprd.com/Equipment.aspx?ID=1833): L10 900 gp
-- [Menacing](https://2e.aonprd.com/Equipment.aspx?ID=2300): L3 50 gp; L10 900 gp
-- [Merciful](https://2e.aonprd.com/Equipment.aspx?ID=1869): L4 70 gp
-- [Pacifying](https://2e.aonprd.com/Equipment.aspx?ID=1870): L5 150 gp
-- [Pontoon](https://2e.aonprd.com/Equipment.aspx?ID=2301): L9 650 gp
 - [Portable](https://2e.aonprd.com/Equipment.aspx?ID=1835): L9 660 gp
 - [Preserving](https://2e.aonprd.com/Equipment.aspx?ID=2302): L3 45 gp; L8 450 gp
-- [Quenching](https://2e.aonprd.com/Equipment.aspx?ID=1836): L6 250 gp; L10 1,000 gp
-- [Swallow-Spike](https://2e.aonprd.com/Equipment.aspx?ID=1838): L6 200 gp
-- [Swarming](https://2e.aonprd.com/Equipment.aspx?ID=1871): L9 700 gp
-- [Trackless](https://2e.aonprd.com/Equipment.aspx?ID=2304): L6 225 gp; L10 900 gp
 
 **Specific Magic Armor**
 
@@ -372,7 +357,7 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Tlil Mask](https://2e.aonprd.com/Equipment.aspx?ID=2356): L5 130 gp; L9 600 gp, uncommon
 - [Vaultbreaker's Harness](https://2e.aonprd.com/Equipment.aspx?ID=2307): L6 230 gp
 
-### Impossible Magic (164)
+### Impossible Magic (156)
 
 **Consumables**
 
@@ -474,16 +459,8 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 
 **Runes**
 
-- [Bane](https://2e.aonprd.com/Equipment.aspx?ID=4986): L4 100 gp, uncommon
-- [Convincing](https://2e.aonprd.com/Equipment.aspx?ID=4987): L5 45 gp; L8 450 gp
-- [Deflecting](https://2e.aonprd.com/Equipment.aspx?ID=4988): L6 230 gp
-- [Energy Vulnerability](https://2e.aonprd.com/Equipment.aspx?ID=4989): L4 90 gp
-- [Impactful](https://2e.aonprd.com/Equipment.aspx?ID=4990): L10 1,000 gp
 - [Mobile](https://2e.aonprd.com/Equipment.aspx?ID=4991): L5 160 gp
-- [Moonweave](https://2e.aonprd.com/Equipment.aspx?ID=4992): L5 140 gp
 - [Self-sealing](https://2e.aonprd.com/Equipment.aspx?ID=4994): L7 320 gp
-- [Sunweave](https://2e.aonprd.com/Equipment.aspx?ID=4996): L7 350 gp
-- [Unnerving](https://2e.aonprd.com/Equipment.aspx?ID=4997): L7 350 gp
 
 **Specific Magic Armor**
 
@@ -709,7 +686,7 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Warming Parka](https://2e.aonprd.com/Equipment.aspx?ID=3985): L3 50 gp
 - [Watcher's Armband](https://2e.aonprd.com/Equipment.aspx?ID=3986): L8 500 gp, uncommon
 
-### GM Core (96)
+### GM Core (79)
 
 **Consumables**
 
@@ -787,25 +764,8 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 
 **Runes**
 
-- [Astral](https://2e.aonprd.com/Equipment.aspx?ID=2832): L8 450 gp
-- [Decaying](https://2e.aonprd.com/Equipment.aspx?ID=2835): L8 500 gp
-- [Energy-Resistant](https://2e.aonprd.com/Equipment.aspx?ID=2788): L8 420 gp
-- [Extending](https://2e.aonprd.com/Equipment.aspx?ID=2836): L9 700 gp
-- [Fearsome](https://2e.aonprd.com/Equipment.aspx?ID=2837): L5 160 gp
-- [Ghost Touch](https://2e.aonprd.com/Equipment.aspx?ID=2840): L4 75 gp
-- [Grievous](https://2e.aonprd.com/Equipment.aspx?ID=2841): L9 700 gp
-- [Invisibility](https://2e.aonprd.com/Equipment.aspx?ID=2790): L8 500 gp; L10 1,000 gp
 - [Raiment](https://2e.aonprd.com/Equipment.aspx?ID=2791): L5 140 gp
 - [Ready](https://2e.aonprd.com/Equipment.aspx?ID=2792): L6 200 gp
-- [Reinforcing Rune](https://2e.aonprd.com/Equipment.aspx?ID=2811): L4 75 gp; L7 300 gp; L10 900 gp
-- [Returning](https://2e.aonprd.com/Equipment.aspx?ID=2845): L3 55 gp
-- [Shadow](https://2e.aonprd.com/Equipment.aspx?ID=2793): L5 55 gp; L9 650 gp
-- [Shifting](https://2e.aonprd.com/Equipment.aspx?ID=2846): L6 225 gp
-- [Size-Changing](https://2e.aonprd.com/Equipment.aspx?ID=2795): L7 350 gp
-- [Slick](https://2e.aonprd.com/Equipment.aspx?ID=2794): L5 45 gp; L8 450 gp
-- [Vitalizing](https://2e.aonprd.com/Equipment.aspx?ID=2852): L5 150 gp
-- [Weapon Potency (+2)](https://2e.aonprd.com/Equipment.aspx?ID=2830): L10 935 gp
-- [Wounding](https://2e.aonprd.com/Equipment.aspx?ID=2854): L7 340 gp
 
 **Specific Magic Weapons**
 
@@ -1028,47 +988,6 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Branch Attendant's Mask](https://2e.aonprd.com/Equipment.aspx?ID=3561): L2 25 gp, uncommon
 - [Uzunjati Storytelling Amulet](https://2e.aonprd.com/Equipment.aspx?ID=3560): L5 145 gp, rare
 
-### Shining Kingdoms (15)
-
-**Artifacts**
-
-- [Splinter of Finality](https://2e.aonprd.com/Equipment.aspx?ID=3772): L2, rare
-
-**Consumables**
-
-- [Breath of Freedom](https://2e.aonprd.com/Equipment.aspx?ID=3761): L4 18 gp
-- [Crimson Godsblood Serum](https://2e.aonprd.com/Equipment.aspx?ID=3762): L6 50 gp, rare
-- [Memory Ribbon](https://2e.aonprd.com/Equipment.aspx?ID=3768): L4 20 gp, uncommon
-
-**Held Items**
-
-- [Lion's Call](https://2e.aonprd.com/Equipment.aspx?ID=3777): L10 900 gp, uncommon
-
-**Runes**
-
-- [Bolka's Blessing](https://2e.aonprd.com/Equipment.aspx?ID=3769): L5 160 gp, uncommon
-- [Kols's Oath](https://2e.aonprd.com/Equipment.aspx?ID=3770): L5 160 gp, uncommon
-- [Trudd's Strength](https://2e.aonprd.com/Equipment.aspx?ID=3771): L5 160 gp, uncommon
-
-**Specific Magic Armor**
-
-- [Lion's Pelt](https://2e.aonprd.com/Equipment.aspx?ID=3778): L6 250 gp; L6 250 gp, uncommon
-
-**Specific Shields**
-
-- [Fan Buckler](https://2e.aonprd.com/Equipment.aspx?ID=3776): L3 50 gp, uncommon
-
-**Tattoos**
-
-- [Twilight Tattoo](https://2e.aonprd.com/Equipment.aspx?ID=3765): L5 125 gp, uncommon
-
-**Worn Items**
-
-- [Emperor's Peak Quartz Bracelet](https://2e.aonprd.com/Equipment.aspx?ID=3766): L3 5 gp, uncommon
-- [Resonating Crystal Boots](https://2e.aonprd.com/Equipment.aspx?ID=3774): L8 475 gp, uncommon
-- [Shawl of Seasons](https://2e.aonprd.com/Equipment.aspx?ID=3775): L5 150 gp, uncommon
-- [Taldogis Badge](https://2e.aonprd.com/Equipment.aspx?ID=3779): L2 28 gp, uncommon
-
 ### Dark Archive (Remastered) (15)
 
 **Consumables**
@@ -1124,7 +1043,42 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Brooch of Shielding](https://2e.aonprd.com/Equipment.aspx?ID=418): L2 30 gp, uncommon
 - [Ring of Wizardry](https://2e.aonprd.com/Equipment.aspx?ID=462): L7 360 gp; L10 1,000 gp, uncommon
 
-### PFS Guide (11)
+### Shining Kingdoms (12)
+
+**Artifacts**
+
+- [Splinter of Finality](https://2e.aonprd.com/Equipment.aspx?ID=3772): L2, rare
+
+**Consumables**
+
+- [Breath of Freedom](https://2e.aonprd.com/Equipment.aspx?ID=3761): L4 18 gp
+- [Crimson Godsblood Serum](https://2e.aonprd.com/Equipment.aspx?ID=3762): L6 50 gp, rare
+- [Memory Ribbon](https://2e.aonprd.com/Equipment.aspx?ID=3768): L4 20 gp, uncommon
+
+**Held Items**
+
+- [Lion's Call](https://2e.aonprd.com/Equipment.aspx?ID=3777): L10 900 gp, uncommon
+
+**Specific Magic Armor**
+
+- [Lion's Pelt](https://2e.aonprd.com/Equipment.aspx?ID=3778): L6 250 gp; L6 250 gp, uncommon
+
+**Specific Shields**
+
+- [Fan Buckler](https://2e.aonprd.com/Equipment.aspx?ID=3776): L3 50 gp, uncommon
+
+**Tattoos**
+
+- [Twilight Tattoo](https://2e.aonprd.com/Equipment.aspx?ID=3765): L5 125 gp, uncommon
+
+**Worn Items**
+
+- [Emperor's Peak Quartz Bracelet](https://2e.aonprd.com/Equipment.aspx?ID=3766): L3 5 gp, uncommon
+- [Resonating Crystal Boots](https://2e.aonprd.com/Equipment.aspx?ID=3774): L8 475 gp, uncommon
+- [Shawl of Seasons](https://2e.aonprd.com/Equipment.aspx?ID=3775): L5 150 gp, uncommon
+- [Taldogis Badge](https://2e.aonprd.com/Equipment.aspx?ID=3779): L2 28 gp, uncommon
+
+### PFS Guide (10)
 
 **Consumables**
 
@@ -1135,10 +1089,6 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Ganjay Book](https://2e.aonprd.com/Equipment.aspx?ID=859): L1 10 gp, uncommon
 - [Sealing Chest](https://2e.aonprd.com/Equipment.aspx?ID=851): L4 75 gp; L7 300 gp, uncommon
 
-**Runes**
-
-- [Cunning](https://2e.aonprd.com/Equipment.aspx?ID=885): L5 140 gp, uncommon
-
 **Worn Items**
 
 - [Cordelia's Construct Key](https://2e.aonprd.com/Equipment.aspx?ID=884): L8 450 gp, uncommon
@@ -1148,34 +1098,6 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Snowshoes of the Long Trek](https://2e.aonprd.com/Equipment.aspx?ID=857): L5 550 gp, uncommon
 - [Spectacles of Understanding](https://2e.aonprd.com/Equipment.aspx?ID=882): L5 130 gp, uncommon
 - [Talisman Cord](https://2e.aonprd.com/Equipment.aspx?ID=883): L4 85 gp; L10 850 gp, uncommon
-
-### Character Guide (11)
-
-**Consumables**
-
-- [Fortifying Pebble](https://2e.aonprd.com/Equipment.aspx?ID=522): L4 13 gp, uncommon
-- [Snapleaf](https://2e.aonprd.com/Equipment.aspx?ID=512): L3 9 gp
-
-**Held Items**
-
-- [Pathfinder's Coin](https://2e.aonprd.com/Equipment.aspx?ID=523): L2 30 gp, uncommon
-- [Scroll Case of Simplicity](https://2e.aonprd.com/Equipment.aspx?ID=525): L4 100 gp; L4 100 gp; L4 100 gp; L4 100 gp, uncommon
-
-**Runes**
-
-- [Serrating](https://2e.aonprd.com/Equipment.aspx?ID=519): L10 1,000 gp, uncommon
-- [Sinister Knight](https://2e.aonprd.com/Equipment.aspx?ID=518): L8 500 gp, uncommon
-
-**Specific Magic Weapons**
-
-- [Crimson Brand](https://2e.aonprd.com/Equipment.aspx?ID=515): L9 700 gp, uncommon
-- [Scrollstaff](https://2e.aonprd.com/Equipment.aspx?ID=521): L1 12 gp, uncommon
-
-**Worn Items**
-
-- [Pathfinder's Pouch](https://2e.aonprd.com/Equipment.aspx?ID=524): L6 200 gp, uncommon
-- [Shining Wayfinder](https://2e.aonprd.com/Equipment.aspx?ID=470): L4 100 gp; L5 150 gp; L6 200 gp, uncommon
-- [Unmemorable Mantle](https://2e.aonprd.com/Equipment.aspx?ID=513): L7 300 gp; L9 1,300 gp
 
 ### High Seas (10)
 
@@ -1221,6 +1143,29 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 
 - [Bracelet Of Buoyancy](https://2e.aonprd.com/Equipment.aspx?ID=5237): L3 50 gp
 - [Mark Of The Torrent](https://2e.aonprd.com/Equipment.aspx?ID=5252): L5 135 gp
+
+### Character Guide (9)
+
+**Consumables**
+
+- [Fortifying Pebble](https://2e.aonprd.com/Equipment.aspx?ID=522): L4 13 gp, uncommon
+- [Snapleaf](https://2e.aonprd.com/Equipment.aspx?ID=512): L3 9 gp
+
+**Held Items**
+
+- [Pathfinder's Coin](https://2e.aonprd.com/Equipment.aspx?ID=523): L2 30 gp, uncommon
+- [Scroll Case of Simplicity](https://2e.aonprd.com/Equipment.aspx?ID=525): L4 100 gp; L4 100 gp; L4 100 gp; L4 100 gp, uncommon
+
+**Specific Magic Weapons**
+
+- [Crimson Brand](https://2e.aonprd.com/Equipment.aspx?ID=515): L9 700 gp, uncommon
+- [Scrollstaff](https://2e.aonprd.com/Equipment.aspx?ID=521): L1 12 gp, uncommon
+
+**Worn Items**
+
+- [Pathfinder's Pouch](https://2e.aonprd.com/Equipment.aspx?ID=524): L6 200 gp, uncommon
+- [Shining Wayfinder](https://2e.aonprd.com/Equipment.aspx?ID=470): L4 100 gp; L5 150 gp; L6 200 gp, uncommon
+- [Unmemorable Mantle](https://2e.aonprd.com/Equipment.aspx?ID=513): L7 300 gp; L9 1,300 gp
 
 ### Gods & Magic (8)
 
@@ -1313,12 +1258,6 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 **Worn Items**
 
 - [Razmiri Mask](https://2e.aonprd.com/Equipment.aspx?ID=3593): L2
-
-### Ancestry Guide (1)
-
-**Runes**
-
-- [Conducting](https://2e.aonprd.com/Equipment.aspx?ID=919): L7 300 gp
 
 ### Bestiary (1)
 
@@ -2339,25 +2278,6 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Stalwart's Ring](https://2e.aonprd.com/Equipment.aspx?ID=480): L5 160 gp, uncommon
 - [Warrior's Training Ring](https://2e.aonprd.com/Equipment.aspx?ID=481): L5 160 gp, uncommon
 
-### Pathfinder #157: Devil at the Dreaming Palace (5)
-
-**Consumables**
-
-- [Recording Rod](https://2e.aonprd.com/Equipment.aspx?ID=803): L3 20 gp; L5 60 gp, uncommon
-
-**Runes**
-
-- [Pacifying](https://2e.aonprd.com/Equipment.aspx?ID=801): L5 150 gp, uncommon
-
-**Specific Magic Weapons**
-
-- [Reaper's Lancet](https://2e.aonprd.com/Equipment.aspx?ID=810): L5 200 gp, unique
-
-**Worn Items**
-
-- [Corpseward Pendant](https://2e.aonprd.com/Equipment.aspx?ID=806): L5 150 gp, uncommon
-- [Ring of Discretion](https://2e.aonprd.com/Equipment.aspx?ID=804): L1 15 gp, uncommon
-
 ### Pathfinder #216: The Acropolis Pyre (5)
 
 **Consumables**
@@ -2396,6 +2316,21 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Empty Hand Marking](https://2e.aonprd.com/Equipment.aspx?ID=3656): L5 135 gp, rare
 - [Flowing Water](https://2e.aonprd.com/Equipment.aspx?ID=3740): L3 55 gp; L7 320 gp, uncommon
 - [Storied Skin](https://2e.aonprd.com/Equipment.aspx?ID=3658): L3 45 gp, uncommon
+
+### Pathfinder #157: Devil at the Dreaming Palace (4)
+
+**Consumables**
+
+- [Recording Rod](https://2e.aonprd.com/Equipment.aspx?ID=803): L3 20 gp; L5 60 gp, uncommon
+
+**Specific Magic Weapons**
+
+- [Reaper's Lancet](https://2e.aonprd.com/Equipment.aspx?ID=810): L5 200 gp, unique
+
+**Worn Items**
+
+- [Corpseward Pendant](https://2e.aonprd.com/Equipment.aspx?ID=806): L5 150 gp, uncommon
+- [Ring of Discretion](https://2e.aonprd.com/Equipment.aspx?ID=804): L1 15 gp, uncommon
 
 ### NPC Core (4)
 

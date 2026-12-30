@@ -36,6 +36,11 @@ cf-identify-rune-striking = { $grade ->
         [2] greater striking
        *[3] major striking
     }
+cf-identify-rune-reinforcing = { $grade ->
+        [1] minor reinforcing
+        [2] lesser reinforcing
+       *[3] moderate reinforcing
+    }
 cf-identify-rune-resilient = { $grade ->
         [1] resilient
         [2] greater resilient

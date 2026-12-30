@@ -103,3 +103,493 @@
     dice: 1
     die: 8
     toUser: true
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2832
+- type: cfPropertyRune
+  id: Astral
+  name: Astral
+  level: 8
+  price: 45000
+  summary: "1d6 spirit damage on a hit, and it harms incorporeal creatures as if they had bodies."
+  ghostTouch: true
+  onHit:
+  - !type:CFDamageEffect
+    dice: 1
+    die: 6
+    damageType: Spirit
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2835
+- type: cfPropertyRune
+  id: Decaying
+  name: Decaying
+  level: 8
+  price: 50000
+  summary: "1d4 void damage on a hit. On a critical hit, also 2d4 persistent void damage."
+  onHit:
+  - !type:CFDamageEffect
+    dice: 1
+    die: 4
+    damageType: Void
+  onCriticalHit:
+  - !type:CFDamageEffect
+    damageType: Void
+    scaleByDegree: false
+    persistentDice: 2
+    persistentDie: 4
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2836
+- type: cfPropertyRune
+  id: Extending
+  name: Extending
+  level: 9
+  price: 70000
+  summary: "For a melee weapon. 2 actions: a Strike with it at up to 60 feet."
+  meleeOnly: true
+  bearer:
+    actions:
+    - CFActExtendWeapon
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2837
+- type: cfPropertyRune
+  id: Fearsome
+  name: Fearsome
+  level: 5
+  price: 16000
+  summary: "On a critical hit, the target is frightened 1."
+  effectTraits: [ Emotion, Fear, Magical, Mental ]
+  onCriticalHit:
+  - !type:CFApplyConditionEffect
+    condition: Frightened
+    value: 1
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2840
+- type: cfPropertyRune
+  id: GhostTouch
+  name: Ghost touch
+  level: 4
+  price: 7500
+  summary: "The weapon harms incorporeal creatures as if they had bodies."
+  ghostTouch: true
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2841
+- type: cfPropertyRune
+  id: Grievous
+  name: Grievous
+  level: 9
+  price: 70000
+  summary: "The weapon's critical specialization does more: further pushes, harder saves, more bleeding, by weapon group."
+  grievous: true
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2845
+- type: cfPropertyRune
+  id: Returning
+  name: Returning
+  level: 3
+  price: 5500
+  summary: "For a thrown weapon. Thrown in combat mode, it flies back to your hand, or to your feet if your hands are full."
+  thrownOnly: true
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2846
+- type: cfPropertyRune
+  id: Shifting
+  name: Shifting
+  level: 6
+  price: 22500
+  summary: "For a melee weapon. Right-click it in your hand: for 1 action it becomes any other common melee weapon that takes as many hands, with its runes."
+  meleeOnly: true
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2852
+- type: cfPropertyRune
+  id: Vitalizing
+  name: Vitalizing
+  level: 5
+  price: 15000
+  summary: "1d6 persistent vitality damage to undead. On a critical hit, the undead is also enfeebled 1 for 6 seconds."
+  against: [ Undead ]
+  onHit:
+  - !type:CFDamageEffect
+    damageType: Vitality
+    persistentDice: 1
+    persistentDie: 6
+  onCriticalHit:
+  - !type:CFApplyConditionEffect
+    condition: Enfeebled
+    value: 1
+    durationSeconds: 6
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2854
+- type: cfPropertyRune
+  id: Wounding
+  name: Wounding
+  level: 7
+  price: 34000
+  summary: "For a melee weapon that pierces or slashes. 1d6 persistent bleed damage on a hit."
+  meleeOnly: true
+  damageTypes: [ Piercing, Slashing ]
+  onHit:
+  - !type:CFDamageEffect
+    damageType: Bleed
+    persistentDice: 1
+    persistentDie: 6
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneAberration
+  name: Aberration bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to aberrations."
+  against: [ Aberration ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneAnimal
+  name: Animal bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to animals."
+  against: [ Animal ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneBeast
+  name: Beast bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to beasts."
+  against: [ Beast ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneConstruct
+  name: Construct bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to constructs."
+  against: [ Construct ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneDragon
+  name: Dragon bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to dragons."
+  against: [ Dragon ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneElemental
+  name: Elemental bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to elementals."
+  against: [ Elemental ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneFey
+  name: Fey bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to fey."
+  against: [ Fey ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneFiend
+  name: Fiend bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to fiends."
+  against: [ Fiend ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneGiant
+  name: Giant bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to giants."
+  against: [ Giant ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BaneOoze
+  name: Ooze bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to oozes."
+  against: [ Ooze ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: cfPropertyRune
+  id: BanePlant
+  name: Plant bane
+  level: 4
+  rarity: Uncommon
+  price: 10000
+  summary: "1d6 more damage of the weapon's own type to plants and fungi."
+  against: [ Plant, Fungus ]
+  onHit:
+  - !type:CFWeaponDamageEffect
+    dice: 1
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: cfPropertyRune
+  id: AcidVulnerability
+  name: Acid vulnerability
+  level: 4
+  price: 9000
+  summary: "On a critical hit, the target has weakness 5 to acid for 6 seconds."
+  onCriticalHit:
+  - !type:CFWeaknessEffect
+    damageType: Acid
+    amount: 5
+    durationSeconds: 6
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: cfPropertyRune
+  id: ColdVulnerability
+  name: Cold vulnerability
+  level: 4
+  price: 9000
+  summary: "On a critical hit, the target has weakness 5 to cold for 6 seconds."
+  onCriticalHit:
+  - !type:CFWeaknessEffect
+    damageType: Cold
+    amount: 5
+    durationSeconds: 6
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: cfPropertyRune
+  id: ElectricityVulnerability
+  name: Electricity vulnerability
+  level: 4
+  price: 9000
+  summary: "On a critical hit, the target has weakness 5 to electricity for 6 seconds."
+  onCriticalHit:
+  - !type:CFWeaknessEffect
+    damageType: Electricity
+    amount: 5
+    durationSeconds: 6
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: cfPropertyRune
+  id: FireVulnerability
+  name: Fire vulnerability
+  level: 4
+  price: 9000
+  summary: "On a critical hit, the target has weakness 5 to fire for 6 seconds."
+  onCriticalHit:
+  - !type:CFWeaknessEffect
+    damageType: Fire
+    amount: 5
+    durationSeconds: 6
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: cfPropertyRune
+  id: SonicVulnerability
+  name: Sonic vulnerability
+  level: 4
+  price: 9000
+  summary: "On a critical hit, the target has weakness 5 to sonic for 6 seconds."
+  onCriticalHit:
+  - !type:CFWeaknessEffect
+    damageType: Sonic
+    amount: 5
+    durationSeconds: 6
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4990
+- type: cfPropertyRune
+  id: Impactful
+  name: Impactful
+  level: 10
+  price: 100000
+  summary: "1d6 force damage on a hit. On a critical hit, a DC 27 Fortitude save or the target is pushed 5 feet."
+  onHit:
+  - !type:CFDamageEffect
+    dice: 1
+    die: 6
+    damageType: Force
+  onCriticalHit:
+  - !type:CFSaveOrEffect
+    defense: Fortitude
+    dc: 27
+    failure:
+    - !type:CFForcedMovementEffect
+      feet: 5
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4988
+- type: cfPropertyRune
+  id: Deflecting
+  name: Deflecting
+  level: 6
+  price: 23000
+  summary: "For a weapon with the parry trait. Once a day, as a reaction to a critical hit that deals physical damage, resistance 5 to it."
+  needsTrait: Parry
+  bearer:
+    reactions:
+    - name: cf-reaction-deflecting-parry
+      trigger: CriticallyHit
+      damageTypes: [ Bludgeoning, Piercing, Slashing ]
+      resistFlat: 5
+      perDay: 1
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1864
+- type: cfPropertyRune
+  id: Authorized
+  name: Authorized
+  level: 3
+  price: 5000
+  summary: "The weapon knows whoever etched it. Needles hurt anyone else who takes it up: 1d8 piercing and 1d4 persistent bleed damage for each of its damage dice."
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1866
+- type: cfPropertyRune
+  id: Earthbinding
+  name: Earthbinding
+  level: 5
+  price: 12500
+  summary: "Once every 5 minutes, on a critical hit on a flying creature: a DC 20 Fortitude save, or it cannot fly for 6 seconds, a minute on a critical failure."
+  against: [ Flying ]
+  cooldownSeconds: 300
+  onCriticalHit:
+  - !type:CFSaveOrEffect
+    defense: Fortitude
+    dc: 20
+    failure:
+    - !type:CFGroundEffect
+      seconds: 6
+    criticalFailure:
+    - !type:CFGroundEffect
+      seconds: 60
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1869
+- type: cfPropertyRune
+  id: Merciful
+  name: Merciful
+  level: 4
+  price: 7000
+  summary: "The weapon is nonlethal. On a critical hit, the target is fascinated for a minute."
+  traits: [ Nonlethal ]
+  effectTraits: [ Magical, Mental ]
+  onCriticalHit:
+  - !type:CFApplyConditionEffect
+    condition: Fascinated
+    value: 1
+    durationSeconds: 60
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1870
+- type: cfPropertyRune
+  id: Pacifying
+  name: Pacifying
+  level: 5
+  price: 15000
+  summary: "A creature you hit makes a DC 20 Will save, or has -2 to attack rolls for a minute. Once every 6 seconds."
+  effectTraits: [ Magical, Mental ]
+  cooldownSeconds: 6
+  onHit:
+  - !type:CFSaveOrEffect
+    defense: Will
+    dc: 20
+    failure:
+    - !type:CFBonusEffect
+      stat: AttackRoll
+      type: Status
+      value: -2
+      durationSeconds: 60
+      popup: cf-rune-pacified
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1871
+- type: cfPropertyRune
+  id: Swarming
+  name: Swarming
+  level: 9
+  price: 70000
+  summary: "For a thrown weapon. Once every 5 minutes, 2 actions: it multiplies into a 30-foot cone of blades for twice its damage dice, DC 27 basic Reflex."
+  thrownOnly: true
+  bearer:
+    actions:
+    - CFActSwarmOfBlades
+
+# PFS Guide: https://2e.aonprd.com/Equipment.aspx?ID=885
+- type: cfPropertyRune
+  id: Cunning
+  name: Cunning
+  level: 5
+  rarity: Uncommon
+  price: 14000
+  summary: "For a weapon that pierces or slashes. Once a minute, a hit also Recalls Knowledge about the creature for free, with the weapon's potency as a bonus."
+  damageTypes: [ Piercing, Slashing ]
+  cooldownSeconds: 60
+  onHit:
+  - !type:CFBloodLoreEffect
+
+# Ancestry Guide: https://2e.aonprd.com/Equipment.aspx?ID=919
+- type: cfPropertyRune
+  id: Conducting
+  name: Conducting
+  level: 7
+  price: 30000
+  summary: "For 6 seconds after you cast a spell that deals energy damage, 1d8 damage of that energy on a hit, and 1d8 persistent damage of it on a critical hit."
+  onHit:
+  - !type:CFConductEffect
+  bearer:
+    wearerHas:
+    - type: CFConductor
+
+# Character Guide: https://2e.aonprd.com/Equipment.aspx?ID=519
+- type: cfPropertyRune
+  id: Serrating
+  name: Serrating
+  level: 10
+  rarity: Uncommon
+  price: 100000
+  summary: "For a slashing melee weapon. 1d4 slashing damage on a hit. 1 action sets the shards spinning: 1d12 on the next hit within 6 seconds instead."
+  meleeOnly: true
+  damageTypes: [ Slashing ]
+  onHit:
+  - !type:CFSerratingEffect
+  bearer:
+    actions:
+    - CFActSpinShards

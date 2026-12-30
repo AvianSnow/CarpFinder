@@ -533,10 +533,13 @@ public sealed partial class CFBonusSystem : EntitySystem
     /// Applies the highest weakness and the highest resistance that match the damage type.
     /// Resistance cannot take damage below 0.
     /// </summary>
-    public int ModifyDamage(EntityUid target, string damageType, int damage, bool magical = false, int extraWeakness = 0)
+    public int ModifyDamage(EntityUid target, string damageType, int damage, bool magical = false, int extraWeakness = 0, bool ghostTouch = false)
     {
         if (damage <= 0)
             return damage;
+
+        // What has no body resists nearly everything because of it, and a ghost touch weapon finds it all the same.
+        ghostTouch = ghostTouch && CompOrNull<CFTraitComponent>(target)?.HasTrait("Incorporeal") == true;
 
         if (EntityManager.System<CFCombatBridgeSystem>().IsObjectTarget(target))
         {
@@ -557,6 +560,9 @@ public sealed partial class CFBonusSystem : EntitySystem
 
                 if (entry.All)
                 {
+                    if (ghostTouch && !entry.Weakness)
+                        continue;
+
                     var excepted = false;
                     foreach (var except in entry.Except)
                     {
@@ -743,6 +749,9 @@ public sealed partial class CFBonusSystem : EntitySystem
                     dc = easier.PersistentFireDc;
                 else if (entry.DamageType.Id == "Bleed" && easier is { PersistentBleedDc: > 0 })
                     dc = easier.PersistentBleedDc;
+
+                if (entry.DamageType.Id is "Fire" or "Acid" && TryComp(uid, out CFQuenchingComponent? quenching))
+                    dc = Math.Min(dc, quenching.Dc);
 
                 if (_random.Next(1, 21) >= dc)
                     comp.Entries.RemoveAt(i);

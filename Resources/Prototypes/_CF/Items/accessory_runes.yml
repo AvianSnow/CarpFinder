@@ -1,0 +1,97 @@
+# Runes for clothes, shoes and clan daggers. An item holds one, and needs no potency for it.
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=2300
+- type: cfPropertyRune
+  id: Menacing
+  name: Menacing
+  level: 3
+  price: 5000
+  summary: "For something you wear that is not armor. +1 to Intimidation."
+  on: Clothing
+  family: Menacing
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Intimidation, value: 1 }
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=2300
+- type: cfPropertyRune
+  id: MenacingGreater
+  name: Greater menacing
+  level: 10
+  price: 90000
+  summary: "For something you wear that is not armor. +2 to Intimidation. Once a day, 2 actions: up to five enemies within 30 feet make a DC 25 Will save against fear."
+  on: Clothing
+  family: Menacing
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Intimidation, value: 2 }
+    actions:
+    - CFActMenace
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=2304
+- type: cfPropertyRune
+  id: Trackless
+  name: Trackless
+  level: 6
+  price: 22500
+  summary: "For footwear. You leave no trail of scent."
+  on: Footwear
+  bearer:
+    wearerHas:
+    - type: CFTrackless
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=2301
+- type: cfPropertyRune
+  id: Pontoon
+  name: Pontoon
+  level: 9
+  price: 65000
+  summary: "For footwear. You walk on water."
+  on: Footwear
+  bearer:
+    waterWalking: true
+
+# Shining Kingdoms: https://2e.aonprd.com/Equipment.aspx?ID=3769
+- type: cfPropertyRune
+  id: FiligreeHearth
+  name: Hearth filigree
+  level: 5
+  rarity: Uncommon
+  price: 16000
+  summary: "For a clan dagger, held or worn. +1 to Diplomacy. Once a day, 1 action: you regain 3d10 Hit Points."
+  on: ClanDagger
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Diplomacy, value: 1 }
+    actions:
+    - CFActHearthFiligree
+
+# Shining Kingdoms: https://2e.aonprd.com/Equipment.aspx?ID=3770
+- type: cfPropertyRune
+  id: FiligreeOath
+  name: Oath filigree
+  level: 5
+  rarity: Uncommon
+  price: 16000
+  summary: "For a clan dagger, held or worn. +1 to Society. Once a day, 1 action: an enemy within 30 feet that will not back down takes 4d6 mental damage, DC 20 basic Will."
+  on: ClanDagger
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Society, value: 1 }
+    actions:
+    - CFActOathFiligree
+
+# Shining Kingdoms: https://2e.aonprd.com/Equipment.aspx?ID=3771
+- type: cfPropertyRune
+  id: FiligreeShield
+  name: Shield filigree
+  level: 5
+  rarity: Uncommon
+  price: 16000
+  summary: "For a clan dagger, held or worn. +1 to Athletics. Once a day, 1 action: you and allies within 10 feet have +1 to AC for a minute."
+  on: ClanDagger
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Athletics, value: 1 }
+    actions:
+    - CFActShieldFiligree

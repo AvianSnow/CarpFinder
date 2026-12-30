@@ -67,3 +67,26 @@
     sprite: Effects/arcs.rsi
     layers:
     - state: bite
+
+# A weapon with an extending rune, drawn out to the creature it Strikes. Stock's grappling rope.
+- type: entity
+  id: CFVfxExtendedWeapon
+  name: extended weapon
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: TimedDespawn
+    lifetime: 1
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Sprite
+    drawdepth: Effects
+    sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi
+    visible: false
+    layers:
+    - state: rope
+  - type: CFBeamVfx
+    duration: 0.5
+    states:
+    - rope

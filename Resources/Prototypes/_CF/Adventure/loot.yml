@@ -318,6 +318,112 @@
     - id: CFGloomBlade
     - id: CFCaterwaulSling
 
+# Runes, to be put on something at a workbench (Entities/Objects/Runes/).
+- type: entityTable
+  id: CFLootRunes
+  table: !type:GroupSelector
+    children:
+    - id: CFRuneItemWeaponPotency1
+      weight: 4
+    - id: CFRuneItemStriking
+      weight: 4
+    - id: CFRuneItemArmorPotency1
+      weight: 4
+    - id: CFRuneItemResilient
+      weight: 4
+    - id: CFRuneItemFlaming
+    - id: CFRuneItemFrost
+    - id: CFRuneItemShock
+    - id: CFRuneItemCorrosive
+    - id: CFRuneItemThundering
+    - id: CFRuneItemAstral
+    - id: CFRuneItemDecaying
+    - id: CFRuneItemExtending
+    - id: CFRuneItemFearsome
+    - id: CFRuneItemGhostTouch
+    - id: CFRuneItemGrievous
+    - id: CFRuneItemReturning
+    - id: CFRuneItemShifting
+    - id: CFRuneItemVitalizing
+    - id: CFRuneItemWounding
+    - id: CFRuneItemBaneAberration
+      weight: 0.2
+    - id: CFRuneItemBaneAnimal
+      weight: 0.2
+    - id: CFRuneItemBaneBeast
+      weight: 0.2
+    - id: CFRuneItemBaneConstruct
+      weight: 0.2
+    - id: CFRuneItemBaneDragon
+      weight: 0.2
+    - id: CFRuneItemBaneElemental
+      weight: 0.2
+    - id: CFRuneItemBaneFey
+      weight: 0.2
+    - id: CFRuneItemBaneFiend
+      weight: 0.2
+    - id: CFRuneItemBaneGiant
+      weight: 0.2
+    - id: CFRuneItemBaneOoze
+      weight: 0.2
+    - id: CFRuneItemBanePlant
+      weight: 0.2
+    - id: CFRuneItemAcidVulnerability
+      weight: 0.2
+    - id: CFRuneItemColdVulnerability
+      weight: 0.2
+    - id: CFRuneItemElectricityVulnerability
+      weight: 0.2
+    - id: CFRuneItemFireVulnerability
+      weight: 0.2
+    - id: CFRuneItemSonicVulnerability
+      weight: 0.2
+    - id: CFRuneItemImpactful
+    - id: CFRuneItemDeflecting
+    - id: CFRuneItemAuthorized
+    - id: CFRuneItemEarthbinding
+    - id: CFRuneItemMerciful
+    - id: CFRuneItemPacifying
+    - id: CFRuneItemSwarming
+    - id: CFRuneItemCunning
+    - id: CFRuneItemConducting
+    - id: CFRuneItemSerrating
+    - id: CFRuneItemAcidResistant
+    - id: CFRuneItemColdResistant
+    - id: CFRuneItemElectricityResistant
+    - id: CFRuneItemFireResistant
+    - id: CFRuneItemInvisibility
+    - id: CFRuneItemInvisibilityGreater
+    - id: CFRuneItemShadow
+    - id: CFRuneItemShadowGreater
+    - id: CFRuneItemSlick
+    - id: CFRuneItemSlickGreater
+    - id: CFRuneItemSizeChanging
+    - id: CFRuneItemAdvancing
+    - id: CFRuneItemAimAiding
+    - id: CFRuneItemAssisting
+    - id: CFRuneItemGliding
+    - id: CFRuneItemQuenching
+    - id: CFRuneItemQuenchingGreater
+    - id: CFRuneItemSwallowSpike
+    - id: CFRuneItemConvincing
+    - id: CFRuneItemConvincingGreater
+    - id: CFRuneItemMoonweave
+    - id: CFRuneItemSunweave
+    - id: CFRuneItemUnnerving
+    - id: CFRuneItemSinisterKnight
+    - id: CFRuneItemMenacing
+    - id: CFRuneItemMenacingGreater
+    - id: CFRuneItemTrackless
+    - id: CFRuneItemPontoon
+    - id: CFRuneItemFiligreeHearth
+    - id: CFRuneItemFiligreeOath
+    - id: CFRuneItemFiligreeShield
+    - id: CFRuneItemWeaponPotency2
+    - id: CFRuneItemReinforcingMinor
+    - id: CFRuneItemReinforcingLesser
+    - id: CFRuneItemReinforcingModerate
+
 - type: entityTable
   id: CFLootCommon
   table: !type:GroupSelector
@@ -343,6 +449,9 @@
     - !type:NestedSelector
       tableId: CFLootMagicItems
       weight: 3
+    - !type:NestedSelector
+      tableId: CFLootRunes
+      weight: 1
 
 # Art objects (Entities/Objects/Treasure/Art/), priced as GM Core's art object grades.
 - type: entityTable

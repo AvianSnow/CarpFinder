@@ -186,6 +186,9 @@ public enum CFBonusStat : byte
 
     /// <summary>Acrobatics to Balance only.</summary>
     Balance,
+
+    /// <summary>Acrobatics to Escape and to Squeeze only (slick rune).</summary>
+    Escape,
 }
 
 /// <summary>Bonuses of the same type do not stack: the highest bonus and the worst penalty of each type apply.</summary>

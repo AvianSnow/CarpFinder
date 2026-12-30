@@ -1,0 +1,310 @@
+# Armor property runes (remaster). A suit holds as many as its potency rune. What each does for its wearer is under
+# bearer, which CFRuneMagicSystem puts into the armor's CFWornMagic. Prices are in copper (1 gp = 100).
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2788
+- type: cfPropertyRune
+  id: AcidResistant
+  name: Acid-resistant
+  level: 8
+  price: 42000
+  summary: "Resistance 5 to acid while worn."
+  on: Armor
+  bearer:
+    resistances:
+    - { damageType: Acid, amount: 5 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2788
+- type: cfPropertyRune
+  id: ColdResistant
+  name: Cold-resistant
+  level: 8
+  price: 42000
+  summary: "Resistance 5 to cold while worn."
+  on: Armor
+  bearer:
+    resistances:
+    - { damageType: Cold, amount: 5 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2788
+- type: cfPropertyRune
+  id: ElectricityResistant
+  name: Electricity-resistant
+  level: 8
+  price: 42000
+  summary: "Resistance 5 to electricity while worn."
+  on: Armor
+  bearer:
+    resistances:
+    - { damageType: Electricity, amount: 5 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2788
+- type: cfPropertyRune
+  id: FireResistant
+  name: Fire-resistant
+  level: 8
+  price: 42000
+  summary: "Resistance 5 to fire while worn."
+  on: Armor
+  bearer:
+    resistances:
+    - { damageType: Fire, amount: 5 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2790
+- type: cfPropertyRune
+  id: Invisibility
+  name: Invisibility
+  level: 8
+  price: 50000
+  summary: "For light armor. Once a day, 1 action: invisible for a minute, or until you attack."
+  on: Armor
+  armor: [ Light ]
+  family: Invisibility
+  bearer:
+    actions:
+    - CFActArmorInvisibility
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2790
+- type: cfPropertyRune
+  id: InvisibilityGreater
+  name: Greater invisibility
+  level: 10
+  price: 100000
+  summary: "For light armor. Three times a day, 1 action: invisible for a minute, or until you attack."
+  on: Armor
+  armor: [ Light ]
+  family: Invisibility
+  bearer:
+    actions:
+    - CFActArmorInvisibilityGreater
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2793
+- type: cfPropertyRune
+  id: Shadow
+  name: Shadow
+  level: 5
+  price: 5500
+  summary: "For light or medium armor. +1 to Stealth while worn."
+  on: Armor
+  armor: [ Light, Medium ]
+  family: Shadow
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Stealth, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2793
+- type: cfPropertyRune
+  id: ShadowGreater
+  name: Greater shadow
+  level: 9
+  price: 65000
+  summary: "For light or medium armor. +2 to Stealth while worn."
+  on: Armor
+  armor: [ Light, Medium ]
+  family: Shadow
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Stealth, value: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2794
+- type: cfPropertyRune
+  id: Slick
+  name: Slick
+  level: 5
+  price: 4500
+  summary: "+1 to Acrobatics to Escape and to Squeeze while worn."
+  on: Armor
+  family: Slick
+  bearer:
+    bonuses:
+    - { stat: Escape, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2794
+- type: cfPropertyRune
+  id: SlickGreater
+  name: Greater slick
+  level: 8
+  price: 45000
+  summary: "+2 to Acrobatics to Escape and to Squeeze while worn."
+  on: Armor
+  family: Slick
+  bearer:
+    bonuses:
+    - { stat: Escape, value: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2795
+- type: cfPropertyRune
+  id: SizeChanging
+  name: Size-changing
+  level: 7
+  price: 35000
+  summary: "Once a day, 1 action: you and the armor grow, for 2 more damage with melee Strikes. TBA - shrinking."
+  on: Armor
+  bearer:
+    actions:
+    - CFActArmorEnlarge
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1827
+- type: cfPropertyRune
+  id: Advancing
+  name: Advancing
+  level: 9
+  price: 62500
+  summary: "For heavy armor. When you defeat a creature, you can leave anyone's reach without setting off reactions for 2 seconds."
+  on: Armor
+  armor: [ Heavy ]
+  bearer:
+    wearerHas:
+    - type: CFAdvancing
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1828
+- type: cfPropertyRune
+  id: AimAiding
+  name: Aim-aiding
+  level: 6
+  price: 22500
+  summary: "You are no cover for your enemies against your party's ranged attacks."
+  on: Armor
+  bearer:
+    wearerHas:
+    - type: CFAimAiding
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1829
+- type: cfPropertyRune
+  id: Assisting
+  name: Assisting
+  level: 5
+  price: 12500
+  summary: "You carry 1 Bulk more before you are encumbered, and 1 more at most."
+  on: Armor
+  bearer:
+    bonuses:
+    - { stat: BulkLimit, value: 1 }
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1831
+- type: cfPropertyRune
+  id: Gliding
+  name: Gliding
+  level: 8
+  price: 45000
+  summary: "Falls do not hurt you, and you glide 25 feet further for a ledge to hold on to."
+  on: Armor
+  bearer:
+    wearerHas:
+    - type: CFSafeFall
+      glideFeet: 25
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1836
+- type: cfPropertyRune
+  id: Quenching
+  name: Quenching
+  level: 6
+  price: 25000
+  summary: "Persistent acid and fire damage ends on a DC 12 flat check, not 15."
+  on: Armor
+  family: Quenching
+  bearer:
+    wearerHas:
+    - type: CFQuenching
+      dc: 12
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1836
+- type: cfPropertyRune
+  id: QuenchingGreater
+  name: Greater quenching
+  level: 10
+  price: 100000
+  summary: "Persistent acid and fire damage ends on a DC 10 flat check, not 15."
+  on: Armor
+  family: Quenching
+  bearer:
+    wearerHas:
+    - type: CFQuenching
+      dc: 10
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1838
+- type: cfPropertyRune
+  id: SwallowSpike
+  name: Swallow-spike
+  level: 6
+  price: 20000
+  summary: "As a reaction to being grabbed, the armor grows spikes and attacks whoever grabs you: +14, 2d6 piercing damage."
+  on: Armor
+  bearer:
+    wearerHas:
+    - type: CFSwallowSpike
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4987
+- type: cfPropertyRune
+  id: Convincing
+  name: Convincing
+  level: 5
+  price: 4500
+  summary: "+1 to Diplomacy while worn."
+  on: Armor
+  family: Convincing
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Diplomacy, value: 1 }
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4987
+- type: cfPropertyRune
+  id: ConvincingGreater
+  name: Greater convincing
+  level: 8
+  price: 45000
+  summary: "+2 to Diplomacy while worn."
+  on: Armor
+  family: Convincing
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Diplomacy, value: 2 }
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4992
+- type: cfPropertyRune
+  id: Moonweave
+  name: Moonweave
+  level: 5
+  price: 14000
+  summary: "A spell that heals you restores 2 more Hit Points."
+  on: Armor
+  bearer:
+    bonuses:
+    - { stat: SpellHealing, value: 2 }
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4996
+- type: cfPropertyRune
+  id: Sunweave
+  name: Sunweave
+  level: 7
+  price: 35000
+  summary: "+1 to Perception while worn."
+  on: Armor
+  bearer:
+    bonuses:
+    - { stat: Perception, value: 1 }
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4997
+- type: cfPropertyRune
+  id: Unnerving
+  name: Unnerving
+  level: 7
+  price: 35000
+  summary: "The armor screeches when it is struck. Whoever hits you in melee has -1 to its next melee Strike at you within 6 seconds."
+  on: Armor
+  bearer:
+    wearerHas:
+    - type: CFUnnerving
+
+# Character Guide: https://2e.aonprd.com/Equipment.aspx?ID=518
+- type: cfPropertyRune
+  id: SinisterKnight
+  name: Sinister knight
+  level: 8
+  rarity: Uncommon
+  price: 50000
+  summary: "For heavy armor. +1 to Deception while worn. TBA - its disguise."
+  on: Armor
+  armor: [ Heavy ]
+  bearer:
+    bonuses:
+    - { stat: SkillChecks, skill: Deception, value: 1 }

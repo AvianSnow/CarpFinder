@@ -60,6 +60,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
     private static readonly int[] StrikingLevel = { 0, 4, 12, 19 };
     private static readonly int[] ArmorPotencyLevel = { 0, 5, 11, 18 };
     private static readonly int[] ResilientLevel = { 0, 8, 14, 20 };
+    private static readonly int[] ReinforcingLevel = { 0, 4, 7, 10 };
 
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -109,7 +110,19 @@ public sealed partial class CFIdentifySystem : EntitySystem
         }
 
         if (TryComp(item, out CFArmorRunesComponent? armor) && (armor.Potency > 0 || armor.Resilient > 0))
+        {
             kind += KindSeparator + "a:" + armor.Potency + "," + armor.Resilient;
+            foreach (var rune in armor.Property.Take(Math.Clamp(armor.Potency, 0, 3)))
+            {
+                kind += "," + rune.Id;
+            }
+        }
+
+        if (TryComp(item, out CFAccessoryRuneComponent? accessory))
+            kind += KindSeparator + "x:0,0," + accessory.Rune.Id;
+
+        if (TryComp(item, out CFReinforcingRuneComponent? reinforcing))
+            kind += KindSeparator + "s:0," + reinforcing.Grade;
 
         // A cursed and an ordinary copy of an otherwise identical item are different discoveries.
         return IsCursed(item) ? kind + KindSeparator + "c" : kind;
@@ -147,7 +160,18 @@ public sealed partial class CFIdentifySystem : EntitySystem
         {
             level = Math.Max(level, ArmorPotencyLevel[Math.Clamp(armor.Potency, 0, 3)]);
             level = Math.Max(level, ResilientLevel[Math.Clamp(armor.Resilient, 0, 3)]);
+            foreach (var id in armor.Property)
+            {
+                if (_prototypes.TryIndex(id, out var rune))
+                    level = Math.Max(level, rune.Level);
+            }
         }
+
+        if (TryComp(item, out CFAccessoryRuneComponent? accessory) && _prototypes.TryIndex(accessory.Rune, out var worn))
+            level = Math.Max(level, worn.Level);
+
+        if (TryComp(item, out CFReinforcingRuneComponent? reinforcing))
+            level = Math.Max(level, ReinforcingLevel[Math.Clamp(reinforcing.Grade, 0, 3)]);
 
         return CFCraftingRules.Dc(level, itemComp?.Rarity ?? CFRarity.Common);
     }
@@ -314,7 +338,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
             var striking = weapon.Striking > 0 ? 0 : 1;
             var runes = new List<string> { potency.ToString(), striking.ToString() };
             var others = _prototypes.EnumeratePrototypes<CFPropertyRunePrototype>()
-                .Where(r => !weapon.Property.Contains(r.ID))
+                .Where(r => r.On == CFRuneHost.Weapon && !weapon.Property.Contains(r.ID))
                 .ToList();
             if (others.Count > 0)
                 runes.Add(_random.Pick(others).ID);
@@ -474,19 +498,19 @@ public sealed partial class CFIdentifySystem : EntitySystem
             if (potency > 0)
                 parts.Add(Loc.GetString("cf-identify-rune-potency", ("value", potency)));
 
-            if (section[0] == 'w')
+            if (second > 0)
             {
-                if (second > 0)
-                    parts.Add(Loc.GetString("cf-identify-rune-striking", ("grade", second)));
-
-                foreach (var id in values.Skip(2))
+                parts.Add(Loc.GetString(section[0] switch
                 {
-                    parts.Add(_prototypes.TryIndex<CFPropertyRunePrototype>(id, out var rune) ? rune.Name : id);
-                }
+                    'w' => "cf-identify-rune-striking",
+                    's' => "cf-identify-rune-reinforcing",
+                    _ => "cf-identify-rune-resilient",
+                }, ("grade", second)));
             }
-            else if (second > 0)
+
+            foreach (var id in values.Skip(2))
             {
-                parts.Add(Loc.GetString("cf-identify-rune-resilient", ("grade", second)));
+                parts.Add(_prototypes.TryIndex<CFPropertyRunePrototype>(id, out var rune) ? rune.Name : id);
             }
         }
 

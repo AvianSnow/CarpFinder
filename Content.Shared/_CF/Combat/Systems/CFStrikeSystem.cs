@@ -1173,9 +1173,10 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 var magical = rolled.Potency > 0 || rolled.Striking > 0 || style?.Exploited == target
                     || _bonuses.LightMakesStrikeMagical(target, user, weaponUid)
                     || rolled.Traits.Unarmed && CompOrNull<CFCompanionComponent>(user)?.Advanced == true;
+                var ghostTouch = rolled.Item is { } etched && _weapons.GhostTouch(etched);
                 damage = rolled.Traits.Concussive
-                    ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage, magical, weakness), _bonuses.ModifyDamage(target, "Bludgeoning", damage, magical, weakness))
-                    : _bonuses.ModifyDamage(target, rolled.DamageType, damage, magical, weakness);
+                    ? Math.Max(_bonuses.ModifyDamage(target, "Piercing", damage, magical, weakness, ghostTouch), _bonuses.ModifyDamage(target, "Bludgeoning", damage, magical, weakness, ghostTouch))
+                    : _bonuses.ModifyDamage(target, rolled.DamageType, damage, magical, weakness, ghostTouch);
                 damage = ApplyShieldBlock(target, user, damage, rolled.DamageType, criticalHit && !isObject);
                 if (criticalHit && !isObject)
                     damage = _reactions.AnswerCriticalHit(target, user, damage, rolled.DamageType);
@@ -1278,6 +1279,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         if (hit && !immune && !alreadyDown)
             ApplyPropertyRunes(user, target, weaponUid, degree);
+
+        if (hit && melee && !isObject && HasComp<CFUnnervingComponent>(target))
+            _conditions.Unnerve(user, target);
 
         if (criticalHit && !isObject)
         {
@@ -1554,12 +1558,42 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         foreach (var rune in _weapons.PropertyRunes(weaponUid))
         {
-            _effects.Run(rune.OnHit, args);
+            if (!RuneWorks(weaponUid, target, rune, degree))
+                continue;
+
+            var runeArgs = rune.EffectTraits.Count > 0 ? args with { Traits = rune.EffectTraits } : args;
+            _effects.Run(rune.OnHit, runeArgs);
             if (degree == CFDegree.CriticalSuccess)
-                _effects.Run(rune.OnCriticalHit, args);
+                _effects.Run(rune.OnCriticalHit, runeArgs);
         }
 
         _gear.RunPowers(user, target, weaponUid, degree);
+    }
+
+    /// <summary>Whether a rune has anything to do to this creature now. Starts its cooldown if so.</summary>
+    private bool RuneWorks(EntityUid weapon, EntityUid target, CFPropertyRunePrototype rune, CFDegree degree)
+    {
+        if (rune.OnHit.Count == 0 && (degree != CFDegree.CriticalSuccess || rune.OnCriticalHit.Count == 0))
+            return false;
+
+        if (rune.Against.Count > 0
+            && (!TryComp(target, out Content.Shared.CF.Traits.CFTraitComponent? traits) || !rune.Against.Exists(trait => traits.HasTrait(trait))))
+        {
+            return false;
+        }
+
+        if (rune.EffectTraits.Count > 0 && _conditions.IsImmuneToTraits(target, rune.EffectTraits))
+            return false;
+
+        if (rune.CooldownSeconds <= 0f)
+            return true;
+
+        var cooldowns = EnsureComp<CFRuneCooldownsComponent>(weapon);
+        if (cooldowns.ReadyAt.TryGetValue(rune.ID, out var ready) && _timing.CurTime < ready)
+            return false;
+
+        cooldowns.ReadyAt[rune.ID] = _timing.CurTime + TimeSpan.FromSeconds(rune.CooldownSeconds);
+        return true;
     }
 
     /// <summary>Splash from a scatter weapon: 1 per damage die to enemies around the target, and the target itself.</summary>

@@ -126,9 +126,20 @@ public sealed partial class CFWeaponSystem : EntitySystem
 
     public CFWeaponTraits Traits(EntityUid weapon)
     {
-        return TryComp(weapon, out CFTraitComponent? traits)
-            ? CFWeaponTraits.From(_prototypes, traits.Traits)
-            : CFWeaponTraits.None;
+        if (!TryComp(weapon, out CFTraitComponent? traits))
+            return CFWeaponTraits.None;
+
+        HashSet<ProtoId<CFTraitPrototype>>? more = null;
+        foreach (var rune in PropertyRunes(weapon))
+        {
+            if (rune.Traits.Count == 0)
+                continue;
+
+            more ??= new HashSet<ProtoId<CFTraitPrototype>>(traits.Traits);
+            more.UnionWith(rune.Traits);
+        }
+
+        return CFWeaponTraits.From(_prototypes, more ?? traits.Traits);
     }
 
     /// <summary>
@@ -287,20 +298,51 @@ public sealed partial class CFWeaponSystem : EntitySystem
         return Math.Max(reach, Traits(weapon).Reach);
     }
 
-    /// <summary>The property runes that work: a weapon holds as many as its potency.</summary>
-    public IEnumerable<CFPropertyRunePrototype> PropertyRunes(EntityUid weapon)
+    /// <summary>The property runes that work: a weapon or a suit of armor holds as many as its potency.</summary>
+    public IEnumerable<CFPropertyRunePrototype> PropertyRunes(EntityUid item)
     {
-        if (!TryComp(weapon, out CFWeaponRunesComponent? runes))
-            yield break;
-
-        var slots = Math.Clamp(runes.Potency, 0, 3);
-        foreach (var id in runes.Property)
+        if (TryComp(item, out CFWeaponRunesComponent? weapon))
         {
-            if (slots-- <= 0)
-                yield break;
-
-            if (_prototypes.TryIndex(id, out var rune))
-                yield return rune;
+            for (var i = 0; i < weapon.Property.Count && i < Math.Clamp(weapon.Potency, 0, 3); i++)
+            {
+                if (_prototypes.TryIndex(weapon.Property[i], out var rune))
+                    yield return rune;
+            }
         }
+
+        if (TryComp(item, out CFArmorRunesComponent? armor))
+        {
+            for (var i = 0; i < armor.Property.Count && i < Math.Clamp(armor.Potency, 0, 3); i++)
+            {
+                if (_prototypes.TryIndex(armor.Property[i], out var rune))
+                    yield return rune;
+            }
+        }
+
+        if (TryComp(item, out CFAccessoryRuneComponent? accessory) && _prototypes.TryIndex(accessory.Rune, out var other))
+            yield return other;
+    }
+
+    /// <summary>Whether a rune lets the weapon harm what has no body.</summary>
+    public bool GhostTouch(EntityUid weapon)
+    {
+        foreach (var rune in PropertyRunes(weapon))
+        {
+            if (rune.GhostTouch)
+                return true;
+        }
+
+        return false;
+    }
+
+    public bool Grievous(EntityUid weapon)
+    {
+        foreach (var rune in PropertyRunes(weapon))
+        {
+            if (rune.Grievous)
+                return true;
+        }
+
+        return false;
     }
 }

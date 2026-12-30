@@ -26,6 +26,7 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
     [Dependency] private CFSizeSystem _sizes = default!;
     [Dependency] private CFWeaponSystem _weapons = default!;
     [Dependency] private CFEffectSystem _effects = default!;
+    [Dependency] private CFVfxSystem _vfx = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
     [Dependency] private CFTauntSystem _taunts = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
@@ -90,6 +91,16 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
             var reach = _hands.TryGetActiveItem(user, out var item) ? _weapons.ReachFeet(item.Value) : CFFlanking.DefaultReachFeet;
             if (!_sizes.InReach(user, target, reach) && !EntityManager.System<Content.Shared.CF.Classes.CFMirrorSystem>().Reaches(user, target, reach))
                 return "cf-act-cannot";
+        }
+
+        if (action.OwnWeapon)
+        {
+            if (!_hands.TryGetActiveItem(user, out var lender) || lender != CompOrNull<ActionComponent>(ent)?.Container)
+                return "cf-strike-action-needs-own-weapon";
+
+            var away = (_transform.GetWorldPosition(user) - _transform.GetWorldPosition(target)).Length();
+            if (!_interaction.InRangeUnobstructed(user, target, away + 1f))
+                return "cf-strike-action-no-line";
         }
 
         if (action.FocusPoints > 0
@@ -356,6 +367,9 @@ public sealed partial class CFStrikeActionSystem : EntitySystem
 
         if (action.TwoHandedGrip)
             stats = WithTwoHandedGrip(stats);
+
+        if (action.OwnWeapon)
+            _vfx.Beam(ent, user, target);
 
         // Spent first, so a finisher that drops its target can earn panache back.
         if (action.Finisher && TryComp(user, out CFCombatOptionsComponent? options))

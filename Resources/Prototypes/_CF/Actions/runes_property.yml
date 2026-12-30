@@ -1,0 +1,191 @@
+# What property runes let their bearer do (Items/property_runes.yml, armor_runes.yml, accessory_runes.yml).
+
+- type: entity
+  parent: CFActStrikeBase
+  id: CFActExtendWeapon
+  name: Extend Weapon
+  description: 2 actions. The weapon shoots out to an impossible length for one melee Strike at up to 60 feet.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: repulse
+  - type: CFRadialSlot
+    actions: 2
+  - type: TargetAction
+    range: 12.5
+  - type: CFStrikeAction
+    ownWeapon: true
+  - type: CFBeamVisual
+    beam: CFVfxExtendedWeapon
+
+- type: entity
+  parent: CFActBreathBase
+  id: CFActSwarmOfBlades
+  name: Swarm of Blades
+  description: "2 actions, once every 5 minutes. The weapon multiplies into a 30-foot cone: twice its damage dice, DC 27 basic Reflex."
+  components:
+  - type: CFBreathWeapon
+    rechargeDice: 50
+    rechargeDie: 1
+  - type: CFTrait
+    traits: [ Concentrate, Magical ]
+  - type: CFAreaEffect
+    shape: Cone
+    sizeFeet: 30
+  - type: CFAreaFill
+    tile: CFFillBlades
+    spreadSeconds: 0.2
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Fixed
+    fixedDc: 27
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWeaponDamageEffect
+      weaponDice: 2
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSpinShards
+  name: Spin Shards
+  description: 1 action. The shards along the blade whirl. The next hit within 6 seconds deals 1d12 more slashing damage, not 1d4.
+  components:
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFSerratingEffect
+      spin: true
+
+- type: entity
+  parent: CFActDrawHood
+  id: CFActArmorInvisibility
+  name: Go Invisible
+  description: Once a day, 1 action. You are invisible for a minute, or until you attack.
+  components:
+  - type: CFRadialSlot
+    actions: 1
+
+- type: entity
+  parent: CFActArmorInvisibility
+  id: CFActArmorInvisibilityGreater
+  description: Three times a day, 1 action. You are invisible for a minute, or until you attack.
+  components:
+  - type: CFDailyUses
+    uses: 3
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActArmorEnlarge
+  name: Change Size
+  description: Once a day, 1 action. You and your armor grow. Your melee Strikes deal 2 more damage for a minute.
+  components:
+  - type: CFDailyUses
+  - type: CFEffectAction
+  - type: CFTrait
+    traits: [ Concentrate, Magical ]
+  - type: CFUseVfx
+    effect: CFFillMotes
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Magic/forcewall.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: MeleeDamage
+      value: 2
+      durationSeconds: 60
+      popup: cf-cond-enlarged
+
+- type: entity
+  parent: CFActLeeringMaskGreater
+  id: CFActMenace
+  name: Menace
+  description: Once a day, 2 actions. Up to five enemies within 30 feet make a DC 25 Will save against fear.
+  components:
+  - type: CFCheck
+    fixedDc: 25
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActHearthFiligree
+  name: Gift of Life
+  description: Once a day, 1 action. You regain 3d10 Hit Points.
+  components:
+  - type: CFDailyUses
+  - type: CFEffectAction
+  - type: CFTrait
+    traits: [ Concentrate, Divine, Healing, Magical, Vitality ]
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFHealEffect
+      dice: 3
+      die: 10
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActOathFiligree
+  name: Vow Unbreakable
+  description: "Once a day, 1 action. You command an enemy within 30 feet to back down. Its refusal costs it 4d6 mental damage, DC 20 basic Will."
+  components:
+  - type: CFDailyUses
+  - type: CFRadialSlot
+    actions: 1
+  - type: TargetAction
+    range: 6.5
+  - type: CFTargeting
+    rangeFeet: 30
+    lineOfEffect: true
+  - type: CFTrait
+    traits: [ Concentrate, Divine, Magical, Mental ]
+  - type: CFEffectAction
+  - type: CFCheck
+    defense: Will
+    dcSource: Fixed
+    fixedDc: 20
+  - type: CFUseVfx
+    effect: CFVfxFearScream
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/demon_attack1.ogg
+      params:
+        volume: -6
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 4
+      die: 6
+      damageType: Mental
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActShieldFiligree
+  name: Protect the Clan!
+  description: Once a day, 1 action. You and your allies within 10 feet have +1 to AC for a minute.
+  components:
+  - type: CFDailyUses
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 10
+    filter: Allies
+    includeSelf: true
+  - type: CFTrait
+    traits: [ Concentrate, Divine, Magical ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillMotes
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Magic/forcewall.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: ArmorClass
+      value: 1
+      durationSeconds: 60

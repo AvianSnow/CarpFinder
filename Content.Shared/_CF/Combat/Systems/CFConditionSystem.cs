@@ -352,6 +352,8 @@ public sealed partial class CFConditionSystem : EntitySystem
         Dirty(target, cond);
         _speed.RefreshMovementSpeedModifiers(target);
         _popup.PopupEntity(Loc.GetString("cf-cond-grabbed"), target);
+        var grabbed = new CFGrabbedEvent(grabber);
+        RaiseLocalEvent(target, ref grabbed);
     }
 
     public void ReleaseGrab(EntityUid target)
@@ -1390,6 +1392,19 @@ public sealed partial class CFConditionSystem : EntitySystem
             cond.OverextendedOnce.Add(against);
         else
             cond.OverextendedOnce.Remove(against);
+    }
+
+    /// <summary>-1 to its next melee Strike at the wearer of unnerving armor, unless something worse is on it already.</summary>
+    public void Unnerve(EntityUid attacker, EntityUid wearer)
+    {
+        if (CompOrNull<CFConditionComponent>(attacker) is { } cond
+            && cond.OverextendedUntil.TryGetValue(wearer, out var until)
+            && _timing.CurTime < until)
+        {
+            return;
+        }
+
+        Overextend(attacker, wearer, once: true, penalty: 1);
     }
 
     public bool TrySkill(EntityUid user, EntityUid target, string skill, CFAbility ability, CFDefenseType defense)

@@ -67,6 +67,9 @@ public enum CFRuneItemKind : byte
     ArmorPotency,
     Resilient,
     Runesmith,
+
+    /// <summary>On a shield: <c>Value</c> is the grade.</summary>
+    Reinforcing,
 }
 
 /// <summary>What a rune recipe attaches. It is on the recipe's result, so the recipe's level comes from the same place as any other.</summary>
@@ -355,11 +358,9 @@ public sealed partial class CFRuneSystem : EntitySystem
             case CFRuneItemKind.Striking:
                 return HasComp<CFWeaponComponent>(target) && (runes?.Striking ?? 0) < item.Value;
             case CFRuneItemKind.Property:
-                return HasComp<CFWeaponComponent>(target)
-                       && runes != null
-                       && item.Property is { } property
-                       && runes.Property.Count < runes.Potency
-                       && !runes.Property.Contains(property);
+                return item.Property is { } property && _prototypes.TryIndex(property, out var fits) && CanHold(target, fits);
+            case CFRuneItemKind.Reinforcing:
+                return CanReinforce(target, item.Value);
             case CFRuneItemKind.ArmorPotency:
                 return HasComp<CFArmorComponent>(target) && (armor?.Potency ?? 0) < item.Value;
             case CFRuneItemKind.Resilient:
@@ -417,7 +418,10 @@ public sealed partial class CFRuneSystem : EntitySystem
                 EnsureComp<CFWeaponRunesComponent>(target).Striking = item.Value;
                 break;
             case CFRuneItemKind.Property when item.Property is { } property:
-                EnsureComp<CFWeaponRunesComponent>(target).Property.Add(property);
+                PutProperty(target, _prototypes.Index(property), crafter);
+                break;
+            case CFRuneItemKind.Reinforcing:
+                Reinforce(target, item.Value);
                 break;
             case CFRuneItemKind.ArmorPotency:
                 EnsureComp<CFArmorRunesComponent>(target).Potency = item.Value;
@@ -435,6 +439,9 @@ public sealed partial class CFRuneSystem : EntitySystem
 
         if (TryComp(target, out CFArmorRunesComponent? armor))
             Dirty(target, armor);
+
+        var changed = new CFRunesChangedEvent();
+        RaiseLocalEvent(target, ref changed);
     }
 
     /// <summary>Two etched runes at a time, three from level 5. A new one past that makes the oldest fade.</summary>

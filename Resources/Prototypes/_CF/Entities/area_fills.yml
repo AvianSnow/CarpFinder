@@ -292,3 +292,15 @@
     layers:
     - state: acid
       color: "#9C8648"
+
+# Swarm of Blades (swarming rune): steel flashing past.
+- type: entity
+  parent: CFFillBristles
+  id: CFFillBlades
+  name: blades
+  components:
+  - type: Sprite
+    sprite: Effects/gravityPulse.rsi
+    layers:
+    - state: gravityPulse
+      color: "#C8D4E0"

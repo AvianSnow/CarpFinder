@@ -22,7 +22,21 @@ public sealed partial class CFCreatureFlightSystem : EntitySystem
         var active = CompOrNull<CFTraitComponent>(uid)?.HasTrait("Flying") == true
             || CompOrNull<CFCombatantComponent>(uid)?.TrueFlightUntil > _timing.CurTime
             || HasComp<CFBorrowedFlightComponent>(uid);
-        return active && !_mobs.IsIncapacitated(uid);
+        return active && !_mobs.IsIncapacitated(uid) && !(CompOrNull<CFCombatantComponent>(uid)?.GroundedUntil > _timing.CurTime);
+    }
+
+    /// <summary>The creature cannot fly for a while, whatever gives it flight (an earthbinding rune).</summary>
+    public void Ground(EntityUid uid, float seconds)
+    {
+        if (!TryComp(uid, out CFCombatantComponent? combat))
+            return;
+
+        var until = _timing.CurTime + TimeSpan.FromSeconds(seconds);
+        if (until <= combat.GroundedUntil)
+            return;
+
+        combat.GroundedUntil = until;
+        Dirty(uid, combat);
     }
 
     /// <summary>The creature's fly Speed in feet: its own, or a better one it has for a while. 0 when it has none.</summary>

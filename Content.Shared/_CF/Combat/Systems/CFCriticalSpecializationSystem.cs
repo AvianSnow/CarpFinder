@@ -219,54 +219,64 @@ public sealed partial class CFCriticalSpecializationSystem : EntitySystem
             dc = Math.Max(dc, CFCasting.Spellcasting(_prototypes, combat, abilities).Dc);
         }
 
+        // A grievous rune makes more of it, each group in its own way.
+        var grievous = weapon.Item is { } etched && _weapons.Grievous(etched);
         switch (group)
         {
             case CFWeaponGroup.Sword:
-                _conditions.ApplyCondition(target, CFConditionKind.OffGuard, 0, Seconds, user, 0);
+                _conditions.ApplyCondition(target, CFConditionKind.OffGuard, 0, grievous ? 2 * Seconds : Seconds, user, 0);
                 break;
             case CFWeaponGroup.Spear:
-                _conditions.ApplyCondition(target, CFConditionKind.Clumsy, 1, Seconds, user, 0);
+                _conditions.ApplyCondition(target, CFConditionKind.Clumsy, grievous ? 2 : 1, Seconds, user, 0);
                 break;
             case CFWeaponGroup.Hammer:
                 if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _, source: user).IsSuccess())
                     _conditions.KnockProne(target);
+                if (grievous)
+                    _conditions.Push(user, target, 5, shove: true);
                 break;
             case CFWeaponGroup.Flail:
                 if (!_conditions.RollDefense(target, CFDefenseType.Reflex, dc, out _, source: user).IsSuccess())
                     _conditions.KnockProne(target);
+                if (grievous)
+                    _conditions.Push(user, target, 5, shove: true);
                 break;
             case CFWeaponGroup.Brawling:
-                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _, source: user).IsSuccess())
+                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _, source: user, circumstance: grievous ? -4 : 0).IsSuccess())
                     _bonuses.SetActionCap(target, 2, Seconds);
                 break;
             case CFWeaponGroup.Firearm:
             case CFWeaponGroup.Sling:
-                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _, source: user).IsSuccess())
+                if (!_conditions.RollDefense(target, CFDefenseType.Fortitude, dc, out _, source: user, circumstance: grievous ? -4 : 0).IsSuccess())
                     _conditions.ApplyCondition(target, CFConditionKind.Stunned, 1, 0f, user, 0);
                 break;
             case CFWeaponGroup.Knife:
             case CFWeaponGroup.Dart:
-                _bonuses.AddPersistent(target, "Bleed", 1, 6, weapon.Potency, user);
+                _bonuses.AddPersistent(target, "Bleed", grievous && group == CFWeaponGroup.Dart ? 2 : 1, 6, weapon.Potency, user);
+                // For about as long as the bleeding lasts.
+                if (grievous && group == CFWeaponGroup.Knife)
+                    _bonuses.AddBonus(target, CFBonusStat.Speed, CFBonusType.Status, -5, 3 * Seconds);
                 break;
             case CFWeaponGroup.Crossbow:
                 _bonuses.AddPersistent(target, "Bleed", 1, 8, weapon.Potency, user);
+                if (grievous)
+                    Pin(user, target, Seconds);
                 break;
             case CFWeaponGroup.Pick:
-                _effects.DealDamage(user, target, 2 * weapon.DamageDice, weapon.DamageType, critical: false);
+                _effects.DealDamage(user, target, (grievous ? 4 : 2) * weapon.DamageDice, weapon.DamageType, critical: false);
                 break;
             case CFWeaponGroup.Club:
-                _conditions.Push(user, target, 10, shove: true);
+                _conditions.Push(user, target, grievous ? 15 : 10, shove: true);
                 break;
             case CFWeaponGroup.Polearm:
             case CFWeaponGroup.Shield:
-                _conditions.Push(user, target, 5, shove: true);
+                _conditions.Push(user, target, grievous ? 10 : 5, shove: true);
                 break;
             case CFWeaponGroup.Bow:
-                if (_lookup.GetEntitiesInRange<WallComponent>(Transform(target).Coordinates, PinRange).Count > 0)
-                    _conditions.ApplyCondition(target, CFConditionKind.Immobilized, 0, Seconds, user, 0);
+                Pin(user, target, grievous ? 2 * Seconds : Seconds);
                 break;
             case CFWeaponGroup.Axe:
-                Cleave(user, target, weapon, attackTotal);
+                Cleave(user, target, weapon, attackTotal, grievous ? 2 : 1);
                 break;
             default:
                 return;
@@ -275,44 +285,47 @@ public sealed partial class CFCriticalSpecializationSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("cf-critical-specialization", ("group", Loc.GetString($"cf-weapon-group-{group.ToString().ToLowerInvariant()}"))), target);
     }
 
-    /// <summary>
-    /// An axe carries on into a second enemy beside the first and within the attacker's reach, if the attack roll beats its
-    /// AC. It takes the weapon's damage dice alone, rolled again here: nothing is added and nothing is doubled.
-    /// </summary>
-    private void Cleave(EntityUid user, EntityUid target, CFStrikeWeaponStats weapon, int attackTotal)
+    /// <summary>The missile nails the target to a wall it stands against.</summary>
+    private void Pin(EntityUid user, EntityUid target, float seconds)
     {
-        // Half a tile more than the reach circle, for the second creature's own body.
+        if (_lookup.GetEntitiesInRange<WallComponent>(Transform(target).Coordinates, PinRange).Count > 0)
+            _conditions.ApplyCondition(target, CFConditionKind.Immobilized, 0, seconds, user, 0);
+    }
+
+    /// <summary>
+    /// An axe carries on into another enemy beside the first and within the attacker's reach, if the attack roll beats its
+    /// AC, and into a third with a grievous rune. Each takes the weapon's damage dice alone, rolled again here: nothing is
+    /// added and nothing is doubled.
+    /// </summary>
+    private void Cleave(EntityUid user, EntityUid target, CFStrikeWeaponStats weapon, int attackTotal, int more)
+    {
+        // Half a tile more than the reach circle, for the other creature's own body.
         var reach = CFFlanking.ReachInUnits(Math.Max(5, weapon.Traits.Reach)) + 0.5f;
         var from = _transform.GetWorldPosition(user);
         var at = _transform.GetWorldPosition(target);
-        EntityUid? second = null;
-        var best = float.MaxValue;
+        var near = new List<(float Away, EntityUid Uid)>();
         foreach (var (uid, combat) in _lookup.GetEntitiesInRange<CFCombatantComponent>(Transform(target).Coordinates, 1.5f))
         {
             if (uid == target || uid == user || !_mobState.IsAlive(uid) || !_factions.CanHarm(user, uid))
                 continue;
 
             var position = _transform.GetWorldPosition(uid);
-            var away = (position - at).Length();
-            if ((position - from).Length() > reach || away >= best)
+            if ((position - from).Length() > reach || combat.ArmorClass + _conditions.ArmorClassModifier(uid) >= attackTotal)
                 continue;
 
-            if (combat.ArmorClass + _conditions.ArmorClassModifier(uid) >= attackTotal)
-                continue;
-
-            best = away;
-            second = uid;
+            near.Add(((position - at).Length(), uid));
         }
 
-        if (second is not { } hit)
-            return;
-
-        var damage = 0;
-        for (var i = 0; i < weapon.DamageDice; i++)
+        near.Sort((a, b) => a.Away.CompareTo(b.Away));
+        for (var hit = 0; hit < near.Count && hit < more; hit++)
         {
-            damage += _random.Next(1, weapon.DamageDie + 1);
-        }
+            var damage = 0;
+            for (var i = 0; i < weapon.DamageDice; i++)
+            {
+                damage += _random.Next(1, weapon.DamageDie + 1);
+            }
 
-        _effects.DealDamage(user, hit, damage, weapon.DamageType, critical: false);
+            _effects.DealDamage(user, near[hit].Uid, damage, weapon.DamageType, critical: false);
+        }
     }
 }

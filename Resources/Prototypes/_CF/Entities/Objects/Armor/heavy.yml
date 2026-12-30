@@ -36,7 +36,7 @@
   parent: CFHalfPlate
   id: CFTideplate
   name: tideplate
-  description: +1 resilient full plate with ripples worked into the steel. You breathe water and have +2 to Swim. TBA - walking on water, and becoming it.
+  description: +1 resilient full plate with ripples worked into the steel. You breathe water, walk on it, and have +2 to Swim. TBA - becoming water.
   components:
   - type: Sprite
     color: "#8ab8e8"
@@ -53,6 +53,7 @@
     copper: 100000 # 1000 gp
   - type: CFWornMagic
     waterBreathing: true
+    waterWalking: true
     swimBonus: 2
   - type: CFArmor
     category: Heavy

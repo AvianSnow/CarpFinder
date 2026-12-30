@@ -68,6 +68,9 @@ public sealed partial class CFMagicSenseSystem : EntitySystem
             return true;
         }
 
+        if (HasComp<CFAccessoryRuneComponent>(uid) || HasComp<CFReinforcingRuneComponent>(uid))
+            return true;
+
         return TryComp(uid, out CFArmorRunesComponent? armor) && (armor.Potency > 0 || armor.Resilient > 0);
     }
 

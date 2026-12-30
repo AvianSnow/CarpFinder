@@ -73,7 +73,8 @@ public sealed partial class CFScentServerSystem : CFSharedScentSystem
                 continue;
 
             // Cover Tracks: nothing is left to follow.
-            if (CompOrNull<Content.Shared.CF.Actions.CFSkillActionsComponent>(uid)?.CoveringTracks == true)
+            if (CompOrNull<Content.Shared.CF.Actions.CFSkillActionsComponent>(uid)?.CoveringTracks == true
+                || HasComp<Content.Shared.CF.Combat.CFTracklessComponent>(uid))
                 continue;
 
             Emit((uid, scent, xform), scentId);

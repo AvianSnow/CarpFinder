@@ -156,6 +156,13 @@ public sealed partial class CFStrikeActionComponent : Component
     [DataField]
     public CFSecondStrike Second = CFSecondStrike.None;
 
+    /// <summary>
+    /// The item that lends the action makes the Strike, so it has to be the weapon in the active hand, and the target can be
+    /// as far off as the action reaches with nothing solid between (an extending rune).
+    /// </summary>
+    [DataField]
+    public bool OwnWeapon;
+
     /// <summary>The action cannot be used unless there is someone for <see cref="Second"/> to go at (Quick Reversal).</summary>
     [DataField]
     public bool NeedsSecond;

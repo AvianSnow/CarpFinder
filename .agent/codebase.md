@@ -183,6 +183,9 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Use in hand (Z), Fighter's Fork | Lengthens it, which takes both hands and gives reach, or shortens it to throw (1 action) | `CFReachModeSystem` |
 | Right-click a ring of counterspells you wear: Store the next spell, or Let the spell go | Storing: the next spell cast goes into the ring and does nothing else (the cast's cost). Letting go: 1 action. An enemy casting the same spell sets off the reaction | `CFStoredSpellSystem` |
 | Hold a spined shield | Shoot Spine is on the HUD (1 action, one of five spines a day) | `CFEffectActionSystem`, `CFSpinesSystem` |
+| Right-click a weapon with a shifting rune in your hand: Shift into... | Another common melee weapon with the same hands and its runes (1 action) | `CFRuneEffectSystem.TryShift` (server) |
+| Throw a weapon with a returning rune in combat mode | It flies back to the hand, or to the thrower's feet with both full | `CFRuneEffectSystem` (server) |
+| Hold an extending, swarming or serrating weapon, or wear armor with a rune that has an action | Its action is on the HUD | `CFRuneMagicSystem`, `CFWornMagicSystem` |
 | Hold a wand, staff or cantrip deck | Its spells are on the HUD with the casts left, named after the item, and cost the item and not a slot | `CFSpellItemSystem` |
 | Right-click a used wand: Overcharge, or Let the overcharge go. A broken one: Repair | The next cast is one more today, and breaks or destroys the wand (free). Repair is a Crafting check, 12 seconds | `CFSpellItemServerSystem` |
 | Right-click a magic staff: Prepare the staff, Give up a rank N spell | Charges it, for a spellcaster with no staff since their last long rest, which prepares a carried one by itself. A prepared caster gives a spell for more charges once a day (free) | `CFSpellItemServerSystem` |

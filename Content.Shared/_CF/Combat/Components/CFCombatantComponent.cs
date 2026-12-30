@@ -49,6 +49,10 @@ public sealed partial class CFCombatantComponent : Component
     [DataField, AutoNetworkedField]
     public TimeSpan TrueFlightUntil;
 
+    /// <summary>It cannot fly until then (an earthbinding rune).</summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan GroundedUntil;
+
     /// <summary>
     /// Added to every Strike so a creature matches its printed stat block attack (a level −1 kobold's spear is +3).
     /// Player characters leave this 0: their attacks come from abilities, proficiency, and runes.

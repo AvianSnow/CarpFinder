@@ -123,6 +123,30 @@ Where one differs from the book:
 - The Dragonslayer's Shield's Will bonus counts against every fear effect, not a dragon's alone.
 - The Thurible burns without incense to buy.
 
+### Runes (30 December 2026)
+
+71 rune items: 36 weapon runes, +2 weapon potency, 24 armor runes, 7 for clothes, shoes and clan daggers, and 3 reinforcing runes for shields. Each has an item (`Entities/Objects/Runes/`), an Attach recipe and a formula, and they turn up in crates (`CFLootRunes`). What each does is in `Items/property_runes.yml`, `armor_runes.yml` and `accessory_runes.yml`, with its Archives of Nethys page above it. Tests: `CFPropertyRuneTest`.
+
+- A weapon or armor holds as many property runes as its potency. Clothes, shoes and clan daggers hold one and need no potency. A greater grade takes the lesser's place.
+- Reinforcing adds to the shield's own numbers up to its caps. A better grade starts from the shield's own numbers again.
+
+Where one differs from the book:
+
+- Returning only brings back a weapon thrown in combat mode, so one can still be tossed to a friend.
+- Shifting is a right-click on the weapon in hand. It takes only common, mundane melee weapons with the same hands, and refuses a shape that one of its other runes could not go on. The new shape sells for what the first weapon was worth.
+- Extending needs a clear line to the target.
+- Authorized takes its owner from whoever attaches it.
+- Merciful does not hold back persistent damage from other runes.
+- Deflecting works while the weapon is held. It does not ask for a parry first.
+- Energy vulnerability does not check whether the target resists that energy.
+- Grievous bows and swords last twice as long, and a grievous knife slows for 18 seconds.
+- Pacifying, Cunning and Conducting work by themselves. Conducting takes the energy of any spell cast in the last 6 seconds.
+- Advancing gives 2 seconds of leaving reach with no reactions, not a Stride. Gliding is no fall damage and 25 feet more for Grab an Edge.
+- Convincing and Menacing count for all of Diplomacy and Intimidation. Moonweave counts for spells only.
+- Swallow-Spike only answers a grab.
+- The three clan dagger filigrees are named for what they show, not for gods. The oath filigree always takes the refusal: the damage.
+- An hour is 5 minutes here, as with other items.
+
 ### Stone of Encouragement
 
 This is a CarpFinder artifact from [Payton82341's PR #7](https://github.com/AvianSnow/CarpFinder/pull/7). The [contributor's commit](https://github.com/Payton82341/funycarp/commit/711d463578c3e214dd590cd6b8ebfcd7f5782183) supplies a marble block prototype and a test. It references missing action and speech code. The local version uses `CFStoneOfEncouragement` under `MagicItems/Held/`. Keep the author credit and use that path because Git ignores directories named `Artifacts`.

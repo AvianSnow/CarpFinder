@@ -1,0 +1,362 @@
+# Runes as items, for armor.
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2788
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemAcidResistant
+  name: acid-resistant rune
+  description: "Resistance 5 to acid while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 42000
+  - type: CFRuneItem
+    kind: Property
+    property: AcidResistant
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2788
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemColdResistant
+  name: cold-resistant rune
+  description: "Resistance 5 to cold while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 42000
+  - type: CFRuneItem
+    kind: Property
+    property: ColdResistant
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2788
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemElectricityResistant
+  name: electricity-resistant rune
+  description: "Resistance 5 to electricity while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 42000
+  - type: CFRuneItem
+    kind: Property
+    property: ElectricityResistant
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2788
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemFireResistant
+  name: fire-resistant rune
+  description: "Resistance 5 to fire while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 42000
+  - type: CFRuneItem
+    kind: Property
+    property: FireResistant
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2790
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemInvisibility
+  name: invisibility rune
+  description: "For light armor. Once a day, 1 action: invisible for a minute, or until you attack. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 50000
+  - type: CFRuneItem
+    kind: Property
+    property: Invisibility
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2790
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemInvisibilityGreater
+  name: greater invisibility rune
+  description: "For light armor. Three times a day, 1 action: invisible for a minute, or until you attack. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000
+  - type: CFRuneItem
+    kind: Property
+    property: InvisibilityGreater
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2793
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemShadow
+  name: shadow rune
+  description: "For light or medium armor. +1 to Stealth while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 5500
+  - type: CFRuneItem
+    kind: Property
+    property: Shadow
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2793
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemShadowGreater
+  name: greater shadow rune
+  description: "For light or medium armor. +2 to Stealth while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 65000
+  - type: CFRuneItem
+    kind: Property
+    property: ShadowGreater
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2794
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemSlick
+  name: slick rune
+  description: "+1 to Acrobatics to Escape and to Squeeze while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 4500
+  - type: CFRuneItem
+    kind: Property
+    property: Slick
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2794
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemSlickGreater
+  name: greater slick rune
+  description: "+2 to Acrobatics to Escape and to Squeeze while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 45000
+  - type: CFRuneItem
+    kind: Property
+    property: SlickGreater
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2795
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemSizeChanging
+  name: size-changing rune
+  description: "Once a day, 1 action: you and the armor grow, for 2 more damage with melee Strikes. TBA - shrinking. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 35000
+  - type: CFRuneItem
+    kind: Property
+    property: SizeChanging
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1827
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemAdvancing
+  name: advancing rune
+  description: "For heavy armor. When you defeat a creature, you can leave anyone's reach without setting off reactions for 2 seconds. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 62500
+  - type: CFRuneItem
+    kind: Property
+    property: Advancing
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1828
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemAimAiding
+  name: aim-aiding rune
+  description: "You are no cover for your enemies against your party's ranged attacks. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 22500
+  - type: CFRuneItem
+    kind: Property
+    property: AimAiding
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1829
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemAssisting
+  name: assisting rune
+  description: "You carry 1 Bulk more before you are encumbered, and 1 more at most. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 12500
+  - type: CFRuneItem
+    kind: Property
+    property: Assisting
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1831
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemGliding
+  name: gliding rune
+  description: "Falls do not hurt you, and you glide 25 feet further for a ledge to hold on to. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 45000
+  - type: CFRuneItem
+    kind: Property
+    property: Gliding
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1836
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemQuenching
+  name: quenching rune
+  description: "Persistent acid and fire damage ends on a DC 12 flat check, not 15. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 25000
+  - type: CFRuneItem
+    kind: Property
+    property: Quenching
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1836
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemQuenchingGreater
+  name: greater quenching rune
+  description: "Persistent acid and fire damage ends on a DC 10 flat check, not 15. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000
+  - type: CFRuneItem
+    kind: Property
+    property: QuenchingGreater
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1838
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemSwallowSpike
+  name: swallow-spike rune
+  description: "As a reaction to being grabbed, the armor grows spikes and attacks whoever grabs you: +14, 2d6 piercing damage. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 20000
+  - type: CFRuneItem
+    kind: Property
+    property: SwallowSpike
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4987
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemConvincing
+  name: convincing rune
+  description: "+1 to Diplomacy while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 4500
+  - type: CFRuneItem
+    kind: Property
+    property: Convincing
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4987
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemConvincingGreater
+  name: greater convincing rune
+  description: "+2 to Diplomacy while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 45000
+  - type: CFRuneItem
+    kind: Property
+    property: ConvincingGreater
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4992
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemMoonweave
+  name: moonweave rune
+  description: "A spell that heals you restores 2 more Hit Points. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 14000
+  - type: CFRuneItem
+    kind: Property
+    property: Moonweave
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4996
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemSunweave
+  name: sunweave rune
+  description: "+1 to Perception while worn. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 35000
+  - type: CFRuneItem
+    kind: Property
+    property: Sunweave
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4997
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemUnnerving
+  name: unnerving rune
+  description: "The armor screeches when it is struck. Whoever hits you in melee has -1 to its next melee Strike at you within 6 seconds. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 35000
+  - type: CFRuneItem
+    kind: Property
+    property: Unnerving
+
+# Character Guide: https://2e.aonprd.com/Equipment.aspx?ID=518
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemSinisterKnight
+  name: sinister knight rune
+  description: "For heavy armor. +1 to Deception while worn. TBA - its disguise. Attach it to armor at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 50000
+  - type: CFRuneItem
+    kind: Property
+    property: SinisterKnight

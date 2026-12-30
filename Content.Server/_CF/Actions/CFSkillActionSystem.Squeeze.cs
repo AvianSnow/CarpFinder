@@ -3,6 +3,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Effects;
 using Content.Shared.CF.ZLevels;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
@@ -113,7 +114,7 @@ public sealed partial class CFSkillActionSystem
         if (!args.SecondHalf)
         {
             var dc = Comp<CFSqueezePassageComponent>(gap).Dc;
-            var result = _conditions.RollSkillAgainst(ent, "Acrobatics", CFAbility.Dexterity, dc, out _);
+            var result = _conditions.RollSkillAgainst(ent, "Acrobatics", CFAbility.Dexterity, dc, out _, also: CFBonusStat.Escape);
             switch (result)
             {
                 case CFDegree.CriticalFailure:
@@ -148,7 +149,7 @@ public sealed partial class CFSkillActionSystem
 
             skills.NextWriggle = now + TimeSpan.FromSeconds(SqueezeSeconds);
             var dc = Comp<CFSqueezePassageComponent>(skills.Crevice).Dc;
-            if (_conditions.RollSkillAgainst(user, "Acrobatics", CFAbility.Dexterity, dc, out _) == CFDegree.CriticalFailure)
+            if (_conditions.RollSkillAgainst(user, "Acrobatics", CFAbility.Dexterity, dc, out _, also: CFBonusStat.Escape) == CFDegree.CriticalFailure)
                 return;
         }
 

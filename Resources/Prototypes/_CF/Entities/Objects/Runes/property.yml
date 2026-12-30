@@ -104,3 +104,556 @@
   - type: CFRuneItem
     kind: Property
     property: Thundering
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2832
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemAstral
+  name: astral rune
+  description: "1d6 spirit damage on a hit, and it harms incorporeal creatures as if they had bodies. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 45000
+  - type: CFRuneItem
+    kind: Property
+    property: Astral
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2835
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemDecaying
+  name: decaying rune
+  description: "1d4 void damage on a hit. On a critical hit, also 2d4 persistent void damage. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 50000
+  - type: CFRuneItem
+    kind: Property
+    property: Decaying
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2836
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemExtending
+  name: extending rune
+  description: "For a melee weapon. 2 actions: a Strike with it at up to 60 feet. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 70000
+  - type: CFRuneItem
+    kind: Property
+    property: Extending
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2837
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemFearsome
+  name: fearsome rune
+  description: "On a critical hit, the target is frightened 1. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 16000
+  - type: CFRuneItem
+    kind: Property
+    property: Fearsome
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2840
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemGhostTouch
+  name: ghost touch rune
+  description: "The weapon harms incorporeal creatures as if they had bodies. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 7500
+  - type: CFRuneItem
+    kind: Property
+    property: GhostTouch
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2841
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemGrievous
+  name: grievous rune
+  description: "The weapon's critical specialization does more: further pushes, harder saves, more bleeding, by weapon group. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 70000
+  - type: CFRuneItem
+    kind: Property
+    property: Grievous
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2845
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemReturning
+  name: returning rune
+  description: "For a thrown weapon. Thrown in combat mode, it flies back to your hand, or to your feet if your hands are full. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 5500
+  - type: CFRuneItem
+    kind: Property
+    property: Returning
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2846
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemShifting
+  name: shifting rune
+  description: "For a melee weapon. Right-click it in your hand: for 1 action it becomes any other common melee weapon that takes as many hands, with its runes. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 22500
+  - type: CFRuneItem
+    kind: Property
+    property: Shifting
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2852
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemVitalizing
+  name: vitalizing rune
+  description: "1d6 persistent vitality damage to undead. On a critical hit, the undead is also enfeebled 1 for 6 seconds. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 15000
+  - type: CFRuneItem
+    kind: Property
+    property: Vitalizing
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2854
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemWounding
+  name: wounding rune
+  description: "For a melee weapon that pierces or slashes. 1d6 persistent bleed damage on a hit. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 34000
+  - type: CFRuneItem
+    kind: Property
+    property: Wounding
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneAberration
+  name: aberration bane rune
+  description: "1d6 more damage of the weapon's own type to aberrations. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneAberration
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneAnimal
+  name: animal bane rune
+  description: "1d6 more damage of the weapon's own type to animals. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneAnimal
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneBeast
+  name: beast bane rune
+  description: "1d6 more damage of the weapon's own type to beasts. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneBeast
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneConstruct
+  name: construct bane rune
+  description: "1d6 more damage of the weapon's own type to constructs. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneConstruct
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneDragon
+  name: dragon bane rune
+  description: "1d6 more damage of the weapon's own type to dragons. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneDragon
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneElemental
+  name: elemental bane rune
+  description: "1d6 more damage of the weapon's own type to elementals. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneElemental
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneFey
+  name: fey bane rune
+  description: "1d6 more damage of the weapon's own type to fey. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneFey
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneFiend
+  name: fiend bane rune
+  description: "1d6 more damage of the weapon's own type to fiends. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneFiend
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneGiant
+  name: giant bane rune
+  description: "1d6 more damage of the weapon's own type to giants. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneGiant
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBaneOoze
+  name: ooze bane rune
+  description: "1d6 more damage of the weapon's own type to oozes. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BaneOoze
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4986
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemBanePlant
+  name: plant bane rune
+  description: "1d6 more damage of the weapon's own type to plants and fungi. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 10000
+  - type: CFRuneItem
+    kind: Property
+    property: BanePlant
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemAcidVulnerability
+  name: acid vulnerability rune
+  description: "On a critical hit, the target has weakness 5 to acid for 6 seconds. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 9000
+  - type: CFRuneItem
+    kind: Property
+    property: AcidVulnerability
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemColdVulnerability
+  name: cold vulnerability rune
+  description: "On a critical hit, the target has weakness 5 to cold for 6 seconds. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 9000
+  - type: CFRuneItem
+    kind: Property
+    property: ColdVulnerability
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemElectricityVulnerability
+  name: electricity vulnerability rune
+  description: "On a critical hit, the target has weakness 5 to electricity for 6 seconds. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 9000
+  - type: CFRuneItem
+    kind: Property
+    property: ElectricityVulnerability
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemFireVulnerability
+  name: fire vulnerability rune
+  description: "On a critical hit, the target has weakness 5 to fire for 6 seconds. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 9000
+  - type: CFRuneItem
+    kind: Property
+    property: FireVulnerability
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4989
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemSonicVulnerability
+  name: sonic vulnerability rune
+  description: "On a critical hit, the target has weakness 5 to sonic for 6 seconds. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 9000
+  - type: CFRuneItem
+    kind: Property
+    property: SonicVulnerability
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4990
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemImpactful
+  name: impactful rune
+  description: "1d6 force damage on a hit. On a critical hit, a DC 27 Fortitude save or the target is pushed 5 feet. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000
+  - type: CFRuneItem
+    kind: Property
+    property: Impactful
+
+# Impossible Magic: https://2e.aonprd.com/Equipment.aspx?ID=4988
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemDeflecting
+  name: deflecting rune
+  description: "For a weapon with the parry trait. Once a day, as a reaction to a critical hit that deals physical damage, resistance 5 to it. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 23000
+  - type: CFRuneItem
+    kind: Property
+    property: Deflecting
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1864
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemAuthorized
+  name: authorized rune
+  description: "The weapon knows whoever etched it. Needles hurt anyone else who takes it up: 1d8 piercing and 1d4 persistent bleed damage for each of its damage dice. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 5000
+  - type: CFRuneItem
+    kind: Property
+    property: Authorized
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1866
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemEarthbinding
+  name: earthbinding rune
+  description: "Once every 5 minutes, on a critical hit on a flying creature: a DC 20 Fortitude save, or it cannot fly for 6 seconds, a minute on a critical failure. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 12500
+  - type: CFRuneItem
+    kind: Property
+    property: Earthbinding
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1869
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemMerciful
+  name: merciful rune
+  description: "The weapon is nonlethal. On a critical hit, the target is fascinated for a minute. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 7000
+  - type: CFRuneItem
+    kind: Property
+    property: Merciful
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1870
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemPacifying
+  name: pacifying rune
+  description: "A creature you hit makes a DC 20 Will save, or has -2 to attack rolls for a minute. Once every 6 seconds. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 15000
+  - type: CFRuneItem
+    kind: Property
+    property: Pacifying
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1871
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemSwarming
+  name: swarming rune
+  description: "For a thrown weapon. Once every 5 minutes, 2 actions: it multiplies into a 30-foot cone of blades for twice its damage dice, DC 27 basic Reflex. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 70000
+  - type: CFRuneItem
+    kind: Property
+    property: Swarming
+
+# PFS Guide: https://2e.aonprd.com/Equipment.aspx?ID=885
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemCunning
+  name: cunning rune
+  description: "For a weapon that pierces or slashes. Once a minute, a hit also Recalls Knowledge about the creature for free, with the weapon's potency as a bonus. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 5
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 14000
+  - type: CFRuneItem
+    kind: Property
+    property: Cunning
+
+# Ancestry Guide: https://2e.aonprd.com/Equipment.aspx?ID=919
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemConducting
+  name: conducting rune
+  description: "For 6 seconds after you cast a spell that deals energy damage, 1d8 damage of that energy on a hit, and 1d8 persistent damage of it on a critical hit. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 30000
+  - type: CFRuneItem
+    kind: Property
+    property: Conducting
+
+# Character Guide: https://2e.aonprd.com/Equipment.aspx?ID=519
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemSerrating
+  name: serrating rune
+  description: "For a slashing melee weapon. 1d4 slashing damage on a hit. 1 action sets the shards spinning: 1d12 on the next hit within 6 seconds instead. Attach it to a weapon at a workbench."
+  components:
+  - type: CFItem
+    level: 10
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 100000
+  - type: CFRuneItem
+    kind: Property
+    property: Serrating

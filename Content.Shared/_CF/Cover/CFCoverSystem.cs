@@ -271,7 +271,8 @@ public sealed partial class CFCoverSystem : EntitySystem
             if (!_mobState.IsAlive(blocker))
                 continue;
 
-            if (attacker is { } shooter && CompOrNull<CFCombatOptionsComponent>(blocker)?.PhalanxFormation == true
+            if (attacker is { } shooter
+                && (CompOrNull<CFCombatOptionsComponent>(blocker)?.PhalanxFormation == true || HasComp<CFAimAidingComponent>(blocker))
                 && _factions.GetAlliance(shooter, blocker) == CFAlliance.Party
                 && _factions.GetAlliance(shooter, target) == CFAlliance.Opposition)
                 continue;

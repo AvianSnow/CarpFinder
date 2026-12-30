@@ -82,7 +82,7 @@ public sealed partial class CFWaterSystem : EntitySystem
         if (!TryOpenWater(gridUid, grid, tile, out water))
             return CFWaterState.Dry;
 
-        if (walker?.WalkOnWater == true)
+        if (walker is { WalkOnWater: true } or { GearWaterWalking: true })
             return CFWaterState.Walking;
 
         // A swimmer keeps their head above water. A prone creature can still breathe at the shoreline.

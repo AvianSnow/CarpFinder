@@ -34,28 +34,28 @@ public sealed partial class CFWornMagicSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnEquipped(Entity<CFWornMagicComponent> ent, ref ClothingGotEquippedEvent args)
     {
-        if (!ent.Comp.Held)
+        if (!ent.Comp.Held || ent.Comp.Carried)
             Begin(ent, args.Wearer);
     }
 
     [SubscribeLocalEvent]
     private void OnUnequipped(Entity<CFWornMagicComponent> ent, ref ClothingGotUnequippedEvent args)
     {
-        if (!ent.Comp.Held)
+        if (!ent.Comp.Held || ent.Comp.Carried)
             End(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnHeld(Entity<CFWornMagicComponent> ent, ref GotEquippedHandEvent args)
     {
-        if (ent.Comp.Held)
+        if (ent.Comp.Held || ent.Comp.Carried)
             Begin(ent, args.User);
     }
 
     [SubscribeLocalEvent]
     private void OnLetGo(Entity<CFWornMagicComponent> ent, ref GotUnequippedHandEvent args)
     {
-        if (ent.Comp.Held)
+        if (ent.Comp.Held || ent.Comp.Carried)
             End(ent);
     }
 
@@ -69,7 +69,7 @@ public sealed partial class CFWornMagicSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnGetActions(Entity<CFWornMagicComponent> ent, ref GetItemActionsEvent args)
     {
-        if (ent.Comp.Held != args.InHands
+        if (!ent.Comp.Carried && ent.Comp.Held != args.InHands
             || args.SlotFlags is { } slot && (CompOrNull<ClothingComponent>(ent)?.Slots & slot) is null or SlotFlags.NONE)
         {
             return;
@@ -143,6 +143,16 @@ public sealed partial class CFWornMagicSystem : EntitySystem
             if (_satiation.IsValueInRange((wearer, satiation), need, below: Content))
                 _satiation.SetValue((wearer, satiation), need, Content);
         }
+    }
+
+    /// <summary>Changes what an item does, on whoever wears it too: everything it gave comes off first and goes on again after.</summary>
+    public void Change(Entity<CFWornMagicComponent> ent, Action<CFWornMagicComponent> change)
+    {
+        var wearer = ent.Comp.Wearer;
+        End(ent);
+        change(ent.Comp);
+        if (wearer is { } who && !TerminatingOrDeleted(who))
+            Begin(ent, who);
     }
 
     private static string Source(EntityUid item) => $"worn:{item}";
@@ -287,6 +297,7 @@ public sealed partial class CFWornMagicSystem : EntitySystem
         var causes = new HashSet<CFTerrainCause>();
         var swim = 0;
         var breathes = false;
+        var walks = false;
         foreach (var item in _inventory.GetHandOrInventoryEntities(wearer))
         {
             if (!TryComp(item, out CFWornMagicComponent? magic) || magic.Wearer != wearer)
@@ -295,15 +306,17 @@ public sealed partial class CFWornMagicSystem : EntitySystem
             causes.UnionWith(magic.IgnoresTerrain);
             swim = Math.Max(swim, magic.SwimBonus);
             breathes |= magic.WaterBreathing;
+            walks |= magic.WaterWalking;
         }
 
-        if (causes.Count == 0 && swim == 0 && !breathes && !HasComp<CFTerrainWalkerComponent>(wearer))
+        if (causes.Count == 0 && swim == 0 && !breathes && !walks && !HasComp<CFTerrainWalkerComponent>(wearer))
             return;
 
         var walker = _terrain.Walker(wearer);
         walker.GearIgnores = causes;
         walker.GearSwimBonus = swim;
         walker.GearWaterBreathing = breathes;
+        walker.GearWaterWalking = walks;
         Dirty(wearer, walker);
     }
 }

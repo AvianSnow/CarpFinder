@@ -19,6 +19,10 @@ public sealed partial class CFWornMagicComponent : Component
     [DataField]
     public bool Held;
 
+    /// <summary>It works both in a hand and in one of its slots, as a rune on a clan dagger does.</summary>
+    [DataField]
+    public bool Carried;
+
     [DataField]
     public List<CFWornBonus> Bonuses = new();
 
@@ -65,6 +69,10 @@ public sealed partial class CFWornMagicComponent : Component
     /// <summary>The wearer can breathe under water.</summary>
     [DataField]
     public bool WaterBreathing;
+
+    /// <summary>The wearer walks on water.</summary>
+    [DataField]
+    public bool WaterWalking;
 
     /// <summary>An item bonus to Athletics checks to Swim.</summary>
     [DataField]

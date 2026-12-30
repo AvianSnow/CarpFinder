@@ -24,7 +24,7 @@ Wands, staves and cantrip decks: see "Wands, staves and cantrip decks" in [magic
 
 - Spells the staves lack: Illusory Disguise, Illusory Object, Illusory Creature, Item Facade (Phantasms); See the Unseen, Translate (Unblinking Eye); Augury, Create Food, Create Water, See Invisibility, Status (Providence); Clear Mind, Sound Body (Greater Healing); Stupefy, Enthrall, Suggestion (Control); Echoing Weapon, Acid Grip, Telekinetic Maneuver (Spellstriker). Add each as its spell lands, and take out its stand-in.
 - The greater staves of Phantasms, the Unblinking Eye and Providence, which would hold little else.
-- The Spellstriker Staff's burst when a Spellstrike misses, and its shifting rune.
+- The Spellstriker Staff's burst when a Spellstrike misses.
 - Trick Magic Item for wands and staves. Scrolls, which can use the same components (Scroll Thaumaturgy, Striker's Scroll).
 - A Force Barrage that grows with rank, and then a rank 3 Shardstorm wand.
 
@@ -95,7 +95,14 @@ Rings, bracelets and gloves share the one glove slot, and aeon stones use an ear
 
 Every import follows the checklist in `Projectinstructions.md`, and [the catalogue](magic-items-catalog.md) is written again after each batch with `python .agent/port-scripts/magic_catalog.py`. In this order, because each group shares one system and opens the most pages:
 
-1. **Property runes** (weapon and armor): most are an `onHit` or `onCritical` list in `property_runes.yml`, with a rune item, a recipe and a formula.
+1. **Property runes** — done (30 December 2026) for the books we have the notice of: see Runes in [magic items](magic-items.md). Left out, by what each needs:
+   - Ready and Portable: time to put armor on, which we do not have.
+   - Raiment, and Sinister Knight's disguise: step 8.
+   - Mobile, Magnetizing: terrain that counts for one creature or between two.
+   - Self-Sealing: environmental damage and air as one thing.
+   - Coating: a store of poisons and oils on the weapon. Do it with the oils.
+   - Flurrying: the monk trait. Preserving: food that spoils.
+   - Bane for celestials and monitors, which we have none of. Shrink for Size-Changing. The greater Trackless.
 2. **Potions and oils**: `CFDrinkEffects`, and the same list on an oil used on an item or a creature.
 3. **Magical ammunition**: a `CFDrinkEffects`-like list on the arrow, run by the Strike.
 4. **Scrolls**: `CFSpellItem` already pays for a cast. A scroll is one that is used up. Magic wands of the other spells are data.

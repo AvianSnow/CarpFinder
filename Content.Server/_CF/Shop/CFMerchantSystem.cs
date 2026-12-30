@@ -63,6 +63,10 @@ public sealed partial class CFMerchantSystem : EntitySystem
         if (price <= 0)
             return 0;
 
+        // A shifting rune makes no iron into a better sword.
+        if (TryComp(item, out Content.Shared.CF.Combat.CFShiftedWeaponComponent? shifted))
+            price = Math.Min(price, shifted.Copper);
+
         var count = 1;
         var prototypeCount = 1;
         if (TryComp(item, out StackComponent? stack))

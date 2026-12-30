@@ -79,3 +79,62 @@
     copper: 34000
   - type: CFRuneItem
     kind: Resilient
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2830
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemWeaponPotency2
+  name: weapon potency rune (+2)
+  description: "Attack rolls with the weapon gain +2, and it can hold two property runes. It takes the place of a +1. Attach it at a workbench."
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 93500
+  - type: CFRuneItem
+    kind: WeaponPotency
+    value: 2
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2811
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemReinforcingMinor
+  name: minor reinforcing rune
+  description: "The shield has 3 more Hardness and 44 more Hit Points, up to 8 and 64. Attach it to a shield at a workbench."
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 7500
+  - type: CFRuneItem
+    kind: Reinforcing
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2811
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemReinforcingLesser
+  name: lesser reinforcing rune
+  description: "The shield has 3 more Hardness and 52 more Hit Points, up to 10 and 80. Attach it to a shield at a workbench."
+  components:
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 30000
+  - type: CFRuneItem
+    kind: Reinforcing
+    value: 2
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2811
+- type: entity
+  parent: CFBaseRuneItem
+  id: CFRuneItemReinforcingModerate
+  name: moderate reinforcing rune
+  description: "The shield has 3 more Hardness and 64 more Hit Points, up to 13 and 104. Attach it to a shield at a workbench."
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000
+  - type: CFRuneItem
+    kind: Reinforcing
+    value: 3
