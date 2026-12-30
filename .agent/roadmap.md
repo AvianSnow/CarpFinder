@@ -774,6 +774,7 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` always fails: it expects the legacy Fear (frightened 2 on a critical failure); the remaster's is 3. Update the test.
 - `CFJuvenileHornedDragonTest.WhileItRechargesItOnlyGoesForWhatComesClose(2)` always fails: at 2 tiles the lair keeper already counts the hero in reach and Strikes without closing.
 - `CFEffectPipelineTest.BurstHitsAroundThePoint` always fails.
+- `CFGOAPMazeTest.ItDoesNotDitherAtTheEdgeOfItsRange` failed once in a wide run (30 December 2026), 1 cm past its range, and passed three times alone.
 - The owlbear test `TheOwlbearFollowsUpAStair` always fails (28 December 2026): it does not reach the upper level in 15 seconds.
 - `CFQuestVoyageSpotTest.EveryKindOfWorldPlacesItsQuestsOnKeptGround("PinewoodRidges")` fails about one run in two: its dire wolves move while the world builds.
 - `CFGOAPObstacleTest.PatienceDependsOnThePersonality` fails about half the time: the mob's `Obstacle` is another entity, or null.

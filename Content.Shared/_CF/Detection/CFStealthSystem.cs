@@ -2,6 +2,7 @@ using Content.Shared.CF.Algorithms;
 using System.Numerics;
 using System.Linq;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Bed.Sleep;
 using Robust.Shared.Prototypes;
 using Content.Shared.Body.Components;
 using Content.Shared.CF.Effects;
@@ -34,6 +35,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -63,6 +65,12 @@ public sealed partial class CFStealthSystem : EntitySystem
     /// <summary>A diversion lasts until the end of the creature's next turn, unless it Hides or Sneaks.</summary>
     private static readonly TimeSpan DiversionTime = TimeSpan.FromSeconds(6);
 
+    /// <summary>How long a player has to get back into cover before being seen.</summary>
+    public static readonly TimeSpan ExposedGrace = TimeSpan.FromSeconds(2);
+
+    private static readonly TimeSpan ExposureInterval = TimeSpan.FromSeconds(0.2);
+
+    [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -82,12 +90,23 @@ public sealed partial class CFStealthSystem : EntitySystem
     [Dependency] private CFCenserSystem _censers = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFHazardSystem _hazards = default!;
+    [Dependency] private CFPartySystem _party = default!;
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         if (!_net.IsServer)
             return;
+
+        var walkers = EntityQueryEnumerator<ActorComponent, InputMoverComponent, CFCombatantComponent>();
+        while (walkers.MoveNext(out var walker, out _, out var input, out _))
+        {
+            var state = EnsureComp<CFWalkStateComponent>(walker);
+            var walking = !input.Sprinting;
+            if (walking && !state.Walking)
+                PressStealth(walker);
+            state.Walking = walking;
+        }
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<CFStealthComponent>();
@@ -103,6 +122,12 @@ public sealed partial class CFStealthSystem : EntitySystem
             }
 
             ExpireDiversions(uid, stealth, now);
+            if (stealth.Active && stealth.RevealAt == null && now >= stealth.NextExposureCheck && HasComp<ActorComponent>(uid))
+            {
+                stealth.NextExposureCheck = now + ExposureInterval;
+                CheckExposure(uid, stealth, now);
+            }
+
             if (!stealth.Active || !TryComp(uid, out InputMoverComponent? mover) || !mover.HasDirectionalMovement
                 || !TryComp(uid, out CFActionPoolComponent? pool))
                 continue;
@@ -121,6 +146,77 @@ public sealed partial class CFStealthSystem : EntitySystem
             stealth.SneakProgress = 0f;
             TrySneak(uid);
         }
+    }
+
+    /// <summary>Cover, concealment or a shadow to Slink in: what it takes to stay unseen by this observer.</summary>
+    private bool Covered(EntityUid creature, EntityUid observer)
+    {
+        return CoverBonus(creature, observer) > 0 || IsConcealed(creature, observer) || CanSlink(creature);
+    }
+
+    /// <summary>
+    /// Whether an enemy is one to sneak from: an enemy faction, or another player this one can fight. A villager or
+    /// a pig could be hurt too, but walking past one must not cost an action or give a sneaker away.
+    /// </summary>
+    private bool IsFoe(EntityUid user, EntityUid enemy)
+    {
+        return _factions.GetAlliance(user, enemy) == CFAlliance.Opposition
+            || _party.IsPlayerSide(_factions.Side(enemy));
+    }
+
+    /// <summary>
+    /// A player out of cover keeps what an observer knows of them for <see cref="ExposedGrace"/>, then is seen.
+    /// </summary>
+    private void CheckExposure(EntityUid uid, CFStealthComponent stealth, TimeSpan now)
+    {
+        var changed = false;
+        var shut = _containers.IsEntityInContainer(uid);
+        var watching = new HashSet<EntityUid>();
+        foreach (var enemy in Enemies(uid))
+        {
+            watching.Add(enemy);
+            if (!stealth.Detection.TryGetValue(enemy, out var detection))
+            {
+                if (!IsFoe(uid, enemy))
+                    continue;
+
+                detection = CFDetection.Hidden;
+                stealth.Detection[enemy] = detection;
+                changed = true;
+            }
+
+            if (detection == CFDetection.Observed || shut || stealth.FooledUntil.ContainsKey(enemy)
+                || Covered(uid, enemy))
+            {
+                stealth.ExposedSince.Remove(enemy);
+                continue;
+            }
+
+            if (!stealth.ExposedSince.TryGetValue(enemy, out var since))
+            {
+                stealth.ExposedSince[enemy] = now;
+            }
+            else if (now - since >= ExposedGrace)
+            {
+                stealth.ExposedSince.Remove(enemy);
+                stealth.Detection[enemy] = CFDetection.Observed;
+                changed = true;
+            }
+        }
+
+        // One that walked away or fell starts a new window if it comes back.
+        foreach (var observer in stealth.ExposedSince.Keys.ToList())
+        {
+            if (!watching.Contains(observer))
+                stealth.ExposedSince.Remove(observer);
+        }
+
+        if (!changed)
+            return;
+        if (stealth.Detection.Values.All(detection => detection == CFDetection.Observed))
+            Reveal(uid);
+        else
+            Dirty(uid, stealth);
     }
 
     /// <summary>How <paramref name="observer"/> sees this creature.</summary>
@@ -226,9 +322,58 @@ public sealed partial class CFStealthSystem : EntitySystem
         stealth.Active = enemies == 0 || hiddenFrom > 0;
         stealth.RevealAt = null;
         stealth.FooledUntil.Clear();
+        stealth.ExposedSince.Clear();
         Dirty(user, stealth);
         _popup.PopupEntity(Loc.GetString(stealth.Active ? "cf-stealth-hidden" : "cf-stealth-seen"), user, user);
         return stealth.Active;
+    }
+
+    /// <summary>
+    /// What pressing Walk does. With no foe near, it starts sneaking for free. With one near, it Hides if it has
+    /// something to hide behind and an action to spend, and otherwise just walks. Already sneaking, it only Hides
+    /// again from a foe that has spotted it and that it now has cover from.
+    /// </summary>
+    public void PressStealth(EntityUid user)
+    {
+        if (!_net.IsServer || !HasComp<CFCombatantComponent>(user) || !_mobState.IsAlive(user)
+            || _conditions.Incapacitated(user) || HasComp<SleepingComponent>(user))
+            return;
+
+        var sneaking = CompOrNull<CFStealthComponent>(user) is { Active: true } current ? current : null;
+        var near = false;
+        var covered = false;
+        foreach (var enemy in Enemies(user))
+        {
+            if (!IsFoe(user, enemy))
+                continue;
+
+            near = true;
+            if (sneaking != null && (!sneaking.Detection.TryGetValue(enemy, out var known)
+                    || known != CFDetection.Observed)
+                || !Covered(user, enemy))
+                continue;
+
+            covered = true;
+            break;
+        }
+
+        if (!near)
+        {
+            if (sneaking != null)
+                return;
+
+            var stealth = EnsureComp<CFStealthComponent>(user);
+            stealth.Active = true;
+            stealth.RevealAt = null;
+            stealth.SneakProgress = 0f;
+            stealth.Detection.Clear();
+            stealth.ExposedSince.Clear();
+            Dirty(user, stealth);
+            return;
+        }
+
+        if (covered && _actions.CanAffordActions(user, 1))
+            TryHide(user);
     }
 
     /// <summary>
@@ -252,15 +397,22 @@ public sealed partial class CFStealthSystem : EntitySystem
         {
             // Only those it was hidden from or undetected by are rolled against. A newcomer starts as hidden.
             if (!stealth.Detection.TryGetValue(enemy, out var before))
+            {
+                if (HasComp<ActorComponent>(user) && !IsFoe(user, enemy))
+                    continue;
+
                 before = CFDetection.Hidden;
+            }
 
             if (before == CFDetection.Observed)
                 continue;
 
-            var cover = CoverBonus(user, enemy);
-            stealth.Detection[enemy] = cover > 0 || IsConcealed(user, enemy) || CanSlink(user)
-                ? AfterSneak(RollStealth(user, enemy, cover), before, IsInvisible(user))
-                : CFDetection.Observed;
+            if (Covered(user, enemy))
+                stealth.Detection[enemy] = AfterSneak(RollStealth(user, enemy, CoverBonus(user, enemy)), before,
+                    IsInvisible(user));
+            else
+                // A player is not seen at once: the window in CheckExposure decides.
+                stealth.Detection[enemy] = HasComp<ActorComponent>(user) ? before : CFDetection.Observed;
         }
 
         Dirty(user, stealth);
@@ -374,6 +526,7 @@ public sealed partial class CFStealthSystem : EntitySystem
         stealth.RevealAt = null;
         stealth.FooledUntil.Clear();
         stealth.SneakProgress = 0f;
+        stealth.ExposedSince.Clear();
         stealth.Detection.Clear();
         Dirty(uid, stealth);
     }
@@ -572,6 +725,7 @@ public sealed partial class CFStealthSystem : EntitySystem
         {
             stealth.DivertedUntil.Remove(gone);
             stealth.FooledUntil.Remove(gone);
+            stealth.ExposedSince.Remove(gone);
             if (stealth.Detection.Remove(gone))
                 Dirty(uid, stealth);
         }

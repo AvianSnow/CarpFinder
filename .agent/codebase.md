@@ -168,8 +168,9 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Ctrl+right-click while grabbing an enemy | Reposition for 1 action. The destination is limited to 5 feet on success or 10 on critical success. | `CFRepositionSystem.TryLimit` |
 | Right-click yourself on a linked map while grounded | Vertical Leap for 1 action. Jump 3 feet, or 5 with Powerful Leap or active Athletic Movement. | `CFManeuverSystem.TryVerticalLeap` |
 | Right-click the patient while holding a healer's toolkit | Choose a Treat Wounds DC up to your proficiency limit. Clicking directly uses the highest available DC. | `CFMedicineSystem.OnTreatmentVerbs` |
+| Press Walk (Shift by default) | With no foe (an enemy faction, or a PvP opponent) within 60 feet, start sneaking, free. With one, Hide if there is cover, concealment or Slink from it and an action to spend, else just walk. Already sneaking, it only Hides again from a foe that has spotted the player. Read from the mover, so it follows a rebind; Shift+click and Shift+J press it too | `CFStealthSystem.PressStealth` |
 | Hide verb on cover, or a closet closing on you | Hide | `CFStealthSystem.TryHide` |
-| Walk while hidden | Sneak, 1 action per `RegenSeconds` of walking | `CFStealthSystem.TrySneak` |
+| Walk while hidden | Sneak, 1 action per `RegenSeconds` of walking. A player out of cover from an observer has 2 seconds (`ExposedGrace`), moving or not, before it sees them; running reveals at once | `CFStealthSystem.TrySneak`, `CheckExposure` |
 | Click a creature with a healer's toolkit | Treat Wounds: 12 seconds, 3 actions spread across it, and the patient is held until it ends or they Escape | `CFMedicineSystem` |
 | Use a healer's toolkit in hand, combat mode, feat | Battle Medicine on the nearest hurt ally (1 action) | `CFMedicineSystem` |
 | Holding a Thaumaturge's implement, right-click a weapon, shield or armor: Attach. Right-click that item: Detach | Fixes it to the item held or worn, or takes it off (1 action each) | `CFImplementAttachSystem` |

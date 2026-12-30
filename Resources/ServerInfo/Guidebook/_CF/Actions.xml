@@ -23,8 +23,8 @@ Pick these from the emote wheel. Typing them is only roleplay.
 - [bold]Whistle:[/bold] Create a Diversion. Nearby enemies you fool lose sight of you.
 
 ## Staying out of sight
-- [bold]Right-click cover, then Hide:[/bold] you need cover from an enemy to hide from it. Shutting yourself in a closet also works, and costs no action.
-- [bold]Walk while hidden:[/bold] Sneak. It spends an action every couple of seconds, and the result is secret. Running, or doing anything else, gives you away.
+- [bold]Press Walk (Shift unless you changed it):[/bold] with an enemy near and something between you, you Hide (1 action). With no enemy near you start sneaking, free. In the open you just walk. You can also right-click cover, then Hide, or shut yourself in a closet, which costs no action.
+- [bold]Walk while hidden:[/bold] Sneak. It spends an action every couple of seconds, and the result is secret. Out of cover you have 2 seconds to get back behind something before you are seen. Running, or doing anything else, gives you away at once.
 
 ## Light and darkness
 A creature in dim light is concealed from you unless you have low-light vision or darkvision: you need a 5 or more on a flat check to affect it. One in darkness is hidden unless you have darkvision: you need an 11 or more, and it attacks you as an unseen attacker does. Night outdoors is dim. A torch is bright for half its reach and dim beyond that. Your adventurer's kit has a torch and a lighter. When you stand in dim light or darkness yourself, the row of conditions above your hit points says so, and you can Hide there with no cover from anyone who cannot see in it.

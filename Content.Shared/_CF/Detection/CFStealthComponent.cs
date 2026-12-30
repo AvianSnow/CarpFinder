@@ -43,6 +43,11 @@ public sealed partial class CFStealthComponent : Component
     /// <summary>How long each observer is fooled, separate from the minute of increased suspicion.</summary>
     public Dictionary<EntityUid, TimeSpan> FooledUntil = new();
 
+    /// <summary>When each observer that could see a player's creature first had it out of cover.</summary>
+    public Dictionary<EntityUid, TimeSpan> ExposedSince = new();
+
+    public TimeSpan NextExposureCheck;
+
     /// <summary>Seconds of walking since the last Sneak.</summary>
     public float SneakProgress;
 
