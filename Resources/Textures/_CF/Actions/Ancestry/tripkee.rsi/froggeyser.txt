@@ -1,0 +1,8 @@
+Frog Geyser
+Spray a 20-foot line of water. Each creature in it rolls Fortitude against your class DC, and is
+pushed 5 feet on a success, 10 feet on a failure, and also knocked prone on a critical failure.
+Costs 2 actions.
+
+Note: this should look like a tree frog spouting a jet of water.
+
+Used by: CFActFrogGeyser

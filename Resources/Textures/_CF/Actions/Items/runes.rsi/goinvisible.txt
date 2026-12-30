@@ -1,0 +1,9 @@
+Go Invisible
+Once a day, 1 action. You are invisible for a minute, or until you attack.
+
+Go Invisible
+Three times a day, 1 action. You are invisible for a minute, or until you attack.
+
+Note: this should look like an armour outline fading to dashes.
+
+Used by: CFActArmorInvisibility, CFActArmorInvisibilityGreater

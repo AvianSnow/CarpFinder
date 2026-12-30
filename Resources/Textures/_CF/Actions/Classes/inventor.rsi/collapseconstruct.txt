@@ -1,0 +1,7 @@
+Collapse Construct
+Your construct innovation, beside you, folds into a case you carry. Use it again with the case to
+unfold it, with the Hit Points it had.
+
+Note: this should look like a clockwork companion folding up.
+
+Used by: CFActCollapseConstruct

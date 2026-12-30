@@ -1,0 +1,6 @@
+Gallop
+Command your horse to gallop. It gains 10 feet of Speed for up to two Strides this turn.
+
+Note: this should look like a horse at full gallop.
+
+Used by: CFActGallop

@@ -1,0 +1,7 @@
+Taunt
+For 6 seconds, an enemy within 30 feet that attacks one of your allies and not you takes -1 to that
+attack and is off-guard.
+
+Note: this should look like a jeering face with an arrow drawn toward it.
+
+Used by: CFActTaunt

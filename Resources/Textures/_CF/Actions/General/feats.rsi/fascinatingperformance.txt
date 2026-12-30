@@ -1,0 +1,8 @@
+Fascinating Performance
+Perform for a foe within 30 feet. Success against Will fascinates for 6 seconds. Foes in combat
+require a critical success. Experts can right-click themselves to include nearby foes. Each observer
+is immune to your performance for an hour afterward.
+
+Note: this should look like a performer with swirling notes holding an eye.
+
+Used by: CFActFascinatingPerformance

@@ -1,0 +1,7 @@
+Trace Thullax
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. Reducing physical
+resistance: TBA. Invoke: 1d6 acid, basic Fortitude, and 1 persistent acid on a critical failure.
+
+Note: this should look like a finger tracing a glowing rune that suggests acid.
+
+Used by: CFActTraceThullax

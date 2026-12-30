@@ -286,6 +286,10 @@
   name: Overdrive
   description: A Crafting check. Your Strikes deal extra damage for a minute, based on your Intelligence. Then it needs a minute to cool.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Classes/inventor.rsi
+    layers:
+    - state: overdrive
   - type: Action
     useDelay: 6
   - type: CFOverdriveAction
@@ -296,6 +300,10 @@
   name: Explode
   description: Your innovation bursts, dealing 2d6 fire damage around it, basic Reflex, and more at level 3 and up. Costs 2 actions. An unstable action.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Classes/inventor.rsi
+    layers:
+    - state: explode
   - type: CFRadialSlot
     actions: 2
   - type: CFExplodeAction
@@ -427,6 +435,10 @@
   name: Explosive Leap
   description: A blast from your innovation throws you 30 feet the way you are facing. An unstable action.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Classes/inventor.rsi
+    layers:
+    - state: explosive-leap
   - type: CFEffectAction
     unstable: true
   - type: CFTrait

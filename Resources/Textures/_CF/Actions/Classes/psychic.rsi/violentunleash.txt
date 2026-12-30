@@ -1,0 +1,7 @@
+Violent Unleash
+Right after you Unleash your Psyche, a shock wave batters every creature within 20 feet for 2d6
+force damage, basic Reflex, and 1d6 more at level 5 and every 2 levels after.
+
+Note: this should look like a harsh psychic explosion from a head.
+
+Used by: CFActViolentUnleash

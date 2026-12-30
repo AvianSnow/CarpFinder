@@ -1,0 +1,7 @@
+Divine Disharmony
+Clashing holy symbols distract a creature within 60 feet, Intimidation against its Will DC. On a
+success it is off-guard to you for 6 seconds, 12 on a critical success.
+
+Note: this should look like a holy symbol cracking with discord.
+
+Used by: CFActDivineDisharmony

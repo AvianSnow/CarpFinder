@@ -1,0 +1,6 @@
+Tiger Stance
+While unarmored, your fists become 1d8 slashing tiger claw attacks.
+
+Note: this should look like a tiger claw swipe.
+
+Used by: CFActTigerStance

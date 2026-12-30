@@ -1,0 +1,7 @@
+Furious Finish
+A Strike while raging. If it hits, it deals 1 more damage for each round your Rage had left, up to
+10. Your Rage then ends and you are fatigued for 1 minute.
+
+Note: this should look like a huge red weapon blow with the rage burning out.
+
+Used by: CFActFuriousFinish

@@ -1,0 +1,7 @@
+Lifelink Surge
+Your eidolon regains 4 Hit Points every 6 seconds for 24 seconds, 2 more per rank. Costs a Focus
+Point.
+
+Note: this should look like a thread of life pulsing brightly into a creature.
+
+Used by: CFLifelinkSurge

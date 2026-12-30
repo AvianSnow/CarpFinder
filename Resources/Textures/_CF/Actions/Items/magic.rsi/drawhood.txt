@@ -1,0 +1,6 @@
+Draw Hood
+Once a day, 2 actions. You are invisible for a minute, or until you attack.
+
+Note: this should look like hands pulling up a hood.
+
+Used by: CFActDrawHood

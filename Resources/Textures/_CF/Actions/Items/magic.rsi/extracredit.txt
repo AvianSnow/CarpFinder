@@ -1,0 +1,6 @@
+Extra Credit
+Free, once a day. You regain 1 Focus Point.
+
+Note: this should look like a mask with a small shining star.
+
+Used by: CFActExtraCredit

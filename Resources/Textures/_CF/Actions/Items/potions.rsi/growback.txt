@@ -1,0 +1,6 @@
+Grow Back
+You are your own size again, and the potion ends. Free.
+
+Note: this should look like a severed stump sprouting anew.
+
+Used by: CFActGrowBack

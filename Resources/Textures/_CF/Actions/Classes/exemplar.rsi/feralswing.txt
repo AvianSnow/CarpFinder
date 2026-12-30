@@ -1,0 +1,7 @@
+Feral Swing
+Spark Transcendence, then the spark moves to your next ikon. A 15-foot cone of spirit damage equal
+to your Strike, basic Reflex against your class DC.
+
+Note: this should look like a clawed hand in a wide wild swing.
+
+Used by: CFActTransHandsOfTheWildling

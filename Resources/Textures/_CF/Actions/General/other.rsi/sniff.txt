@@ -1,0 +1,7 @@
+Sniff
+Follow your nose. While on, you see the scent trails creatures have left in the last five minutes,
+each in its own colour.
+
+Note: this should look like a nose with scent wisps.
+
+Used by: CFActSniff

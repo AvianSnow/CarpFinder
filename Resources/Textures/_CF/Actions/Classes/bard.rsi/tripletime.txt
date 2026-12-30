@@ -1,0 +1,6 @@
+Triple Time
+For a minute, you and allies within 60 feet gain +10 feet status to Speed. Ends another composition.
+
+Note: this should look like three quick notes with speed lines.
+
+Used by: CFActTripleTime

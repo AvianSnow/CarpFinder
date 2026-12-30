@@ -1,0 +1,7 @@
+Unfetter Eidolon
+For a minute your eidolon can go as far from you as it likes. When the minute ends, one more than
+100 feet away unmanifests. Costs a Focus Point.
+
+Note: this should look like a broken chain around a spirit creature.
+
+Used by: CFUnfetterEidolon

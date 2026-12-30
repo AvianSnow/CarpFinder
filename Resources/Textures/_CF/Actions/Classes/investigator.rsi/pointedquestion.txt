@@ -1,0 +1,7 @@
+Pointed Question
+Ask a creature within 30 feet a needling question, Diplomacy against its Will DC. On a success it is
+off-guard to you for 6 seconds.
+
+Note: this should look like a pointing finger and a question mark.
+
+Used by: CFActPointedQuestion

@@ -1,0 +1,7 @@
+Life Tap
+A creature within 30 feet of a thrall is drained of life, and you regain Hit Points. Fortitude.
+Costs a Focus Point.
+
+Note: this should look like red life drawn out of a figure into a hand.
+
+Used by: CFLifeTap

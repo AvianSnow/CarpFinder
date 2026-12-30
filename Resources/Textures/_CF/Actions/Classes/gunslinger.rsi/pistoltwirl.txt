@@ -1,0 +1,7 @@
+Pistol Twirl
+Feint at an enemy within the first range increment of your loaded one-handed firearm or crossbow. A
+success leaves it off-guard to your next attack, ranged or melee.
+
+Note: this should look like a pistol spinning on a finger.
+
+Used by: CFActPistolTwirl

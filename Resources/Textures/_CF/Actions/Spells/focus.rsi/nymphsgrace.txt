@@ -1,0 +1,6 @@
+Nymph's Grace
+Enemies within 10 feet that fail a Will save will not attack for 6 seconds. Costs a Focus Point.
+
+Note: this should look like a graceful figure with flowers and a dazzle.
+
+Used by: CFNymphsGrace

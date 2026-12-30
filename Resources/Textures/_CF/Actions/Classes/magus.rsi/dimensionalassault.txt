@@ -1,0 +1,7 @@
+Dimensional Assault
+You cross up to 15 feet to an enemy and make a melee Strike. A conflux spell: it costs a Focus Point
+and recharges Spellstrike.
+
+Note: this should look like a figure blinking through a rift with a blade.
+
+Used by: CFActDimensionalAssault

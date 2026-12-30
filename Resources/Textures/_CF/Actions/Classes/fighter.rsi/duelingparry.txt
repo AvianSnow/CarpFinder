@@ -1,0 +1,6 @@
+Dueling Parry
+With a one-handed melee weapon and your other hand free, +2 circumstance bonus to AC for 6 seconds.
+
+Note: this should look like a one-handed blade catching a strike.
+
+Used by: CFActDuelingParry

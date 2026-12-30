@@ -1,0 +1,6 @@
+Refocus
+Spend 1 minute to regain 1 Focus Point. Moving or being hurt interrupts it.
+
+Note: this should look like a meditating figure gathering a small light.
+
+Used by: CFActRefocus

@@ -1,0 +1,7 @@
+Combat Grab
+A melee Strike with one hand free, after another attack this turn. If it hits, you grab the target
+for 6 seconds, or until it Escapes.
+
+Note: this should look like a free hand grabbing while a weapon strikes.
+
+Used by: CFActCombatGrab

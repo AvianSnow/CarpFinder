@@ -1,0 +1,6 @@
+Consume Flesh
+Feed on an adjacent corpse less than an hour old. You can heal from each corpse only once.
+
+Note: this should look like a ghoul mouth tearing meat.
+
+Used by: CFActConsumeFlesh

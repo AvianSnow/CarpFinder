@@ -1,0 +1,7 @@
+Shoulder Check
+A fist Strike with your armor, even with no hand free. On a hit the target is off-guard to your next
+melee attack for 3 seconds, on a critical hit to your melee attacks for 6 seconds.
+
+Note: this should look like an armoured shoulder ramming.
+
+Used by: CFActShoulderCheck

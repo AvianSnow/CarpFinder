@@ -1,0 +1,6 @@
+Stumbling Stance
+Your only Strikes are 1d8 bludgeoning stumbling swings.
+
+Note: this should look like a swaying figure with a drunk-like wobble.
+
+Used by: CFActStumblingStance

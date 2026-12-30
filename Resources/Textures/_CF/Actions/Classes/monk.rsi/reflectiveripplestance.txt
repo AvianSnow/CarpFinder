@@ -1,0 +1,6 @@
+Reflective Ripple Stance
+While unarmored, your fists become 1d6 bludgeoning flowing wave attacks.
+
+Note: this should look like rings spreading on still water under a hand.
+
+Used by: CFActReflectiveRippleStance

@@ -1,0 +1,7 @@
+Elemental Toss
+A spell attack against a creature within 30 feet for 1d8 fire damage, 1d8 more per rank. Costs a
+Focus Point.
+
+Note: this should look like a hurled ball of swirling element.
+
+Used by: CFElementalToss

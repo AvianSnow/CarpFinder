@@ -1,0 +1,7 @@
+Assisting Shot
+After another attack, fire a ranged weapon. On a hit the next other creature attacking this target
+before your next turn gets +1 to its attack roll, or +2 on a critical hit.
+
+Note: this should look like an arrow opening a gap for an ally's blade.
+
+Used by: CFActAssistingShot

@@ -1,0 +1,7 @@
+Leech-Clip
+A Strike with a flail. If it hits, the target takes -10 feet status to Speed for 6 seconds, -15 feet
+on a critical hit. Costs 2 actions.
+
+Note: this should look like a barbed clip clamped on a bleeding limb.
+
+Used by: CFActLeechClip

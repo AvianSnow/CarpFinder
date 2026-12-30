@@ -1,0 +1,7 @@
+Form Control
+While on, your Untamed Form is 2 ranks lower, at least rank 1, and lasts an hour. Each spell you
+cast while it is on costs 1 more action.
+
+Note: this should look like a beast shape held by a ring of druidic marks.
+
+Used by: CFActFormControl

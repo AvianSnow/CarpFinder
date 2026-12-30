@@ -1,0 +1,7 @@
+Tactical Takedown
+An enemy with two of your squad next to it must save or fall prone. Reflex against your class DC.
+Costs 2 actions.
+
+Note: this should look like a figure being tripped from two sides.
+
+Used by: CFActTacticTakedown

@@ -1,0 +1,7 @@
+Brutish Shove
+A Strike with a two-handed weapon, after another attack this turn. A hit leaves the target off-guard
+for 6 seconds and shoves it 5 feet, 10 on a critical hit. A miss still leaves it off-guard.
+
+Note: this should look like a big shoulder and weapon pushing a figure back.
+
+Used by: CFActBrutishShove

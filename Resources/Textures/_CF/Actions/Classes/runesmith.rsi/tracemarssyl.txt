@@ -1,0 +1,7 @@
+Trace Marssyl
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. A bludgeoning weapon. 1
+bludgeoning splash per die. Invoke: the next Strike to hit deals another die. The push: TBA.
+
+Note: this should look like a finger tracing a glowing rune that suggests a heavy crushing blow.
+
+Used by: CFActTraceMarssyl

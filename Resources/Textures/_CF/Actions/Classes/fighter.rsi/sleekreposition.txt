@@ -1,0 +1,7 @@
+Sleek Reposition
+After an attack, Strike with a finesse weapon or polearm. Use Place Foe on a hit to move a foe your
+size or smaller. A failure leaves it off-guard for the rest of your turn.
+
+Note: this should look like a polearm hooking a foe to a new spot.
+
+Used by: CFActSleekReposition

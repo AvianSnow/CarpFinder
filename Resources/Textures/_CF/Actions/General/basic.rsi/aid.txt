@@ -1,0 +1,6 @@
+Aid
+Help an ally in reach with their next attack or check.
+
+Note: this should look like a helping hand reaching to another.
+
+Used by: CFActAid

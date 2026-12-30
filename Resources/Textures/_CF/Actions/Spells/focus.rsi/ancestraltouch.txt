@@ -1,0 +1,7 @@
+Ancestral Touch
+A touch deals 2d4 mental damage, basic Will, 1d4 more per rank. On a failure the target is also
+frightened 1, or 2 on a critical failure. Costs a Focus Point.
+
+Note: this should look like a ghostly hand reaching out.
+
+Used by: CFAncestralTouch

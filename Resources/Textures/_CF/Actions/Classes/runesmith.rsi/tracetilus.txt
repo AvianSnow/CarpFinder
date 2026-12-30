@@ -1,0 +1,7 @@
+Trace Tilus
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. +1 status to Society.
+Sharing a language: TBA. Invoke: TBA.
+
+Note: this should look like a finger tracing a glowing rune that suggests speech and city life.
+
+Used by: CFActTraceTilus

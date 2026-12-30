@@ -1,0 +1,6 @@
+Amp
+While on, each psi cantrip you cast is amped, and spends a Focus Point as you cast it.
+
+Note: this should look like a glowing mind with an upward spark.
+
+Used by: CFActAmp

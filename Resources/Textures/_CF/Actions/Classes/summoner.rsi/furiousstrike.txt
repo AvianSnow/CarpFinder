@@ -1,0 +1,7 @@
+Furious Strike
+Your eidolon makes a Strike with an extra die and +1 damage. It has to be able to reach the target.
+Costs 2 actions.
+
+Note: this should look like an angry phantom fist.
+
+Used by: CFActFuriousStrike

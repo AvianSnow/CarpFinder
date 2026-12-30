@@ -1,0 +1,7 @@
+Marathon Dash
+Spark Transcendence, then the spark moves to your next ikon. +10 feet Speed for 3 seconds, for you
+and allies within 10 feet. It stands in for the Stride.
+
+Note: this should look like winged sandals leaving a long streak.
+
+Used by: CFActTransThousandLeagueSandals

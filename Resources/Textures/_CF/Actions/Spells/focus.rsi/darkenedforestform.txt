@@ -1,0 +1,8 @@
+Darkened Forest Form
+The Stalker's vessel: you take another shape. A pest, which cannot attack, or from level 3 an ape,
+bear, bull, canine, cat or deer for a minute. You cannot cast spells or use a weapon in it. Costs a
+Focus Point.
+
+Note: this should look like a body turning into a dark twisted tree creature.
+
+Used by: CFDarkenedForestForm

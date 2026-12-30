@@ -1,0 +1,7 @@
+Heal Animal
+Pick 1 or 2 actions. 1: touch an animal, 1d8 Hit Points. 2: an animal within 30 feet, 1d8+8. Costs a
+Focus Point.
+
+Note: this should look like a paw bathed in healing light.
+
+Used by: CFHealAnimal

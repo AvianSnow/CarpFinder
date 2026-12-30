@@ -1,0 +1,7 @@
+Crane Stance
+While unarmored, +1 circumstance bonus to AC. Your only Strikes are 1d6 bludgeoning crane wing
+attacks.
+
+Note: this should look like a crane standing on one leg.
+
+Used by: CFActCraneStance

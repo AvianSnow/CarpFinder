@@ -1,0 +1,6 @@
+Imaginary Weapon
+A weapon of force. A melee spell attack for 2d6 force damage. Amped, it strikes two creatures.
+
+Note: this should look like a shimmering thought-made blade.
+
+Used by: CFImaginaryWeapon

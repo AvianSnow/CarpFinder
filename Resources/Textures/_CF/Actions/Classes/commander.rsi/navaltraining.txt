@@ -1,0 +1,6 @@
+Naval Training
+You and your squad can swim at least 20 feet for 6 seconds.
+
+Note: this should look like an anchor over waves.
+
+Used by: CFActTacticNavalTraining

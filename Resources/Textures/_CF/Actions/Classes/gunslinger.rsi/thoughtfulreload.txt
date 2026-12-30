@@ -1,0 +1,6 @@
+Thoughtful Reload
+Recall Knowledge about an enemy and load your weapon. The next shot does not pay for a reload.
+
+Note: this should look like a pistol loaded with a glowing rune above.
+
+Used by: CFActThoughtfulReload

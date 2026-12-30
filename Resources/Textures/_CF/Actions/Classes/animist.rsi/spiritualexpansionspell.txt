@@ -1,0 +1,7 @@
+Spiritual Expansion Spell
+While on, your burst, cone and line spells with no duration get bigger. Each spell you cast while it
+is on costs 1 more action.
+
+Note: this should look like a spirit glow spreading outward in rings.
+
+Used by: CFActSpiritualExpansionSpell

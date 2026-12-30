@@ -1,0 +1,7 @@
+Retreating Finisher
+A finisher. If it misses, you can walk out of reach in the next 2 seconds at no cost and without
+setting off a reaction.
+
+Note: this should look like a flashy strike with a backward step.
+
+Used by: CFActRetreatingFinisher

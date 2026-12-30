@@ -1,0 +1,6 @@
+Life Link
+An ally within 30 feet regains 1d4 Hit Points, 3d4 from level 5. Costs a Focus Point.
+
+Note: this should look like two hearts joined by a thread.
+
+Used by: CFLifeLink

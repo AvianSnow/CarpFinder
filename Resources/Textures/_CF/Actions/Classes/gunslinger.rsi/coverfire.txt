@@ -1,0 +1,7 @@
+Cover Fire
+A firearm or crossbow Strike that makes the target duck. It takes -2 to hit, and hit or miss the
+target takes -2 to its ranged attack rolls for 6 seconds. Once every 6 seconds.
+
+Note: this should look like bullets whizzing over a ducking foe.
+
+Used by: CFActCoverFire

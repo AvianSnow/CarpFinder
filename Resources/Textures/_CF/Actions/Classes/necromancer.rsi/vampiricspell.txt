@@ -1,0 +1,7 @@
+Vampiric Spell
+While on, when you cast a spell that deals damage, you gain temporary Hit Points for a minute equal
+to half the most it deals one creature. Each spell you cast while it is on costs 1 more action.
+
+Note: this should look like a spell with red life streaming back.
+
+Used by: CFActVampiricSpell

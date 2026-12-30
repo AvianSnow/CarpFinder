@@ -1,0 +1,7 @@
+Unleash Roar
+2 actions, once a day. A scream in a 30-foot cone: 4d6 sonic, DC 21 basic Fortitude. Whoever fails
+is deafened.
+
+Note: this should look like a beast mask roaring.
+
+Used by: CFActCaterwaul

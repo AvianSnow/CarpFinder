@@ -1,0 +1,6 @@
+Necrotic Bomb
+A thrall explodes for 1d12 void, basic Fortitude, in 10 feet. Costs a Focus Point.
+
+Note: this should look like a bursting skull of dark energy.
+
+Used by: CFNecroticBomb

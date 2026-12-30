@@ -1,0 +1,7 @@
+Dispel Magic
+You attempt to counteract one spell on the target. An enemy's spell is chosen first, then the
+strongest.
+
+Note: this should look like a spell glyph breaking apart.
+
+Used by: CFDispelMagic

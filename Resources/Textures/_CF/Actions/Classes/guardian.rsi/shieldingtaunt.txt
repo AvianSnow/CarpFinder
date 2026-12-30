@@ -1,0 +1,6 @@
+Shielding Taunt
+Raise your shield and Taunt an enemy within 30 feet.
+
+Note: this should look like a banged shield with shout lines.
+
+Used by: CFActShieldingTaunt

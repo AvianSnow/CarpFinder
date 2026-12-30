@@ -1,0 +1,7 @@
+Mountain Stance
+While unarmored, +4 item bonus to AC, but no Dexterity to AC and 5 feet less Speed. Your only
+Strikes are 1d8 bludgeoning falling stone attacks.
+
+Note: this should look like a solid figure shaped like a mountain.
+
+Used by: CFActMountainStance

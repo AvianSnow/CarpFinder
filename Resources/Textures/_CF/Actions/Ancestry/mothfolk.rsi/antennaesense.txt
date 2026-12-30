@@ -1,0 +1,7 @@
+Antennae Sense
+Your antennae read the air. For 6 seconds you know where every creature within 15 feet is, even one
+you could not find. It is still hidden to you, but no longer undetected.
+
+Note: this should look like a pair of moth antennae with rings spreading from them.
+
+Used by: CFActAntennaeSense

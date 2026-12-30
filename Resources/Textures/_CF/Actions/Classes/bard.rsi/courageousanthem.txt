@@ -1,0 +1,7 @@
+Courageous Anthem
+For one minute, you and allies within 60 feet gain +1 to attacks, damage, and saves against fear.
+Playing a held instrument does the same for as long as the music lasts.
+
+Note: this should look like a golden banner of music notes with a raised heart.
+
+Used by: CFActAnthem

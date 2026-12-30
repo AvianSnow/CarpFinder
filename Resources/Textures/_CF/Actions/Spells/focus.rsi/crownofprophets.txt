@@ -1,0 +1,6 @@
+Crown of Prophets
+Your unarmed attack is a bite, 1d6 piercing, agile and finesse, for a minute. Costs a Focus Point.
+
+Note: this should look like a spiked crown of light with an eye.
+
+Used by: CFCrownOfProphets

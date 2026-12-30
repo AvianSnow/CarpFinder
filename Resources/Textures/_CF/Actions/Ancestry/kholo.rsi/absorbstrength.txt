@@ -1,0 +1,7 @@
+Absorb Strength
+Eat a piece of a dead enemy beside you. You gain temporary Hit Points equal to its level for a
+minute. Once an hour.
+
+Note: this should look like a hyena-like maw drawing red energy out of a fallen foe.
+
+Used by: CFActAbsorbStrength

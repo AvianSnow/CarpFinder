@@ -1,0 +1,6 @@
+Extravagant Parry
++1 circumstance bonus to AC for 6 seconds.
+
+Note: this should look like a flashy blade parry with a ribbon swirl.
+
+Used by: CFActExtravagantParry

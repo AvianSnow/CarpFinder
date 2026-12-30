@@ -1,0 +1,7 @@
+Jealous Hex
+A creature within 30 feet rolls Will. On a failure it is enfeebled, clumsy, drained or stupefied 1
+for a minute, by its highest attribute. 2 on a critical failure. Costs a Focus Point.
+
+Note: this should look like a green-eyed hex symbol.
+
+Used by: CFJealousHex

@@ -1,0 +1,6 @@
+Obsidian Lenses
+Once a day. Darkvision for an hour.
+
+Note: this should look like dark glass lenses with a glint.
+
+Used by: CFActObsidianDarkvision

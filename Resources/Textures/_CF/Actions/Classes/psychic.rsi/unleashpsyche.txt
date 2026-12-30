@@ -1,0 +1,7 @@
+Unleash Psyche
+For 12 seconds, damaging spells with no duration deal double their rank more. Needs a spell cast in
+the last 6 seconds. Stupefied 1 for 12 seconds after.
+
+Note: this should look like a head bursting with psychic energy.
+
+Used by: CFActUnleashPsyche

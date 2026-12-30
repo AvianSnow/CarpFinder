@@ -1,0 +1,6 @@
+Sleep
+Each creature in a 5-foot burst within 30 feet falls unconscious on a failed Will save.
+
+Note: this should look like a closed eye with drifting Zs.
+
+Used by: CFSleep

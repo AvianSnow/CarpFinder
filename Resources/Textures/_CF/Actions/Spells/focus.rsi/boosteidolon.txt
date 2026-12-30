@@ -1,0 +1,6 @@
+Boost Eidolon
++2 status to your eidolon's damage for 6 seconds.
+
+Note: this should look like a spirit creature glowing with an upward arrow.
+
+Used by: CFBoostEidolon

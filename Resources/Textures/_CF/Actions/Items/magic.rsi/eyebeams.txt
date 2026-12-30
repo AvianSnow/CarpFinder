@@ -1,0 +1,6 @@
+Eye Beams
+2 actions, once every 5 minutes. A 15-foot line of fire or frost, 2d6 damage, DC 20 basic Reflex.
+
+Note: this should look like two beams shooting from a mask's eyes.
+
+Used by: CFActCassisianBeams

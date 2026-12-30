@@ -1,0 +1,7 @@
+Warning Shot
+Fire your loaded firearm into the air to Demoralize an enemy as far as the shot carries. It uses up
+the round.
+
+Note: this should look like a gunshot fired into the air.
+
+Used by: CFActWarningShot

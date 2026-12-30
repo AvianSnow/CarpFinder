@@ -1,0 +1,7 @@
+Trace Camonica
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. Damage when the bearer
+concentrates: TBA. Invoke: 1d4 mental, basic Will, and stupefied on a failure.
+
+Note: this should look like a finger tracing a glowing rune that suggests a troubled mind.
+
+Used by: CFActTraceCamonica

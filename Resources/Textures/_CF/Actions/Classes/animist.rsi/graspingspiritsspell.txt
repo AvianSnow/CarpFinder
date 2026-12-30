@@ -1,0 +1,7 @@
+Grasping Spirits Spell
+Your next spell with a range reaches 30 feet further and costs 1 more action. It turns off after
+that spell. Once per 10 minutes.
+
+Note: this should look like ghostly hands reaching out of a spell glow.
+
+Used by: CFActGraspingSpiritsSpell

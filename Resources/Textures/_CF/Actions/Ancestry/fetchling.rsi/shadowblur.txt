@@ -1,0 +1,6 @@
+Shadow Blur
+Once a day. You blur into shadow and are concealed for 6 seconds.
+
+Note: this should look like a figure smearing into dark afterimages.
+
+Used by: CFActShadowBlur

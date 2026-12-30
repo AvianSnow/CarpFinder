@@ -1,0 +1,6 @@
+Recharge Spellstrike
+Makes Spellstrike ready to use again. Costs 1 action.
+
+Note: this should look like a blade with a circling arrow of arcane light.
+
+Used by: CFActSpellstrikeRecharge

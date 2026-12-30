@@ -1,0 +1,7 @@
+Inner Upheaval
+For 3 seconds your melee Strikes have +1 status to attack rolls and deal 1d6 more force damage, 2d6
+from level 9. Use it just before a Strike or a Flurry of Blows. Costs a Focus Point.
+
+Note: this should look like energy bursting out from a fist.
+
+Used by: CFInnerUpheaval

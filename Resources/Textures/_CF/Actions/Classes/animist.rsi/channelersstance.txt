@@ -1,0 +1,7 @@
+Channeler's Stance
+While you stay in this stance, your apparition and vessel spells deal their rank more damage, and
+those that restore Hit Points heal their rank more.
+
+Note: this should look like a figure in a calm stance with spirit wisps flowing through the hands.
+
+Used by: CFActChannelersStance

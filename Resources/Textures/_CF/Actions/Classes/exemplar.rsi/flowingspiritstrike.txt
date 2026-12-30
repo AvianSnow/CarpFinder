@@ -1,0 +1,7 @@
+Flowing Spirit Strike
+Spark Transcendence, then the spark moves to your next ikon. Strike the same target twice, the
+second at -2 unless agile. Their damage is not combined or turned to spirit yet: TBA.
+
+Note: this should look like a gleaming blade trailing spirit light.
+
+Used by: CFActTransGleamingBlade

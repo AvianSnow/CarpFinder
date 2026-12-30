@@ -1,0 +1,6 @@
+Evolution Surge
++20 feet status to your eidolon's Speed for a minute. Costs a Focus Point.
+
+Note: this should look like a creature sprouting a new limb.
+
+Used by: CFEvolutionSurge

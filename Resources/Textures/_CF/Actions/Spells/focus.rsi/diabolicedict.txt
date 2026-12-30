@@ -1,0 +1,7 @@
+Diabolic Edict
+An ally within 30 feet gets +1 status to attack rolls and skill checks for 6 seconds. Costs a Focus
+Point.
+
+Note: this should look like a red clawed contract seal.
+
+Used by: CFDiabolicEdict

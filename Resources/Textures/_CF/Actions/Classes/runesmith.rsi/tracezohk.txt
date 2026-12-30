@@ -1,0 +1,7 @@
+Trace Zohk
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. Its Speed bonus: TBA.
+Invoke: the bearer is called to your side. An enemy rolls Will against your class DC first.
+
+Note: this should look like a finger tracing a glowing rune that suggests a beckoning hand.
+
+Used by: CFActTraceZohk

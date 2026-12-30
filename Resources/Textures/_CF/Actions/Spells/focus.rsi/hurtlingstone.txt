@@ -1,0 +1,7 @@
+Hurtling Stone
+A spell attack with a stone: 2d6 bludgeoning, 1d6 more per rank, and a push of 5 feet, or 10 on a
+critical hit. Costs a Focus Point.
+
+Note: this should look like one large stone flying.
+
+Used by: CFHurtlingStone

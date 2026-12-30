@@ -1,0 +1,6 @@
+Hampering Stance
+The ground within 5 feet of you is difficult terrain for your enemies while you stay in this stance.
+
+Note: this should look like a braced weapon blocking a pair of legs.
+
+Used by: CFActHamperingStance

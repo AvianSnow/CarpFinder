@@ -1,0 +1,6 @@
+Drain the Chalice
+You or an adjacent ally regain 3 Hit Points per level. The chalice refills in 10 minutes.
+
+Note: this should look like a chalice tipped empty.
+
+Used by: CFActDrainChalice

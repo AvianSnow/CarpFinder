@@ -1,0 +1,7 @@
+Sudden Charge
+Rush up to twice your Speed toward an enemy and make a melee Strike if you reach it. Costs 2
+actions. Flourish.
+
+Note: this should look like a fast charge with a weapon raised.
+
+Used by: CFActSuddenCharge

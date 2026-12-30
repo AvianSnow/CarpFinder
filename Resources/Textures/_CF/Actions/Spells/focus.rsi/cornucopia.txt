@@ -1,0 +1,7 @@
+Cornucopia
+A wicker horn spills a piece of produce into your hand. Eaten, it restores 1d6+4 Hit Points. It
+withers after 10 minutes. One more piece at level 3 and at level 5. Costs a Focus Point.
+
+Note: this should look like a horn of plenty spilling fruit.
+
+Used by: CFCornucopia

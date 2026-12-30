@@ -1,0 +1,7 @@
+Shift to Barrow's Edge
+Moves your spark here, or back to your soul if it is here already. A melee slashing or piercing
+weapon. 1 spirit per die, 3 if the target is below half its Hit Points.
+
+Note: this should look like a grave-dark blade with a spark settling on it.
+
+Used by: CFActShiftBarrowsEdge

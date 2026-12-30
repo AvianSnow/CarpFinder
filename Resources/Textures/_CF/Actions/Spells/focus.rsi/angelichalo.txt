@@ -1,0 +1,7 @@
+Angelic Halo
+You and allies within 15 feet regain 2 more Hit Points from healing spells for a minute, 2 more per
+rank. Costs a Focus Point.
+
+Note: this should look like a radiant halo with feathers.
+
+Used by: CFAngelicHalo

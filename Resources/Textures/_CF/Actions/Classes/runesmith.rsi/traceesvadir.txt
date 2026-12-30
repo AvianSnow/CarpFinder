@@ -1,0 +1,8 @@
+Trace Esvadir
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. A piercing or slashing
+weapon. 2 persistent bleed per die. Invoke: 1d8 slashing to a creature next to the bearer, basic
+Reflex.
+
+Note: this should look like a finger tracing a glowing rune that suggests a cutting edge.
+
+Used by: CFActTraceEsvadir

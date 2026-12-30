@@ -1,0 +1,6 @@
+Brush Off Dander
+Brush away the irritant left by a goblin dog.
+
+Note: this should look like a hand brushing flecks off a shoulder.
+
+Used by: CFActBrushDander

@@ -1,0 +1,7 @@
+Duo Dragon Kick
+With your construct innovation beside you, you both leap at a creature within 15 feet and each make
+an unarmed Strike. Costs 2 actions.
+
+Note: this should look like two flying kicks, one flesh and one mechanical.
+
+Used by: CFActDuoDragonKick

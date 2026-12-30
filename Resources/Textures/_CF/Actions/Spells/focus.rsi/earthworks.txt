@@ -1,0 +1,7 @@
+Earthworks
+Pick 1, 2 or 3 actions: barriers rise in a 5, 10 or 15-foot burst within 60 feet, difficult terrain
+for a minute. Costs a Focus Point.
+
+Note: this should look like raised earth and stone mounds.
+
+Used by: CFEarthworks

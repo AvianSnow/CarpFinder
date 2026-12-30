@@ -1,0 +1,6 @@
+Spore Pod
+Shoot a pod up to 30 feet. Its spores poison the target and cloud its sight.
+
+Note: this should look like a round spore pod in flight.
+
+Used by: CFActSporePod

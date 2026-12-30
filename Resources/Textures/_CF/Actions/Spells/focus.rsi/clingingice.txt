@@ -1,0 +1,7 @@
+Clinging Ice
+A hex cantrip. 1d4 cold to a creature within 30 feet, basic Reflex. On a failure it also loses 5
+feet of Speed for a minute, 10 on a critical failure. One hex every 6 seconds.
+
+Note: this should look like ice gripping a pair of legs.
+
+Used by: CFClingingIce

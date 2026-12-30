@@ -1,0 +1,8 @@
+Oil Fire
+Douse the foe you have grabbed in oil from your gauntlets and light it. Reflex against your class
+DC. It slips free on a success and takes 1 persistent fire damage, half your level on a failure,
+your level on a critical failure. An unstable action.
+
+Note: this should look like a spilled oil can bursting into flame.
+
+Used by: CFActOilFire

@@ -1,0 +1,6 @@
+Defensive Advance
+Raise your shield, rush up to 25 feet to an enemy and Strike it. Costs 2 actions.
+
+Note: this should look like a raised shield moving forward beside a weapon.
+
+Used by: CFActDefensiveAdvance

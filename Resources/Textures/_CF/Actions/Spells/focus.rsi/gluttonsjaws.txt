@@ -1,0 +1,7 @@
+Glutton's Jaws
+A spell attack against a creature within 30 feet for 2d6 piercing damage. On a hit you gain 1d4
+temporary Hit Points for 6 seconds. 2d6 and 1d4 more per rank. Costs a Focus Point.
+
+Note: this should look like a huge hungry mouth.
+
+Used by: CFGluttonsJaws

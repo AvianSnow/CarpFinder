@@ -1,0 +1,8 @@
+Snowdrift Spell
+While on, when you cast a spell with the air, water or cold trait and not fire, the ground under and
+around the first creature it affects fills with snow, difficult terrain for 6 seconds. Each spell
+you cast while it is on costs 1 more action.
+
+Note: this should look like a spell spark trailing drifting snow.
+
+Used by: CFActSnowdriftSpell

@@ -1,0 +1,7 @@
+Feint
+Mislead an enemy in reach. On a success it is off-guard to your next melee attack within 6 seconds,
+and on a critical success to all your melee attacks for 6 seconds. Needs trained Deception.
+
+Note: this should look like a fake blade motion, dashed, beside a real one.
+
+Used by: CFActFeint

@@ -1,0 +1,7 @@
+Wolf Stance
+While unarmored, make wolf jaw attacks for 1d8 piercing damage. Your wolf jaws gain Trip against
+enemies you flank.
+
+Note: this should look like a wolf jaw shaped from two hands.
+
+Used by: CFActWolfStance

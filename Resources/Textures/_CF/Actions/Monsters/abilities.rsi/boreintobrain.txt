@@ -1,0 +1,8 @@
+Bore into Brain
+A willing, unconscious or pollen-fascinated humanoid within 10 feet must make a DC 18 Fortitude
+save. Failure increases stupefied by 1, or 2 on critical failure. At 5 the creature becomes a yellow
+musk thrall.
+
+Note: this should look like a vine tendril burrowing into a head.
+
+Used by: CFActBoreIntoBrain

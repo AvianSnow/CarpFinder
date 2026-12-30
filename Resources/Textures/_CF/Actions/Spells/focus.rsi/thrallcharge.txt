@@ -1,0 +1,6 @@
+Thrall Charge
+Your nearest thrall charges a creature, hitting for 1d6 more. 2d6 more from rank 2.
+
+Note: this should look like a skeleton charging forward.
+
+Used by: CFThrallCharge

@@ -1,0 +1,6 @@
+Ghostly Stride
+For 3 seconds you can leave an enemy's reach at no cost and without setting off a reaction.
+
+Note: this should look like a translucent foot stepping through a wall.
+
+Used by: CFActGhostlyStride

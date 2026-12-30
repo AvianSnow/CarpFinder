@@ -1,0 +1,6 @@
+Protective Screen
+A squad member's spells and ranged attacks set off no reactions for 6 seconds.
+
+Note: this should look like a row of shields guarding one figure.
+
+Used by: CFActTacticProtectiveScreen

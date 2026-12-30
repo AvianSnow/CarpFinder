@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "defianthex"
+    },
+    {
+      "name": "dimsight"
+    },
+    {
+      "name": "drawhood"
+    },
+    {
+      "name": "drippoison"
+    },
+    {
+      "name": "druidicsecrets"
+    },
+    {
+      "name": "encore"
+    },
+    {
+      "name": "extendclaws"
+    },
+    {
+      "name": "extracredit"
+    },
+    {
+      "name": "eyebeams"
+    },
+    {
+      "name": "janglingdash"
+    },
+    {
+      "name": "obsidianlenses"
+    },
+    {
+      "name": "sweetenlies"
+    },
+    {
+      "name": "unleashroar"
+    }
+  ]
+}

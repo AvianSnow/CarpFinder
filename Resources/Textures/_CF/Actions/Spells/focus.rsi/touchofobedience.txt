@@ -1,0 +1,7 @@
+Touch of Obedience
+A touch erodes a creature's will, Will save. Success: stupefied 1 for 6 seconds. Failure: stupefied
+2. Critical failure: stupefied 2 for a minute and prone. Costs a Focus Point.
+
+Note: this should look like a hand on a bowed head.
+
+Used by: CFTouchOfObedience

@@ -1,0 +1,7 @@
+Unravel the Future
+Spark Transcendence with any ikon, then the spark moves to your next ikon. For a minute, the next
+save or skill check that a +1 would turn into a success gets it. Costs 1 action.
+
+Note: this should look like glowing threads of fate coming apart.
+
+Used by: CFActTransUnravelTheFuture

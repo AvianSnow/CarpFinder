@@ -1,0 +1,7 @@
+Catfolk Dance
+Dance around an adjacent creature, Acrobatics against its Reflex DC. On a success it takes -2
+circumstance to Reflex saves for 6 seconds, and a critical success also leaves it off-guard.
+
+Note: this should look like a dancing cat tail and paw with motion swirls.
+
+Used by: CFActCatfolkDance

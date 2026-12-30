@@ -1,0 +1,7 @@
+Deathly Scream
+A thrall screams: 1d4 mental in 5 feet, Will, and frightened on a failure. It survives. Costs a
+Focus Point.
+
+Note: this should look like a ghostly skull screaming.
+
+Used by: CFDeathlyScream

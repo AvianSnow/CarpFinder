@@ -1,0 +1,6 @@
+Paralyze
+On a failed Will save the target is paralyzed.
+
+Note: this should look like a figure locked in rigid bands.
+
+Used by: CFParalyze

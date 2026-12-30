@@ -1,0 +1,6 @@
+Take Cover and Reload
+Take Cover and reload for one action. Requires cover, suitable foliage or being prone.
+
+Note: this should look like a shooter dropping behind a wall with a loaded gun.
+
+Used by: CFActTakeCoverReload

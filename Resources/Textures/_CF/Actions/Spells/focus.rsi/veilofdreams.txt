@@ -1,0 +1,7 @@
+Veil of Dreams
+A hex. A creature within 30 feet rolls Will. Unless it critically succeeds it takes -1 status to
+Perception, attack rolls and Will saves for a minute. Costs a Focus Point.
+
+Note: this should look like a drifting dreamy veil over a face.
+
+Used by: CFVeilOfDreams

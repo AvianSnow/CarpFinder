@@ -1,0 +1,7 @@
+Remote Detonation
+A ranged Strike. On a hit, up to two of your runes on the target are invoked. Costs 1 action. A
+flourish.
+
+Note: this should look like a rune on a target exploding at a distance.
+
+Used by: CFActRemoteDetonation

@@ -1,0 +1,7 @@
+Word of Truth
+A symbol of your deity shows that you believe what you say: +2 status to Diplomacy for a minute.
+Costs a Focus Point.
+
+Note: this should look like a speech bubble with a clear shining seal.
+
+Used by: CFWordOfTruth

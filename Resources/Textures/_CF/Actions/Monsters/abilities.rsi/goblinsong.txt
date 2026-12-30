@@ -1,0 +1,8 @@
+Goblin Song
+Sing at a foe and the nearest other enemy within 30 feet. A successful Performance check penalizes
+Perception and Will by 1 for a round, or a minute on a critical success. A critical failure grants
+an hour of immunity.
+
+Note: this should look like a singing goblin mouth with jagged music notes.
+
+Used by: CFActGoblinWarSong

@@ -1,0 +1,6 @@
+Calculate Threats
+While Unleashed, +2 circumstance bonus to AC and Reflex for 6 seconds.
+
+Note: this should look like an eye with measuring lines over foes.
+
+Used by: CFActCalculateThreats

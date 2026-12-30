@@ -1,0 +1,7 @@
+Earth's Bile
+A 10-foot burst of 1d4 fire and 1d4 bludgeoning, basic Reflex. It erupts again in the same place
+every 6 seconds for a minute. Costs a Focus Point.
+
+Note: this should look like acid welling up through cracked ground.
+
+Used by: CFEarthsBile

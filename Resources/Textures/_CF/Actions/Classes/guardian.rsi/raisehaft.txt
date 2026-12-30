@@ -1,0 +1,7 @@
+Raise Haft
+With a melee weapon in both hands, +1 circumstance bonus to AC for 6 seconds, or +2 with a weapon
+that has the parry trait.
+
+Note: this should look like a polearm shaft held across as a guard.
+
+Used by: CFActRaiseHaft

@@ -1,0 +1,6 @@
+Demoralize
+Frighten an enemy within 30 feet.
+
+Note: this should look like a fierce shout at a cowering face.
+
+Used by: CFActDemoralize

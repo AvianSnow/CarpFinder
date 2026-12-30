@@ -1,0 +1,7 @@
+Mirror's Reflection
+An image of you appears up to 15 feet away for 6 seconds, and you are in both places. Use it again
+to move into the image's spot. 1 action.
+
+Note: this should look like a hand mirror with a second image.
+
+Used by: CFActMirrorReflection

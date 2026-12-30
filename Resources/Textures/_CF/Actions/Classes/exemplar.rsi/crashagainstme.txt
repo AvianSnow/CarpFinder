@@ -1,0 +1,15 @@
+Crash against Me
+Spark Transcendence, then the spark moves to your next ikon. Bludgeoning resistance equal to your
+level for 6 seconds.
+
+Crash against Me
+Spark Transcendence, then the spark moves to your next ikon. Piercing resistance equal to your level
+for 6 seconds.
+
+Crash against Me
+Spark Transcendence, then the spark moves to your next ikon. Slashing resistance equal to your level
+for 6 seconds.
+
+Note: this should look like a blow shattering against hard horned skin.
+
+Used by: CFActTransSkinHardAsHornBludgeoning, CFActTransSkinHardAsHornPiercing, CFActTransSkinHardAsHornSlashing

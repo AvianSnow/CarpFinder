@@ -1,0 +1,6 @@
+Sweeten Lies
+2 actions, once a day. Snap your fingers, and for a minute you have +4 to Deception.
+
+Note: this should look like a smiling mask with a honey drop.
+
+Used by: CFActSweetenLies

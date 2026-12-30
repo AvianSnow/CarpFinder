@@ -1,0 +1,7 @@
+Agile Feet
+For 6 seconds: +5 status to Speed, difficult terrain is ignored, and leaving an enemy's reach in the
+first 2 seconds is a free Step. Costs a Focus Point.
+
+Note: this should look like light winged feet.
+
+Used by: CFAgileFeet

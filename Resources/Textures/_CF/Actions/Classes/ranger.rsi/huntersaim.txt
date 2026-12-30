@@ -1,0 +1,7 @@
+Hunter's Aim
+A ranged Strike at your prey with +2 to the attack roll, ignoring its concealment. Costs 2 actions
+and an arrow.
+
+Note: this should look like a crosshair on a prey track.
+
+Used by: CFActHuntersAim

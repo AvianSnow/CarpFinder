@@ -1,0 +1,19 @@
+Flurry of Claws
+Spell attacks against a creature within 30 feet and one more near it. Each hit deals 1d8 slashing
+and 1d4 force damage, 1d8 and 1d4 more per rank. Costs a Focus Point.
+
+Flurry of Claws
+Spell attacks against a creature within 30 feet and one more near it. Each hit deals 1d8 slashing
+and 1d4 spirit damage, 1d8 and 1d4 more per rank. Costs a Focus Point.
+
+Flurry of Claws
+Spell attacks against a creature within 30 feet and one more near it. Each hit deals 1d8 slashing
+and 1d4 mental damage, 1d8 and 1d4 more per rank. Costs a Focus Point.
+
+Flurry of Claws
+Spell attacks against a creature within 30 feet and one more near it. Each hit deals 1d8 slashing
+and 1d4 fire damage, 1d8 and 1d4 more per rank. Costs a Focus Point.
+
+Note: this should look like several claw slashes.
+
+Used by: CFFlurryOfClawsArcane, CFFlurryOfClawsDivine, CFFlurryOfClawsOccult, CFFlurryOfClawsPrimal

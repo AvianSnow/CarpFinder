@@ -1,0 +1,7 @@
+Fortify Summoning
+A creature you summoned gains +1 status to attack rolls, AC, saves, Perception and skill checks for
+a minute. Costs a Focus Point.
+
+Note: this should look like a summoning circle reinforced with a shield.
+
+Used by: CFFortifySummoning

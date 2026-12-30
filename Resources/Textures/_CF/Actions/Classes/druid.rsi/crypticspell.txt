@@ -1,0 +1,7 @@
+Cryptic Spell
+While on, you hide your spells in the sounds of nature, so they do not set off reactions. Each spell
+you cast while it is on costs 1 more action.
+
+Note: this should look like a spell glyph hidden in leaves.
+
+Used by: CFActCrypticSpell

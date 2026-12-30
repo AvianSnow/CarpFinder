@@ -1,0 +1,7 @@
+Embrace of Destiny
+Spark Transcendence, then the spark moves to your next ikon. An enemy within 20 feet rolls Will
+against your class DC or is pulled to your side. Costs 1 action.
+
+Note: this should look like glowing bangles with threads wrapping a foe.
+
+Used by: CFActTransFetchingBangles

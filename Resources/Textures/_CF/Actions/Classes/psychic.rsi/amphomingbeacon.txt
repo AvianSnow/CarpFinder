@@ -1,0 +1,8 @@
+Amp: Homing Beacon
+While on, each psi cantrip you cast is amped with a beacon instead of its own amp. An enemy it hits
+or that fails its save is seen: invisible becomes only concealed, concealed becomes plain, and it
+cannot hide again for a minute. Each spends a Focus Point.
+
+Note: this should look like a mind spark turned into a beacon mark.
+
+Used by: CFActAmpHomingBeacon

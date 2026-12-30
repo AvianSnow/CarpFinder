@@ -1,0 +1,6 @@
+Blood Infusion
+A creature within 15 feet of a thrall takes persistent bleed. Fortitude. Costs a Focus Point.
+
+Note: this should look like blood flowing into a glowing vial shape.
+
+Used by: CFBloodInfusion

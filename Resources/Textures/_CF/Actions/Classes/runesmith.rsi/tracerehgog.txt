@@ -1,0 +1,7 @@
+Trace Rehgog
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. Scent: TBA. Invoke: +10
+feet Speed for 3 seconds, and the next unarmed Strike to hit deals another die.
+
+Note: this should look like a finger tracing a glowing rune that suggests a beast and its speed.
+
+Used by: CFActTraceRehgog

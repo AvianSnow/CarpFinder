@@ -1,0 +1,7 @@
+Point-Blank Stance
+With a ranged weapon in hand, ignore volley and gain +2 damage with ranged Strikes inside the first
+range increment.
+
+Note: this should look like a bow drawn right next to a target.
+
+Used by: CFActPointBlank

@@ -1,0 +1,7 @@
+Stoke the Heart
+A hex cantrip. A creature within 30 feet gets +2 status to damage rolls for a minute, and 1 more at
+levels 5 and 9. One hex every 6 seconds.
+
+Note: this should look like a heart with a rising flame.
+
+Used by: CFStokeTheHeart

@@ -1,0 +1,7 @@
+Twin Parry
+Parry with two melee weapons for +1 AC, or +2 if either has the parry trait. Ends when you lose the
+grip or start your next turn.
+
+Note: this should look like two crossed weapons blocking.
+
+Used by: CFActTwinParry

@@ -1,0 +1,7 @@
+Double Shot
+Shoot your target and the nearest other enemy you can see within 60 feet, each at -2. It needs two
+arrows. Costs 2 actions.
+
+Note: this should look like two arrows leaving one bow.
+
+Used by: CFActDoubleShot

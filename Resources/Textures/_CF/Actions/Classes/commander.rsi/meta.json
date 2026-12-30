@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "bannersinspiration"
+    },
+    {
+      "name": "bannertwirl"
+    },
+    {
+      "name": "coordinatingmaneuvers"
+    },
+    {
+      "name": "defensiveretreat"
+    },
+    {
+      "name": "doubleteam"
+    },
+    {
+      "name": "endit"
+    },
+    {
+      "name": "gathertome"
+    },
+    {
+      "name": "guidingshot"
+    },
+    {
+      "name": "mountaineeringtraining"
+    },
+    {
+      "name": "navaltraining"
+    },
+    {
+      "name": "passageoflines"
+    },
+    {
+      "name": "pincerattack"
+    },
+    {
+      "name": "plantbanner"
+    },
+    {
+      "name": "protectivescreen"
+    },
+    {
+      "name": "reload"
+    },
+    {
+      "name": "setupstrike"
+    },
+    {
+      "name": "shieldsup"
+    },
+    {
+      "name": "strikehard"
+    },
+    {
+      "name": "tacticaltakedown"
+    },
+    {
+      "name": "unsteadyingstrike"
+    }
+  ]
+}

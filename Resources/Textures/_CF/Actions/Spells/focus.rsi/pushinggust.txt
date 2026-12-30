@@ -1,0 +1,7 @@
+Pushing Gust
+A gust pushes a creature, Fortitude save. Success: 5 feet. Failure: 10 feet. Critical failure: 10
+feet and prone. Costs a Focus Point.
+
+Note: this should look like a gust shoving a figure.
+
+Used by: CFPushingGust

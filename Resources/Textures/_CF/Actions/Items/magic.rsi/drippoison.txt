@@ -1,0 +1,7 @@
+Drip Poison
+Free, once a day. The serpent's venom wets the blade. The next creature it wounds makes a DC 21
+Fortitude save against 1d8 poison and enfeebled 1 every 6 seconds.
+
+Note: this should look like a fang-like item dripping poison.
+
+Used by: CFActDripPoison

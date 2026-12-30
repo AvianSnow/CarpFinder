@@ -1,0 +1,6 @@
+Wish Market
++1 status to Perception for a minute. Costs a Focus Point.
+
+Note: this should look like a glowing coin over a tiny stall.
+
+Used by: CFWishMarket

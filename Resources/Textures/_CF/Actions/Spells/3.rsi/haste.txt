@@ -1,0 +1,6 @@
+Haste
+The target is quickened and can hold 4 actions.
+
+Note: this should look like a figure with many speed lines.
+
+Used by: CFHaste

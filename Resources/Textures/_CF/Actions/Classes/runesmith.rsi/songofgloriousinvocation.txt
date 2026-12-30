@@ -1,0 +1,7 @@
+Song of Glorious Invocation
+One of your runes is invoked on each of up to three bearers within 30 feet, and each takes heart for
+a minute. Costs 1 action, once per 10 minutes.
+
+Note: this should look like music notes lighting several runes.
+
+Used by: CFActSongOfGloriousInvocation

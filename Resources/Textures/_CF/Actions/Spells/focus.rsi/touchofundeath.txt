@@ -1,0 +1,7 @@
+Touch of Undeath
+A touch deals 1d6 void, 1d6 more per rank, basic Fortitude. On a failure vitality heals it only half
+for 6 seconds, or a minute on a critical failure. Costs a Focus Point.
+
+Note: this should look like a skeletal hand touching.
+
+Used by: CFTouchOfUndeath

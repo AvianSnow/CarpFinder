@@ -1,0 +1,6 @@
+Harmonize Self
+You regain 8 Hit Points, and 8 more at level 5. Costs a Focus Point.
+
+Note: this should look like a balanced swirl over a meditating figure.
+
+Used by: CFHarmonizeSelf

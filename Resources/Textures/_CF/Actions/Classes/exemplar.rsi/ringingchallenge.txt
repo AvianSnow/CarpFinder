@@ -1,0 +1,8 @@
+Ringing Challenge
+Spark Transcendence with a melee weapon ikon, then the spark moves to your next ikon. A shock wave
+deals 1d4 spirit and 1d4 sonic damage to every creature within 15 feet, basic Fortitude against your
+class DC. A critical failure is deafened for a minute. Costs 2 actions.
+
+Note: this should look like a weapon struck on a shield with ringing waves.
+
+Used by: CFActTransRingingChallenge

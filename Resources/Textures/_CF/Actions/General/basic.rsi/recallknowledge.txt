@@ -1,0 +1,6 @@
+Recall Knowledge
+Try to remember what you know about a creature you can see.
+
+Note: this should look like an open book with a question spark.
+
+Used by: CFActRecall

@@ -1,0 +1,8 @@
+Choose Dance Destination
+Click where you want to move within 6 seconds. On success your partner moves in the same direction.
+On failure you move alone and can trigger reactions. Click your current tile or let the choice
+expire to stay put.
+
+Note: this should look like a footprint marker on a dance step.
+
+Used by: CFActLeadingDanceDestination

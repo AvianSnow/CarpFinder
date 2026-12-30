@@ -1,0 +1,7 @@
+Spore Cloud
+Unleash spores in a 15-foot emanation. Non-fungi must save against persistent poison and impaired
+sight.
+
+Note: this should look like a cloud of fungus spores.
+
+Used by: CFActSporeCloud

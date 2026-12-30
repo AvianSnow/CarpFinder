@@ -1,0 +1,6 @@
+Toggle Glow
+Suppress your natural light or bring it back. Costs one action.
+
+Note: this should look like a small light being switched on and off.
+
+Used by: CFActToggleGlow

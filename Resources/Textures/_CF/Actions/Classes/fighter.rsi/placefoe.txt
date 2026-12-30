@@ -1,0 +1,7 @@
+Place Foe
+Pick a clear spot within weapon reach. Move your foe up to 5 feet on a hit or 10 feet on a critical
+hit.
+
+Note: this should look like a footprint marker with an arrow, for choosing where the foe goes.
+
+Used by: CFActSleekDestination

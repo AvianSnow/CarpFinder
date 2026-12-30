@@ -1,0 +1,8 @@
+Giant-Felling Comet
+Spark Transcendence, then the spark moves to your next ikon. A 5-foot burst of spirit damage equal
+to your Strike, basic Reflex against your class DC. Ammunition and the penalty for larger creatures:
+TBA.
+
+Note: this should look like a blazing arrow falling like a comet on a giant shape.
+
+Used by: CFActTransStarshot

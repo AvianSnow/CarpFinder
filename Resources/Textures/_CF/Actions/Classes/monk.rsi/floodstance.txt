@@ -1,0 +1,7 @@
+Flood Stance
+Hold one breath for up to 10 minutes. Strike only with flooded river attacks. Speaking ends the
+stance and spends your breath.
+
+Note: this should look like a low stance with rushing water.
+
+Used by: CFActFloodStance

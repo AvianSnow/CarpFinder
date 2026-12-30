@@ -1,0 +1,6 @@
+Flurry of Blows
+Two unarmed Strikes. Costs 1 action.
+
+Note: this should look like two quick punches.
+
+Used by: CFActFlurry

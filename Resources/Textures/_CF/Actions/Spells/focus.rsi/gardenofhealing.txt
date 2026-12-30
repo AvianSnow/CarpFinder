@@ -1,0 +1,7 @@
+Garden of Healing
+Heal 1d4 to everyone within 10 feet. It pulses again by itself every 6 seconds for a minute. Costs a
+Focus Point.
+
+Note: this should look like a patch of glowing flowers.
+
+Used by: CFGardenOfHealing

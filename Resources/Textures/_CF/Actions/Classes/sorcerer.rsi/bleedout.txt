@@ -1,0 +1,7 @@
+Bleed Out
+Within 6 seconds of your blood magic, a spell attack against a creature within 60 feet. On a hit it
+takes persistent bleed damage equal to the rank of the spell that set the blood magic off.
+
+Note: this should look like a wound streaming blood.
+
+Used by: CFActBleedOut

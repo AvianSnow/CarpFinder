@@ -1,0 +1,6 @@
+Twin Takedown
+Strike your prey once with the weapon in each hand. A flourish.
+
+Note: this should look like two blades striking one prey.
+
+Used by: CFActTwinTakedown

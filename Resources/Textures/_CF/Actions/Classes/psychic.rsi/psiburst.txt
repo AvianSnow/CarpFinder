@@ -1,0 +1,6 @@
+Psi Burst
+A creature within 30 feet takes 1d4 bludgeoning, basic Reflex. The damage grows at levels 3 and 5.
+
+Note: this should look like a burst of mental rings from a forehead.
+
+Used by: CFActPsiBurst

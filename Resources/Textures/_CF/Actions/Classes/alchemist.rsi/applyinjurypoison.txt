@@ -1,0 +1,7 @@
+Apply Injury Poison
+Coat a weapon in one action. Draw a poison, spend a versatile vial for infused venom, or use a quick
+vial before the end of the turn.
+
+Note: this should look like a blade being coated with green poison.
+
+Used by: CFActToxicologistCoat

@@ -1,0 +1,6 @@
+Defensive Retreat
+Your squad gets +10 feet Speed for 3 seconds to fall back. Costs 2 actions.
+
+Note: this should look like a shield with arrows pointing back.
+
+Used by: CFActTacticDefensiveRetreat

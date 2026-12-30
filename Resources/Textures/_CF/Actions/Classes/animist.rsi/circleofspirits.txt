@@ -1,0 +1,7 @@
+Circle of Spirits
+Your second apparition becomes your primary one, and you swap vessel spells. Costs 1 action, once
+per round.
+
+Note: this should look like a ring of small spirits around a centre.
+
+Used by: CFActCircleOfSpirits

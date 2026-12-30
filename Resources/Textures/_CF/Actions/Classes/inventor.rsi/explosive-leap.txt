@@ -1,0 +1,6 @@
+Explosive Leap
+A blast from your innovation throws you 30 feet the way you are facing. An unstable action.
+
+Note: this should look like a blast throwing an inventor into the air.
+
+Used by: CFActExplosiveLeap

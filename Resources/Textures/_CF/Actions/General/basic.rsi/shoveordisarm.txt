@@ -1,0 +1,7 @@
+Shove or Disarm
+Disarms a target holding something, otherwise Shoves it. The weapon in your hand can change which,
+as with right-click in combat mode.
+
+Note: this should look like a palm pushing, with a small dropped blade.
+
+Used by: CFActManeuver

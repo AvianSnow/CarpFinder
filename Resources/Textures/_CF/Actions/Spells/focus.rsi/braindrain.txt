@@ -1,0 +1,7 @@
+Brain Drain
+A creature within 30 feet takes 1d8 mental damage, basic Will, 1d8 more per rank. If it fails, you
+Recall Knowledge about it at no cost. Costs a Focus Point.
+
+Note: this should look like a stream of thought pulled from a skull.
+
+Used by: CFBrainDrain

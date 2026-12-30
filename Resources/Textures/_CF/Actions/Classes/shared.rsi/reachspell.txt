@@ -1,0 +1,7 @@
+Reach Spell
+While on, your spells with a range reach 30 feet further. Each spell you cast while it is on costs 1
+more action.
+
+Note: this should look like a hand stretching a spell spark far out.
+
+Used by: CFActReachSpell

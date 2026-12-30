@@ -1,0 +1,7 @@
+Evil Eye
+A hex cantrip. A creature within 30 feet rolls Will: sickened 1 for a minute on a failure, sickened
+2 on a critical failure. One hex every 6 seconds.
+
+Note: this should look like a glaring cursed eye.
+
+Used by: CFEvilEye

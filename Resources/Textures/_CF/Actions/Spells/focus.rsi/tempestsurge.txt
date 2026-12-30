@@ -1,0 +1,7 @@
+Tempest Surge
+A storm deals 1d12 electricity to a creature, basic Reflex. On a failure it is also clumsy 2 for a
+round. Costs a Focus Point.
+
+Note: this should look like a crackling storm bolt.
+
+Used by: CFTempestSurge

@@ -1,0 +1,7 @@
+Left-Hand Blood
+Take 1 slashing damage to poison a weapon you hold. Its next hit within 6 seconds also deals 1d4
+persistent poison damage. Once an hour.
+
+Note: this should look like a bleeding left hand.
+
+Used by: CFActLeftHandBlood

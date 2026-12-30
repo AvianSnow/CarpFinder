@@ -1,0 +1,7 @@
+No Scar but This
+Spark Transcendence, then the spark moves to your next ikon. Regain 1d8 Hit Points, and 1d8 more at
+level 3 and every 2 levels after.
+
+Note: this should look like a scar glowing as other wounds close.
+
+Used by: CFActTransScarOfTheSurvivor

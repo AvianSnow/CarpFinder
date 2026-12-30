@@ -1,0 +1,8 @@
+Untamed Form
+You take another shape. A pest for 10 minutes, which cannot attack, or from level 3 an ape, bear,
+bull, canine, cat or deer for a minute. Animal and pest shapes prevent spellcasting and weapon use.
+Anthropomorphic Shape also offers humanoids that keep your normal abilities. Costs a Focus Point.
+
+Note: this should look like a druid sprouting antlers and claws.
+
+Used by: CFUntamedForm

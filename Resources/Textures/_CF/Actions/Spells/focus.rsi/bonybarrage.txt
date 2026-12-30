@@ -1,0 +1,6 @@
+Bony Barrage
+A thrall shatters: 2d10 piercing in a 30-foot cone, basic Reflex. Costs a Focus Point.
+
+Note: this should look like a volley of bone shards.
+
+Used by: CFBonyBarrage

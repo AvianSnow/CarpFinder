@@ -1,0 +1,55 @@
+Fling Magic (cold, boosted)
+Deal 6d6 cold damage within 120 feet, increasing to 7d6 at level 9. The target makes a basic Reflex
+save. Taking damage on a failed save also causes a 10-foot Speed penalty. Both boosted elements
+share a 12-second cooldown. Costs 2 actions.
+
+Fling Magic (electricity, boosted)
+Deal 6d6 electricity damage within 120 feet, increasing to 7d6 at level 9. The target makes a basic
+Reflex save. Taking damage on a failed save also causes off-guard. Both boosted elements share a
+12-second cooldown. Costs 2 actions.
+
+Fling Magic (fire, boosted)
+Deal 6d6 fire damage within 120 feet, increasing to 7d6 at level 9. The target makes a basic Reflex
+save. Taking damage on a failed save also causes persistent fire damage. Both boosted elements share
+a 12-second cooldown. Costs 2 actions.
+
+Fling Magic (cold)
+Deal 6d4 cold damage within 120 feet, increasing to 7d4 at level 9. The target makes a basic Reflex
+save. Taking damage on a failed save also causes a 10-foot Speed penalty. Costs 2 actions.
+
+Fling Magic (electricity)
+Deal 6d4 electricity damage within 120 feet, increasing to 7d4 at level 9. The target makes a basic
+Reflex save. Taking damage on a failed save also causes off-guard. Costs 2 actions.
+
+Fling Magic (fire)
+Deal 6d4 fire damage within 120 feet, increasing to 7d4 at level 9. The target makes a basic Reflex
+save. Taking damage on a failed save also causes persistent fire damage. Costs 2 actions.
+
+Fling Magic (boosted)
+The wand's stored energy: a creature within 60 feet takes 3d6 cold damage, basic Reflex against your
+class DC, and 1d6 more every two levels after 1st. Costs 2 actions. Once every 12 seconds.
+
+Fling Magic (boosted)
+The wand's stored energy: a creature within 60 feet takes 3d6 electricity damage, basic Reflex
+against your class DC, and 1d6 more every two levels after 1st. Costs 2 actions. Once every 12
+seconds.
+
+Fling Magic (boosted)
+The wand's stored energy: a creature within 60 feet takes 3d6 fire damage, basic Reflex against your
+class DC, and 1d6 more every two levels after 1st. Costs 2 actions. Once every 12 seconds.
+
+Fling Magic
+A creature within 60 feet takes 3d4 cold damage, basic Reflex against your class DC, and 1d4 more
+every two levels after 1st. Costs 2 actions.
+
+Fling Magic
+A creature within 60 feet takes 3d4 electricity damage, basic Reflex against your class DC, and 1d4
+more every two levels after 1st. Costs 2 actions.
+
+Fling Magic
+A creature within 60 feet takes 3d4 fire damage, basic Reflex against your class DC, and 1d4 more
+every two levels after 1st. Costs 2 actions.
+
+Note: this should look like a wand flinging a bolt of energy.
+
+Used by: CFActFlingMagicAdeptBoostedCold, CFActFlingMagicAdeptBoostedElectricity, CFActFlingMagicAdeptBoostedFire, CFActFlingMagicAdeptCold, CFActFlingMagicAdeptElectricity, CFActFlingMagicAdeptFire, CFActFlingMagicBoostedCold, CFActFlingMagicBoostedElectricity, CFActFlingMagicBoostedFire, CFActFlingMagicCold, CFActFlingMagicElectricity, CFActFlingMagicFire

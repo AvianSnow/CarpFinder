@@ -1,0 +1,8 @@
+Slam Down
+Strike in melee, then Trip on damage at the same attack penalty. You need a free hand, a trip
+weapon, or a two-handed melee weapon. Crashing Slam makes the Trip an automatic critical success on
+a hit. Costs 2 actions.
+
+Note: this should look like a weapon smashing a foe to the ground.
+
+Used by: CFActSlamDown

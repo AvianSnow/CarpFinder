@@ -1,0 +1,6 @@
+Root to Life
+A dying creature beside you is stabilized.
+
+Note: this should look like a root bringing a fallen heart back.
+
+Used by: CFActRootToLife

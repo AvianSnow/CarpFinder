@@ -1,0 +1,6 @@
+Poison Weapon
+Use a daily dose or draw an injury poison to coat the weapon you hold.
+
+Note: this should look like a dagger dripping poison.
+
+Used by: CFActPoisonWeapon

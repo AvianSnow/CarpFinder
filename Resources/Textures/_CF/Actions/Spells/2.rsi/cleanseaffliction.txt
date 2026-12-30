@@ -1,0 +1,6 @@
+Cleanse Affliction
+Ease one disease, poison or curse. Higher ranks can end it entirely.
+
+Note: this should look like green sickness washing out of a body.
+
+Used by: CFCleanseAffliction

@@ -1,0 +1,6 @@
+Devouring Dark Form
+Your unarmed attack is a tentacle, 1d8 bludgeoning, for a minute. Costs a Focus Point.
+
+Note: this should look like a figure turning into a hungry shadow.
+
+Used by: CFDevouringDarkForm

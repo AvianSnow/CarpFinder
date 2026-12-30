@@ -1,0 +1,6 @@
+Grapple
+Grab a living enemy and start pulling it. Needs a free hand.
+
+Note: this should look like two hands grabbing.
+
+Used by: CFActGrapple

@@ -1,0 +1,7 @@
+Wukong Extension
+Your weapon innovation extends like a battering ram. A melee Strike with it at a creature up to 30
+feet away. An unstable action.
+
+Note: this should look like a mechanical staff stretching long.
+
+Used by: CFActWukongExtension

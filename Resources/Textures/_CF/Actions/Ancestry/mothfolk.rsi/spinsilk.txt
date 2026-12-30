@@ -1,0 +1,7 @@
+Spin Silk
+Once a day. Your spinnerets give a silk rope, or two rolls of cloth that bind wounds, into your
+hands.
+
+Note: this should look like a spool or strand of spun silk.
+
+Used by: CFActSpinSilk

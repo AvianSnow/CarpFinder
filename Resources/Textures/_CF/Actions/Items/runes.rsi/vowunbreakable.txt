@@ -1,0 +1,7 @@
+Vow Unbreakable
+Once a day, 1 action. You command an enemy within 30 feet to back down. Its refusal costs it 4d6
+mental damage, DC 20 basic Will.
+
+Note: this should look like a clasped oath with an unbroken chain link.
+
+Used by: CFActOathFiligree

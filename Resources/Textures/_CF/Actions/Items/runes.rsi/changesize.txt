@@ -1,0 +1,6 @@
+Change Size
+Once a day, 1 action. You and your armor grow. Your melee Strikes deal 2 more damage for a minute.
+
+Note: this should look like an armour piece with up and down arrows.
+
+Used by: CFActArmorEnlarge

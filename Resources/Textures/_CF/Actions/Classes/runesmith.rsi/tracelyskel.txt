@@ -1,0 +1,7 @@
+Trace Lyskel
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. -5 feet Speed. Clumsy
+from moving: TBA. Invoke: 1d4 cold, basic Fortitude, and snow around the bearer for 6 seconds.
+
+Note: this should look like a finger tracing a glowing rune that suggests frost and snow.
+
+Used by: CFActTraceLyskel

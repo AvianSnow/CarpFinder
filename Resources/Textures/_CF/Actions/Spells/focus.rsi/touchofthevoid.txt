@@ -1,0 +1,7 @@
+Touch of the Void
+A touch deals 1d6 void damage, basic Fortitude. On a failure the target also takes -2 to AC for 6
+seconds. Costs a Focus Point.
+
+Note: this should look like a hand trailing black emptiness.
+
+Used by: CFTouchOfTheVoid

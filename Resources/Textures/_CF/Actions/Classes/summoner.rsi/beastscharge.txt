@@ -1,0 +1,7 @@
+Beast's Charge
+Your eidolon rushes up to 50 feet at a creature and Strikes it, with +1 to the attack roll after a
+run-up of 20 feet or more. Costs 2 actions.
+
+Note: this should look like an eidolon beast charging.
+
+Used by: CFActBeastsCharge

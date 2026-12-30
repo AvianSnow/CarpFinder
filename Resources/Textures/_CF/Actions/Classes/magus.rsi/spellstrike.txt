@@ -1,0 +1,6 @@
+Spellstrike
+A melee Strike that also deals force damage. Spends a rank 1 slot when you have one.
+
+Note: this should look like a sword charged with a spell glow.
+
+Used by: CFActSpellstrike

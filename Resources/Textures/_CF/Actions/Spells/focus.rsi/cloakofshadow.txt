@@ -1,0 +1,6 @@
+Cloak of Shadow
+Shadows wrap a willing creature: it is concealed for a minute. Costs a Focus Point.
+
+Note: this should look like a cloak of darkness wrapping a figure.
+
+Used by: CFCloakOfShadow

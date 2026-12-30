@@ -1,0 +1,7 @@
+Intimidating Strike
+A melee Strike. If it deals damage the target is frightened 1, or frightened 2 on a critical hit.
+Costs 2 actions.
+
+Note: this should look like a weapon blow with a frightened face.
+
+Used by: CFActIntimidatingStrike

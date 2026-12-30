@@ -1,0 +1,6 @@
+Reinforce Eidolon
++1 status to your eidolon's AC and saves for 6 seconds.
+
+Note: this should look like armour of light settling on a spirit creature.
+
+Used by: CFReinforceEidolon

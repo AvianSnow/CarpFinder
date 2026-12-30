@@ -1,0 +1,7 @@
+Manifest Eidolon
+Brings your eidolon into the world beside you, or sends it back. It stays within 100 feet, and
+shares your Hit Points. Costs 3 actions.
+
+Note: this should look like a spirit creature rising from a summoning circle.
+
+Used by: CFActManifestEidolon

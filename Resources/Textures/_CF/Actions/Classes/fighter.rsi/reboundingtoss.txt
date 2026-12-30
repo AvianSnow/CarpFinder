@@ -1,0 +1,7 @@
+Rebounding Toss
+Throw your active weapon. A hit sends it toward the nearest other enemy within 10 feet. Both Strikes
+use the same attack penalty. Costs 2 actions.
+
+Note: this should look like a thrown weapon bouncing from one target to another.
+
+Used by: CFActReboundingToss

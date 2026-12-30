@@ -1,0 +1,6 @@
+Shields Up!
+Everyone in your squad raises a held shield.
+
+Note: this should look like several shields raised together.
+
+Used by: CFActTacticShieldsUp

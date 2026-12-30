@@ -1,0 +1,6 @@
+Invisibility
+The target is hidden until it attacks or the spell ends.
+
+Note: this should look like a dashed outline of a person.
+
+Used by: CFInvisibility

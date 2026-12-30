@@ -1,0 +1,7 @@
+Kneecap
+A Strike at the legs. If it hits, the target takes -10 feet status to Speed for 6 seconds, -15 feet
+on a critical hit. It deals its usual damage here, where the rules deal none.
+
+Note: this should look like a small blade or club striking a knee.
+
+Used by: CFActKneecap

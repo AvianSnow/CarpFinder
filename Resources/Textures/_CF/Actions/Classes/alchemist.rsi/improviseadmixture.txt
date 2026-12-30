@@ -1,0 +1,7 @@
+Improvise Admixture
+Once a day. A Crafting check gives you versatile vials back, up to your most. 3 on a critical
+success, 2 on a success, 1 on a failure.
+
+Note: this should look like two vials pouring into one.
+
+Used by: CFActImproviseAdmixture

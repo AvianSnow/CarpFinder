@@ -1,0 +1,6 @@
+Tributary Circulation
++2 circumstance bonus to Will saves and to saves against poison for 6 seconds.
+
+Note: this should look like streams of energy circling into a body.
+
+Used by: CFActTributaryCirculation

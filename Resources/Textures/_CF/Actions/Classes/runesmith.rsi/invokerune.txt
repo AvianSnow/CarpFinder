@@ -1,0 +1,7 @@
+Invoke Rune
+Invokes up to two of your runes on a creature within 30 feet, or on what it holds. They fade
+afterwards.
+
+Note: this should look like a rune flaring to life.
+
+Used by: CFActInvokeRune

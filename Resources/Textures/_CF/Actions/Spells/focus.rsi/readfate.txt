@@ -1,0 +1,7 @@
+Read Fate
+You learn one word about a creature's near future, or that it is inconclusive. Only you see it.
+Costs a Focus Point.
+
+Note: this should look like cards or threads read by an eye.
+
+Used by: CFReadFate

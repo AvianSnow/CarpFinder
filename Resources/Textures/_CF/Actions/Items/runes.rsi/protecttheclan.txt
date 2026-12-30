@@ -1,0 +1,6 @@
+Protect the Clan!
+Once a day, 1 action. You and your allies within 10 feet have +1 to AC for a minute.
+
+Note: this should look like a clan shield spreading light over others.
+
+Used by: CFActShieldFiligree

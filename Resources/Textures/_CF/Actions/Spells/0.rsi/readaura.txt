@@ -1,0 +1,6 @@
+Read Aura
+You learn whether an object or creature is magical.
+
+Note: this should look like an eye seeing a coloured aura around an object.
+
+Used by: CFReadAura

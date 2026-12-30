@@ -1,0 +1,7 @@
+Eject Soul
+A touch loosens a creature's soul, Fortitude save. Failure: stunned 1. Critical failure: stunned for
+a round. Costs a Focus Point.
+
+Note: this should look like a spirit being knocked out of a body.
+
+Used by: CFEjectSoul

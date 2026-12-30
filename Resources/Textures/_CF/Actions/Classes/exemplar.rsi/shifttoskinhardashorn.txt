@@ -1,0 +1,15 @@
+Shift to Skin Hard as Horn (Bludgeoning)
+Moves your spark here, or back to your soul if it is here already. Bludgeoning resistance of half
+your level. It should not count against critical hits: TBA.
+
+Shift to Skin Hard as Horn (Piercing)
+Moves your spark here, or back to your soul if it is here already. Piercing resistance of half your
+level. It should not count against critical hits: TBA.
+
+Shift to Skin Hard as Horn (Slashing)
+Moves your spark here, or back to your soul if it is here already. Slashing resistance of half your
+level. It should not count against critical hits: TBA.
+
+Note: this should look like horn-textured skin on an arm, with a spark.
+
+Used by: CFActShiftSkinHardAsHornBludgeoning, CFActShiftSkinHardAsHornPiercing, CFActShiftSkinHardAsHornSlashing

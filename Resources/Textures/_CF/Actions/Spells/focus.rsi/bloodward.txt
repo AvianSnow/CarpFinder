@@ -1,0 +1,7 @@
+Blood Ward
+A hex. Pick a kind of creature. You or an ally within 30 feet gets +1 status to AC and saves against
+that kind for a minute. Costs a Focus Point.
+
+Note: this should look like a shield drawn in blood.
+
+Used by: CFBloodWard

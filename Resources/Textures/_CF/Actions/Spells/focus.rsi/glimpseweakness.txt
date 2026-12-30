@@ -1,0 +1,6 @@
+Glimpse Weakness
+The first ally to hit the target deals 1 + the spell's rank in precision damage. Amped, 1d4+1.
+
+Note: this should look like an eye spotting a crack in armour.
+
+Used by: CFGlimpseWeakness

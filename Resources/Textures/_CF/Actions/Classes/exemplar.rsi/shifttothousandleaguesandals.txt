@@ -1,0 +1,6 @@
+Shift to Thousand-League Sandals
+Moves your spark here, or back to your soul if it is here already. +10 feet status to Speed.
+
+Note: this should look like sandals with small wings, with a spark.
+
+Used by: CFActShiftThousandLeagueSandals

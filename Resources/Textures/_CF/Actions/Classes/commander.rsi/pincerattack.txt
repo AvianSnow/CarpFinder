@@ -1,0 +1,6 @@
+Pincer Attack
+Enemies next to any of your squad are off-guard to the whole squad for 6 seconds.
+
+Note: this should look like two arrows closing like pincers.
+
+Used by: CFActTacticPincerAttack

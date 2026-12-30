@@ -1,0 +1,7 @@
+Reload
+Load your held crossbow or firearm from what you carry, for its reload in actions. Use in hand (Z)
+does the same.
+
+Note: this should look like a hand feeding ammunition into a weapon.
+
+Used by: CFActReload

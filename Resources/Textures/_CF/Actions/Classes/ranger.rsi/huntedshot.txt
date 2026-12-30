@@ -1,0 +1,6 @@
+Hunted Shot
+Two quick shots at your hunted prey. It needs two arrows.
+
+Note: this should look like two arrows aimed at one marked prey.
+
+Used by: CFActHuntedShot

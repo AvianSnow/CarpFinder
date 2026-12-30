@@ -1,0 +1,7 @@
+Animal Form
+You become an ape, bear, bull, canine, cat or deer for a minute. You fight with its attack, at AC 16
+plus your level, and cannot cast spells or use a weapon.
+
+Note: this should look like a person half turned into an animal.
+
+Used by: CFAnimalForm

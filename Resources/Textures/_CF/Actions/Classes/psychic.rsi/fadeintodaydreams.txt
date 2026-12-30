@@ -1,0 +1,6 @@
+Fade into Daydreams
+While Unleashed, you are concealed for 6 seconds.
+
+Note: this should look like a figure fading into soft clouds.
+
+Used by: CFActFadeIntoDaydreams

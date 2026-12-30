@@ -1,0 +1,7 @@
+Life Boost
+A hex. You or an ally within 30 feet regains 2 Hit Points every 6 seconds for 24 seconds, 2 more per
+rank. Costs a Focus Point.
+
+Note: this should look like a heart with a green upward glow.
+
+Used by: CFLifeBoost

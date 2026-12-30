@@ -1,0 +1,7 @@
+Bon Mot
+A quip against Will within 30 feet. Success lowers Perception and Will by 2, or 3 on a critical
+success, for a minute or until a retort. Critical failure turns the penalty on you.
+
+Note: this should look like a sharp quill-like word bubble.
+
+Used by: CFActBonMot

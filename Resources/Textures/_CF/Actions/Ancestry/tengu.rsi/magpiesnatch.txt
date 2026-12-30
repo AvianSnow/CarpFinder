@@ -1,0 +1,7 @@
+Magpie Snatch
+Choose an unattended object and move within reach to pick it up on the run. You have two Strides and
+six seconds.
+
+Note: this should look like a black-and-white bird claw snatching a shiny trinket.
+
+Used by: CFActMagpieSnatch

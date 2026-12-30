@@ -1,0 +1,7 @@
+Trace Oljinex
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. Hardness against ranged
+attacks: TBA. Invoke: TBA.
+
+Note: this should look like a finger tracing a glowing rune that suggests a hardened shell.
+
+Used by: CFActTraceOljinex

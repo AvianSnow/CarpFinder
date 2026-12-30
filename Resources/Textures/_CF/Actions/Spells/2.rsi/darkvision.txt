@@ -1,0 +1,6 @@
+Darkvision
+The target gains darkvision.
+
+Note: this should look like an eye shining in the dark.
+
+Used by: CFDarkvision

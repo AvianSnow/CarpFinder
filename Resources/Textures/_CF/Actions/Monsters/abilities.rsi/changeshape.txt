@@ -1,0 +1,6 @@
+Change Shape
+Take the shape of an ordinary plant or fungus. Use again to return to your walking form.
+
+Note: this should look like a figure split between two shapes.
+
+Used by: CFActLeshyShape

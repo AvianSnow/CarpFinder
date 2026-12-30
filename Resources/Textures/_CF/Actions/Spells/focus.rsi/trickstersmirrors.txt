@@ -1,0 +1,6 @@
+Trickster's Mirrors
+You are concealed for a minute. Costs a Focus Point.
+
+Note: this should look like several mirror shards showing copies.
+
+Used by: CFTrickstersMirrors

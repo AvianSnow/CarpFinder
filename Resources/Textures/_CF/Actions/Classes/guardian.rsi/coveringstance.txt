@@ -1,0 +1,6 @@
+Covering Stance
+Allies beside you have lesser cover, +1 circumstance to AC, while you stay in this stance.
+
+Note: this should look like a big shield spread over a smaller figure.
+
+Used by: CFActCoveringStance

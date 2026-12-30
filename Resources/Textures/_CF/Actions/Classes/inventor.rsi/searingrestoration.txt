@@ -1,0 +1,8 @@
+Searing Restoration
+A small blast from your innovation closes wounds. You or an adjacent creature regain 1d10 Hit
+Points, and 1d10 more at level 3 and every 2 levels after, and get a flat check to stop bleeding. An
+unstable action.
+
+Note: this should look like a heated iron sealing a wound.
+
+Used by: CFActSearingRestoration

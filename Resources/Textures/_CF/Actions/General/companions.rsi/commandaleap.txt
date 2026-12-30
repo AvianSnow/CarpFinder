@@ -1,0 +1,6 @@
+Command a Leap
+Your trained mount leaps forward in the direction it is facing. Ride lets you skip the Nature check.
+
+Note: this should look like a rider's hand and a leaping mount.
+
+Used by: CFActCommandLeap

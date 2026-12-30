@@ -1,0 +1,7 @@
+Rage
++2 damage on melee Strikes for a minute, or until you end the rage. You cannot cast spells while
+raging.
+
+Note: this should look like a roaring face wreathed in red.
+
+Used by: CFActRage

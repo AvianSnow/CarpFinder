@@ -1,0 +1,7 @@
+Guiding Shot
+A ranged Strike. If it hits, the next creature other than you to attack the target within 6 seconds
+gets +1 circumstance to the roll, +2 after a critical hit. A flourish.
+
+Note: this should look like an arrow leaving a bright trail that an ally follows.
+
+Used by: CFActGuidingShot

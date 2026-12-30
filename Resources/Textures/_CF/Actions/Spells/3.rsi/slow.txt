@@ -1,0 +1,7 @@
+Slow
+A Fortitude save. On a success the target is slowed 1 for 6 seconds, on a failure for a minute, and
+on a critical failure slowed 2 for a minute.
+
+Note: this should look like a snail-like drag on a pair of legs.
+
+Used by: CFSlow

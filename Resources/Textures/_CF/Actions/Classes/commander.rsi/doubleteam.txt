@@ -1,0 +1,7 @@
+Double Team
+The nearest squad member in reach of the enemy Shoves it, and if it lands in another member's reach,
+that one Strikes it. Costs 2 actions.
+
+Note: this should look like two weapons striking one target from two sides.
+
+Used by: CFActTacticDoubleTeam

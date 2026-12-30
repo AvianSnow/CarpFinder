@@ -1,0 +1,7 @@
+Blast Lock
+Shoot a lock within 10 feet with your loaded firearm. It is an attack roll against the lock's DC. A
+success breaks the lock, and a door swings open. A miss makes the lock harder to pick or blast.
+
+Note: this should look like a pistol blowing open a padlock.
+
+Used by: CFActBlastLock

@@ -1,0 +1,7 @@
+Trace Sertum
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. +1 status to Survival.
+Invoke: +10 feet Speed for 3 seconds, standing in for three Steps.
+
+Note: this should look like a finger tracing a glowing rune that suggests a trail through the wild.
+
+Used by: CFActTraceSertum

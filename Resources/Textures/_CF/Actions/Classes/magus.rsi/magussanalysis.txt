@@ -1,0 +1,6 @@
+Magus's Analysis
+Recall Knowledge about a creature, and recharge Spellstrike. Costs 1 action.
+
+Note: this should look like an eye reading runes along a blade.
+
+Used by: CFActMagusAnalysis

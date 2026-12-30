@@ -1,0 +1,7 @@
+River Carving Mountains
+Move 10 feet faster and gain lesser cover against ranged attacks. Leave difficult terrain behind you
+for one Stride per round. Costs a Focus Point.
+
+Note: this should look like a torrent cutting through rock.
+
+Used by: CFRiverCarvingMountains

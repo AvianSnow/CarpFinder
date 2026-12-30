@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "bloodcurdlingscreech"
+    },
+    {
+      "name": "boreintobrain"
+    },
+    {
+      "name": "changeshape"
+    },
+    {
+      "name": "consumeflesh"
+    },
+    {
+      "name": "filthwave"
+    },
+    {
+      "name": "ghoulwhispers"
+    },
+    {
+      "name": "goblinsong"
+    },
+    {
+      "name": "grabonahit"
+    },
+    {
+      "name": "hairbarrage"
+    },
+    {
+      "name": "inspiringdisplay"
+    },
+    {
+      "name": "seed"
+    },
+    {
+      "name": "sporecloud"
+    },
+    {
+      "name": "sporepod"
+    },
+    {
+      "name": "spraypollen"
+    },
+    {
+      "name": "stealshadow"
+    },
+    {
+      "name": "swiftleap"
+    },
+    {
+      "name": "tongue"
+    }
+  ]
+}

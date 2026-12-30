@@ -1,0 +1,6 @@
+Calm
+Creatures in a 10-foot burst that fail a Will save stop fighting.
+
+Note: this should look like a soft blue ripple over a face.
+
+Used by: CFCalm

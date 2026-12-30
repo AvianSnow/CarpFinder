@@ -1,0 +1,6 @@
+Raconteur's Reload
+Demoralize an enemy and load your weapon. The reload is free.
+
+Note: this should look like a talking mouth and a pistol being loaded.
+
+Used by: CFActRaconteursReload

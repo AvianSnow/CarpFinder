@@ -1,0 +1,7 @@
+Charming Push
+Will save. Success: -1 circumstance to its attack rolls against you for 6 seconds. Failure: it
+cannot attack you for 6 seconds. Critical failure: also stunned 1. Costs a Focus Point.
+
+Note: this should look like a heart-shaped push of magic.
+
+Used by: CFCharmingPush

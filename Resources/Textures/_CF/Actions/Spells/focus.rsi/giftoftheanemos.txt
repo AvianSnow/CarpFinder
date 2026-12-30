@@ -1,0 +1,6 @@
+Gift of the Anemos
++10 feet Speed for 3 seconds, and again every 6 seconds for a minute. Costs a Focus Point.
+
+Note: this should look like feathered wind wings.
+
+Used by: CFGiftOfTheAnemos

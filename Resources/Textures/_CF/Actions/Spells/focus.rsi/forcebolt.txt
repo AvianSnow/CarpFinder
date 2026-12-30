@@ -1,0 +1,6 @@
+Force Bolt
+A bolt of force that always hits for 1d4+1. Costs a Focus Point.
+
+Note: this should look like a single bolt of force.
+
+Used by: CFForceBolt

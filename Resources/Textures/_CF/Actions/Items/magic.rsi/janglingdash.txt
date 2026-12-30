@@ -1,0 +1,6 @@
+Jangling Dash
+Once a day. 10 feet more Speed for a minute.
+
+Note: this should look like jingling charms with speed lines.
+
+Used by: CFActJanglingDash

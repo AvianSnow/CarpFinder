@@ -1,0 +1,6 @@
+Filth Wave
+Once a minute, splash nearby creatures with corrosive sludge that hampers movement.
+
+Note: this should look like a wave of brown sludge.
+
+Used by: CFActFilthWave

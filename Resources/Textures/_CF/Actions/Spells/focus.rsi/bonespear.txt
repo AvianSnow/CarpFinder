@@ -1,0 +1,6 @@
+Bone Spear
+A thrall becomes a spear of bone: 2d6 piercing in a 15-foot line, basic Reflex. Costs a Focus Point.
+
+Note: this should look like a spear made of bone.
+
+Used by: CFBoneSpear

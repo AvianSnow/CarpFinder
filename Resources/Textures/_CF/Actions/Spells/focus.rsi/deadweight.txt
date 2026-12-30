@@ -1,0 +1,7 @@
+Dead Weight
+A thrall hurls itself on a creature within 15 feet, which is off-guard if it fails a Fortitude save.
+Costs a Focus Point.
+
+Note: this should look like a corpse hand dragging down an ankle.
+
+Used by: CFDeadWeight

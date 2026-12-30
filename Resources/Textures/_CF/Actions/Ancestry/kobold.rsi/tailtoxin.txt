@@ -1,0 +1,7 @@
+Tail Toxin
+Once a day. Your next Strike within 6 seconds that hits with a piercing or slashing weapon deals
+persistent poison damage equal to your level.
+
+Note: this should look like a kobold tail dripping green venom.
+
+Used by: CFActTailToxin

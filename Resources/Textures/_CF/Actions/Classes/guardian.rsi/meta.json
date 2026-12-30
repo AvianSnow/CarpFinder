@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "armoredcourage"
+    },
+    {
+      "name": "coveringstance"
+    },
+    {
+      "name": "flyingtackle"
+    },
+    {
+      "name": "hamperingstance"
+    },
+    {
+      "name": "longdistancetaunt"
+    },
+    {
+      "name": "proudnail"
+    },
+    {
+      "name": "raisehaft"
+    },
+    {
+      "name": "shieldedattrition"
+    },
+    {
+      "name": "shieldingtaunt"
+    },
+    {
+      "name": "shouldercheck"
+    },
+    {
+      "name": "taunt"
+    },
+    {
+      "name": "tauntingstrike"
+    }
+  ]
+}

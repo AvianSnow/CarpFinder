@@ -1,0 +1,6 @@
+Command a Thrall
+Your nearest thrall attacks a creature for 6 seconds, with your spell attack. Costs 1 action.
+
+Note: this should look like a necromancer's hand directing a small skeleton.
+
+Used by: CFActCommandThrall

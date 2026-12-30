@@ -1,0 +1,6 @@
+Reload!
+Everyone in your squad loads the weapon they are holding.
+
+Note: this should look like a hand feeding ammunition into a weapon.
+
+Used by: CFActTacticReload

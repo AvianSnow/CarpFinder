@@ -1,0 +1,6 @@
+Twisting Petal Stance
+While unarmored, your fists become 1d6 slashing gale blossom strikes.
+
+Note: this should look like petals spiralling around a kick.
+
+Used by: CFActTwistingPetalStance

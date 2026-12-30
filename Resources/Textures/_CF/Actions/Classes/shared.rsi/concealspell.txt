@@ -1,0 +1,7 @@
+Conceal Spell
+While on, your spells are barely noticeable, so they do not set off reactions. Each spell you cast
+while it is on costs 1 more action.
+
+Note: this should look like a spell spark hidden behind a hand.
+
+Used by: CFActConcealSpell

@@ -1,0 +1,7 @@
+Mountaineering Training
+Everyone in your squad has a climb Speed for 6 seconds, so a ladder with a check is climbed with
+none.
+
+Note: this should look like a rope and pickaxe on a peak.
+
+Used by: CFActTacticMountaineeringTraining

@@ -1,0 +1,6 @@
+Taunting Strike
+A melee Strike that Taunts the target, hit or miss.
+
+Note: this should look like a weapon hit with a mocking mark over the foe.
+
+Used by: CFActTauntingStrike

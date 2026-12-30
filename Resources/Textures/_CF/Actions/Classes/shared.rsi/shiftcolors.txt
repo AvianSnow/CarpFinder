@@ -1,0 +1,6 @@
+Shift Colors
+Shift your coloring to match the surroundings. +2 circumstance bonus to Stealth for 10 minutes.
+
+Note: this should look like a figure changing colour in patches.
+
+Used by: CFActShiftColors

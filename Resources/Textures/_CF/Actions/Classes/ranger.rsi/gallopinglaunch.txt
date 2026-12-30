@@ -1,0 +1,7 @@
+Galloping Launch
+Ride closer to your hunted prey, then throw the weapon in your active hand with extra range. A
+flourish.
+
+Note: this should look like a mounted thrown weapon with hoof dust.
+
+Used by: CFActGallopingLaunch

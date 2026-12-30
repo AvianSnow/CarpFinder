@@ -1,0 +1,6 @@
+Store Time
+You get your reaction back, and again every 6 seconds for a minute. Costs a Focus Point.
+
+Note: this should look like an hourglass held in a sphere.
+
+Used by: CFStoreTime

@@ -1,0 +1,7 @@
+Shielding Strike
+You raise your shield and make a melee Strike. A conflux spell: it costs a Focus Point and recharges
+Spellstrike.
+
+Note: this should look like a blade and shield glowing together.
+
+Used by: CFActShieldingStrike

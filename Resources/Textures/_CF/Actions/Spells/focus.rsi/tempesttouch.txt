@@ -1,0 +1,7 @@
+Tempest Touch
+A touch deals 1d4 bludgeoning and 1d4 cold damage, basic Fortitude, 1d4 more of each per rank. The
+target loses 5 feet of Speed for 6 seconds on a success, 10 on a failure. Costs a Focus Point.
+
+Note: this should look like a hand crackling with water and lightning.
+
+Used by: CFTempestTouch

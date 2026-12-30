@@ -1,0 +1,6 @@
+Extend Boost
+Boost Eidolon for 18 seconds: +2 status to your eidolon's damage. Costs a Focus Point.
+
+Note: this should look like a glowing arrow looping back around a spirit creature.
+
+Used by: CFExtendBoost

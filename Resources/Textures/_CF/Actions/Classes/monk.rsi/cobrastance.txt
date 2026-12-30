@@ -1,0 +1,6 @@
+Cobra Stance
+Your only Strikes are 1d4 piercing cobra fangs. +1 circumstance bonus to Fortitude saves.
+
+Note: this should look like a hooded cobra ready to strike.
+
+Used by: CFActCobraStance

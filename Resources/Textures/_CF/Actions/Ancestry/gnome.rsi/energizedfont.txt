@@ -1,0 +1,6 @@
+Energized Font
+You regain 1 Focus Point. Once a day.
+
+Note: this should look like a small glowing fountain charged with gnome magic.
+
+Used by: CFActEnergizedFont

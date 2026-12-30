@@ -1,0 +1,11 @@
+Resist Energy
+Pick acid, cold, electricity, fire or sonic. The creature you touch resists 5 damage of that type
+for 10 minutes, 10 from rank 4.
+
+Resist Energy
+3 actions. Pick acid, cold, electricity, fire or sonic. The creature you touch resists 5 damage of
+that type for 15 minutes.
+
+Note: this should look like a shield holding off flame and frost.
+
+Used by: CFResistEnergy, CFResistEnergyContinued

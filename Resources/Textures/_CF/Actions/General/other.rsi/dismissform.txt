@@ -1,0 +1,6 @@
+Dismiss Form
+Return to your own shape.
+
+Note: this should look like a beast shape melting back into a person.
+
+Used by: CFActDismissForm

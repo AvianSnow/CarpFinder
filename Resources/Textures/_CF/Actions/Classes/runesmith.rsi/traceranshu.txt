@@ -1,0 +1,7 @@
+Trace Ranshu
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. Damage for standing
+still: TBA. Invoke: 1d8 electricity, basic Fortitude.
+
+Note: this should look like a finger tracing a glowing rune that suggests lightning.
+
+Used by: CFActTraceRanshu

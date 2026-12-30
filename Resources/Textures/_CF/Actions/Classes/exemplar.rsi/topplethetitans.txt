@@ -1,0 +1,8 @@
+Topple the Titans
+Immediately after you Trip a larger enemy and knock it prone, spend 1 action to shake the ground
+within 10 feet of its fall. Your Athletics roll applies against each nearby enemy's Reflex DC. Once
+per minute.
+
+Note: this should look like a giant falling and knocking others over.
+
+Used by: CFActToppleTheTitans

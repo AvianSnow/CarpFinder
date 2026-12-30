@@ -1,0 +1,7 @@
+Tandem Movement
+You and your eidolon each get +10 feet Speed for 3 seconds, standing in for the Stride. Costs 1
+action.
+
+Note: this should look like two figures striding side by side.
+
+Used by: CFActTandemMovement

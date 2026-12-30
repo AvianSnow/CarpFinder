@@ -1,0 +1,6 @@
+Engraving Strike
+A melee Strike. On a hit, the rune you chose is traced on the target. Costs 1 action. A flourish.
+
+Note: this should look like a weapon carving a rune as it hits.
+
+Used by: CFActEngravingStrike

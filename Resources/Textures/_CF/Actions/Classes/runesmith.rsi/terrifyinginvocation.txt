@@ -1,0 +1,6 @@
+Terrifying Invocation
+Demoralize a creature within 30 feet and invoke your runes on it, together. Costs 1 action.
+
+Note: this should look like a rune flaring into a screaming face.
+
+Used by: CFActTerrifyingInvocation

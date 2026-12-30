@@ -1,0 +1,6 @@
+Defensive Armaments
+With a crossbow or firearm in both hands, +1 circumstance bonus to AC for 6 seconds.
+
+Note: this should look like a long gun held crosswise as a guard.
+
+Used by: CFActDefensiveArmaments

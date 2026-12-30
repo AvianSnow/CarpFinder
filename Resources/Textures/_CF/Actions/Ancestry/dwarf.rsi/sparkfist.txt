@@ -1,0 +1,7 @@
+Spark Fist
+For 6 seconds your fist is lethal, and each hit with it deals 1 fire damage to the target and 1 to
+you. Once a minute.
+
+Note: this should look like a fist crackling with sparks.
+
+Used by: CFActSparkFist

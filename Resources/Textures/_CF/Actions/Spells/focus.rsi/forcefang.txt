@@ -1,0 +1,7 @@
+Force Fang
+Your attack becomes pure force and deals 1d4+1 force damage to a creature in reach. It recharges
+Spellstrike. Costs a Focus Point.
+
+Note: this should look like a fang of force biting.
+
+Used by: CFForceFang

@@ -1,0 +1,8 @@
+Soul Siphon
+A creature within 30 feet takes 1d4 void damage, basic Fortitude, 1d4 more per rank. On a failure it
+is drained 1, or 2 on a critical failure, and you gain 1d4 temporary Hit Points per rank. Costs a
+Focus Point.
+
+Note: this should look like a wisp of soul drawn into a hand.
+
+Used by: CFSoulSiphon

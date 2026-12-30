@@ -1,0 +1,7 @@
+Dastardly Dash
+Dash in a straight line up to half your Speed. Attempt a Trip as you pass one enemy, or choose Dirty
+Trick if you know it. Costs 1 action.
+
+Note: this should look like a sneaky dash with a tripping foot.
+
+Used by: CFActDastardlyDash

@@ -1,0 +1,7 @@
+Song of Strength
+For a minute, you and allies within 60 feet gain +1 status to Athletics, and to the DC against being
+shoved, tripped, disarmed or grabbed. Ends another composition.
+
+Note: this should look like a flexed arm with music notes.
+
+Used by: CFActSongOfStrength

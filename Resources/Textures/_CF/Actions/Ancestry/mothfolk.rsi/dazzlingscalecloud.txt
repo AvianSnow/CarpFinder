@@ -1,0 +1,8 @@
+Dazzling Scale Cloud
+Two actions, once per 10 minutes. Enemies within 10 feet make a Fortitude save against your class
+DC. Failure: dazzled for 6 seconds. Critical failure: blinded for 6 seconds and dazzled for a
+minute.
+
+Note: this should look like a burst of glittering moth-wing dust.
+
+Used by: CFActDazzlingScaleCloud

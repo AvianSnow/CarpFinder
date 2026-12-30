@@ -1,0 +1,7 @@
+Restore the Mind
+While Unleashed, an ally within 30 feet regains 2 Hit Points plus double your level, and has +1
+status to saves against mental effects for 12 seconds. Once every 10 minutes.
+
+Note: this should look like a mind mended with gentle light.
+
+Used by: CFActRestoreTheMind

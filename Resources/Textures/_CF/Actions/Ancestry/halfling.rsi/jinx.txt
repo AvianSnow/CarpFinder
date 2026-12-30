@@ -1,0 +1,7 @@
+Jinx
+Two actions, once a day. A creature within 30 feet makes a Will save against your class DC. On a
+failure it is clumsy 1 for a minute, clumsy 2 on a critical failure.
+
+Note: this should look like a cracked charm or black-cat symbol with a halfling's mischief.
+
+Used by: CFActJinx

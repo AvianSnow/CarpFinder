@@ -1,0 +1,8 @@
+Recall the Teachings
+While Unleashed, an Occultism check against DC 15 that Aids every ally within 30 feet at once, +1 to
+their attack rolls and skill checks for 6 seconds, +2 on a critical success, -1 on a critical
+failure.
+
+Note: this should look like an open book glowing over a head.
+
+Used by: CFActRecallTheTeachings

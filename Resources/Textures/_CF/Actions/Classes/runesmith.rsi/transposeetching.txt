@@ -1,0 +1,7 @@
+Transpose Etching
+Your newest rune within 30 feet moves onto the creature or item you choose, within 30 feet. Costs 1
+action.
+
+Note: this should look like a rune moving from one object to another.
+
+Used by: CFActTransposeEtching

@@ -1,0 +1,7 @@
+Disarming Stance
+With only a one-handed melee weapon, gain +1 to Disarm and +2 to resist being disarmed. You can
+Disarm targets two sizes larger.
+
+Note: this should look like a stance with a weapon flicking another blade away.
+
+Used by: CFActDisarmingStance

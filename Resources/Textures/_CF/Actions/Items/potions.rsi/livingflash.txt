@@ -1,0 +1,7 @@
+Living Flash
+Lets all the light of the potion go at once. Everyone else within 20 feet makes a DC 27 Fortitude
+save or is blinded for 6 seconds. The light ends.
+
+Note: this should look like a body bursting with bright light.
+
+Used by: CFActLivingFlash

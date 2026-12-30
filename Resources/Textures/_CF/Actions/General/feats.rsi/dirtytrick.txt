@@ -1,0 +1,8 @@
+Dirty Trick
+Use a free hand to make a Thievery attack against Reflex. The foe is clumsy 1 for a round, or until
+they fix the problem on a critical success. Critical failure leaves you prone. Cheaters Always
+Prosper lets you use a melee weapon instead.
+
+Note: this should look like bootlaces tied together.
+
+Used by: CFActDirtyTrick

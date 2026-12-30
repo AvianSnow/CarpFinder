@@ -1,0 +1,6 @@
+Grow Fruit
+Once a day. A fruit grows from your body and drops at your feet. Eaten, it restores 1d8 Hit Points.
+
+Note: this should look like a leafy sprig bearing a ripe fruit.
+
+Used by: CFActGrowFruit

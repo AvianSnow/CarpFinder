@@ -1,0 +1,6 @@
+Megaton Strike
+A melee Strike with one extra damage die. Costs 2 actions.
+
+Note: this should look like an oversized mechanical weapon landing with a boom.
+
+Used by: CFActMegatonStrike

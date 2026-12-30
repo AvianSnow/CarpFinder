@@ -1,0 +1,7 @@
+Unsteadying Strike
+A melee Strike. If it hits, the target takes -2 circumstance to its DCs against being Shoved,
+Grappled, Repositioned or Disarmed for 6 seconds.
+
+Note: this should look like a blow knocking a foe off balance.
+
+Used by: CFActUnsteadyingStrike

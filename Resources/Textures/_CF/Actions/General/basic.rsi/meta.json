@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "aid"
+    },
+    {
+      "name": "brushoffdander"
+    },
+    {
+      "name": "demoralize"
+    },
+    {
+      "name": "feint"
+    },
+    {
+      "name": "grapple"
+    },
+    {
+      "name": "hide"
+    },
+    {
+      "name": "recallknowledge"
+    },
+    {
+      "name": "retch"
+    },
+    {
+      "name": "seek"
+    },
+    {
+      "name": "shoveordisarm"
+    },
+    {
+      "name": "takecover"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+Disarming Twist
+After an attack, Strike with your only one-handed melee weapon. A hit also Disarms your foe. A
+failure leaves it off-guard for the rest of your turn.
+
+Note: this should look like a blade twisting a sword out of a hand.
+
+Used by: CFActDisarmingTwist

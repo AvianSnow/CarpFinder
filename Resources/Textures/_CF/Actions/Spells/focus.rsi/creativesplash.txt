@@ -1,0 +1,7 @@
+Creative Splash
+Paint splashes a 5-foot burst within 30 feet, Will save. One colour per cast: white dazzles, red
+enfeebles, yellow frightens, blue makes clumsy. Costs a Focus Point.
+
+Note: this should look like a splash of many coloured paint.
+
+Used by: CFCreativeSplash

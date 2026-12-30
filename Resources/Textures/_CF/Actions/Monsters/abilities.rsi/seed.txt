@@ -1,0 +1,6 @@
+Seed
+Shoot a seed up to 30 feet. On a hit, grasping vines try to ensnare the target.
+
+Note: this should look like a gourd seed flying.
+
+Used by: CFActGourdSeed

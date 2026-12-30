@@ -1,0 +1,7 @@
+Extend Claws
+1 action, once every 5 minutes. For 10 minutes you have claws, 1d6 slashing, agile and finesse, and
+climb bare walls at 20 feet.
+
+Note: this should look like claws sliding out of a glove.
+
+Used by: CFActExtendClaws

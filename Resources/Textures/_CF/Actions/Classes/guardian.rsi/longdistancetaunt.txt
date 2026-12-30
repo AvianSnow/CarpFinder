@@ -1,0 +1,6 @@
+Long-Distance Taunt
+Taunt an enemy within 120 feet.
+
+Note: this should look like a shouting face with far-reaching sound waves.
+
+Used by: CFActLongDistanceTaunt

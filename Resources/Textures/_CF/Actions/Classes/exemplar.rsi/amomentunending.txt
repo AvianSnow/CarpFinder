@@ -1,0 +1,7 @@
+A Moment Unending
+Spark Transcendence, then the spark moves to your next ikon. Your next Strike to hit in 12 seconds
+deals 1d6 more.
+
+Note: this should look like a single eye with a frozen hourglass.
+
+Used by: CFActTransGazeSharpAsSteel

@@ -1,0 +1,7 @@
+Defend Summoner
+Your eidolon guards you. +2 circumstance to AC for 6 seconds. It should only count while you are
+within its reach, TBA. Costs 1 action.
+
+Note: this should look like an eidolon shielding a person.
+
+Used by: CFActDefendSummoner

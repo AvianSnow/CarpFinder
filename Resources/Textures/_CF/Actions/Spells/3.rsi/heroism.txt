@@ -1,0 +1,9 @@
+Heroism
+The target gains +1 to attack rolls and saves.
+
+Heroism
+3 actions. The target gains +1 to attack rolls and saves for 15 minutes.
+
+Note: this should look like a golden figure with a raised weapon.
+
+Used by: CFHeroism, CFHeroismContinued

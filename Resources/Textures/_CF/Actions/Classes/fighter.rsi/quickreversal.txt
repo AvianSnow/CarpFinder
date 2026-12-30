@@ -1,0 +1,7 @@
+Quick Reversal
+After another attack this turn, with two enemies in your reach, Strike one and then the other at the
+same penalty. The second Strike does not add to your multiple attack penalty.
+
+Note: this should look like a blade whirling between two foes.
+
+Used by: CFActQuickReversal

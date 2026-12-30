@@ -1,0 +1,6 @@
+Hide
+Slip out of sight behind cover.
+
+Note: this should look like a figure crouched behind cover.
+
+Used by: CFActHide

@@ -1,0 +1,6 @@
+Command a Strike
+Roll Nature against your trained mount's Will DC to direct a bite or hoof Strike.
+
+Note: this should look like a pointing hand and a biting mouth.
+
+Used by: CFActCommandStrike

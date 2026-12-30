@@ -1,0 +1,6 @@
+Change Shape
+Take your alternate form or return to your original body.
+
+Note: this should look like a figure split between two shapes.
+
+Used by: CFActKitsuneShape

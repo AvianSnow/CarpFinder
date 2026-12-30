@@ -1,0 +1,6 @@
+Barreling Charge
+Stride toward a foe, using Athletics to pass enemies, and Strike if you reach it. Costs 2 actions.
+
+Note: this should look like a charging figure knocking others aside.
+
+Used by: CFActBarrelingCharge

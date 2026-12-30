@@ -1,0 +1,8 @@
+Trace Pluuna
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. Its light: TBA. Invoke:
+enemies within 20 feet of the bearer roll Fortitude against your class DC or are dazzled for 6
+seconds.
+
+Note: this should look like a finger tracing a glowing rune that suggests dazzling light.
+
+Used by: CFActTracePluuna

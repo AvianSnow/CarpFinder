@@ -1,0 +1,7 @@
+Explode
+Your innovation bursts, dealing 2d6 fire damage around it, basic Reflex, and more at level 3 and up.
+Costs 2 actions. An unstable action.
+
+Note: this should look like an invention that explodes.
+
+Used by: CFActExplode

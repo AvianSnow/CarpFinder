@@ -1,0 +1,8 @@
+Energy Ablation
+While on, when you cast a spell that deals acid, cold, electricity, fire, force, sonic, vitality or
+void damage, you gain resistance to that energy equal to the spell's rank for 6 seconds. Each spell
+you cast while it is on costs 1 more action.
+
+Note: this should look like a spell shield soaking up energy.
+
+Used by: CFActEnergyAblation

@@ -1,0 +1,6 @@
+Weigh Anchor
+You can move again, and the immovable potion ends. Free.
+
+Note: this should look like an anchor being lifted.
+
+Used by: CFActWeighAnchor

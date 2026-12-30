@@ -1,0 +1,6 @@
+Weapon Trance
+For a minute you are as good with martial weapons as you are with simple ones. Costs a Focus Point.
+
+Note: this should look like a weapon circled by a focused glow.
+
+Used by: CFWeaponTrance

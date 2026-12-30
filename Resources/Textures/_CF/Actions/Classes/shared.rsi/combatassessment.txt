@@ -1,0 +1,7 @@
+Combat Assessment
+Strike in melee and Recall Knowledge on a hit. A critical hit grants +2 to the check. A target can
+be assessed once per day.
+
+Note: this should look like an eye sizing up a foe past a weapon.
+
+Used by: CFActCombatAssessment

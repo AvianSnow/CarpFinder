@@ -1,0 +1,7 @@
+Pummeling Rubble
+A 15-foot cone of stones deals 2d4 bludgeoning damage. A failed Reflex save also pushes the target
+away.
+
+Note: this should look like a spray of flying rocks.
+
+Used by: CFPummelingRubble

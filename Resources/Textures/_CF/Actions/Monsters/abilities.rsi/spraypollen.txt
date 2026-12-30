@@ -1,0 +1,9 @@
+Spray Pollen (cone)
+A cloud of yellow pollen fascinates creatures in a 15-foot cone on a failed DC 20 Will save.
+
+Spray Pollen (line)
+Spray pollen in a 30-foot line. A failed DC 20 Will save draws the creature toward you.
+
+Note: this should look like a flower puffing yellow pollen.
+
+Used by: CFActSprayPollen, CFActSprayPollenLine

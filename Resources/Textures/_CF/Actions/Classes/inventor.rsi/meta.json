@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "collapsearmor"
+    },
+    {
+      "name": "collapseconstruct"
+    },
+    {
+      "name": "duodragonkick"
+    },
+    {
+      "name": "explode"
+    },
+    {
+      "name": "explosive-leap"
+    },
+    {
+      "name": "haphazardrepair"
+    },
+    {
+      "name": "megatonstrike"
+    },
+    {
+      "name": "oilfire"
+    },
+    {
+      "name": "overdrive"
+    },
+    {
+      "name": "searingrestoration"
+    },
+    {
+      "name": "switchconfiguration"
+    },
+    {
+      "name": "tamper"
+    },
+    {
+      "name": "wukongextension"
+    }
+  ]
+}

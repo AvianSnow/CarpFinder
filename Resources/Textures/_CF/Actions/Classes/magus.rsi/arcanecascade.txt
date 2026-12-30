@@ -1,0 +1,6 @@
+Arcane Cascade
+Your melee Strikes deal 1 more damage.
+
+Note: this should look like blue arcane energy streaming down a blade.
+
+Used by: CFActArcaneCascade

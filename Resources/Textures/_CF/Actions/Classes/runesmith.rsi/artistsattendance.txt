@@ -1,0 +1,6 @@
+Artist's Attendance
+Rush up to 50 feet to a creature and trace the rune you chose on it. Costs 2 actions. A flourish.
+
+Note: this should look like a paintbrush tracing a glowing rune.
+
+Used by: CFActArtistsAttendance

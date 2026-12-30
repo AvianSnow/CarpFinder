@@ -1,0 +1,7 @@
+Wing-Beat Gust
+A snap of your wings. Torches, candles and anyone burning within 5 feet go out, and gas or smoke
+there blows away. A hearth is too big a fire.
+
+Note: this should look like beating wings pushing a gust of wind.
+
+Used by: CFActWingBeatGust

@@ -1,0 +1,7 @@
+Head Stomp
+An unarmed Strike against a prone creature. On a hit it is stupefied 1, or 2 on a critical hit, and
+off-guard.
+
+Note: this should look like a boot coming down on a head.
+
+Used by: CFActHeadStomp

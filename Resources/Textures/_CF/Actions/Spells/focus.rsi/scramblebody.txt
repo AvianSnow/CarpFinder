@@ -1,0 +1,7 @@
+Scramble Body
+Fortitude save. Failure: sickened 1. Critical failure: sickened 2 and slowed 1 for a minute. Costs a
+Focus Point.
+
+Note: this should look like a body twisted by a sickly spiral.
+
+Used by: CFScrambleBody

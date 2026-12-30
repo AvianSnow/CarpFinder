@@ -1,0 +1,6 @@
+Sure Strike
+Your next attack roll this turn is rolled twice.
+
+Note: this should look like a blade with a sighting star at its tip.
+
+Used by: CFSureStrike

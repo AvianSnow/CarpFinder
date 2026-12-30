@@ -1,0 +1,7 @@
+Consume Thrall
+Free, once a day, with every Focus Point spent. A thrall within 30 feet is destroyed and you regain
+1 Focus Point.
+
+Note: this should look like a thrall dissolving into green mist drawn to a hand.
+
+Used by: CFActConsumeThrall

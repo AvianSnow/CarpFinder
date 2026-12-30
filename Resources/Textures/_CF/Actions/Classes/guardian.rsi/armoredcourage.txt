@@ -1,0 +1,7 @@
+Armored Courage
+In medium or heavy armor, gain temporary Hit Points equal to your level for a minute, and lower
+frightened by 1. Once an hour.
+
+Note: this should look like a helmet and breastplate with a bright heart.
+
+Used by: CFActArmoredCourage

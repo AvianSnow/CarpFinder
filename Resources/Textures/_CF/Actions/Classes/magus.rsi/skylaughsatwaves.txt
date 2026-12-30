@@ -1,0 +1,7 @@
+Sky Laughs at Waves
+You soar up to 25 feet to an enemy and make a melee Strike. A conflux spell: it costs a Focus Point
+and recharges Spellstrike.
+
+Note: this should look like a light blade sweeping over a wave.
+
+Used by: CFActSkyLaughsAtWaves

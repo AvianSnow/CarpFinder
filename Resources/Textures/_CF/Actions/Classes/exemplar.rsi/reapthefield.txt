@@ -1,0 +1,7 @@
+Reap the Field
+Spark Transcendence, then the spark moves to your next ikon. Strike a different creature after
+landing a Strike. The Stride: TBA.
+
+Note: this should look like a scythe sweeping through grain.
+
+Used by: CFActTransMortalHarvest

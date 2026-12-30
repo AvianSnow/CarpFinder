@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "amomentunending"
+    },
+    {
+      "name": "arrowsplitsarrow"
+    },
+    {
+      "name": "blindingoftheneedle"
+    },
+    {
+      "name": "captivatingcharm"
+    },
+    {
+      "name": "crashagainstme"
+    },
+    {
+      "name": "drinkofmyfoes"
+    },
+    {
+      "name": "embraceofdestiny"
+    },
+    {
+      "name": "feralswing"
+    },
+    {
+      "name": "flowingspiritstrike"
+    },
+    {
+      "name": "fracturemountains"
+    },
+    {
+      "name": "giantfellingcomet"
+    },
+    {
+      "name": "marathondash"
+    },
+    {
+      "name": "noscarbutthis"
+    },
+    {
+      "name": "raisethewalls"
+    },
+    {
+      "name": "reapthefield"
+    },
+    {
+      "name": "ringingchallenge"
+    },
+    {
+      "name": "shifttobandsofimprisonment"
+    },
+    {
+      "name": "shifttobarrowsedge"
+    },
+    {
+      "name": "shifttoeyecatchingspot"
+    },
+    {
+      "name": "shifttofetchingbangles"
+    },
+    {
+      "name": "shifttogazesharpassteel"
+    },
+    {
+      "name": "shifttogleamingblade"
+    },
+    {
+      "name": "shifttohandsofthewildling"
+    },
+    {
+      "name": "shifttohornofplenty"
+    },
+    {
+      "name": "shifttomirroredaegis"
+    },
+    {
+      "name": "shifttomortalharvest"
+    },
+    {
+      "name": "shifttonoblebranch"
+    },
+    {
+      "name": "shifttopeltofthebeast"
+    },
+    {
+      "name": "shifttoscarofthesurvivor"
+    },
+    {
+      "name": "shifttoshadowsheath"
+    },
+    {
+      "name": "shifttoskinhardashorn"
+    },
+    {
+      "name": "shifttoskybearersbelt"
+    },
+    {
+      "name": "shifttostarshot"
+    },
+    {
+      "name": "shifttothousandleaguesandals"
+    },
+    {
+      "name": "shifttotitansbreaker"
+    },
+    {
+      "name": "shifttounfailingbow"
+    },
+    {
+      "name": "shifttovictorswreath"
+    },
+    {
+      "name": "strikebreatherend"
+    },
+    {
+      "name": "topplethetitans"
+    },
+    {
+      "name": "unravelthefuture"
+    },
+    {
+      "name": "vowofmortaldefiance"
+    }
+  ]
+}

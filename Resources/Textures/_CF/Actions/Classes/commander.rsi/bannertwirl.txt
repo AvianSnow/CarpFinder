@@ -1,0 +1,6 @@
+Banner Twirl
+You and allies beside you are concealed for 6 seconds.
+
+Note: this should look like a banner spinning in a circle.
+
+Used by: CFActBannerTwirl

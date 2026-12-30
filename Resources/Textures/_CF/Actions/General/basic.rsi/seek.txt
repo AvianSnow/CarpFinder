@@ -1,0 +1,6 @@
+Seek
+Search the area around you for anything hidden.
+
+Note: this should look like a searching eye with light rays.
+
+Used by: CFActSeek

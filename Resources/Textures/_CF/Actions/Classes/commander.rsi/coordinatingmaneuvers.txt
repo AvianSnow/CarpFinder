@@ -1,0 +1,7 @@
+Coordinating Maneuvers
+The nearest squad member in reach of the enemy Repositions it, 5 feet away from you, 10 on a
+critical success.
+
+Note: this should look like two arrows bending together around a foe.
+
+Used by: CFActTacticCoordinatingManeuvers

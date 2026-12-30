@@ -1,0 +1,6 @@
+Ancestral Memories
+You get +1 status to attack rolls for 6 seconds, +2 from level 9. Costs a Focus Point.
+
+Note: this should look like a ghostly elder face behind a head.
+
+Used by: CFAncestralMemories

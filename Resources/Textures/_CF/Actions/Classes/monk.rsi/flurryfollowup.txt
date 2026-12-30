@@ -1,0 +1,11 @@
+Flurry Follow-up
+Choose your second attack within 6 seconds and before another flourish. You can attack a different
+enemy in reach.
+
+Flurry Follow-up
+After opening with a Strike, choose a maneuver within 6 seconds and before another flourish. You can
+target a different enemy in reach.
+
+Note: this should look like a second fist following a first.
+
+Used by: CFActFlurryFollowup, CFActFlurryFollowupManeuverOnly

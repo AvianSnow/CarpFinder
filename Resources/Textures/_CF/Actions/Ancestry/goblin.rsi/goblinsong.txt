@@ -1,0 +1,11 @@
+Goblin Song
+Sing at an enemy within 30 feet, Performance against its Will DC. On a success it takes -1 status to
+Perception and Will saves for 6 seconds, a minute on a critical success.
+
+Goblin Song (Loud)
+Sing at an enemy within 60 feet, Performance against its Will DC. On a success it takes -1 status to
+Perception and Will saves for 6 seconds, a minute on a critical success.
+
+Note: this should look like a singing goblin mouth with jagged music notes.
+
+Used by: CFActGoblinSong, CFActGoblinSongLoud

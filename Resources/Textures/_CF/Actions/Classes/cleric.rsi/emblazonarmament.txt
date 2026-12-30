@@ -1,0 +1,8 @@
+Emblazon Armament
+Draw your deity's symbol on the weapon or shield in your active hand. A follower of your deity deals
+1 more damage with the weapon, or the shield has 1 more Hardness for them. Your last symbol fades.
+You can draw another in 10 minutes.
+
+Note: this should look like a holy symbol painted onto a shield or weapon.
+
+Used by: CFActEmblazonArmament

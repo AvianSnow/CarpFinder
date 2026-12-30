@@ -1,0 +1,7 @@
+Place Foe
+Choose a clear spot within your natural reach. Move your foe up to 5 feet on a successful Reposition
+or 10 feet on a critical success.
+
+Note: this should look like a footprint marker with an arrow, for choosing where the foe goes.
+
+Used by: CFActFlurryDestination

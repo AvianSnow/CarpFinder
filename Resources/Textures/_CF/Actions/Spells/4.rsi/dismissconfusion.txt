@@ -1,0 +1,6 @@
+Dismiss Confusion
+End this casting of Confusion.
+
+Note: this should look like a swirl of confusion being cleared away.
+
+Used by: CFActDismissConfusion

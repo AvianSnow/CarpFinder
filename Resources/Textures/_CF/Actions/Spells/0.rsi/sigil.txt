@@ -1,0 +1,6 @@
+Sigil
+You paint a glowing rune on the floor beside you. Casting it again moves it.
+
+Note: this should look like a glowing personal mark drawn by a finger.
+
+Used by: CFSigil

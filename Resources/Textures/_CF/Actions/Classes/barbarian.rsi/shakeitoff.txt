@@ -1,0 +1,6 @@
+Shake It Off
+While raging, lower your frightened value by 1.
+
+Note: this should look like a body shaking off dark marks, with motion lines.
+
+Used by: CFActShakeItOff

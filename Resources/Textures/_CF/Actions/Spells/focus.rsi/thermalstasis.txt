@@ -1,0 +1,6 @@
+Thermal Stasis
+A creature resists 2 fire and 2 cold for 6 seconds. Amped, for a minute.
+
+Note: this should look like a shield split into heat and frost.
+
+Used by: CFThermalStasis

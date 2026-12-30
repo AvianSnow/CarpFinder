@@ -1,0 +1,6 @@
+Strike Hard!
+A member of your squad Strikes the nearest enemy in their reach. Costs 2 actions.
+
+Note: this should look like a commander's pointing hand and a heavy blade.
+
+Used by: CFActTacticStrikeHard

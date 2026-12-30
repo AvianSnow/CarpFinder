@@ -1,0 +1,7 @@
+Drink of my Foes
+Spark Transcendence, then the spark moves to your next ikon. Regain half the damage of the Strike
+you just landed.
+
+Note: this should look like a blade drinking red streams of blood.
+
+Used by: CFActTransBarrowsEdge

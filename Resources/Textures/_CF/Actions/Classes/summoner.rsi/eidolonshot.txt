@@ -1,0 +1,7 @@
+Eidolon Shot
+Your eidolon makes its ranged attack at a creature within 30 feet, 1d4 of the energy you chose.
+Costs 1 action.
+
+Note: this should look like a spirit creature firing a bolt.
+
+Used by: CFActEidolonShot

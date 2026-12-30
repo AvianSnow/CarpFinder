@@ -1,0 +1,8 @@
+Brutal Crush
+An unarmed Strike at the creature you last attacked this turn, with a battle form's or an animal
+Rage's bludgeoning attack. If it deals damage, the target is stupefied 2 for 6 seconds, or stupefied
+3 on a critical hit.
+
+Note: this should look like a heavy weapon crushing downward with cracks.
+
+Used by: CFActBrutalCrush

@@ -1,0 +1,6 @@
+Embodiment of Battle
++1 status to attack and damage for a minute. Costs a Focus Point.
+
+Note: this should look like a warrior aura with many weapons.
+
+Used by: CFEmbodimentOfBattle

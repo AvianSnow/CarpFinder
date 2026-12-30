@@ -1,0 +1,7 @@
+Haft Strike
+Strike with the haft as an agile finesse club. Deal 1d4 bludgeoning damage, improved by the weapon's
+fundamental runes.
+
+Note: this should look like the wooden shaft of a polearm striking.
+
+Used by: CFActHaftStrike

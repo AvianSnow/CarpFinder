@@ -1,0 +1,7 @@
+Widen Spell
+While on, your burst, cone and line spells with no duration get bigger. Each spell you cast while it
+is on costs 1 more action.
+
+Note: this should look like a spell ring spreading outward.
+
+Used by: CFActWidenSpell

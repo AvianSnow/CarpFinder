@@ -1,0 +1,7 @@
+Thunderous Strike
+A melee Strike with a weapon held in both hands. On a hit the target takes 2 sonic damage more, and
+1 more every 2 levels. A conflux spell: it costs a Focus Point and recharges Spellstrike.
+
+Note: this should look like a heavy blow with a thunderclap.
+
+Used by: CFActThunderousStrike

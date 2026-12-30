@@ -1,0 +1,7 @@
+Oracular Warning
+Cursebound, free. You and allies within 20 feet gain temporary Hit Points equal to half your level
+for a minute.
+
+Note: this should look like a glowing eye and a warning bell.
+
+Used by: CFActOracularWarning

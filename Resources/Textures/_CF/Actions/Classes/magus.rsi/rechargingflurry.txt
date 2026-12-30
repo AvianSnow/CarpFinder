@@ -1,0 +1,6 @@
+Recharging Flurry
+Strike with the weapon in each hand, then recharge Spellstrike. Costs 2 actions.
+
+Note: this should look like quick slashes with sparks returning to the blade.
+
+Used by: CFActRechargingFlurry

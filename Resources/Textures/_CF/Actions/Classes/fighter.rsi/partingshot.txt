@@ -1,0 +1,6 @@
+Parting Shot
+Hop 5 feet back from your target and shoot it. It is off-guard against the shot. Costs 2 actions.
+
+Note: this should look like an archer stepping back and loosing an arrow.
+
+Used by: CFActPartingShot

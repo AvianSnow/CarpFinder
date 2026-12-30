@@ -1,0 +1,7 @@
+Steal Shadow
+After hitting a living creature with your shadow hand, increase its enfeebled value by one, up to
+four. At three, its shadow becomes your ally.
+
+Note: this should look like a ghostly hand pulling a shadow away.
+
+Used by: CFActStealShadow

@@ -1,0 +1,7 @@
+Protective Wards
+Glyphs ring you: you and allies within 5 feet gain +1 status to AC. It keeps itself going for a
+minute, and grows 5 feet every 6 seconds, up to 30 feet. Costs a Focus Point.
+
+Note: this should look like a ring of ward glyphs.
+
+Used by: CFProtectiveWards

@@ -1,0 +1,6 @@
+Shed Bark
+Your skin is skin again, and the oak potion ends. Free.
+
+Note: this should look like bark peeling off an arm.
+
+Used by: CFActShedBark

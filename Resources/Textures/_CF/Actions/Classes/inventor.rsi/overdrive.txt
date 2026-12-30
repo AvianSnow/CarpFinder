@@ -1,0 +1,7 @@
+Overdrive
+A Crafting check. Your Strikes deal extra damage for a minute, based on your Intelligence. Then it
+needs a minute to cool.
+
+Note: this should look like a gear glowing hot with steam.
+
+Used by: CFActOverdrive

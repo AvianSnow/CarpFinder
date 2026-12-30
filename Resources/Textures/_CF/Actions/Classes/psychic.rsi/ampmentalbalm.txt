@@ -1,0 +1,8 @@
+Amp: Mental Balm
+While on, each psi cantrip you cast on yourself or an ally is amped with soothing waves instead of
+its own amp. Each ally it reaches gets +2 status to Will saves against emotion effects for a minute,
+and stops being frightened or stupefied. Each spends a Focus Point.
+
+Note: this should look like a mind spark with a soothing green glow.
+
+Used by: CFActAmpMentalBalm

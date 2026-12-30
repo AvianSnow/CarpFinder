@@ -1,0 +1,7 @@
+Foretell Harm
+Cursebound, free. Within 6 seconds of casting a damaging spell that is not a cantrip, a creature
+within 60 feet takes twice that spell's rank in damage of the same type.
+
+Note: this should look like an eye seeing a looming wound.
+
+Used by: CFActForetellHarm

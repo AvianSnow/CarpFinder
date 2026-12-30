@@ -1,0 +1,7 @@
+Melodious Spell
+While on, you weave your spells into a performance, so they do not set off reactions. Each spell you
+cast while it is on costs 1 more action.
+
+Note: this should look like a spell spark woven into a music staff.
+
+Used by: CFActMelodiousSpell

@@ -1,0 +1,7 @@
+Spin Shards
+1 action. The shards along the blade whirl. The next hit within 6 seconds deals 1d12 more slashing
+damage, not 1d4.
+
+Note: this should look like a ring of spinning blade shards.
+
+Used by: CFActSpinShards

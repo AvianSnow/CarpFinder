@@ -1,0 +1,6 @@
+Enlarge
+The target's melee Strikes deal 2 extra damage.
+
+Note: this should look like a small figure growing into a large one.
+
+Used by: CFEnlarge

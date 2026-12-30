@@ -1,0 +1,9 @@
+Command Support (Shove)
+Your beetle pushes foes you damage with Strikes 5 feet away while you ride it.
+
+Command Support
+Use the support benefit on your companion's sheet. A beetle leaves foes off-guard.
+
+Note: this should look like a companion at its owner's side, helping.
+
+Used by: CFActBeetleShove, CFActCompanionSupport

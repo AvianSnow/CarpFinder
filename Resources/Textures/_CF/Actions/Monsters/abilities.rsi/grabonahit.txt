@@ -1,0 +1,6 @@
+Grab on a hit
+Grab with your next hit that can, for 1 action. Press again to stop.
+
+Note: this should look like a claw closing on a body.
+
+Used by: CFActMonsterGrabOnHit

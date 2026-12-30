@@ -1,0 +1,8 @@
+Divine Infusion
+While on, when you cast Heal or Harm to restore Hit Points to one creature, its melee Strikes deal
+1d6 more vitality or void damage for 6 seconds, 2d6 from rank 5. Each spell you cast while it is on
+costs 1 more action.
+
+Note: this should look like holy light pouring into a spell.
+
+Used by: CFActDivineInfusion

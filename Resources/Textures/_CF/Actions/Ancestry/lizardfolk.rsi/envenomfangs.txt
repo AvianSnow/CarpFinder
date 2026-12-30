@@ -1,0 +1,7 @@
+Envenom Fangs
+Once a day. Your next unarmed Strike within 6 seconds that hits adds 1d6 persistent poison damage.
+The rules allow it once an hour.
+
+Note: this should look like two fangs dripping venom.
+
+Used by: CFActEnvenomFangs

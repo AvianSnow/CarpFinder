@@ -1,0 +1,7 @@
+Swarm of Blades
+2 actions, once every 5 minutes. The weapon multiplies into a 30-foot cone: twice its damage dice,
+DC 27 basic Reflex.
+
+Note: this should look like a swarm of small flying blades.
+
+Used by: CFActSwarmOfBlades

@@ -1,0 +1,7 @@
+Confusion
+Scramble a creature's thoughts within 30 feet. A successful Will save costs it one action. A failure
+confuses it for up to a minute.
+
+Note: this should look like a head with swirling question marks.
+
+Used by: CFConfusion

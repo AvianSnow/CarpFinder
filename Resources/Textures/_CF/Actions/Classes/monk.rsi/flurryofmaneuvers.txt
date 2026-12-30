@@ -1,0 +1,7 @@
+Flurry of Maneuvers
+Choose your first attack and a target in reach. Use Flurry Follow-up within 6 seconds and before
+another flourish. For two Strikes, use Flurry of Blows.
+
+Note: this should look like a fist and grabbing hand in quick motion.
+
+Used by: CFActFlurryManeuvers

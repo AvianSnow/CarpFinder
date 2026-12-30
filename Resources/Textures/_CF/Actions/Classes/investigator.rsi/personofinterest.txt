@@ -1,0 +1,7 @@
+Person of Interest
+Pick a creature within 60 feet. For a minute, Devise a Stratagem against it costs no action. Once
+every 10 minutes.
+
+Note: this should look like a face circled by a magnifying glass.
+
+Used by: CFActPersonOfInterest

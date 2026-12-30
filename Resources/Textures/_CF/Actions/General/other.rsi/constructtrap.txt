@@ -1,0 +1,7 @@
+Construct Trap
+Build a rudimentary trap on the square you are facing. It springs on any enemy that comes adjacent
+to it.
+
+Note: this should look like hands setting a snare.
+
+Used by: CFActConstructTrap

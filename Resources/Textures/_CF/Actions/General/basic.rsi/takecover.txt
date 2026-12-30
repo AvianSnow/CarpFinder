@@ -1,0 +1,7 @@
+Take Cover
+Press yourself behind the cover you have, for greater cover, or hunker down while prone against
+ranged attacks. It lasts until you leave the spot or attack.
+
+Note: this should look like a figure ducking behind a low wall.
+
+Used by: CFActTakeCover

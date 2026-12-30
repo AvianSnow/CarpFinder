@@ -1,0 +1,7 @@
+Trace Holtrik
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. The bonus while the
+shield is raised: TBA. Invoke: the bearer raises its shield, and has +1 status to AC for 6 seconds.
+
+Note: this should look like a finger tracing a glowing rune that suggests a shield.
+
+Used by: CFActTraceHoltrik

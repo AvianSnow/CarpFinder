@@ -1,0 +1,7 @@
+Trace Atryl
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. Reducing fire
+resistance: TBA. Invoke: 1d8 fire, basic Fortitude.
+
+Note: this should look like a finger tracing a glowing rune that suggests flame.
+
+Used by: CFActTraceAtryl

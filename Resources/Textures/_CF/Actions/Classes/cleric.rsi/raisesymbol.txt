@@ -1,0 +1,6 @@
+Raise Symbol
++2 circumstance bonus to saving throws for 6 seconds.
+
+Note: this should look like a holy symbol held high, glowing.
+
+Used by: CFActRaiseSymbol

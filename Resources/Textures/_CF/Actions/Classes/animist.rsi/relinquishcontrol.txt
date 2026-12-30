@@ -1,0 +1,7 @@
+Relinquish Control
+Costs 1 action. Your apparition takes over for 6 seconds, for a +4 status bonus to saves against
+mental effects. The rules make it free and keep you to a few actions meanwhile.
+
+Note: this should look like open hands letting a spirit flow in.
+
+Used by: CFActRelinquishControl

@@ -1,0 +1,7 @@
+Risky Reload
+Load your firearm and Strike with it, all for 1 action. If the Strike misses, the firearm misfires
+and jams: 1 action clears it. A flourish.
+
+Note: this should look like a gun loaded in a hurry with sparks.
+
+Used by: CFActRiskyReload

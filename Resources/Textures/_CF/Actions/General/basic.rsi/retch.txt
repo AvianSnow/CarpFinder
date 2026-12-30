@@ -1,0 +1,7 @@
+Retch
+Attempt a Fortitude save against the source of your sickness. Success reduces sickened by one, or
+two on a critical success.
+
+Note: this should look like a sick face heaving.
+
+Used by: CFActRetch

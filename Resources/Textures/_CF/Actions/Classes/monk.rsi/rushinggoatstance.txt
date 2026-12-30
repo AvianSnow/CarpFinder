@@ -1,0 +1,6 @@
+Rushing Goat Stance
+While unarmored, your only Strikes are 1d8 bludgeoning ramming horn attacks.
+
+Note: this should look like a charging goat head.
+
+Used by: CFActRushingGoatStance

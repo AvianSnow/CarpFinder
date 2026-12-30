@@ -1,0 +1,7 @@
+Shift to Titan's Breaker
+Moves your spark here, or back to your soul if it is here already. A club, hammer or axe, or a
+bludgeoning unarmed attack. 2 spirit per die.
+
+Note: this should look like a massive hammer with a spark.
+
+Used by: CFActShiftTitansBreaker

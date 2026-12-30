@@ -1,0 +1,6 @@
+Grovel
+Feint a creature within 30 feet by grovelling. Needs trained Deception.
+
+Note: this should look like a kobold bowing flat with its hands raised.
+
+Used by: CFActGrovel

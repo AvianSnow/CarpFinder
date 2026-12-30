@@ -1,0 +1,7 @@
+Shift to Scar of the Survivor
+Moves your spark here, or back to your soul if it is here already. +1 status to Fortitude. Diehard:
+TBA.
+
+Note: this should look like a bright scar with a spark.
+
+Used by: CFActShiftScarOfTheSurvivor

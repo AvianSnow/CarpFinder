@@ -1,0 +1,7 @@
+Force Fling
+A melee Strike at a creature up to 15 feet away. A conflux spell: it costs a Focus Point and
+recharges Spellstrike.
+
+Note: this should look like a weapon hurled on a burst of force.
+
+Used by: CFActForceFling

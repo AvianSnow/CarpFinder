@@ -1,0 +1,6 @@
+Passage of Lines
+Squad members standing beside each other trade places.
+
+Note: this should look like two arrows crossing past each other.
+
+Used by: CFActTacticPassageOfLines

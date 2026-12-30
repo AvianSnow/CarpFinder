@@ -1,0 +1,7 @@
+Strike, Breathe, Rend
+Spark Transcendence, then the spark moves to your next ikon. The target of the Strike you just
+landed takes spirit damage equal to your weapon dice.
+
+Note: this should look like a flowering staff sweeping with a gust of breath.
+
+Used by: CFActTransNobleBranch

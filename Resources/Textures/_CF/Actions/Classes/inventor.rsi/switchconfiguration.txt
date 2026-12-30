@@ -1,0 +1,6 @@
+Switch Configuration
+Your held weapon innovation becomes its other form, with the same modification. Costs 2 actions.
+
+Note: this should look like a weapon changing between two forms.
+
+Used by: CFActSwitchConfiguration

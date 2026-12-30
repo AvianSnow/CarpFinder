@@ -1,0 +1,7 @@
+Osteo Armaments
+Costs 1 action. A +1 striking weapon of bone and sinew appears in your hand, for an hour. Using this
+again destroys the last one.
+
+Note: this should look like bones forming into a weapon.
+
+Used by: CFActOsteoArmaments

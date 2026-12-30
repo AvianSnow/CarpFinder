@@ -1,0 +1,7 @@
+Blinding of the Needle
+Spark Transcendence with a weapon ikon, then the spark moves to your next ikon. A Strike. On a hit
+the target rolls Fortitude against your class DC or is blinded for 6 seconds. Costs 2 actions.
+
+Note: this should look like a thin needle piercing an eye-shaped flash.
+
+Used by: CFActTransBlindingOfTheNeedle

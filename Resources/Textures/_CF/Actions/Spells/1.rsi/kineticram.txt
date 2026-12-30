@@ -1,0 +1,8 @@
+Kinetic Ram
+Pick 1, 2 or 3 actions. A creature that fails its Fortitude save is pushed 10 feet, 20 on a critical
+failure. 1: one creature within 15 feet. 2: one within 30 feet, pushed twice as far, prone with 1d6
+bludgeoning on a critical failure. 3: every creature within 5 feet of you.
+
+Note: this should look like a solid wall of force ramming a figure.
+
+Used by: CFKineticRam

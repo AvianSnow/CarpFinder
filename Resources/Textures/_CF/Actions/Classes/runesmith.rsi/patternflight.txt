@@ -1,0 +1,7 @@
+Pattern Flight
+A ranged Strike. Hit or miss, the rune you chose is traced on the target. Costs 2 actions. A
+flourish.
+
+Note: this should look like an arrow leaving a rune trail.
+
+Used by: CFActPatternFlight

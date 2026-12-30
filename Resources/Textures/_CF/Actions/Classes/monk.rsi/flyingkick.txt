@@ -1,0 +1,6 @@
+Flying Kick
+Leap up to 15 feet at an enemy and Strike it with an unarmed attack. Costs 2 actions.
+
+Note: this should look like a leaping kick.
+
+Used by: CFActFlyingKick

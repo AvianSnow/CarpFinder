@@ -1,0 +1,7 @@
+Reloading Strike
+A Strike with the one-handed melee weapon in your other hand, or your fist, and your held firearm or
+crossbow is loaded. The next shot does not pay for a reload.
+
+Note: this should look like a blade slash while a round drops into a gun.
+
+Used by: CFActReloadingStrike

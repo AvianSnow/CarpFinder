@@ -1,0 +1,7 @@
+Flying Tackle
+Rush up to 25 feet at an enemy and Trip it. A success on the Athletics check is a critical success.
+Costs 2 actions. A flourish.
+
+Note: this should look like a diving body with shoulder forward.
+
+Used by: CFActFlyingTackle

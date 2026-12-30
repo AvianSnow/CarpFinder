@@ -1,0 +1,8 @@
+Plant Banner
+Set your held banner in the ground where you stand. Every 6 seconds, you and allies within 30 feet
+of it gain 4 temporary Hit Points, 4 more at level 4 and every 4 after. It still counts as your
+banner. Use it again beside the banner to take it back.
+
+Note: this should look like a banner driven into the ground.
+
+Used by: CFActPlantBanner

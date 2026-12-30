@@ -1,0 +1,7 @@
+Telekinetic Rend
+Creatures in a 5-foot burst take 1d6 bludgeoning, basic Fortitude. Amped, they also take 1d6
+slashing. The second burst is TBA.
+
+Note: this should look like an invisible force tearing something in two.
+
+Used by: CFTelekineticRend

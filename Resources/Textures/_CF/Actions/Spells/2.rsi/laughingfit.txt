@@ -1,0 +1,7 @@
+Laughing Fit
+On a failed Will save the target falls prone. It has to save again every 6 seconds for a minute, and
+only Dispel Magic ends it sooner.
+
+Note: this should look like a face helpless with laughter.
+
+Used by: CFLaughingFit

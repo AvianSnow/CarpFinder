@@ -1,0 +1,6 @@
+Banner's Inspiration
+Everyone in your squad loses 1 from frightened.
+
+Note: this should look like a raised banner shining over heads.
+
+Used by: CFActBannersInspiration

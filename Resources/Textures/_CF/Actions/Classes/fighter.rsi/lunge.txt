@@ -1,0 +1,6 @@
+Lunge
+Extend your melee weapon's reach by 5 feet for a Strike or a maneuver supported by the weapon.
+
+Note: this should look like a long stretched thrust.
+
+Used by: CFActLunge

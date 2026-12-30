@@ -1,0 +1,7 @@
+Bit of Luck
+For a minute, the next saving throw a willing creature makes is rolled twice and keeps the better.
+Costs a Focus Point.
+
+Note: this should look like a small four-leaf sparkle.
+
+Used by: CFBitOfLuck

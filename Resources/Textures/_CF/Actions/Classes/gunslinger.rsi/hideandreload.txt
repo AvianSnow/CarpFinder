@@ -1,0 +1,6 @@
+Hide and Reload
+Hide and load your weapon. The reload is free.
+
+Note: this should look like a crouched shooter behind cover loading a round.
+
+Used by: CFActCoveredReload

@@ -1,0 +1,7 @@
+Unbalancing Finisher
+A melee finisher that spends your panache. If it deals damage, the target is off-guard for 6
+seconds.
+
+Note: this should look like a finishing blow toppling a foe.
+
+Used by: CFActUnbalancingFinisher

@@ -1,0 +1,6 @@
+Command Spit
+Your camel spits at a creature within 10 feet of it. A hit dazzles for one round.
+
+Note: this should look like a camel spitting.
+
+Used by: CFActCamelSpit

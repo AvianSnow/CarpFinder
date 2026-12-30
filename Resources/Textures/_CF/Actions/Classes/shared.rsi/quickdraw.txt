@@ -1,0 +1,7 @@
+Quick Draw
+Draw a weapon worn on your belt, back or neck into a free hand and Strike with it, all for 1 action.
+A bow shoots the arrow it has nocked.
+
+Note: this should look like a weapon leaving its sheath with speed lines.
+
+Used by: CFActQuickDraw

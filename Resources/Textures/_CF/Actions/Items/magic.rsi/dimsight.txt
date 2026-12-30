@@ -1,0 +1,6 @@
+Dim Sight
+1 action, once a day. Touch the new moon on the collar, and you are no longer dazzled.
+
+Note: this should look like a clouded eye.
+
+Used by: CFActDimSight

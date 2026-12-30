@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "artistsattendance"
+    },
+    {
+      "name": "engravingstrike"
+    },
+    {
+      "name": "fortifyingknock"
+    },
+    {
+      "name": "invokerune"
+    },
+    {
+      "name": "patternflight"
+    },
+    {
+      "name": "remotedetonation"
+    },
+    {
+      "name": "songofgloriousinvocation"
+    },
+    {
+      "name": "terrifyinginvocation"
+    },
+    {
+      "name": "traceatryl"
+    },
+    {
+      "name": "tracebaruiel"
+    },
+    {
+      "name": "tracecamonica"
+    },
+    {
+      "name": "traceesvadir"
+    },
+    {
+      "name": "traceholtrik"
+    },
+    {
+      "name": "traceledria"
+    },
+    {
+      "name": "tracelyskel"
+    },
+    {
+      "name": "tracemarssyl"
+    },
+    {
+      "name": "traceoljinex"
+    },
+    {
+      "name": "tracepluuna"
+    },
+    {
+      "name": "traceranshu"
+    },
+    {
+      "name": "tracerehgog"
+    },
+    {
+      "name": "tracesertum"
+    },
+    {
+      "name": "tracethullax"
+    },
+    {
+      "name": "tracetilus"
+    },
+    {
+      "name": "tracezohk"
+    },
+    {
+      "name": "transposeetching"
+    }
+  ]
+}

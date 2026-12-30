@@ -1,0 +1,8 @@
+Leading Dance
+Roll Performance against an adjacent enemy's Will DC. Use Choose Dance Destination to move together
+up to 5 feet, or 10 feet on a critical success. On failure you can move 5 feet alone. On critical
+failure you fall prone.
+
+Note: this should look like two dancers, one leading the other.
+
+Used by: CFActLeadingDance

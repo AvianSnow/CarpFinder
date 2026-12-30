@@ -1,0 +1,7 @@
+Dragon Breath
+Your eidolon breathes a 30-foot cone of fire at the nearest enemy: 1d6, and 1d6 more at level 3 and
+every 2 levels after, basic Reflex against your spell DC. Costs 2 actions.
+
+Note: this should look like a small dragon breathing a cone.
+
+Used by: CFActDragonBreath

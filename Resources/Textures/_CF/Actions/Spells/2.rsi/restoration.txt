@@ -1,0 +1,6 @@
+Restoration
+You ease the target's condition and restore 2d8 Hit Points.
+
+Note: this should look like hands of light mending a body.
+
+Used by: CFRestoration

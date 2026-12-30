@@ -1,0 +1,7 @@
+Bestial Snarling
+Growl at enemies next to you or your animal minions. Use Nature or Performance against Will to
+frighten them. Each enemy is immune to your growl for 10 minutes afterward.
+
+Note: this should look like a snarling beast mouth with music notes.
+
+Used by: CFActBestialSnarling

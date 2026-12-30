@@ -1,0 +1,8 @@
+Faerie Dust
+Pick 1, 2 or 3 actions: a 5, 10 or 15-foot burst within 30 feet. Will save. Failure: -2 status to
+Perception and Will saves for 6 seconds. Critical failure: also -1 for a minute. Costs a Focus
+Point.
+
+Note: this should look like a cloud of sparkling dust from a tiny wing.
+
+Used by: CFFaerieDust

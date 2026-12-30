@@ -1,0 +1,6 @@
+Tendril Strike
+Your eidolon makes a Strike with 5 feet more reach. Costs 1 action.
+
+Note: this should look like a thorny vine lashing.
+
+Used by: CFActTendrilStrike

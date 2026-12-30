@@ -1,0 +1,6 @@
+Terrifying Croak
+Demoralize a creature within 30 feet with a croak. Needs trained Intimidation.
+
+Note: this should look like a wide-open frog mouth with harsh sound waves.
+
+Used by: CFActTerrifyingCroak

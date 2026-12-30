@@ -1,0 +1,8 @@
+Tongue
+Lashes a creature within 15 feet with a sticky tongue. On a hit it is grabbed and cannot get farther
+than 15 feet away until it Escapes (DC 16). Use Cut tongue on the captive with a slashing weapon to
+sever it.
+
+Note: this should look like a long lashing tongue.
+
+Used by: CFActTongue

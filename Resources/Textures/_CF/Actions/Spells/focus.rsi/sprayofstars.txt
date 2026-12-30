@@ -1,0 +1,7 @@
+Spray of Stars
+A 15-foot cone of 2d4 fire damage, basic Reflex, 1d4 more per rank. It dazzles: 6 seconds on a
+success, 18 on a failure, a minute on a critical failure. Costs a Focus Point.
+
+Note: this should look like a fan of small bright stars.
+
+Used by: CFSprayOfStars

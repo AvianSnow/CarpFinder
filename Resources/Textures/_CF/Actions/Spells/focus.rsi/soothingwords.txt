@@ -1,0 +1,6 @@
+Soothing Words
+An ally gains +1 status to Will saves for a minute, +2 against emotion effects. Costs a Focus Point.
+
+Note: this should look like a gentle speech bubble with soft light.
+
+Used by: CFSoothingWords

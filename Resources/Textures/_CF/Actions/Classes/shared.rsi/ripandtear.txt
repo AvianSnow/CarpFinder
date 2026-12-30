@@ -1,0 +1,7 @@
+Rip and Tear
+An unarmed Strike at the creature you last attacked this turn, with a battle form's or an animal
+Rage's piercing or slashing attack. If it deals damage, the target takes 1d6 persistent bleed.
+
+Note: this should look like two blades ripping apart.
+
+Used by: CFActRipAndTear

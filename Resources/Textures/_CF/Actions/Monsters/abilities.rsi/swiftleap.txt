@@ -1,0 +1,6 @@
+Swift Leap
+Leap forward up to half your Speed without provoking reactions.
+
+Note: this should look like a ghoul springing forward.
+
+Used by: CFActSwiftLeap

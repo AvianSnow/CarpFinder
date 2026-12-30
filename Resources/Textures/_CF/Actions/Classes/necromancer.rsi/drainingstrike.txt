@@ -1,0 +1,8 @@
+Draining Strike
+A melee Strike that counts as two attacks for the multiple attack penalty. On a hit, a thrall within
+10 feet of you or the target is destroyed, the target takes 1d6 spirit damage more, and you regain
+that many Hit Points. Once every 6 seconds.
+
+Note: this should look like a weapon pulling life-force from a wound.
+
+Used by: CFActDrainingStrike

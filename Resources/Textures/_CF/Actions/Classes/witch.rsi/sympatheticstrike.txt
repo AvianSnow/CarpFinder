@@ -1,0 +1,7 @@
+Sympathetic Strike
+An unarmed Strike with your witch's armament. On a hit the target takes -1 circumstance to saves
+against hexes for 6 seconds, or -2 on a critical hit. Once every 6 seconds.
+
+Note: this should look like a staff strike with a hex mark.
+
+Used by: CFActSympatheticStrike

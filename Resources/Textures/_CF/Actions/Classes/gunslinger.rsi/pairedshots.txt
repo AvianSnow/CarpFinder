@@ -1,0 +1,7 @@
+Paired Shots
+Fire a loaded one-handed firearm or crossbow from each hand at one target. Both Strikes use the same
+multiple attack penalty. Costs 2 actions.
+
+Note: this should look like two pistols firing at one target.
+
+Used by: CFActPairedShots

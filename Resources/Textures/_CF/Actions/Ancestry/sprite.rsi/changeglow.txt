@@ -1,0 +1,6 @@
+Change Glow
+Cycle your natural light between gold, teal, violet and rose. Costs one action.
+
+Note: this should look like a glowing sprite light with colour arrows around it.
+
+Used by: CFActChangeGlow

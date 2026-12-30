@@ -1,0 +1,6 @@
+Encore
+Free, once a day. You regain 1 Focus Point.
+
+Note: this should look like a mask taking a bow with music notes.
+
+Used by: CFActEncore

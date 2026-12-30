@@ -1,0 +1,6 @@
+Vitality Lash
+A lash of vitality. Spell attack, 1d6 vitality.
+
+Note: this should look like a whip of golden vitality light.
+
+Used by: CFVitalityLash

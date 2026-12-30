@@ -1,0 +1,7 @@
+Sip from the Chalice
+You or an adjacent ally gain temporary Hit Points equal to your level, 3 at least, for 6 seconds.
+Once every 6 seconds.
+
+Note: this should look like a chalice at the lips.
+
+Used by: CFActSipChalice

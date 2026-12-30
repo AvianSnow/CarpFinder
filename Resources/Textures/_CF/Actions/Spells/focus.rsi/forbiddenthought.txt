@@ -1,0 +1,8 @@
+Forbidden Thought
+A lock on a creature's mind within 30 feet, against Striking or against casting a spell, picked on
+the wheel. The first time it tries that within 6 seconds it takes 2d6 mental damage, basic Will.
+Amped, a failed save also stuns it 1.
+
+Note: this should look like a head with a padlock.
+
+Used by: CFForbiddenThought

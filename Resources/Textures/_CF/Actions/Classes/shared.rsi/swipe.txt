@@ -1,0 +1,7 @@
+Swipe
+A wide swing. Strike your target, and also an enemy beside it that is within your reach, at the same
+penalty. It counts as two attacks. Costs 2 actions.
+
+Note: this should look like one wide arc cutting through two foes.
+
+Used by: CFActSwipe

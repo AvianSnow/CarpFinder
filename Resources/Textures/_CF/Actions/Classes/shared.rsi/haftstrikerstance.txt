@@ -1,0 +1,7 @@
+Haft Striker Stance
+Wield a two-handed hammer, polearm, or spear to strike with the haft as a second weapon. You cannot
+use abilities requiring a two-handed weapon in this stance.
+
+Note: this should look like a polearm held ready at both ends.
+
+Used by: CFActHaftStrikerStance

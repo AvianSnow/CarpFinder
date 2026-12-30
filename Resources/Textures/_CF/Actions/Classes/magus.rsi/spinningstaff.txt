@@ -1,0 +1,7 @@
+Spinning Staff
+A melee Strike with a staff, and a second one at another enemy in reach. A conflux spell: it costs a
+Focus Point and recharges Spellstrike.
+
+Note: this should look like a staff spinning in a circle.
+
+Used by: CFActSpinningStaff

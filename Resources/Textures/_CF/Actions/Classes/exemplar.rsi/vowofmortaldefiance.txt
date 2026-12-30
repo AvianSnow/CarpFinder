@@ -1,0 +1,7 @@
+Vow of Mortal Defiance
+Costs 1 action. Swear to defeat a holy or unholy creature within 60 feet. For 10 minutes each of
+your hits on it deals 1d6 spirit damage more. Once every 10 minutes.
+
+Note: this should look like a raised fist and oath-mark aimed at a foe.
+
+Used by: CFActVowOfMortalDefiance

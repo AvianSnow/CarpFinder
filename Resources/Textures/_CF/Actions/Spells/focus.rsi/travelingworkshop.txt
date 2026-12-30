@@ -1,0 +1,7 @@
+Traveling Workshop
+The Crafter's vessel: for a minute you are trained in Crafting and Thievery, expert from level 5.
+Costs a Focus Point.
+
+Note: this should look like a floating tool kit.
+
+Used by: CFTravelingWorkshop

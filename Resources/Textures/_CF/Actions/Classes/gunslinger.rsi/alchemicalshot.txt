@@ -1,0 +1,8 @@
+Alchemical Shot
+Pour a bomb you carry over your round and Strike. The bomb is used up, the Strike deals the bomb's
+kind of damage, and a hit adds 1d6 persistent damage of that kind. On a miss you take 1d6 of it and
+a firearm jams. Costs 2 actions.
+
+Note: this should look like a gun muzzle firing a splash from a vial.
+
+Used by: CFActAlchemicalShot

@@ -1,0 +1,7 @@
+Overextending Feint
+Feint a creature in reach. On a success it takes -2 circumstance to its next attack roll against you
+within 6 seconds, or to all of them for 6 seconds on a critical success. It is not off-guard.
+
+Note: this should look like a fake blow leading a foe off balance.
+
+Used by: CFActOverextendingFeint

@@ -1,0 +1,6 @@
+Rabid Sprint
+Run on all fours with both hands free: +10 feet Speed for 6 seconds. Costs 2 actions.
+
+Note: this should look like a running kholo leg with drool flecks and speed lines.
+
+Used by: CFActRabidSprint

@@ -1,0 +1,7 @@
+Dual-Handed Assault
+Strike with a one-handed weapon gripped in both hands for a moment, so it hits harder. Needs a free
+hand. A flourish.
+
+Note: this should look like both hands swinging a single weapon.
+
+Used by: CFActDualHandedAssault

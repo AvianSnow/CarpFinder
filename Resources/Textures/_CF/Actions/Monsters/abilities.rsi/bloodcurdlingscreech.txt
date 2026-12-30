@@ -1,0 +1,7 @@
+Bloodcurdling Screech
+One action, once a minute. Enemies within 80 feet make a DC 20 Will save. Success: frightened 1.
+Failure: frightened 2. Critical failure: frightened 3, and fleeing for 6 seconds.
+
+Note: this should look like an owlbear beak screeching.
+
+Used by: CFActOwlbearScreech

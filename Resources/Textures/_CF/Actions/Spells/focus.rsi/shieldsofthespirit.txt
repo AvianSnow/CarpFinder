@@ -1,0 +1,7 @@
+Shields of the Spirit
+Raise your shield. For 6 seconds, allies in your aura have +1 status bonus to AC, and an enemy that
+attacks one takes 1d4 spirit damage. Costs a Focus Point.
+
+Note: this should look like floating spirit shields.
+
+Used by: CFShieldsOfTheSpirit

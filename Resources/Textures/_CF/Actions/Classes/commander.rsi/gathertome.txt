@@ -1,0 +1,6 @@
+Gather to Me!
+Your squad gets +10 feet Speed for 3 seconds to reach you.
+
+Note: this should look like arrows converging on a banner.
+
+Used by: CFActTacticGatherToMe

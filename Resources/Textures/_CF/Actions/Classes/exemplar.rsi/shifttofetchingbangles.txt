@@ -1,0 +1,7 @@
+Shift to Fetching Bangles
+Moves your spark here, or back to your soul if it is here already. Embrace of Destiny pulls an enemy
+to your side. The aura that holds enemies from leaving: TBA.
+
+Note: this should look like a pair of bright bangles with a spark.
+
+Used by: CFActShiftFetchingBangles

@@ -1,0 +1,6 @@
+Gift of Life
+Once a day, 1 action. You regain 3d10 Hit Points.
+
+Note: this should look like a hearth glow flowing into a heart.
+
+Used by: CFActHearthFiligree

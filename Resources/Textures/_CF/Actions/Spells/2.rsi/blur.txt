@@ -1,0 +1,6 @@
+Blur
+You are concealed. Attackers must pass a DC 5 flat check.
+
+Note: this should look like a smeared, doubled figure.
+
+Used by: CFBlur

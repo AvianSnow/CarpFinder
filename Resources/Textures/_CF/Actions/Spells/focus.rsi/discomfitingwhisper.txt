@@ -1,0 +1,7 @@
+Discomfiting Whisper
+Enemies within 5 feet save against Will or take 1d6 void and -2 to attacks for 6 seconds. Costs a
+Focus Point.
+
+Note: this should look like shadowy lips near an ear with unease lines.
+
+Used by: CFDiscomfitingWhisper

@@ -1,0 +1,8 @@
+Song of the Soul
+A thrall becomes an instrument whose silent song one soul hears. The nearest hurt ally within 15
+feet of it regains 1d8 Hit Points, and 1 more every 6 seconds while it stays within 15 feet of the
+thrall. The thrall survives. Costs a Focus Point.
+
+Note: this should look like a soul flame with music notes.
+
+Used by: CFSongOfTheSoul

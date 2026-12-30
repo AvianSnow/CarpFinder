@@ -1,0 +1,6 @@
+Set-Up Strike
+A melee Strike. On a hit, the target is off-guard for 6 seconds.
+
+Note: this should look like a blade opening a gap with a second blade following.
+
+Used by: CFActSetUpStrike

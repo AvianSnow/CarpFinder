@@ -1,0 +1,7 @@
+Captivating Charm
+Spark Transcendence, then the spark moves to your next ikon. A creature within 30 feet that fails a
+Will save is calmed for 6 seconds. The rule is fascinated, which does not exist yet.
+
+Note: this should look like a shining charm with a spiral drawing the eye.
+
+Used by: CFActTransEyeCatchingSpot

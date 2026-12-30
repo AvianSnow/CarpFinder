@@ -1,0 +1,6 @@
+Create Thrall
+Two thralls rise next to you, for a minute. You can raise more once a minute has passed.
+
+Note: this should look like a skeletal hand rising from the ground.
+
+Used by: CFCreateThrall

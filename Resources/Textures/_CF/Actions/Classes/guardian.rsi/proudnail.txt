@@ -1,0 +1,6 @@
+Proud Nail
+A melee Strike with one extra damage die, against a creature that ignored your Taunt.
+
+Note: this should look like a spike-like blow pinning a foe's attention.
+
+Used by: CFActProudNail

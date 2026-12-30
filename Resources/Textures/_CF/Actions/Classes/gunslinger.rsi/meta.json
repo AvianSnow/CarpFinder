@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "alchemicalshot"
+    },
+    {
+      "name": "blackpowderboost"
+    },
+    {
+      "name": "blastlock"
+    },
+    {
+      "name": "clearapath"
+    },
+    {
+      "name": "coverfire"
+    },
+    {
+      "name": "defensivearmaments"
+    },
+    {
+      "name": "hideandreload"
+    },
+    {
+      "name": "pairedshots"
+    },
+    {
+      "name": "pistoltwirl"
+    },
+    {
+      "name": "raconteursreload"
+    },
+    {
+      "name": "reload"
+    },
+    {
+      "name": "reloadingstrike"
+    },
+    {
+      "name": "riskyreload"
+    },
+    {
+      "name": "takecoverandreload"
+    },
+    {
+      "name": "thoughtfulreload"
+    },
+    {
+      "name": "warningshot"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+Shooting Star
+A ranged Strike that ignores the target's concealment. A conflux spell: it costs a Focus Point and
+recharges Spellstrike.
+
+Note: this should look like a bow shot trailing stars.
+
+Used by: CFActShootingStar

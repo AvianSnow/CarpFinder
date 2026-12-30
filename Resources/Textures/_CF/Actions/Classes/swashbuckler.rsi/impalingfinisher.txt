@@ -1,0 +1,7 @@
+Impaling Finisher
+A finisher. Strike your target, and also an enemy standing straight behind it, at the same penalty.
+It counts as two attacks.
+
+Note: this should look like a rapier running through two targets.
+
+Used by: CFActImpalingFinisher

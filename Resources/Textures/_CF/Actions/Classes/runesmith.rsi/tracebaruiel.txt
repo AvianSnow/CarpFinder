@@ -1,0 +1,7 @@
+Trace Baruiel
+1 action next to the target, 2 from up to 30 feet away. It lasts 12 seconds. Easing frightened: TBA.
+Invoke: allies within 10 feet of the bearer lower their frightened by 2.
+
+Note: this should look like a finger tracing a glowing rune that suggests a steadying light.
+
+Used by: CFActTraceBaruiel

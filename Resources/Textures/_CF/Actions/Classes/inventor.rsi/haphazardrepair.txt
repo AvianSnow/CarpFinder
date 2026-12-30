@@ -1,0 +1,8 @@
+Haphazard Repair
+Repair your construct innovation, beside you, in a moment. Crafting against the DC of your level
+restores 10 Hit Points and 5 more per rank of Crafting, or 10 more per rank on a critical success. A
+critical failure deals 2d6 to it. An unstable action.
+
+Note: this should look like a wrench and hasty patch with sparks.
+
+Used by: CFActHaphazardRepair

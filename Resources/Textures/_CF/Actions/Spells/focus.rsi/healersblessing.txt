@@ -1,0 +1,7 @@
+Healer's Blessing
+For a minute an ally regains 2 more Hit Points each time a spell heals it, 2 more per rank above the
+first. Costs a Focus Point.
+
+Note: this should look like a warm blessing over an open hand.
+
+Used by: CFHealersBlessing

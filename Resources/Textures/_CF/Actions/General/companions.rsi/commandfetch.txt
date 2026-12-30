@@ -1,0 +1,7 @@
+Command Fetch
+Your oozeform chair reaches 15 feet for a loose item. With both hands full, you receive it at your
+feet.
+
+Note: this should look like a companion bringing back an item.
+
+Used by: CFActOozeFetch

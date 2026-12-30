@@ -1,0 +1,6 @@
+Nudge the Scales
+Cursebound. Heal a creature within 30 feet for 2 Hit Points plus double your level.
+
+Note: this should look like a balance scale tipped by a finger.
+
+Used by: CFActNudgeScales

@@ -1,0 +1,6 @@
+Blindness
+On a failed Fortitude save the target is blinded.
+
+Note: this should look like an eye struck through with darkness.
+
+Used by: CFBlindness

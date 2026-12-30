@@ -1,0 +1,7 @@
+Swift Flutter
+You beat your wings and vault 10 feet the way you face, over a 5-foot gap or rough ground. Not in
+heavy armor or while encumbered.
+
+Note: this should look like moth wings in quick flight with speed lines.
+
+Used by: CFActSwiftFlutter

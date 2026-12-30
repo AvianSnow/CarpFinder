@@ -1,0 +1,6 @@
+Trance of Celerity
++5 feet status bonus to Speed for a minute.
+
+Note: this should look like a closed-eyed face with swift clock hands.
+
+Used by: CFActTranceOfCelerity

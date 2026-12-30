@@ -1,0 +1,7 @@
+Collapse Armor
+Your armor innovation comes off into your hand at once, or a collapsed one you hold unfolds onto
+you.
+
+Note: this should look like a mechanical suit folding into a small box.
+
+Used by: CFActCollapseArmor

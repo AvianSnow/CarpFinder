@@ -1,0 +1,7 @@
+Raise the Walls
+Spark Transcendence, then the spark moves to your next ikon. +1 status to AC and Reflex for a
+minute, for you and allies within 15 feet. The rule is you and one ally, and raises the shield.
+
+Note: this should look like a mirrored shield throwing up a wall of light.
+
+Used by: CFActTransMirroredAegis

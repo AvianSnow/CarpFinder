@@ -1,0 +1,6 @@
+Black Powder Boost
+Fire your loaded firearm as you Leap, and go 10 feet further. It uses up the round.
+
+Note: this should look like a gunshot blasting a figure into the air.
+
+Used by: CFActBlackPowderBoost

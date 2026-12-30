@@ -1,0 +1,7 @@
+Muscle Barrier
+A thrall is split into layers of muscle that wrap round you or the nearest ally within 15 feet of
+it, for 10 temporary Hit Points and +1 status to Athletics for a minute. Costs a Focus Point.
+
+Note: this should look like a wall of knotted muscle.
+
+Used by: CFMuscleBarrier

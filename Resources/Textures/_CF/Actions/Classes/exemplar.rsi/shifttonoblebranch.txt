@@ -1,0 +1,7 @@
+Shift to Noble Branch
+Moves your spark here, or back to your soul if it is here already. A spear or polearm. Staves: TBA.
+2 spirit per die.
+
+Note: this should look like a carved wooden staff with a spark.
+
+Used by: CFActShiftNobleBranch

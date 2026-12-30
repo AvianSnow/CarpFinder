@@ -1,0 +1,7 @@
+Ghoul Whispers
+Whisper a curse to a grabbed, restrained, paralyzed or unconscious foe in reach. The target must
+hear and understand you.
+
+Note: this should look like rotten lips whispering.
+
+Used by: CFActGhoulWhispers

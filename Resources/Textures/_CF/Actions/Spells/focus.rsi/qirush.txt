@@ -1,0 +1,6 @@
+Qi Rush
+For 3 seconds you move 30 feet faster, and you are concealed for 6 seconds. Costs a Focus Point.
+
+Note: this should look like a figure blurred by inner energy.
+
+Used by: CFQiRush

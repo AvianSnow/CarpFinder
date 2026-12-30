@@ -1,0 +1,6 @@
+Clear a Path
+Shove an enemy in reach and load your weapon. The reload is free.
+
+Note: this should look like a gun butt shoving a foe aside with a muzzle flash.
+
+Used by: CFActClearAPath

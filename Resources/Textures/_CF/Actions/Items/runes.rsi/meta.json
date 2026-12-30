@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "changesize"
+    },
+    {
+      "name": "giftoflife"
+    },
+    {
+      "name": "goinvisible"
+    },
+    {
+      "name": "protecttheclan"
+    },
+    {
+      "name": "spinshards"
+    },
+    {
+      "name": "swarmofblades"
+    },
+    {
+      "name": "vowunbreakable"
+    }
+  ]
+}

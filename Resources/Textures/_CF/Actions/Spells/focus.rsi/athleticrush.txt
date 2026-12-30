@@ -1,0 +1,6 @@
+Athletic Rush
+For 6 seconds: +10 status to Speed and +2 status to Athletics. Costs a Focus Point.
+
+Note: this should look like a surging muscled arm and leg.
+
+Used by: CFAthleticRush

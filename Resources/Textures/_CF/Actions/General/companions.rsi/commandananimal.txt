@@ -1,0 +1,7 @@
+Command an Animal
+Direct a trained mount to Stride. Roll Nature against its Will DC, or succeed automatically with
+Ride.
+
+Note: this should look like a pointing hand and a paw print.
+
+Used by: CFActCommandMount

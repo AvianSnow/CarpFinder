@@ -1,0 +1,6 @@
+Expeditious Inspection
+Recall Knowledge about a creature within 30 feet at no cost. Once every 10 minutes.
+
+Note: this should look like a magnifying glass with speed lines.
+
+Used by: CFActExpeditiousInspection

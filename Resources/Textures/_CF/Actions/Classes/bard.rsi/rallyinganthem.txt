@@ -1,0 +1,7 @@
+Rallying Anthem
+For a minute, you and allies within 60 feet gain +1 status to AC and saves. Ends another
+composition.
+
+Note: this should look like a horn blaring notes over a raised shield.
+
+Used by: CFActRallyingAnthem

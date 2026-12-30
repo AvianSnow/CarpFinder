@@ -1,0 +1,7 @@
+Inspiring Display
+Immediately after casting a spell, give another allied kobold within 30 feet 4 temporary Hit Points
+for 6 seconds.
+
+Note: this should look like a kobold striking a heroic pose with sparkles.
+
+Used by: CFActInspiringDisplay

@@ -1,0 +1,6 @@
+Defiant Hex
+Free, once a day. You regain 1 Focus Point.
+
+Note: this should look like a mask glaring with a hex spark.
+
+Used by: CFActDefiantHex

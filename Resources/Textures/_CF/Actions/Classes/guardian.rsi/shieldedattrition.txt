@@ -1,0 +1,7 @@
+Shielded Attrition
+Raise your shield and draw every enemy within 10 feet: each spends its reaction, so none is left for
+your allies.
+
+Note: this should look like a raised shield advancing.
+
+Used by: CFActShieldedAttrition

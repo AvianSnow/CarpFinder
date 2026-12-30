@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-4.0",
+  "copyright": "Made by Birdie412 for CarpFinder (https://github.com/AvianSnow/CarpFinder).",
+  "states": [
+    {
+      "name": "cobrastance"
+    },
+    {
+      "name": "cranestance"
+    },
+    {
+      "name": "dragonstance"
+    },
+    {
+      "name": "floodstance"
+    },
+    {
+      "name": "flurryfollowup"
+    },
+    {
+      "name": "flurryofblows"
+    },
+    {
+      "name": "flurryofmaneuvers"
+    },
+    {
+      "name": "flyingkick"
+    },
+    {
+      "name": "mountainstance"
+    },
+    {
+      "name": "placefoe"
+    },
+    {
+      "name": "reflectiveripplestance"
+    },
+    {
+      "name": "rushinggoatstance"
+    },
+    {
+      "name": "stumblingstance"
+    },
+    {
+      "name": "tigerstance"
+    },
+    {
+      "name": "tributarycirculation"
+    },
+    {
+      "name": "twistingpetalstance"
+    },
+    {
+      "name": "wolfstance"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Tamper
+With a free hand, Crafting against the Reflex DC of an enemy in reach. Its held weapon takes -2 to
+attack and damage rolls, or with no weapon its armor leaves it off-guard and 10 feet slower. 6
+seconds, a minute on a critical success. A critical failure burns you for your level.
+
+Note: this should look like a wrench jamming gears on an enemy's gear.
+
+Used by: CFActTamper
