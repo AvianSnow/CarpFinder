@@ -43,6 +43,7 @@ public sealed partial class CFCharacterResetSystem : EntitySystem
         "CFBodySize",
         "CFCalledAirship",
         "CFChasmSlip",
+        "CFRecallMemory",
         "CFCrew",
         "CFEncumbrance",
         "CFExperience",

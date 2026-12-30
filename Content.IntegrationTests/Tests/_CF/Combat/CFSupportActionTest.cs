@@ -2,6 +2,8 @@ using System.Linq;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Events;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Mobs;
 using Robust.Shared.Prototypes;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests.CF;
@@ -12,6 +14,7 @@ using Content.Shared.CF.Combat;
 using Content.Shared.CF.Detection;
 using Content.Shared.CF.Medicine;
 using Content.Shared.CF.Effects;
+using Content.Shared.CF.Recall;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -309,6 +312,166 @@ public sealed class CFSupportActionTest : GameTest
 
             Assert.That(Maneuvers.TryRecall(hero, foe), Is.Null);
             Assert.That(Stamina(hero), Is.EqualTo(2f));
+        });
+    }
+
+    [Test]
+    public async Task ExaminingAFoeRollsOnceAndRemembers()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(high: CFAbility.Intelligence);
+            var foe = Foe(1);
+
+            var first = Maneuvers.TryExamineRecall(hero, foe, out var remembered);
+            Assert.That(first, Is.Not.Null);
+            Assert.That(remembered, Is.False);
+            Assert.That(Stamina(hero), Is.EqualTo(2f));
+
+            var second = Maneuvers.TryExamineRecall(hero, foe, out remembered);
+            Assert.That(second, Is.SameAs(first));
+            Assert.That(remembered);
+            Assert.That(Stamina(hero), Is.EqualTo(2f));
+        });
+    }
+
+    [Test]
+    public async Task ExaminingDoesNotRollOnFriendsOrTheDead()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var pool = SEntMan.EnsureComponent<CFActionPoolComponent>(hero);
+            pool.Stamina = 3f;
+            var ally = Hero(1);
+            var dead = Foe(2);
+            SEntMan.System<MobStateSystem>().ChangeMobState(dead, MobState.Dead);
+
+            Assert.That(Maneuvers.TryExamineRecall(hero, ally, out _), Is.Null);
+            Assert.That(Maneuvers.TryExamineRecall(hero, dead, out _), Is.Null);
+            Assert.That(Maneuvers.TryExamineRecall(hero, hero, out _), Is.Null);
+            Assert.That(pool.Stamina, Is.EqualTo(3f));
+        });
+    }
+
+    [Test]
+    public async Task ExaminingWithNoActionKeepsTheTry()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var foe = Foe(1);
+            SEntMan.EnsureComponent<CFActionPoolComponent>(hero).Stamina = 0f;
+
+            Assert.That(Maneuvers.TryExamineRecall(hero, foe, out _), Is.Null);
+            Assert.That(Conditions.CanRecall(hero, foe));
+        });
+    }
+
+    [Test]
+    public async Task ExaminingAnUnseenFoeRollsNothing()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var foe = Foe(1);
+            var stealth = SEntMan.EnsureComponent<CFStealthComponent>(foe);
+            stealth.Active = true;
+            stealth.Detection[hero] = CFDetection.Undetected;
+
+            Assert.That(Maneuvers.TryExamineRecall(hero, foe, out _), Is.Null);
+            Assert.That(Conditions.CanRecall(hero, foe));
+        });
+    }
+
+    [Test]
+    public async Task ExaminingKeepsAHiddenHeroHidden()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var foe = Foe(1);
+            var stealth = SEntMan.EnsureComponent<CFStealthComponent>(hero);
+            stealth.Active = true;
+            stealth.Detection[foe] = CFDetection.Hidden;
+
+            Assert.That(Maneuvers.TryExamineRecall(hero, foe, out _), Is.Not.Null);
+            Assert.That(SEntMan.System<CFStealthSystem>().IsUnseenBy(hero, foe));
+        });
+    }
+
+    [Test]
+    public async Task ARecallByVerbIsRememberedOnExamine()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(high: CFAbility.Intelligence);
+            var foe = Foe(1);
+
+            Assert.That(Maneuvers.TryRecall(hero, foe), Is.Not.Null);
+            Assert.That(Maneuvers.TryExamineRecall(hero, foe, out var remembered), Is.Not.Null);
+            Assert.That(remembered);
+            Assert.That(Stamina(hero), Is.EqualTo(2f));
+        });
+    }
+
+    [Test]
+    public async Task AFailedRetryKeepsWhatWasLearned()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var foe = Foe(1);
+            var learned = Maneuvers.RecallReport(foe, 1, CFDegree.Success);
+            var failed = Maneuvers.RecallReport(foe, 1, CFDegree.Failure);
+
+            var lie = Maneuvers.RecallReport(foe, 1, CFDegree.CriticalFailure);
+
+            Maneuvers.Remember(hero, foe, learned, CFDegree.Success);
+            Maneuvers.Remember(hero, foe, failed, CFDegree.Failure);
+            Assert.That(Maneuvers.TryExamineRecall(hero, foe, out _), Is.SameAs(learned));
+
+            // A retry that goes badly wrong does not take the place of the truth either.
+            Maneuvers.Remember(hero, foe, lie, CFDegree.CriticalFailure);
+            Assert.That(Maneuvers.TryExamineRecall(hero, foe, out _), Is.SameAs(learned));
+        });
+    }
+
+    [Test]
+    public async Task AFeaturesFreeRecallStillWorksAfterExamining()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero(high: CFAbility.Intelligence);
+            var foe = Foe(1);
+
+            Assert.That(Maneuvers.TryExamineRecall(hero, foe, out _), Is.Not.Null);
+            Assert.That(Maneuvers.TryRecall(hero, foe, free: true), Is.Not.Null, "Hunt Prey and the like.");
+            Assert.That(Maneuvers.TryRecall(hero, foe, free: true), Is.Null, "Only once.");
+            Assert.That(Stamina(hero), Is.EqualTo(2f));
+        });
+    }
+
+    [Test]
+    public async Task ExaminingWhileDownRollsNothing()
+    {
+        _map = await CFDevMap.Load(Pair, Footprint, avoidStructures: true);
+        await Server.WaitAssertion(() =>
+        {
+            var hero = Hero();
+            var foe = Foe(1);
+            SEntMan.System<MobStateSystem>().ChangeMobState(hero, MobState.Critical);
+
+            Assert.That(Maneuvers.TryExamineRecall(hero, foe, out _), Is.Null);
+            Assert.That(Conditions.CanRecall(hero, foe));
         });
     }
 

@@ -1,6 +1,7 @@
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.DamageTypes;
+using Content.Shared.CF.Recall;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CF.Effects;
@@ -32,39 +33,78 @@ public sealed partial class CFBonusSystem
     /// <summary>Owner-only snapshot. Recall Knowledge must not reveal temporary defenses.</summary>
     public string DescribeSheetDefenses(EntityUid target) => DescribeDefenses(target, true, true).Trim();
 
+    /// <summary>The same innate defenses as <see cref="DescribeDefenses(EntityUid, bool)"/>, one entry each.</summary>
+    public List<CFRecallDefense> Defenses(EntityUid target, bool includeResistances = false)
+    {
+        return Defenses(target, includeResistances, false);
+    }
+
+    /// <summary>The defenses as lines of text, each line beginning with a line break.</summary>
+    public string FormatDefenses(List<CFRecallDefense> defenses, bool sheet = false)
+    {
+        var text = string.Empty;
+        Append(CFRecallDefenseKind.Weakness, "cf-recall-weaknesses");
+        Append(CFRecallDefenseKind.Resistance, sheet ? "cf-sheet-resistances" : "cf-recall-resistances");
+        Append(CFRecallDefenseKind.Immunity, sheet ? "cf-sheet-immunities" : "cf-recall-immunities");
+        return text;
+
+        void Append(CFRecallDefenseKind kind, LocId key)
+        {
+            var list = new List<string>();
+            foreach (var defense in defenses)
+            {
+                if (defense.Kind != kind)
+                    continue;
+
+                list.Add(kind == CFRecallDefenseKind.Immunity
+                    ? defense.Label
+                    : Loc.GetString("cf-recall-amount", ("type", defense.Label), ("amount", defense.Amount)));
+            }
+
+            // The sheet names its resistances and immunities even when there are none.
+            if (list.Count > 0 || sheet && kind != CFRecallDefenseKind.Weakness)
+                text += "\n" + Loc.GetString(key, ("list", list.Count == 0 ? "\u2014" : string.Join(", ", list)));
+        }
+    }
+
     private string DescribeDefenses(EntityUid target, bool includeResistances, bool sheet)
     {
-        var weaknesses = new Dictionary<string, int>();
-        var resistances = new Dictionary<string, int>();
-        var immunities = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        return FormatDefenses(Defenses(target, includeResistances, sheet), sheet);
+    }
+
+    private List<CFRecallDefense> Defenses(EntityUid target, bool includeResistances, bool sheet)
+    {
+        var weaknesses = new Dictionary<string, (string? Type, int Amount)>();
+        var resistances = new Dictionary<string, (string? Type, int Amount)>();
+        var immunities = new SortedDictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         if (sheet)
         {
             foreach (var damage in _prototypes.EnumeratePrototypes<CFDamageTypePrototype>())
             {
                 var value = SituationalResistance(target, damage.ID);
                 if (value > 0)
-                    resistances[DamageName(damage.ID)] = value;
+                    resistances[DamageName(damage.ID)] = (damage.ID, value);
             }
 
             var conditions = EntityManager.System<CFConditionSystem>();
             if (TryComp(target, out CFConditionImmunityComponent? immune))
             {
                 foreach (var condition in immune.Conditions)
-                    immunities.Add(condition.ToString());
+                    immunities.TryAdd(condition.ToString(), null);
                 foreach (var trait in immune.Traits)
-                    immunities.Add(_prototypes.Index(trait).Name);
+                    immunities.TryAdd(_prototypes.Index(trait).Name, null);
                 foreach (var affliction in immune.Afflictions)
-                    immunities.Add(affliction.Id);
+                    immunities.TryAdd(affliction.Id, null);
             }
 
             if (conditions.ImmuneToCriticalHits(target))
-                immunities.Add(Loc.GetString("cf-sheet-critical-hits"));
+                immunities.TryAdd(Loc.GetString("cf-sheet-critical-hits"), null);
             if (conditions.ImmuneToPrecision(target))
-                immunities.Add(Loc.GetString("cf-sheet-precision"));
+                immunities.TryAdd(Loc.GetString("cf-sheet-precision"), null);
             if (conditions.ImmuneToNonlethal(target))
-                immunities.Add(Loc.GetString("cf-sheet-nonlethal"));
+                immunities.TryAdd(Loc.GetString("cf-sheet-nonlethal"), null);
             if (HasComp<Content.Shared.CF.Character.CFAtmosphereImmunityComponent>(target))
-                immunities.Add(Loc.GetString("cf-sheet-atmosphere"));
+                immunities.TryAdd(Loc.GetString("cf-sheet-atmosphere"), null);
         }
 
         foreach (var entry in CompOrNull<CFResistancesComponent>(target)?.Entries ?? new List<CFActiveResistance>())
@@ -83,34 +123,30 @@ public sealed partial class CFBonusSystem
 
             var table = entry.Weakness ? weaknesses : resistances;
             var amount = ResistanceAmount(target, entry);
-            if (amount > table.GetValueOrDefault(type))
-                table[type] = amount;
+            if (amount > table.GetValueOrDefault(type).Amount)
+                table[type] = (entry.All ? null : entry.DamageType!.Value.Id, amount);
         }
 
-        var text = string.Empty;
-        Append(weaknesses, "cf-recall-weaknesses", false);
-        Append(resistances, sheet ? "cf-sheet-resistances" : "cf-recall-resistances", true);
-        if (immunities.Count > 0 || sheet)
+        var defenses = new List<CFRecallDefense>();
+        foreach (var (label, (type, amount)) in weaknesses)
         {
-            var key = sheet ? "cf-sheet-immunities" : "cf-recall-immunities";
-            text += "\n" + Loc.GetString(key, ("list", immunities.Count == 0 ? "\u2014" : string.Join(", ", immunities)));
+            defenses.Add(new CFRecallDefense { Kind = CFRecallDefenseKind.Weakness, Label = label, DamageType = type, Amount = amount });
         }
-        return text;
 
-        void Append(Dictionary<string, int> table, LocId key, bool canBeImmune)
+        foreach (var (label, (type, amount)) in resistances)
         {
-            var list = new List<string>();
-            foreach (var (type, amount) in table)
-            {
-                if (canBeImmune && amount >= DamageImmunity)
-                    immunities.Add(type);
-                else
-                    list.Add(Loc.GetString("cf-recall-amount", ("type", type), ("amount", amount)));
-            }
-
-            if (list.Count > 0 || sheet && canBeImmune)
-                text += "\n" + Loc.GetString(key, ("list", list.Count == 0 ? "\u2014" : string.Join(", ", list)));
+            if (amount >= DamageImmunity)
+                immunities[label] = type;
+            else
+                defenses.Add(new CFRecallDefense { Kind = CFRecallDefenseKind.Resistance, Label = label, DamageType = type, Amount = amount });
         }
+
+        foreach (var (label, type) in immunities)
+        {
+            defenses.Add(new CFRecallDefense { Kind = CFRecallDefenseKind.Immunity, Label = label, DamageType = type });
+        }
+
+        return defenses;
     }
 
     public int GreatestWeakness(EntityUid target, out string name)

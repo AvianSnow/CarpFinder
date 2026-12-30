@@ -5,8 +5,12 @@ using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Crafting;
+using Content.Shared.CF.Factions;
+using Content.Shared.CF.Recall;
 using Content.Shared.CF.Time;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.Examine;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Verbs;
 using Robust.Shared.Utility;
@@ -166,8 +170,21 @@ public sealed partial class CFManeuverSystem
             Message = Loc.GetString("cf-act-recall-message"),
             Category = VerbCategory.Examine,
             Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/information.svg.192dpi.png")),
-            Act = () => PerformBasic(user, CFBasicAction.RecallKnowledge, ent),
+            Act = () => RecallOrRemind(user, ent),
         });
+    }
+
+    /// <summary>The popup's button: a new roll where there is one, otherwise what is remembered.</summary>
+    private void RecallOrRemind(EntityUid user, EntityUid target)
+    {
+        if (_net.IsServer && !_conditions.CanRecall(user, target) && !_tomes.CanRecall(user)
+            && TryComp(user, out CFRecallMemoryComponent? memory) && memory.Reports.TryGetValue(target, out var known))
+        {
+            ShowRecall(user, target, known);
+            return;
+        }
+
+        PerformBasic(user, CFBasicAction.RecallKnowledge, target);
     }
 
     /// <summary>
@@ -176,6 +193,79 @@ public sealed partial class CFManeuverSystem
     /// </summary>
     /// <param name="free">The check is part of another action, such as Hunt Prey with Monster Hunter, and costs nothing more.</param>
     public CFDegree? TryRecall(EntityUid user, EntityUid target, bool free = false, CFDegree? assessment = null)
+    {
+        if (Recall(user, target, free, assessment, examining: false) is not { } result)
+            return null;
+
+        ShowRecall(user, target, result.Report);
+        return result.Degree;
+    }
+
+    /// <summary>
+    /// Examining a foe recalls knowledge of it, and examining it again shows what was remembered at no cost. The
+    /// caller shows the report: the examine popup is already open.
+    /// </summary>
+    public CFRecallReport? TryExamineRecall(EntityUid user, EntityUid target, out bool remembered)
+    {
+        remembered = false;
+        if (!_net.IsServer || user == target || !HasStats(user)
+            || !HasComp<CFCombatantComponent>(target) || !HasComp<MobStateComponent>(target))
+            return null;
+
+        if (TryComp(user, out CFRecallMemoryComponent? memory) && memory.Reports.TryGetValue(target, out var known))
+        {
+            remembered = true;
+            return known;
+        }
+
+        if (_factions.GetAlliance(user, target) != CFAlliance.Opposition
+            || CompOrNull<MobStateComponent>(target)?.CurrentState == MobState.Dead
+            || _stealth.IsUnseenBy(target, user)
+            // Looking at a foe while down, asleep or out of actions is only looking: the try is kept.
+            || _mobState.IsIncapacitated(user) || HasComp<SleepingComponent>(user)
+            || !_tomes.CanRecall(user) && !_actions.CanAffordActions(user, 1))
+            return null;
+
+        return Recall(user, target, false, null, examining: true)?.Report;
+    }
+
+    /// <summary>Keeps a report. A failure never takes the place of something learned.</summary>
+    public void Remember(EntityUid user, EntityUid target, CFRecallReport report, CFDegree degree)
+    {
+        var rank = report.Dubious ? 1 : degree switch
+        {
+            CFDegree.CriticalSuccess => 3,
+            CFDegree.Success => 2,
+            CFDegree.CriticalFailure => 1,
+            _ => 0,
+        };
+
+        var memory = EnsureComp<CFRecallMemoryComponent>(user);
+        if (memory.Ranks.TryGetValue(target, out var known) && rank < known)
+            return;
+
+        memory.Reports[target] = report;
+        memory.Ranks[target] = rank;
+    }
+
+    /// <summary>
+    /// Whether a recall that costs nothing may still roll: the one try is unused, or only an examine used it.
+    /// </summary>
+    private bool MayRecallFree(EntityUid user, EntityUid target)
+    {
+        return _conditions.CanRecall(user, target)
+            || TryComp(user, out CFRecallMemoryComponent? memory) && memory.ByExamine.Contains(target);
+    }
+
+    private void ShowRecall(EntityUid user, EntityUid target, CFRecallReport report)
+    {
+        // The popup it opens is the ordinary examine one, and the report is added under the description.
+        _examine.SendExamineTooltip(user, target, _examine.GetExamineText(target, user), getVerbs: false, centerAtCursor: false);
+        RaiseNetworkEvent(new CFRecallExamineEvent(GetNetEntity(target), 0, false, report), user);
+    }
+
+    private (CFDegree Degree, CFRecallReport Report)? Recall(EntityUid user, EntityUid target, bool free,
+        CFDegree? assessment, bool examining)
     {
         if (!_net.IsServer)
             return null;
@@ -197,10 +287,15 @@ public sealed partial class CFManeuverSystem
         }
 
         var tomeRecall = !free && _tomes.TryRecall(user);
-        if (!tomeRecall && (!_conditions.CanRecall(user, target) || !free && !_actions.TrySpendActions(user, 1)))
+        if (!tomeRecall && (free ? !MayRecallFree(user, target)
+                : !_conditions.CanRecall(user, target) || !_actions.TrySpendActions(user, 1, examining)))
             return null;
 
         _conditions.NoteRecall(user, target);
+        if (examining)
+            EnsureComp<CFRecallMemoryComponent>(user).ByExamine.Add(target);
+        else if (TryComp(user, out CFRecallMemoryComponent? spent))
+            spent.ByExamine.Remove(target);
         var level = CompOrNull<CFCombatantComponent>(target)?.Level ?? 0;
         var style = CompOrNull<CFCombatOptionsComponent>(user);
 
@@ -217,11 +312,11 @@ public sealed partial class CFManeuverSystem
             && (degree == CFDegree.CriticalSuccess || degree == CFDegree.Success && style.MasterMonsterHunter))
             _bonuses.ShareHunt(user, target, style.MonsterWarden);
 
-        var text = degree == CFDegree.Failure && style is { DubiousKnowledge: true }
-            ? DubiousText(target, level)
-            : RecallText(target, level, degree);
-        _examine.SendExamineTooltip(user, target, FormattedMessage.FromMarkupOrThrow(text), getVerbs: false, centerAtCursor: false);
-        return degree;
+        var report = degree == CFDegree.Failure && style is { DubiousKnowledge: true }
+            ? DubiousReport(target, level)
+            : RecallReport(target, level, degree);
+        Remember(user, target, report, degree);
+        return (degree, report);
     }
 
     /// <summary>Outwit, Observational Analysis, Combat Assessment and a held tome do not stack.</summary>
@@ -291,32 +386,65 @@ public sealed partial class CFManeuverSystem
     }
 
     /// <summary>Dubious Knowledge: a failure recalls one thing that is true and one that is not, in no telling order.</summary>
-    public string DubiousText(EntityUid target, int level)
+    public string DubiousText(EntityUid target, int level) => FormatRecall(DubiousReport(target, level));
+
+    public string RecallText(EntityUid target, int level, CFDegree degree) => FormatRecall(RecallReport(target, level, degree));
+
+    public CFRecallReport DubiousReport(EntityUid target, int level)
     {
-        var truth = RecallText(target, level, CFDegree.Success);
-        var error = RecallText(target, level, CFDegree.CriticalFailure);
-        var (first, second) = _random.Next(2) == 0 ? (truth, error) : (error, truth);
-        return Loc.GetString("cf-act-recall-dubious") + "\n" + first + "\n" + second;
+        var truth = RecallReport(target, level, CFDegree.Success).Facts[0];
+        var error = RecallReport(target, level, CFDegree.CriticalFailure).Facts[0];
+        var report = new CFRecallReport { Dubious = true };
+        var truthFirst = _random.Next(2) == 0;
+        report.Facts.Add(truthFirst ? truth : error);
+        report.Facts.Add(truthFirst ? error : truth);
+        return report;
     }
 
-    public string RecallText(EntityUid target, int level, CFDegree degree)
+    public CFRecallReport RecallReport(EntityUid target, int level, CFDegree degree)
     {
-        var weakest = WeakestSave(target);
+        var report = new CFRecallReport { Failed = degree == CFDegree.Failure };
+        if (report.Failed)
+            return report;
+
+        var facts = new CFRecallFacts { Level = level, WeakestSave = WeakestSave(target) };
         switch (degree)
         {
             case CFDegree.CriticalSuccess:
-                var armor = CompOrNull<CFCombatantComponent>(target)?.ArmorClass ?? 10;
-                return Loc.GetString("cf-act-recall-critical", ("level", level), ("save", weakest.ToString()), ("ac", armor))
-                    + _bonuses.DescribeDefenses(target, includeResistances: true);
+                facts.ExactLevel = true;
+                facts.ArmorClass = CompOrNull<CFCombatantComponent>(target)?.ArmorClass ?? 10;
+                facts.Defenses = _bonuses.Defenses(target, includeResistances: true);
+                break;
             case CFDegree.Success:
-                return Loc.GetString("cf-act-recall-success", ("level", level), ("save", weakest.ToString()))
-                    + _bonuses.DescribeDefenses(target);
+                facts.Defenses = _bonuses.Defenses(target);
+                break;
             case CFDegree.CriticalFailure:
-                var wrong = Saves[(Array.IndexOf(Saves, weakest) + _random.Next(1, Saves.Length)) % Saves.Length];
-                return Loc.GetString("cf-act-recall-success", ("level", level + _random.Next(1, 4)), ("save", wrong.ToString()));
-            default:
-                return Loc.GetString("cf-act-recall-fail");
+                facts.Level = level + _random.Next(1, 4);
+                facts.WeakestSave = Saves[(Array.IndexOf(Saves, facts.WeakestSave) + _random.Next(1, Saves.Length)) % Saves.Length];
+                break;
         }
+
+        report.Facts.Add(facts);
+        return report;
+    }
+
+    private string FormatRecall(CFRecallReport report)
+    {
+        if (report.Failed)
+            return Loc.GetString("cf-act-recall-fail");
+
+        var text = report.Dubious ? Loc.GetString("cf-act-recall-dubious") : string.Empty;
+        foreach (var facts in report.Facts)
+        {
+            if (text.Length > 0)
+                text += "\n";
+
+            text += Loc.GetString(facts.ExactLevel ? "cf-act-recall-critical" : "cf-act-recall-success",
+                    ("level", facts.Level), ("save", facts.WeakestSave.ToString()), ("ac", facts.ArmorClass ?? 0))
+                + _bonuses.FormatDefenses(facts.Defenses);
+        }
+
+        return text;
     }
 
     private CFDefenseType WeakestSave(EntityUid target)
