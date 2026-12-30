@@ -74,6 +74,14 @@ public sealed partial class CFWornMagicComponent : Component
     [DataField]
     public bool WaterWalking;
 
+    /// <summary>The wearer swims as fast as they walk.</summary>
+    [DataField]
+    public bool SwimsAsLand;
+
+    /// <summary>The wearer can Step in difficult terrain.</summary>
+    [DataField]
+    public bool FeatherStep;
+
     /// <summary>An item bonus to Athletics checks to Swim.</summary>
     [DataField]
     public int SwimBonus;

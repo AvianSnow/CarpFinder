@@ -1,6 +1,6 @@
 <Document>
 # Alchemy
-Potions, elixirs, poisons and bombs are mixed from a few essences. Anyone can do it. A cauldron does it best.
+Potions, oils, elixirs, poisons and bombs are mixed from a few essences. Anyone can do it. A cauldron does it best.
 
 ## Essences
 Herbs and monster parts break down into essences and base elements such as sulfur. Examine one to see what it gives.
@@ -29,6 +29,12 @@ A hurt creature that steps in a healing brew, or in a spilled healing potion, is
 
 ## Using them
 Drink a potion or elixir by using it in hand, or throw it at someone. A bomb is a thrown weapon: throw it at an enemy and it breaks, splashing those around. Bombs add no Strength to their damage.
+
+Some potions go on working for a minute, ten minutes or an hour. One you can end early, such as an oak or shrinking potion, gives you an action for it. Drinking a second of the same kind takes the first one's place.
+
+An oil is put on something: click the weapon, armor, item, lock or creature with the bottle, or use it in hand to oil the weapon in your other hand, the armor you wear or yourself (1 action). An item holds one oil at a time, the last one put on. Right-click bane oil or weapon-weird oil to choose what it is made up as.
+
+A potion patch holds one potion. Click it with the potion, use it in hand to stick it on, and its action works the potion with nothing in your hands (1 action). Right-click a potion of shared memories to put a memory in it for whoever drinks it.
 
 Flasks of grease, brine and sludge are thrown at the floor instead. See [textlink="Surfaces" link="CFSurfaces"] for what they do there. A smoke ball fills the squares around it with smoke: throw it, or use it in hand to stand in it yourself (1 action).
 

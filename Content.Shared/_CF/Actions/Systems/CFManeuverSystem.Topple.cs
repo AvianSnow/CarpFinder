@@ -115,8 +115,8 @@ public sealed partial class CFManeuverSystem
                 continue;
 
             // Keep the original natural die for degree shifts. No new roll, MAP, or failure backlash.
-            var dc = 10 + _conditions.DefenseModifier(target, CFDefenseType.Reflex)
-                + _bonuses.Total(target, CFBonusStat.ManeuverDc);
+            var dc = _conditions.HoldsFast(target, 10 + _conditions.DefenseModifier(target, CFDefenseType.Reflex)
+                + _bonuses.Total(target, CFBonusStat.ManeuverDc));
             var degree = CFDegrees.DegreeOfSuccess(pending.D20, pending.Total - pending.D20, dc);
             if (degree.IsSuccess())
                 ResolveTrip(user, target, degree);

@@ -456,7 +456,7 @@ public sealed class CFMagicItemsTest : GameTest
         return prototypes.EnumeratePrototypes<EntityPrototype>()
             .Where(p => !p.Abstract && !p.ID.Contains("Test")
                 && (prototypes.EnumerateAllParents<EntityPrototype>(p.ID).Any(parent => parent.id == "CFBaseMagicItem")
-                    || p.Components.ContainsKey("CFWornMagic")))
+                    || p.Components.ContainsKey("CFWornMagic") && !p.Components.ContainsKey("CFDraught")))
             .ToList();
     }
 

@@ -97,6 +97,9 @@ public sealed partial class CFEncumbranceSystem : EntitySystem
             };
         }
 
+        if (CompOrNull<Content.Shared.CF.Alchemy.CFOiledComponent>(item)?.Weightless == true)
+            return 0;
+
         if (TryComp(item, out CFBulkComponent? bulk))
             return CFBulk.ToTenths(bulk.Bulk);
 

@@ -1,0 +1,628 @@
+# Oils: 1 action to put on something, by clicking it or with use in hand (CFOil, CFOilSystem on the server). Brewed as
+# potions are (Recipes/Reactions/brews_wondrous.yml). What stays on an item is CFOiled, and on a creature a draught.
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CFBaseOil
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/bottle.rsi
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Chemistry/bottle.rsi
+  - type: CFBulk
+    bulk: 0.1
+  - type: LandAtCursor
+  - type: CFShatter
+    reagent: CFPotionDregs
+  - type: Tag
+    tags: [ CFConsumable, CFMagical ]
+
+# Oil of potency - Item 2, 7 gp. https://2e.aonprd.com/Equipment.aspx?ID=2936
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfPotency
+  name: oil of potency
+  description: "Thick and golden. For one minute a weapon is a +1 striking weapon, or armor is +1 resilient armor."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfPotency
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#d8b04a"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 2
+  - type: CFOil
+    use: WeaponOrArmor
+    seconds: 60
+    coat:
+      potency: 1
+      striking: 1
+      resilient: 1
+  - type: CFItemPrice
+    copper: 700
+    category: Potion
+
+# Oil of weightlessness - Item 2, 6 gp. https://2e.aonprd.com/Equipment.aspx?ID=2939
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfWeightlessness
+  name: oil of weightlessness
+  description: "Spread it on an item of 1 Bulk or less, and it weighs nothing for one hour."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfWeightlessness
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#e0f0ff"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 2
+  - type: CFOil
+    use: Item
+    seconds: 3600
+    coat:
+      weightless: true
+  - type: CFItemPrice
+    copper: 600
+    category: Potion
+
+# Greater oil of weightlessness - Item 6, 36 gp. https://2e.aonprd.com/Equipment.aspx?ID=2939
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfWeightlessnessGreater
+  name: greater oil of weightlessness
+  description: "Spread it on an item of 2 Bulk or less, and it weighs nothing for eight hours."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfWeightlessnessGreater
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#b8d8ff"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 6
+  - type: CFOil
+    maxBulk: 2
+    use: Item
+    seconds: 28800
+    coat:
+      weightless: true
+  - type: CFItemPrice
+    copper: 3600
+    category: Potion
+
+# Oil of mending - Item 3, 9 gp. https://2e.aonprd.com/Equipment.aspx?ID=2935
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfMending
+  name: oil of mending
+  description: "Countless clear threads swirl in it. It gives a shield back 10 Hit Points, or puts a broken wand or a broken toolkit back together."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfMending
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#c0e0c0"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 3
+  - type: CFOil
+    use: Damaged
+    mends: 10
+  - type: CFItemPrice
+    copper: 900
+    category: Potion
+
+# Minor oil of unlife - Item 1, 4 gp. https://2e.aonprd.com/Equipment.aspx?ID=2938
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfUnlifeMinor
+  name: minor oil of unlife
+  description: "Thin, black, and cold to the bone. Dashed on the undead, or on anyone void heals, it gives back 1d8 Hit Points."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfUnlifeMinor
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#2a2a34"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil, Void ]
+  - type: CFItem
+    level: 1
+  - type: CFOil
+    use: Creature
+    voidHealed: true
+    effects:
+    - !type:CFUnlifeEffect
+      dice: 1
+      flat: 0
+  - type: CFItemPrice
+    copper: 400
+    category: Potion
+
+# Lesser oil of unlife - Item 3, 12 gp. https://2e.aonprd.com/Equipment.aspx?ID=2938
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfUnlifeLesser
+  name: lesser oil of unlife
+  description: "Thin, black, and cold to the bone. Dashed on the undead, or on anyone void heals, it gives back 2d8+5 Hit Points."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfUnlifeLesser
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#22222e"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil, Void ]
+  - type: CFItem
+    level: 3
+  - type: CFOil
+    use: Creature
+    voidHealed: true
+    effects:
+    - !type:CFUnlifeEffect
+      dice: 2
+      flat: 5
+  - type: CFItemPrice
+    copper: 1200
+    category: Potion
+
+# Moderate oil of unlife - Item 6, 50 gp. https://2e.aonprd.com/Equipment.aspx?ID=2938
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfUnlifeModerate
+  name: moderate oil of unlife
+  description: "Thin, black, and cold to the bone. Dashed on the undead, or on anyone void heals, it gives back 3d8+10 Hit Points."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfUnlifeModerate
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#181824"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil, Void ]
+  - type: CFItem
+    level: 6
+  - type: CFOil
+    use: Creature
+    voidHealed: true
+    effects:
+    - !type:CFUnlifeEffect
+      dice: 3
+      flat: 10
+  - type: CFItemPrice
+    copper: 5000
+    category: Potion
+
+# Oil of revelation - Item 5, 25 gp. https://2e.aonprd.com/Equipment.aspx?ID=3399
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfRevelation
+  name: oil of revelation
+  description: "It smells of struck matches, and there are gem flecks in it. The first wound the weapon deals within an hour glows for a minute: nothing can hide the creature that has it."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfRevelation
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#fff0a0"
+  - type: CFTrait
+    traits: [ Consumable, Light, Magical, Oil ]
+  - type: CFItem
+    level: 5
+  - type: CFOil
+    use: Weapon
+    seconds: 3600
+    coat:
+      reveals: true
+  - type: CFItemPrice
+    copper: 2500
+    category: Potion
+
+# Lesser life-boosting oil - Item 3, 12 gp. https://2e.aonprd.com/Equipment.aspx?ID=2071
+- type: entity
+  parent: CFBaseOil
+  id: CFLifeBoostingOilLesser
+  name: lesser life-boosting oil
+  description: "Sticky, and it stings. It waits on the skin for up to eight hours, and the first time you are hurt it gives fast healing 3 for four rounds."
+  components:
+  - type: CFBottledBrew
+    reagent: CFLifeBoostingOilLesser
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#ff9ab0"
+  - type: CFTrait
+    traits: [ Consumable, Healing, Magical, Oil, Uncommon ]
+  - type: CFItem
+    level: 3
+    rarity: Uncommon
+  - type: CFOil
+    use: Creature
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtLifeBoostingLesser
+  - type: CFItemPrice
+    copper: 1200
+    category: Potion
+
+# Moderate life-boosting oil - Item 7, 70 gp. https://2e.aonprd.com/Equipment.aspx?ID=2071
+- type: entity
+  parent: CFBaseOil
+  id: CFLifeBoostingOilModerate
+  name: moderate life-boosting oil
+  description: "Sticky, and it stings. It waits on the skin for up to eight hours, and the first time you are hurt it gives fast healing 6 for four rounds."
+  components:
+  - type: CFBottledBrew
+    reagent: CFLifeBoostingOilModerate
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#ff6a8a"
+  - type: CFTrait
+    traits: [ Consumable, Healing, Magical, Oil, Uncommon ]
+  - type: CFItem
+    level: 7
+    rarity: Uncommon
+  - type: CFOil
+    use: Creature
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtLifeBoostingModerate
+  - type: CFItemPrice
+    copper: 7000
+    category: Potion
+
+# Oil of skating - Item 2, 5 gp. https://2e.aonprd.com/Equipment.aspx?ID=2074
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfSkating
+  name: oil of skating
+  description: "Rub it on your soles and skate. For one hour you are 10 feet faster, and much worse at keeping your balance."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfSkating
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#f0c850"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 2
+  - type: CFOil
+    use: Creature
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtSkating
+  - type: CFItemPrice
+    copper: 500
+    category: Potion
+
+# Burial oil - Item 3, 10 gp. https://2e.aonprd.com/Equipment.aspx?ID=2069
+- type: entity
+  parent: CFBaseOil
+  id: CFBurialOil
+  name: burial oil
+  description: "Pearly. For one minute a weapon has a vitalizing rune, which the undead do not enjoy."
+  components:
+  - type: CFBottledBrew
+    reagent: CFBurialOil
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#f0ece0"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil, Uncommon, Vitality ]
+  - type: CFItem
+    level: 3
+    rarity: Uncommon
+  - type: CFOil
+    use: Weapon
+    seconds: 60
+    coat:
+      rune: Vitalizing
+  - type: CFItemPrice
+    copper: 1000
+    category: Potion
+
+# Bane oil - Item 3, 12 gp. https://2e.aonprd.com/Equipment.aspx?ID=2068
+- type: entity
+  parent: CFBaseOil
+  id: CFBaneOil
+  name: bane oil
+  description: "For one minute a weapon has a bane rune against one kind of creature. Right-click the bottle to choose the kind."
+  components:
+  - type: CFBottledBrew
+    reagent: CFBaneOil
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#a03030"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil, Uncommon ]
+  - type: CFItem
+    level: 3
+    rarity: Uncommon
+  - type: CFOil
+    use: Weapon
+    seconds: 60
+    coat:
+      potency: 0
+    kinds:
+    - { name: cf-oil-kind-aberration, rune: BaneAberration }
+    - { name: cf-oil-kind-animal, rune: BaneAnimal }
+    - { name: cf-oil-kind-beast, rune: BaneBeast }
+    - { name: cf-oil-kind-construct, rune: BaneConstruct }
+    - { name: cf-oil-kind-dragon, rune: BaneDragon }
+    - { name: cf-oil-kind-elemental, rune: BaneElemental }
+    - { name: cf-oil-kind-fey, rune: BaneFey }
+    - { name: cf-oil-kind-fiend, rune: BaneFiend }
+    - { name: cf-oil-kind-giant, rune: BaneGiant }
+    - { name: cf-oil-kind-ooze, rune: BaneOoze }
+    - { name: cf-oil-kind-plant, rune: BanePlant }
+  - type: CFItemPrice
+    copper: 1200
+    category: Potion
+
+# Wounding oil - Item 5, 45 gp. https://2e.aonprd.com/Equipment.aspx?ID=2078
+- type: entity
+  parent: CFBaseOil
+  id: CFWoundingOil
+  name: wounding oil
+  description: "It smells of blood. For one minute a weapon has a wounding rune: what it cuts goes on bleeding."
+  components:
+  - type: CFBottledBrew
+    reagent: CFWoundingOil
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#8a1020"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil, Uncommon ]
+  - type: CFItem
+    level: 5
+    rarity: Uncommon
+  - type: CFOil
+    use: Weapon
+    seconds: 60
+    coat:
+      rune: Wounding
+  - type: CFItemPrice
+    copper: 4500
+    category: Potion
+
+# Oil of swiftness - Item 6, 50 gp. https://2e.aonprd.com/Equipment.aspx?ID=2075
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfSwiftness
+  name: oil of swiftness
+  description: "It hisses as it goes on. For one minute whoever oiled the weapon is quickened."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfSwiftness
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#a0ffd8"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil, Uncommon ]
+  - type: CFItem
+    level: 6
+    rarity: Uncommon
+  - type: CFOil
+    use: Weapon
+    seconds: 60
+    coat:
+      potency: 0
+    effects:
+    - !type:CFApplyConditionEffect
+      condition: Quickened
+      durationSeconds: 60
+  - type: CFItemPrice
+    copper: 5000
+    category: Potion
+
+# Weapon-weird oil - Item 7, 55 gp. https://2e.aonprd.com/Equipment.aspx?ID=2077
+- type: entity
+  parent: CFBaseOil
+  id: CFWeaponWeirdOil
+  name: weapon-weird oil
+  description: "For one hour a melee weapon counts as one of another group: your training with that group, and what its critical hits do. Right-click the bottle to choose the group."
+  components:
+  - type: CFBottledBrew
+    reagent: CFWeaponWeirdOil
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#b060d0"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 7
+  - type: CFOil
+    use: Weapon
+    seconds: 3600
+    coat:
+      potency: 0
+    kinds:
+    - { name: cf-oil-kind-axe, group: Axe }
+    - { name: cf-oil-kind-brawling, group: Brawling }
+    - { name: cf-oil-kind-club, group: Club }
+    - { name: cf-oil-kind-flail, group: Flail }
+    - { name: cf-oil-kind-hammer, group: Hammer }
+    - { name: cf-oil-kind-knife, group: Knife }
+    - { name: cf-oil-kind-pick, group: Pick }
+    - { name: cf-oil-kind-polearm, group: Polearm }
+    - { name: cf-oil-kind-spear, group: Spear }
+    - { name: cf-oil-kind-sword, group: Sword }
+  - type: CFItemPrice
+    copper: 5500
+    category: Potion
+
+# Lockpicker's oil - Item 3, 10 gp. https://2e.aonprd.com/Equipment.aspx?ID=5092
+- type: entity
+  parent: CFBaseOil
+  id: CFLockpickersOil
+  name: lockpicker's oil
+  description: "Clear and yellow, and enough for one lock. For one minute anyone picking it has a +1 bonus, and the first critical failure is only a failure."
+  components:
+  - type: CFBottledBrew
+    reagent: CFLockpickersOil
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#f4f080"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 3
+  - type: CFOil
+    use: Lock
+    seconds: 60
+    lockBonus: 1
+  - type: CFItemPrice
+    copper: 1000
+    category: Potion
+
+# Greater lockpicker's oil - Item 9, 130 gp. https://2e.aonprd.com/Equipment.aspx?ID=5092
+- type: entity
+  parent: CFBaseOil
+  id: CFLockpickersOilGreater
+  name: greater lockpicker's oil
+  description: "Clear and yellow, and enough for one lock. For one minute anyone picking it has a +2 bonus, and the first critical failure is only a failure."
+  components:
+  - type: CFBottledBrew
+    reagent: CFLockpickersOilGreater
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#fff040"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 9
+  - type: CFOil
+    use: Lock
+    seconds: 60
+    lockBonus: 2
+  - type: CFItemPrice
+    copper: 13000
+    category: Potion
+
+# Lesser serpent oil - Item 3, 8 gp. https://2e.aonprd.com/Equipment.aspx?ID=2076
+- type: entity
+  parent: CFBaseOil
+  id: CFSerpentOilLesser
+  name: lesser serpent oil
+  description: "Tiny scales float in the green. A stick, a whip, a belt or a scarf becomes a viper on your side for one minute, and then is itself again, unharmed."
+  components:
+  - type: CFBottledBrew
+    reagent: CFSerpentOilLesser
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#4a9a3a"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 3
+  - type: CFOil
+    use: Snakelike
+    seconds: 60
+    snake: CFSummonedOilViper
+  - type: CFItemPrice
+    copper: 800
+    category: Potion
+
+# Greater serpent oil - Item 7, 56 gp. https://2e.aonprd.com/Equipment.aspx?ID=2076
+- type: entity
+  parent: CFBaseOil
+  id: CFSerpentOilGreater
+  name: greater serpent oil
+  description: "Scales float in the green. A stick, a whip, a belt or a scarf becomes a giant viper on your side for one minute, and then is itself again, unharmed."
+  components:
+  - type: CFBottledBrew
+    reagent: CFSerpentOilGreater
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#2a7a2a"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 7
+  - type: CFOil
+    use: Snakelike
+    seconds: 60
+    snake: CFSummonedOilGiantViper
+  - type: CFItemPrice
+    copper: 5600
+    category: Potion
+
+# Oil of ownership - Item 3, 8 gp. https://2e.aonprd.com/Equipment.aspx?ID=2073
+- type: entity
+  parent: CFBaseOil
+  id: CFOilOfOwnership
+  name: oil of ownership
+  description: "Some call it red-handed oil. For a day, whoever else picks the item up comes away with red hands that will not wash clean."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOilOfOwnership
+  - type: Sprite
+    layers:
+    - state: bottle-1
+    - state: bottle-1-6
+      color: "#e8c0c0"
+  - type: CFTrait
+    traits: [ Consumable, Magical, Oil ]
+  - type: CFItem
+    level: 3
+  - type: CFOil
+    maxBulk: 6
+    use: Item
+    seconds: 86400
+    coat:
+      stains: true
+  - type: CFItemPrice
+    copper: 800
+    category: Potion

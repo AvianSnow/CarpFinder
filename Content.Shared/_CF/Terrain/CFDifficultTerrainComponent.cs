@@ -119,6 +119,8 @@ public sealed partial class CFTerrainWalkerComponent : Component
 
     /// <summary>From what it wears. The server's worn magic keeps both.</summary>
     public int GearSwimBonus;
+    public bool GearSwims;
+    [AutoNetworkedField] public bool GearFeatherStep;
     [DataField, AutoNetworkedField] public bool GearWaterBreathing;
     [DataField, AutoNetworkedField] public bool GearWaterWalking;
     [DataField] public bool RiverSwimmer;

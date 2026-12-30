@@ -83,7 +83,7 @@ public sealed partial class CFTerrainSystem : EntitySystem
     /// <summary>False when the creature would be stepping in difficult terrain, which the rules forbid.</summary>
     public bool CanStep(EntityUid uid)
     {
-        return !TryComp(uid, out CFTerrainWalkerComponent? walker) || !walker.InTerrain || walker.FeatherStep
+        return !TryComp(uid, out CFTerrainWalkerComponent? walker) || !walker.InTerrain || walker.FeatherStep || walker.GearFeatherStep
             || walker.MarshRunner && walker.ActiveSwimFeet > 0 && Level(uid, walker, Transform(uid), ignoreWater: true) == 0;
     }
 

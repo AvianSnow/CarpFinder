@@ -1283,6 +1283,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (hit && melee && !isObject && HasComp<CFUnnervingComponent>(target))
             _conditions.Unnerve(user, target);
 
+        if (hit && melee && !isObject && TryComp(target, out Content.Shared.CF.Alchemy.CFRetaliationComponent? aura))
+            Retaliate(user, target, aura, rolled.Traits.Unarmed);
+
         if (criticalHit && !isObject)
         {
             if (!alreadyDown)
@@ -1568,6 +1571,18 @@ public sealed partial class CFStrikeSystem : EntitySystem
         }
 
         _gear.RunPowers(user, target, weaponUid, degree);
+    }
+
+    /// <summary>A potion of retaliation's aura burns whoever touched its drinker.</summary>
+    private void Retaliate(EntityUid user, EntityUid target, Content.Shared.CF.Alchemy.CFRetaliationComponent aura, bool unarmed)
+    {
+        if (!unarmed && (!aura.Weapons || !_effects.Adjacent(user, target)))
+            return;
+
+        if (aura.Fill is { } fill && _net.IsServer)
+            SpawnAtPosition(fill, Transform(user).Coordinates);
+
+        _effects.DealDamage(target, user, _effects.Roll(aura.Dice, aura.Die, aura.Flat), aura.DamageType, critical: false);
     }
 
     /// <summary>Whether a rune has anything to do to this creature now. Starts its cooldown if so.</summary>

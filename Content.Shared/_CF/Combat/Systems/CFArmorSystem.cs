@@ -153,8 +153,9 @@ public sealed partial class CFArmorSystem : EntitySystem
         Dirty(mob, combat);
 
         var runes = worn != null ? CompOrNull<CFArmorRunesComponent>(worn.Value) : null;
-        _bonuses.SetEquipmentBonus(mob, CFEquipmentBonusSlot.ArmorPotency, CFBonusStat.ArmorClass, runes?.Potency ?? 0);
-        _bonuses.SetEquipmentBonus(mob, CFEquipmentBonusSlot.ArmorResilient, CFBonusStat.Saves, runes?.Resilient ?? 0);
+        var oil = CompOrNull<Content.Shared.CF.Alchemy.CFOiledComponent>(worn);
+        _bonuses.SetEquipmentBonus(mob, CFEquipmentBonusSlot.ArmorPotency, CFBonusStat.ArmorClass, Math.Max(runes?.Potency ?? 0, oil?.Potency ?? 0));
+        _bonuses.SetEquipmentBonus(mob, CFEquipmentBonusSlot.ArmorResilient, CFBonusStat.Saves, Math.Max(runes?.Resilient ?? 0, oil?.Resilient ?? 0));
         _gear.RefreshWards(mob, worn);
     }
 
@@ -201,7 +202,7 @@ public sealed partial class CFArmorSystem : EntitySystem
         Refresh(args.EquipTarget);
     }
 
-    private void Refresh(EntityUid mob)
+    public void Refresh(EntityUid mob)
     {
         RefreshArmorClass(mob);
         _speed.RefreshMovementSpeedModifiers(mob);

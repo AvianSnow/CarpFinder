@@ -1,5 +1,6 @@
 using Content.Server.CF.Character;
 using Content.Shared.Actions;
+using Content.Shared.CF.Alchemy;
 using Content.Shared.CF.Combat;
 using Content.Shared.CF.Effects;
 using Content.Shared.CF.Items;
@@ -10,6 +11,7 @@ using Content.Shared.Hands;
 using Content.Shared.Inventory;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
+using Robust.Shared.Containers;
 using Robust.Shared.Timing;
 
 namespace Content.Server.CF.Items;
@@ -30,6 +32,7 @@ public sealed partial class CFWornMagicSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFReactionSystem _reactions = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
 
     [SubscribeLocalEvent]
     private void OnEquipped(Entity<CFWornMagicComponent> ent, ref ClothingGotEquippedEvent args)
@@ -92,7 +95,7 @@ public sealed partial class CFWornMagicSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnReset(ref CFCharacterResetEvent args)
     {
-        foreach (var item in _inventory.GetHandOrInventoryEntities(args.Mob))
+        foreach (var item in new List<EntityUid>(Carried(args.Mob)))
         {
             if (!TryComp(item, out CFWornMagicComponent? magic) || magic.Wearer != args.Mob)
                 continue;
@@ -155,6 +158,28 @@ public sealed partial class CFWornMagicSystem : EntitySystem
             Begin(ent, who);
     }
 
+    /// <summary>For what works with nobody wearing it, such as a potion that has been drunk. The caller sees to its actions.</summary>
+    public void Start(Entity<CFWornMagicComponent> ent, EntityUid wearer) => Begin(ent, wearer);
+
+    public void Stop(Entity<CFWornMagicComponent> ent) => End(ent);
+
+    /// <summary>Everything on a creature that may be working for it: held, worn, or drunk (<c>CFDraughtSystem</c>).</summary>
+    private IEnumerable<EntityUid> Carried(EntityUid uid)
+    {
+        foreach (var item in _inventory.GetHandOrInventoryEntities(uid))
+        {
+            yield return item;
+        }
+
+        if (!_containers.TryGetContainer(uid, CFDraughtComponent.Container, out var drunk))
+            yield break;
+
+        foreach (var draught in drunk.ContainedEntities)
+        {
+            yield return draught;
+        }
+    }
+
     private static string Source(EntityUid item) => $"worn:{item}";
 
     private void Begin(Entity<CFWornMagicComponent> ent, EntityUid wearer)
@@ -181,6 +206,7 @@ public sealed partial class CFWornMagicSystem : EntitySystem
             {
                 DamageType = resistance.DamageType,
                 Amount = resistance.Amount,
+                Weakness = resistance.Weakness,
             });
         }
 
@@ -215,7 +241,7 @@ public sealed partial class CFWornMagicSystem : EntitySystem
         foreach (var name in ent.Comp.Lending)
         {
             var stays = false;
-            foreach (var item in _inventory.GetHandOrInventoryEntities(wearer))
+            foreach (var item in Carried(wearer))
             {
                 if (!TryComp(item, out CFWornMagicComponent? magic) || magic.Wearer != wearer || !magic.WearerHas.ContainsKey(name))
                     continue;
@@ -298,7 +324,9 @@ public sealed partial class CFWornMagicSystem : EntitySystem
         var swim = 0;
         var breathes = false;
         var walks = false;
-        foreach (var item in _inventory.GetHandOrInventoryEntities(wearer))
+        var swims = false;
+        var steps = false;
+        foreach (var item in Carried(wearer))
         {
             if (!TryComp(item, out CFWornMagicComponent? magic) || magic.Wearer != wearer)
                 continue;
@@ -307,9 +335,11 @@ public sealed partial class CFWornMagicSystem : EntitySystem
             swim = Math.Max(swim, magic.SwimBonus);
             breathes |= magic.WaterBreathing;
             walks |= magic.WaterWalking;
+            swims |= magic.SwimsAsLand;
+            steps |= magic.FeatherStep;
         }
 
-        if (causes.Count == 0 && swim == 0 && !breathes && !walks && !HasComp<CFTerrainWalkerComponent>(wearer))
+        if (causes.Count == 0 && swim == 0 && !breathes && !walks && !swims && !steps && !HasComp<CFTerrainWalkerComponent>(wearer))
             return;
 
         var walker = _terrain.Walker(wearer);
@@ -317,6 +347,8 @@ public sealed partial class CFWornMagicSystem : EntitySystem
         walker.GearSwimBonus = swim;
         walker.GearWaterBreathing = breathes;
         walker.GearWaterWalking = walks;
+        walker.GearSwims = swims;
+        walker.GearFeatherStep = steps;
         Dirty(wearer, walker);
     }
 }

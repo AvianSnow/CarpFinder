@@ -1,0 +1,892 @@
+# Brewing Potions/wondrous.yml and Oils/oils.yml, by the rules at the top of brews.yml: 15 units are one bottle, and their
+# makings cost about half its price. No set of makings holds another brew's, or the two would take from each other.
+
+- type: reaction
+  id: CFOakPotion
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFStoneSuspension:
+      amount: 2
+    CFVitalEssence:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 1.2
+  products:
+    CFOakPotion: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOakPotion
+
+- type: reaction
+  id: CFPotionOfLeaping
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFVoltaicSalts:
+      amount: 2
+    CFVitalEssence:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 1.8
+  products:
+    CFPotionOfLeaping: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfLeaping
+
+- type: reaction
+  id: CFPotionOfWaterBreathing
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFCryoExtract:
+      amount: 2
+    Hydrogen:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 0.8
+  products:
+    CFPotionOfWaterBreathing: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfWaterBreathing
+
+- type: reaction
+  id: CFPotionOfSwimming
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFCryoExtract:
+      amount: 2
+    CFVitalEssence:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 4.7
+  products:
+    CFPotionOfSwimming: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfSwimming
+
+- type: reaction
+  id: CFPotionOfFlying
+  priority: 20
+  minTemp: 340
+  reactants:
+    Hydrogen:
+      amount: 2
+    CFVoltaicSalts:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 9.7
+  products:
+    CFPotionOfFlying: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfFlying
+
+- type: reaction
+  id: CFShrinkingPotion
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFShadowSuspension:
+      amount: 2
+    CFVitalEssence:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 1.2
+  products:
+    CFShrinkingPotion: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFShrinkingPotion
+
+- type: reaction
+  id: CFShrinkingPotionGreater
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFShrinkingPotion:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 7.5
+  products:
+    CFShrinkingPotionGreater: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFShrinkingPotionGreater
+
+- type: reaction
+  id: CFEnergyBreathPotionAcid
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFAcid:
+      amount: 2
+    CFShadowSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 6.7
+  products:
+    CFEnergyBreathPotionAcid: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFEnergyBreathPotionAcid
+
+- type: reaction
+  id: CFEnergyBreathPotionCold
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFCryoExtract:
+      amount: 2
+    CFShadowSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 6.7
+  products:
+    CFEnergyBreathPotionCold: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFEnergyBreathPotionCold
+
+- type: reaction
+  id: CFEnergyBreathPotionElectricity
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFVoltaicSalts:
+      amount: 2
+    CFShadowSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 6.7
+  products:
+    CFEnergyBreathPotionElectricity: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFEnergyBreathPotionElectricity
+
+- type: reaction
+  id: CFEnergyBreathPotionFire
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPyroExtract:
+      amount: 2
+    CFShadowSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 6.7
+  products:
+    CFEnergyBreathPotionFire: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFEnergyBreathPotionFire
+
+- type: reaction
+  id: CFEnergyBreathPotionSonic
+  priority: 20
+  minTemp: 340
+  reactants:
+    Hydrogen:
+      amount: 2
+    CFShadowSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 6.7
+  products:
+    CFEnergyBreathPotionSonic: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFEnergyBreathPotionSonic
+
+- type: reaction
+  id: CFPotionOfAcidRetaliationMinor
+  priority: 10
+  reactants:
+    CFAcid:
+      amount: 3
+    Phosphorus:
+      amount: 1
+  products:
+    CFPotionOfAcidRetaliationMinor: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfAcidRetaliationMinor
+
+- type: reaction
+  id: CFPotionOfAcidRetaliationLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfAcidRetaliationMinor:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 0.8
+  products:
+    CFPotionOfAcidRetaliationLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfAcidRetaliationLesser
+
+- type: reaction
+  id: CFPotionOfAcidRetaliationModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfAcidRetaliationLesser:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 3.8
+  products:
+    CFPotionOfAcidRetaliationModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfAcidRetaliationModerate
+
+- type: reaction
+  id: CFPotionOfColdRetaliationMinor
+  priority: 10
+  reactants:
+    CFCryoExtract:
+      amount: 3
+    Phosphorus:
+      amount: 1
+  products:
+    CFPotionOfColdRetaliationMinor: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfColdRetaliationMinor
+
+- type: reaction
+  id: CFPotionOfColdRetaliationLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfColdRetaliationMinor:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 0.8
+  products:
+    CFPotionOfColdRetaliationLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfColdRetaliationLesser
+
+- type: reaction
+  id: CFPotionOfColdRetaliationModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfColdRetaliationLesser:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 3.8
+  products:
+    CFPotionOfColdRetaliationModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfColdRetaliationModerate
+
+- type: reaction
+  id: CFPotionOfElectricityRetaliationMinor
+  priority: 10
+  reactants:
+    CFVoltaicSalts:
+      amount: 2
+    Phosphorus:
+      amount: 1
+    CFVitalEssence:
+      amount: 1
+  products:
+    CFPotionOfElectricityRetaliationMinor: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfElectricityRetaliationMinor
+
+- type: reaction
+  id: CFPotionOfElectricityRetaliationLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfElectricityRetaliationMinor:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 0.8
+  products:
+    CFPotionOfElectricityRetaliationLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfElectricityRetaliationLesser
+
+- type: reaction
+  id: CFPotionOfElectricityRetaliationModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfElectricityRetaliationLesser:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 3.8
+  products:
+    CFPotionOfElectricityRetaliationModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfElectricityRetaliationModerate
+
+- type: reaction
+  id: CFPotionOfFireRetaliationMinor
+  priority: 10
+  reactants:
+    CFPyroExtract:
+      amount: 2
+    Phosphorus:
+      amount: 1
+    CFVitalEssence:
+      amount: 1
+  products:
+    CFPotionOfFireRetaliationMinor: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfFireRetaliationMinor
+
+- type: reaction
+  id: CFPotionOfFireRetaliationLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfFireRetaliationMinor:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 0.8
+  products:
+    CFPotionOfFireRetaliationLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfFireRetaliationLesser
+
+- type: reaction
+  id: CFPotionOfFireRetaliationModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPotionOfFireRetaliationLesser:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 3.8
+  products:
+    CFPotionOfFireRetaliationModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfFireRetaliationModerate
+
+- type: reaction
+  id: CFSureStepPotion
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFStoneSuspension:
+      amount: 2
+    CFShadowSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 1.4
+  products:
+    CFSureStepPotion: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFSureStepPotion
+
+- type: reaction
+  id: CFHoveringPotion
+  priority: 20
+  minTemp: 340
+  reactants:
+    Hydrogen:
+      amount: 2
+    CFVitalEssence:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 5.2
+  products:
+    CFHoveringPotion: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFHoveringPotion
+
+- type: reaction
+  id: CFQuenchingPotion
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFCryoExtract:
+      amount: 2
+    CFPyroExtract:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 8.2
+  products:
+    CFQuenchingPotion: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFQuenchingPotion
+
+- type: reaction
+  id: CFRoaringPotion
+  priority: 20
+  minTemp: 340
+  reactants:
+    Hydrogen:
+      amount: 2
+    Phosphorus:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 8.7
+  products:
+    CFRoaringPotion: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFRoaringPotion
+
+- type: reaction
+  id: CFPotionOfMinuteEchoes
+  priority: 20
+  minTemp: 340
+  reactants:
+    Hydrogen:
+      amount: 2
+    CFPyroExtract:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 12.2
+  products:
+    CFPotionOfMinuteEchoes: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfMinuteEchoes
+
+- type: reaction
+  id: CFPotionOfGrounding
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFVoltaicSalts:
+      amount: 2
+    CFPyroExtract:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 18.2
+  products:
+    CFPotionOfGrounding: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfGrounding
+
+- type: reaction
+  id: CFPotionOfLivingLight
+  priority: 20
+  minTemp: 340
+  reactants:
+    Phosphorus:
+      amount: 2
+    CFVitalEssence:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 19.7
+  products:
+    CFPotionOfLivingLight: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfLivingLight
+
+- type: reaction
+  id: CFImmovablePotion
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFStoneSuspension:
+      amount: 2
+    Mercury:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 15.7
+  products:
+    CFImmovablePotion: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFImmovablePotion
+
+- type: reaction
+  id: CFTruthPotion
+  priority: 20
+  minTemp: 340
+  reactants:
+    Mercury:
+      amount: 2
+    CFVitalEssence:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 4.3
+  products:
+    CFTruthPotion: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFTruthPotion
+
+- type: reaction
+  id: CFPotionOfSharedMemories
+  priority: 10
+  reactants:
+    Mercury:
+      amount: 2
+    Hydrogen:
+      amount: 1
+    CFPyroExtract:
+      amount: 1
+  products:
+    CFPotionOfSharedMemories: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFPotionOfSharedMemories
+
+- type: reaction
+  id: CFOilOfPotency
+  priority: 10
+  reactants:
+    CFStoneSuspension:
+      amount: 5
+    CFVoltaicSalts:
+      amount: 1
+    CFVitalEssence:
+      amount: 1
+  products:
+    CFOilOfPotency: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfPotency
+
+- type: reaction
+  id: CFOilOfWeightlessness
+  priority: 10
+  reactants:
+    Hydrogen:
+      amount: 4
+    CFCryoExtract:
+      amount: 1
+    CFVitalEssence:
+      amount: 1
+  products:
+    CFOilOfWeightlessness: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfWeightlessness
+
+- type: reaction
+  id: CFOilOfWeightlessnessGreater
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFOilOfWeightlessness:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 3.0
+  products:
+    CFOilOfWeightlessnessGreater: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfWeightlessnessGreater
+
+- type: reaction
+  id: CFOilOfMending
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFStoneSuspension:
+      amount: 2
+    Phosphorus:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 0.6
+  products:
+    CFOilOfMending: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfMending
+
+- type: reaction
+  id: CFOilOfUnlifeMinor
+  priority: 10
+  reactants:
+    CFShadowSuspension:
+      amount: 2
+    Carbon:
+      amount: 1
+    CFVitalEssence:
+      amount: 1
+  products:
+    CFOilOfUnlifeMinor: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfUnlifeMinor
+
+- type: reaction
+  id: CFOilOfUnlifeLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFOilOfUnlifeMinor:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 0.8
+  products:
+    CFOilOfUnlifeLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfUnlifeLesser
+
+- type: reaction
+  id: CFOilOfUnlifeModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFOilOfUnlifeLesser:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 3.8
+  products:
+    CFOilOfUnlifeModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfUnlifeModerate
+
+- type: reaction
+  id: CFOilOfRevelation
+  priority: 20
+  minTemp: 340
+  reactants:
+    Phosphorus:
+      amount: 2
+    CFPyroExtract:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 2.2
+  products:
+    CFOilOfRevelation: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfRevelation
+
+- type: reaction
+  id: CFLifeBoostingOilLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFVitalEssence:
+      amount: 2
+    CFPyroExtract:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 0.9
+  products:
+    CFLifeBoostingOilLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFLifeBoostingOilLesser
+
+- type: reaction
+  id: CFLifeBoostingOilModerate
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFLifeBoostingOilLesser:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 5.8
+  products:
+    CFLifeBoostingOilModerate: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFLifeBoostingOilModerate
+
+- type: reaction
+  id: CFOilOfSkating
+  priority: 10
+  reactants:
+    CFCryoExtract:
+      amount: 4
+    CFVoltaicSalts:
+      amount: 1
+  products:
+    CFOilOfSkating: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfSkating
+
+- type: reaction
+  id: CFBurialOil
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFVitalEssence:
+      amount: 2
+    CFAcid:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 0.7
+  products:
+    CFBurialOil: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFBurialOil
+
+- type: reaction
+  id: CFBaneOil
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPoison:
+      amount: 2
+    CFVitalEssence:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 0.9
+  products:
+    CFBaneOil: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFBaneOil
+
+- type: reaction
+  id: CFWoundingOil
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFAcid:
+      amount: 2
+    CFPyroExtract:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 4.2
+  products:
+    CFWoundingOil: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFWoundingOil
+
+- type: reaction
+  id: CFOilOfSwiftness
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFVoltaicSalts:
+      amount: 2
+    CFAcid:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 4.7
+  products:
+    CFOilOfSwiftness: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfSwiftness
+
+- type: reaction
+  id: CFWeaponWeirdOil
+  priority: 20
+  minTemp: 340
+  reactants:
+    Mercury:
+      amount: 2
+    CFPyroExtract:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 5.2
+  products:
+    CFWeaponWeirdOil: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFWeaponWeirdOil
+
+- type: reaction
+  id: CFLockpickersOil
+  priority: 20
+  minTemp: 340
+  reactants:
+    Carbon:
+      amount: 2
+    Mercury:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 0.7
+  products:
+    CFLockpickersOil: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFLockpickersOil
+
+- type: reaction
+  id: CFLockpickersOilGreater
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFLockpickersOil:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 12.0
+  products:
+    CFLockpickersOilGreater: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFLockpickersOilGreater
+
+- type: reaction
+  id: CFSerpentOilLesser
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFPoison:
+      amount: 2
+    CFStoneSuspension:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 0.5
+  products:
+    CFSerpentOilLesser: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFSerpentOilLesser
+
+- type: reaction
+  id: CFSerpentOilGreater
+  priority: 20
+  minTemp: 340
+  reactants:
+    CFSerpentOilLesser:
+      amount: 3
+    CFAetherCatalyst:
+      amount: 4.8
+  products:
+    CFSerpentOilGreater: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFSerpentOilGreater
+
+- type: reaction
+  id: CFOilOfOwnership
+  priority: 20
+  minTemp: 340
+  reactants:
+    Mercury:
+      amount: 2
+    CFAcid:
+      amount: 1
+    CFAetherCatalyst:
+      amount: 0.5
+  products:
+    CFOilOfOwnership: 3
+  effects:
+  - !type:CFBrewed
+    reaction: CFOilOfOwnership

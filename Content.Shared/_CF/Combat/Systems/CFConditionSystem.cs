@@ -1461,7 +1461,7 @@ public sealed partial class CFConditionSystem : EntitySystem
                 _actions.TakeAttackMap(user, map, agile);
             var against = disarm ? DisarmDc(target) : 10 + DefenseModifier(target, defense);
             if (!disarm && attackTrait && skill == "Athletics")
-                against += _bonuses.Total(target, CFBonusStat.ManeuverDc);
+                against = HoldsFast(target, against + _bonuses.Total(target, CFBonusStat.ManeuverDc));
 
             d20 = AssuredDie;
             total = d20 + steady;
@@ -1494,11 +1494,17 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         // Only Athletics attacks are maneuvers. A Thievery attack still counts toward the attack penalty.
         if (!disarm && maneuver)
-            dc += _bonuses.Total(target, CFBonusStat.ManeuverDc);
+            dc = HoldsFast(target, dc + _bonuses.Total(target, CFBonusStat.ManeuverDc));
 
         d20 = _random.Next(1, 21);
         total = d20 + mod;
         return _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc));
+    }
+
+    /// <summary>The DC to move a creature or knock it down, which an immovable potion makes much higher.</summary>
+    public int HoldsFast(EntityUid target, int dc)
+    {
+        return Math.Max(dc, CompOrNull<Content.Shared.CF.Alchemy.CFImmovableComponent>(target)?.Dc ?? 0);
     }
 
     public int DisarmDc(EntityUid target)
@@ -1734,6 +1740,10 @@ public sealed partial class CFConditionSystem : EntitySystem
     public int Push(EntityUid origin, EntityUid target, int feet, bool pull = false, bool shove = false)
     {
         if (feet <= 0 || !TryComp(target, out PhysicsComponent? body) || body.BodyType == BodyType.Static)
+            return 0;
+
+        // Only a check that beat its DC moves something anchored in place.
+        if (!shove && HasComp<Content.Shared.CF.Alchemy.CFImmovableComponent>(target))
             return 0;
 
         var requested = feet;

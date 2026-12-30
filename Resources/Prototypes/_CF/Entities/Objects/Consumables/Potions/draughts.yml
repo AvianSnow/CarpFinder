@@ -1,0 +1,502 @@
+# What a potion or an oil is once it is in or on someone: an unseen thing kept inside them that works as a worn magic
+# item does (CFWornMagic) until its time is up. Nobody ever holds one. See CFDraughtComponent.
+
+- type: entity
+  abstract: true
+  id: CFBaseDraught
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CFDraught
+  - type: CFWornMagic
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtOak
+  name: oak potion
+  components:
+  - type: CFDraught
+    seconds: 600
+    begins: cf-draught-oak
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Bludgeoning, amount: 2 }
+    - { damageType: Piercing, amount: 2 }
+    - { damageType: Fire, amount: 3, weakness: true }
+    actions:
+    - CFActShedBark
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtLeaping
+  name: potion of leaping
+  components:
+  - type: CFDraught
+    seconds: 60
+    begins: cf-draught-leaping
+  - type: CFWornMagic
+    bonuses:
+    - { stat: LeapFeet, value: 20, type: Untyped }
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtWaterBreathing
+  name: potion of water breathing
+  components:
+  - type: CFDraught
+    seconds: 3600
+    begins: cf-draught-water-breathing
+  - type: CFWornMagic
+    waterBreathing: true
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtSwimming
+  name: potion of swimming
+  components:
+  - type: CFDraught
+    seconds: 600
+    begins: cf-draught-swimming
+  - type: CFWornMagic
+    swimsAsLand: true
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtShrinking
+  name: shrinking potion
+  components:
+  - type: CFDraught
+    seconds: 600
+    family: shrinking
+    begins: cf-draught-shrinking
+    size: Tiny
+  - type: CFWornMagic
+    actions:
+    - CFActGrowBack
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtShrinkingGreater
+  name: greater shrinking potion
+  components:
+  - type: CFDraught
+    seconds: 3600
+    family: shrinking
+    begins: cf-draught-shrinking
+    size: Tiny
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Stealth, value: 2 }
+    actions:
+    - CFActGrowBack
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtAcidBreath
+  name: acid breath potion
+  components:
+  - type: CFDraught
+    seconds: 3600
+    family: energy-breath
+    begins: cf-draught-breath-acid
+  - type: CFWornMagic
+    actions:
+    - CFActPotionBreathAcid
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtColdBreath
+  name: cold breath potion
+  components:
+  - type: CFDraught
+    seconds: 3600
+    family: energy-breath
+    begins: cf-draught-breath-cold
+  - type: CFWornMagic
+    actions:
+    - CFActPotionBreathCold
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtElectricityBreath
+  name: electricity breath potion
+  components:
+  - type: CFDraught
+    seconds: 3600
+    family: energy-breath
+    begins: cf-draught-breath-electricity
+  - type: CFWornMagic
+    actions:
+    - CFActPotionBreathElectricity
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtFireBreath
+  name: fire breath potion
+  components:
+  - type: CFDraught
+    seconds: 3600
+    family: energy-breath
+    begins: cf-draught-breath-fire
+  - type: CFWornMagic
+    actions:
+    - CFActPotionBreathFire
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtSonicBreath
+  name: sonic breath potion
+  components:
+  - type: CFDraught
+    seconds: 3600
+    family: energy-breath
+    begins: cf-draught-breath-sonic
+  - type: CFWornMagic
+    actions:
+    - CFActPotionBreathSonic
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationAcidMinor
+  name: minor potion of acid retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-acid
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Acid
+      fill: CFFillAcid
+      flat: 1
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationAcidLesser
+  name: lesser potion of acid retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-acid
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Acid
+      fill: CFFillAcid
+      dice: 1
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationAcidModerate
+  name: moderate potion of acid retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-acid
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Acid
+      fill: CFFillAcid
+      dice: 2
+      weapons: true
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationColdMinor
+  name: minor potion of cold retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-cold
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Cold
+      fill: CFFillFrost
+      flat: 1
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationColdLesser
+  name: lesser potion of cold retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-cold
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Cold
+      fill: CFFillFrost
+      dice: 1
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationColdModerate
+  name: moderate potion of cold retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-cold
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Cold
+      fill: CFFillFrost
+      dice: 2
+      weapons: true
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationElectricityMinor
+  name: minor potion of electricity retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-electricity
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Electricity
+      fill: CFFillSparks
+      flat: 1
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationElectricityLesser
+  name: lesser potion of electricity retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-electricity
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Electricity
+      fill: CFFillSparks
+      dice: 1
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationElectricityModerate
+  name: moderate potion of electricity retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-electricity
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Electricity
+      fill: CFFillSparks
+      dice: 2
+      weapons: true
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationFireMinor
+  name: minor potion of fire retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-fire
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Fire
+      fill: CFFillFlame
+      flat: 1
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationFireLesser
+  name: lesser potion of fire retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-fire
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Fire
+      fill: CFFillFlame
+      dice: 1
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRetaliationFireModerate
+  name: moderate potion of fire retaliation
+  components:
+  - type: CFDraught
+    seconds: 60
+    family: retaliation
+    begins: cf-draught-retaliation-fire
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFRetaliation
+      damageType: Fire
+      fill: CFFillFlame
+      dice: 2
+      weapons: true
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtSureStep
+  name: sure-step potion
+  components:
+  - type: CFDraught
+    seconds: 3600
+    begins: cf-draught-sure-step
+  - type: CFWornMagic
+    featherStep: true
+    bonuses:
+    - { stat: Balance, value: 1 }
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtRoaring
+  name: roaring potion
+  components:
+  - type: CFDraught
+    seconds: 3600
+    begins: cf-draught-roaring
+  - type: CFWornMagic
+    actions:
+    - CFActPotionScream
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtMinuteEchoes
+  name: potion of minute echoes
+  components:
+  - type: CFDraught
+    seconds: 60
+    begins: cf-draught-echoes
+    onBegin:
+    - !type:CFBriefSenseEffect
+      rangeFeet: 30
+      durationSeconds: 60
+  - type: CFWornMagic
+    bonuses:
+    - { stat: Perception, type: Status, value: 2 }
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtGrounding
+  name: potion of grounding
+  components:
+  - type: CFDraught
+    seconds: 60
+    begins: cf-draught-grounding
+  - type: CFWornMagic
+    reactions:
+    - name: cf-reaction-divert-lightning
+      trigger: InterceptsDamage
+      damageTypes: [ Electricity ]
+      rangeFeet: 30
+      cooldownSeconds: 15
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtLivingLight
+  name: potion of living light
+  components:
+  - type: CFDraught
+    seconds: 3600
+    begins: cf-draught-living-light
+  - type: CFWornMagic
+    bonuses:
+    - { stat: Saves, type: Status, value: 2, trait: Darkness }
+    - { stat: Saves, type: Status, value: 2, trait: Shadow }
+    actions:
+    - CFActLivingFlash
+    wearerHas:
+    - type: PointLight
+      radius: 8
+      energy: 2.5
+      color: "#fff2c8"
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtImmovable
+  name: immovable potion
+  components:
+  - type: CFDraught
+    seconds: 60
+    begins: cf-draught-immovable
+    onBegin:
+    - !type:CFApplyConditionEffect
+      condition: Immobilized
+      durationSeconds: 60
+    onEnd:
+    - !type:CFEndConditionsEffect
+      conditions: [ Immobilized ]
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFImmovable
+    actions:
+    - CFActWeighAnchor
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtTruth
+  name: truth potion
+  components:
+  - type: CFDraught
+    seconds: 600
+    begins: cf-draught-truth
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFTruthful
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtLifeBoostingLesser
+  name: lesser life-boosting oil
+  components:
+  - type: CFDraught
+    seconds: 28800
+    family: life-boosting
+    begins: cf-oil-life-boost-on
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFLifeBoost
+      amount: 3
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtLifeBoostingModerate
+  name: moderate life-boosting oil
+  components:
+  - type: CFDraught
+    seconds: 28800
+    family: life-boosting
+    begins: cf-oil-life-boost-on
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFLifeBoost
+      amount: 6
+
+- type: entity
+  parent: CFBaseDraught
+  id: CFDraughtSkating
+  name: oil of skating
+  components:
+  - type: CFDraught
+    seconds: 3600
+    begins: cf-oil-skating
+  - type: CFWornMagic
+    bonuses:
+    - { stat: Speed, type: Status, value: 10 }
+    - { stat: Balance, type: Untyped, value: -10 }

@@ -59,3 +59,30 @@
   components:
   - type: TimedDespawn
     lifetime: 60
+
+# Serpent oil: a stick or a scarf that is a snake for a minute.
+- type: entity
+  parent: [ CFMobViper, CFSummonedCreature ]
+  id: CFSummonedOilViper
+  name: false viper
+  suffix: Serpent Oil
+  description: A snake with the grain of wood in its scales, or perhaps the weave of a scarf.
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive
+  - type: Sprite
+    color: "#c8a878"
+
+- type: entity
+  parent: [ CFMobGiantViper, CFSummonedCreature ]
+  id: CFSummonedOilGiantViper
+  name: false giant viper
+  suffix: Serpent Oil
+  description: A snake with the grain of wood in its scales, or perhaps the weave of a scarf.
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Passive
+  - type: Sprite
+    color: "#c8a878"

@@ -36,7 +36,6 @@ All nine: see "Gear that reacts" in [magic items](magic-items.md). Nothing is le
 
 All five: see "Movement gear" in [magic items](magic-items.md). `!type:CFFlightEffect`, `!type:CFWallClimbEffect` and `CFTranslocate` take the next such item as data. They also open:
 
-- The Potion of Flying: `!type:CFFlightEffect` in its `CFDrinkEffects`.
 - Warp Step and other teleports of the caster: an action with `CFTranslocate`.
 
 ## Step 4. Small items — done but one (29 December 2026)
@@ -103,7 +102,13 @@ Every import follows the checklist in `Projectinstructions.md`, and [the catalog
    - Coating: a store of poisons and oils on the weapon. Do it with the oils.
    - Flurrying: the monk trait. Preserving: food that spoils.
    - Bane for celestials and monitors, which we have none of. Shrink for Size-Changing. The greater Trackless.
-2. **Potions and oils**: `CFDrinkEffects`, and the same list on an oil used on an item or a creature.
+2. **Potions and oils** — done (30 December 2026) for the books we have the notice of: see Potions and oils in [magic items](magic-items.md). Left out, by what each needs:
+   - Potion of Disguise: step 8. Stable Form: something to be stable against.
+   - Tentacle: a grab from a distance by a character. Shared Life: damage split between two.
+   - Eidetic, Rebirth, Anticorrosion: a rule of their own each.
+   - Oil of Dynamism: animated objects. The moderate Serpent Oil: a python.
+   - The moderate Oil of Ownership and Potion Patch differ from the lesser in nothing we count.
+   - The Coating rune, now that there are oils to keep in it.
 3. **Magical ammunition**: a `CFDrinkEffects`-like list on the arrow, run by the Strike.
 4. **Scrolls**: `CFSpellItem` already pays for a cast. A scroll is one that is used up. Magic wands of the other spells are data.
 5. **Talismans**: one system (a slot on a weapon, armor or shield, a trigger and a list), some 200 pages.

@@ -1,0 +1,441 @@
+# Finished brews of Potions/wondrous.yml and Oils/oils.yml, as brews.yml has the others.
+
+- type: reagent
+  id: CFOakPotion
+  name: cf-reagent-name-brew-oak-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8a6a3a"
+
+- type: reagent
+  id: CFPotionOfLeaping
+  name: cf-reagent-name-brew-potion-of-leaping
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#b8f0c8"
+
+- type: reagent
+  id: CFPotionOfWaterBreathing
+  name: cf-reagent-name-brew-potion-of-water-breathing
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8a9a9a"
+
+- type: reagent
+  id: CFPotionOfSwimming
+  name: cf-reagent-name-brew-potion-of-swimming
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#3a8fb8"
+
+- type: reagent
+  id: CFPotionOfFlying
+  name: cf-reagent-name-brew-potion-of-flying
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#d8f0ff"
+
+- type: reagent
+  id: CFShrinkingPotion
+  name: cf-reagent-name-brew-shrinking-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#a07ab8"
+
+- type: reagent
+  id: CFShrinkingPotionGreater
+  name: cf-reagent-name-brew-shrinking-potion-greater
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#7a4aa0"
+
+- type: reagent
+  id: CFEnergyBreathPotionAcid
+  name: cf-reagent-name-brew-energy-breath-potion-acid
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#a1d738"
+
+- type: reagent
+  id: CFEnergyBreathPotionCold
+  name: cf-reagent-name-brew-energy-breath-potion-cold
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8fd8ff"
+
+- type: reagent
+  id: CFEnergyBreathPotionElectricity
+  name: cf-reagent-name-brew-energy-breath-potion-electricity
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ffe85a"
+
+- type: reagent
+  id: CFEnergyBreathPotionFire
+  name: cf-reagent-name-brew-energy-breath-potion-fire
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ff7a2a"
+
+- type: reagent
+  id: CFEnergyBreathPotionSonic
+  name: cf-reagent-name-brew-energy-breath-potion-sonic
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8fc4ff"
+
+- type: reagent
+  id: CFPotionOfAcidRetaliationMinor
+  name: cf-reagent-name-brew-potion-of-acid-retaliation-minor
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#a1d738"
+
+- type: reagent
+  id: CFPotionOfAcidRetaliationLesser
+  name: cf-reagent-name-brew-potion-of-acid-retaliation-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#a1d738"
+
+- type: reagent
+  id: CFPotionOfAcidRetaliationModerate
+  name: cf-reagent-name-brew-potion-of-acid-retaliation-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#a1d738"
+
+- type: reagent
+  id: CFPotionOfColdRetaliationMinor
+  name: cf-reagent-name-brew-potion-of-cold-retaliation-minor
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8fd8ff"
+
+- type: reagent
+  id: CFPotionOfColdRetaliationLesser
+  name: cf-reagent-name-brew-potion-of-cold-retaliation-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8fd8ff"
+
+- type: reagent
+  id: CFPotionOfColdRetaliationModerate
+  name: cf-reagent-name-brew-potion-of-cold-retaliation-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8fd8ff"
+
+- type: reagent
+  id: CFPotionOfElectricityRetaliationMinor
+  name: cf-reagent-name-brew-potion-of-electricity-retaliation-minor
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ffe85a"
+
+- type: reagent
+  id: CFPotionOfElectricityRetaliationLesser
+  name: cf-reagent-name-brew-potion-of-electricity-retaliation-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ffe85a"
+
+- type: reagent
+  id: CFPotionOfElectricityRetaliationModerate
+  name: cf-reagent-name-brew-potion-of-electricity-retaliation-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ffe85a"
+
+- type: reagent
+  id: CFPotionOfFireRetaliationMinor
+  name: cf-reagent-name-brew-potion-of-fire-retaliation-minor
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ff7a2a"
+
+- type: reagent
+  id: CFPotionOfFireRetaliationLesser
+  name: cf-reagent-name-brew-potion-of-fire-retaliation-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ff7a2a"
+
+- type: reagent
+  id: CFPotionOfFireRetaliationModerate
+  name: cf-reagent-name-brew-potion-of-fire-retaliation-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ff7a2a"
+
+- type: reagent
+  id: CFSureStepPotion
+  name: cf-reagent-name-brew-sure-step-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#c8a06a"
+
+- type: reagent
+  id: CFHoveringPotion
+  name: cf-reagent-name-brew-hovering-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#e8e8f4"
+
+- type: reagent
+  id: CFQuenchingPotion
+  name: cf-reagent-name-brew-quenching-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#c8f4ff"
+
+- type: reagent
+  id: CFRoaringPotion
+  name: cf-reagent-name-brew-roaring-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#7aa8d8"
+
+- type: reagent
+  id: CFPotionOfMinuteEchoes
+  name: cf-reagent-name-brew-potion-of-minute-echoes
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#c8c8e8"
+
+- type: reagent
+  id: CFPotionOfGrounding
+  name: cf-reagent-name-brew-potion-of-grounding
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ffb83a"
+
+- type: reagent
+  id: CFPotionOfLivingLight
+  name: cf-reagent-name-brew-potion-of-living-light
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#6a4a9a"
+
+- type: reagent
+  id: CFImmovablePotion
+  name: cf-reagent-name-brew-immovable-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#6a7480"
+
+- type: reagent
+  id: CFTruthPotion
+  name: cf-reagent-name-brew-truth-potion
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#e8e0a0"
+
+- type: reagent
+  id: CFPotionOfSharedMemories
+  name: cf-reagent-name-brew-potion-of-shared-memories
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#f0d8f0"
+
+- type: reagent
+  id: CFOilOfPotency
+  name: cf-reagent-name-brew-oil-of-potency
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#d8b04a"
+
+- type: reagent
+  id: CFOilOfWeightlessness
+  name: cf-reagent-name-brew-oil-of-weightlessness
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#e0f0ff"
+
+- type: reagent
+  id: CFOilOfWeightlessnessGreater
+  name: cf-reagent-name-brew-oil-of-weightlessness-greater
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#b8d8ff"
+
+- type: reagent
+  id: CFOilOfMending
+  name: cf-reagent-name-brew-oil-of-mending
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#c0e0c0"
+
+- type: reagent
+  id: CFOilOfUnlifeMinor
+  name: cf-reagent-name-brew-oil-of-unlife-minor
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#2a2a34"
+
+- type: reagent
+  id: CFOilOfUnlifeLesser
+  name: cf-reagent-name-brew-oil-of-unlife-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#22222e"
+
+- type: reagent
+  id: CFOilOfUnlifeModerate
+  name: cf-reagent-name-brew-oil-of-unlife-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#181824"
+
+- type: reagent
+  id: CFOilOfRevelation
+  name: cf-reagent-name-brew-oil-of-revelation
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#fff0a0"
+
+- type: reagent
+  id: CFLifeBoostingOilLesser
+  name: cf-reagent-name-brew-life-boosting-oil-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ff9ab0"
+
+- type: reagent
+  id: CFLifeBoostingOilModerate
+  name: cf-reagent-name-brew-life-boosting-oil-moderate
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#ff6a8a"
+
+- type: reagent
+  id: CFOilOfSkating
+  name: cf-reagent-name-brew-oil-of-skating
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#f0c850"
+
+- type: reagent
+  id: CFBurialOil
+  name: cf-reagent-name-brew-burial-oil
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#f0ece0"
+
+- type: reagent
+  id: CFBaneOil
+  name: cf-reagent-name-brew-bane-oil
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#a03030"
+
+- type: reagent
+  id: CFWoundingOil
+  name: cf-reagent-name-brew-wounding-oil
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#8a1020"
+
+- type: reagent
+  id: CFOilOfSwiftness
+  name: cf-reagent-name-brew-oil-of-swiftness
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#a0ffd8"
+
+- type: reagent
+  id: CFWeaponWeirdOil
+  name: cf-reagent-name-brew-weapon-weird-oil
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#b060d0"
+
+- type: reagent
+  id: CFLockpickersOil
+  name: cf-reagent-name-brew-lockpickers-oil
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#f4f080"
+
+- type: reagent
+  id: CFLockpickersOilGreater
+  name: cf-reagent-name-brew-lockpickers-oil-greater
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#fff040"
+
+- type: reagent
+  id: CFSerpentOilLesser
+  name: cf-reagent-name-brew-serpent-oil-lesser
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#4a9a3a"
+
+- type: reagent
+  id: CFSerpentOilGreater
+  name: cf-reagent-name-brew-serpent-oil-greater
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#2a7a2a"
+
+- type: reagent
+  id: CFOilOfOwnership
+  name: cf-reagent-name-brew-oil-of-ownership
+  desc: cf-reagent-desc-brew
+  flavor: bitter
+  physicalDesc: reagent-physical-desc-glowing
+  color: "#e8c0c0"

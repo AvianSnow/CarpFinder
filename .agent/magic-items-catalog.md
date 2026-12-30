@@ -5,15 +5,15 @@ item of level 0 to 10 on Archives of Nethys that no prototype names yet. A page 
 Items of level 11 and up are never listed, though a page may have such grades too. Nothing here is decided: some need
 a system we do not have, and some make no sense in real time. See `magic-items-plan.md` for those that were looked at.
 
-179 pages are in the game. 1466 are not: 848 from books whose licence notice we have, and 618 from others.
+213 pages are in the game. 1432 are not: 814 from books whose licence notice we have, and 618 from others.
 
 | Book | Pages left |
 | --- | ---: |
-| Treasure Vault (Remastered) | 272 |
-| Impossible Magic | 156 |
+| Treasure Vault (Remastered) | 257 |
+| Impossible Magic | 152 |
 | Battlecry! | 118 |
-| GM Core | 79 |
-| Player Core 2 | 35 |
+| GM Core | 66 |
+| Player Core 2 | 33 |
 | Howl of the Wild | 29 |
 | Guns & Gears (Remastered) | 25 |
 | Rival Academies | 25 |
@@ -35,7 +35,7 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 
 ## Books we have the notice of
 
-### Treasure Vault (Remastered) (272)
+### Treasure Vault (Remastered) (257)
 
 **Artifacts**
 
@@ -46,11 +46,9 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 
 - [Amnemonic Charm](https://2e.aonprd.com/Equipment.aspx?ID=2096): L9 140 gp, uncommon
 - [Anticorrosion Oil](https://2e.aonprd.com/Equipment.aspx?ID=2067): L2 6 gp
-- [Bane Oil](https://2e.aonprd.com/Equipment.aspx?ID=2068): L3 12 gp, uncommon
 - [Bewildering Spellgun](https://2e.aonprd.com/Equipment.aspx?ID=2117): L9 140 gp
 - [Black Tendril Shot](https://2e.aonprd.com/Equipment.aspx?ID=2045): L7 60 gp
 - [Bola Shot](https://2e.aonprd.com/Equipment.aspx?ID=2046): L5 25 gp
-- [Burial Oil](https://2e.aonprd.com/Equipment.aspx?ID=2069): L3 10 gp, uncommon
 - [Cayden's Brew](https://2e.aonprd.com/Equipment.aspx?ID=2079): L8 80 gp
 - [Chain of Stars](https://2e.aonprd.com/Equipment.aspx?ID=2099): L8 100 gp
 - [Conduit Shot](https://2e.aonprd.com/Equipment.aspx?ID=2047): L6 50 gp; L10 200 gp
@@ -79,11 +77,8 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Gravemist Taper](https://2e.aonprd.com/Equipment.aspx?ID=2025): L5 25 gp
 - [Grudgestone](https://2e.aonprd.com/Equipment.aspx?ID=2108): L7 70 gp
 - [Heartening Missive](https://2e.aonprd.com/Equipment.aspx?ID=2063): L5 25 gp; L6 50 gp; L6 50 gp; L6 50 gp
-- [Hovering Potion](https://2e.aonprd.com/Equipment.aspx?ID=2086): L7 55 gp
-- [Immovable Potion](https://2e.aonprd.com/Equipment.aspx?ID=2087): L10 160 gp
 - [Imp Shot](https://2e.aonprd.com/Equipment.aspx?ID=2052): L5 24 gp
 - [Inventor's Fulu](https://2e.aonprd.com/Equipment.aspx?ID=2037): L6 50 gp
-- [Life-Boosting Oil](https://2e.aonprd.com/Equipment.aspx?ID=2071): L3 12 gp; L7 70 gp, uncommon
 - [Lightning Rod Shot](https://2e.aonprd.com/Equipment.aspx?ID=2053): L7 60 gp
 - [Magnetic Shot](https://2e.aonprd.com/Equipment.aspx?ID=2054): L7 60 gp
 - [Merciful Balm](https://2e.aonprd.com/Equipment.aspx?ID=2072): L1 3 gp
@@ -94,19 +89,12 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Neophyte's Fipple](https://2e.aonprd.com/Equipment.aspx?ID=2122): L3 8 gp
 - [Nevercold](https://2e.aonprd.com/Equipment.aspx?ID=2026): L10 180 gp
 - [Nightpitch](https://2e.aonprd.com/Equipment.aspx?ID=2027): L5 60 gp
-- [Oil of Ownership](https://2e.aonprd.com/Equipment.aspx?ID=2073): L3 8 gp; L7 55 gp
-- [Oil of Skating](https://2e.aonprd.com/Equipment.aspx?ID=2074): L2 5 gp
-- [Oil of Swiftness](https://2e.aonprd.com/Equipment.aspx?ID=2075): L6 50 gp, uncommon
 - [Poracha Fulu](https://2e.aonprd.com/Equipment.aspx?ID=2040): L5 30 gp, uncommon
-- [Potion Patch](https://2e.aonprd.com/Equipment.aspx?ID=2123): L4 20 gp; L8 100 gp
-- [Quenching Potion](https://2e.aonprd.com/Equipment.aspx?ID=2089): L8 85 gp
 - [Ranging Shot](https://2e.aonprd.com/Equipment.aspx?ID=2056): L3 9 gp
 - [Rebirth Potion](https://2e.aonprd.com/Equipment.aspx?ID=2090): L9 150 gp, rare
 - [Red-Handed Missive](https://2e.aonprd.com/Equipment.aspx?ID=2065): L7 60 gp
-- [Roaring Potion](https://2e.aonprd.com/Equipment.aspx?ID=2091): L8 90 gp
 - [Ruby Capacitor](https://2e.aonprd.com/Equipment.aspx?ID=2113): L10 180 gp
 - [Sentry Fulu](https://2e.aonprd.com/Equipment.aspx?ID=2042): L4 15 gp
-- [Serpent Oil](https://2e.aonprd.com/Equipment.aspx?ID=2076): L3 8 gp; L5 24 gp; L7 56 gp
 - [Seventh Prism](https://2e.aonprd.com/Equipment.aspx?ID=2028): L3 10 gp; L7 52 gp
 - [Sighting Shot](https://2e.aonprd.com/Equipment.aspx?ID=2057): L8 72 gp
 - [Snarling Badger](https://2e.aonprd.com/Equipment.aspx?ID=2114): L6 50 gp
@@ -114,16 +102,13 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Spiritual Warhorn](https://2e.aonprd.com/Equipment.aspx?ID=2126): L5 30 gp; L9 150 gp
 - [Stage Fright Missive](https://2e.aonprd.com/Equipment.aspx?ID=2066): L5 22 gp
 - [Stumbling Fulu](https://2e.aonprd.com/Equipment.aspx?ID=2043): L3 10 gp
-- [Sure-Step Potion](https://2e.aonprd.com/Equipment.aspx?ID=2094): L4 17 gp
 - [Tentacle Potion](https://2e.aonprd.com/Equipment.aspx?ID=2095): L6 33 gp; L10 155 gp
 - [Thousand-Pains Fulu](https://2e.aonprd.com/Equipment.aspx?ID=2044): L5 30 gp; L8 90 gp, uncommon
 - [Torrent Spellgun](https://2e.aonprd.com/Equipment.aspx?ID=2128): L3 12 gp; L7 70 gp
 - [Watchful Portrait](https://2e.aonprd.com/Equipment.aspx?ID=2129): L9 125 gp
 - [Weapon Shot](https://2e.aonprd.com/Equipment.aspx?ID=2059): L5 20 gp; L10 200 gp
-- [Weapon-Weird Oil](https://2e.aonprd.com/Equipment.aspx?ID=2077): L7 55 gp
 - [Wind Ocarina](https://2e.aonprd.com/Equipment.aspx?ID=2131): L6 50 gp
 - [Wooden Nickel](https://2e.aonprd.com/Equipment.aspx?ID=2115): L9 130 gp
-- [Wounding Oil](https://2e.aonprd.com/Equipment.aspx?ID=2078): L5 45 gp, uncommon
 
 **Cursed Items**
 
@@ -357,7 +342,7 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Tlil Mask](https://2e.aonprd.com/Equipment.aspx?ID=2356): L5 130 gp; L9 600 gp, uncommon
 - [Vaultbreaker's Harness](https://2e.aonprd.com/Equipment.aspx?ID=2307): L6 230 gp
 
-### Impossible Magic (156)
+### Impossible Magic (152)
 
 **Consumables**
 
@@ -395,16 +380,12 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Hundred Stings](https://2e.aonprd.com/Equipment.aspx?ID=5056): L3 10 gp
 - [Leaden Weight](https://2e.aonprd.com/Equipment.aspx?ID=5057): L5 30 gp
 - [Literate Lemur](https://2e.aonprd.com/Equipment.aspx?ID=5058): L5 30 gp
-- [Lockpicker's Oil](https://2e.aonprd.com/Equipment.aspx?ID=5092): L3 10 gp; L9 130 gp
 - [Magical Lock Fulu](https://2e.aonprd.com/Equipment.aspx?ID=5079): L4 15 gp
 - [Matchmaker Fulu](https://2e.aonprd.com/Equipment.aspx?ID=5080): L3 10 gp
 - [Mistwalker's Instinct](https://2e.aonprd.com/Equipment.aspx?ID=5059): L4 18 gp
 - [Noxious Incense](https://2e.aonprd.com/Equipment.aspx?ID=5060): L9 125 gp
 - [Orchestral Brooch](https://2e.aonprd.com/Equipment.aspx?ID=5106): L8 100 gp
 - [Possum's Play](https://2e.aonprd.com/Equipment.aspx?ID=5107): L4 20 gp; L9 150 gp
-- [Potion of Grounding](https://2e.aonprd.com/Equipment.aspx?ID=5097): L10 185 gp
-- [Potion of Living Light](https://2e.aonprd.com/Equipment.aspx?ID=5098): L10 200 gp
-- [Potion of Minute Echoes](https://2e.aonprd.com/Equipment.aspx?ID=5099): L9 125 gp
 - [Potion of Stable Form](https://2e.aonprd.com/Equipment.aspx?ID=5100): L10 180 gp
 - [Preserved Alecost](https://2e.aonprd.com/Equipment.aspx?ID=5062): L2 7 gp
 - [Rebound Fulu](https://2e.aonprd.com/Equipment.aspx?ID=5081): L9 125 gp
@@ -686,7 +667,7 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Warming Parka](https://2e.aonprd.com/Equipment.aspx?ID=3985): L3 50 gp
 - [Watcher's Armband](https://2e.aonprd.com/Equipment.aspx?ID=3986): L8 500 gp, uncommon
 
-### GM Core (79)
+### GM Core (66)
 
 **Consumables**
 
@@ -701,7 +682,6 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Dragon Turtle Scale](https://2e.aonprd.com/Equipment.aspx?ID=2970): L4 13 gp; L8 75 gp
 - [Effervescent Ampoule](https://2e.aonprd.com/Equipment.aspx?ID=2971): L2 7 gp
 - [Emerald Grasshopper](https://2e.aonprd.com/Equipment.aspx?ID=2972): L5 30 gp; L9 150 gp
-- [Energy Breath Potion](https://2e.aonprd.com/Equipment.aspx?ID=2941): L7 70 gp
 - [Explosive Ammunition](https://2e.aonprd.com/Equipment.aspx?ID=2923): L9 130 gp
 - [Fear Gem](https://2e.aonprd.com/Equipment.aspx?ID=2975): L4 20 gp
 - [Feather Step Stone](https://2e.aonprd.com/Equipment.aspx?ID=2976): L3 8 gp
@@ -717,18 +697,8 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Mummified Bat](https://2e.aonprd.com/Equipment.aspx?ID=2986): L10 175 gp
 - [Murderer's Knot](https://2e.aonprd.com/Equipment.aspx?ID=2987): L7 66 gp
 - [Nectar of Purification](https://2e.aonprd.com/Equipment.aspx?ID=2931): L1 3 gp
-- [Oak Potion](https://2e.aonprd.com/Equipment.aspx?ID=2945): L4 15 gp
-- [Oil of Mending](https://2e.aonprd.com/Equipment.aspx?ID=2935): L3 9 gp
-- [Oil of Potency](https://2e.aonprd.com/Equipment.aspx?ID=2936): L2 7 gp
-- [Oil of Unlife](https://2e.aonprd.com/Equipment.aspx?ID=2938): L1 4 gp; L3 12 gp; L6 50 gp
-- [Oil of Weightlessness](https://2e.aonprd.com/Equipment.aspx?ID=2939): L2 6 gp; L6 36 gp
 - [Onyx Panther](https://2e.aonprd.com/Equipment.aspx?ID=2988): L2 7 gp
 - [Potency Crystal](https://2e.aonprd.com/Equipment.aspx?ID=2989): L1 4 gp; L9 150 gp
-- [Potion of Flying](https://2e.aonprd.com/Equipment.aspx?ID=2948): L8 100 gp
-- [Potion of Leaping](https://2e.aonprd.com/Equipment.aspx?ID=2949): L5 21 gp
-- [Potion of Shared Memories](https://2e.aonprd.com/Equipment.aspx?ID=2952): L1 4 gp
-- [Potion of Swimming](https://2e.aonprd.com/Equipment.aspx?ID=2953): L6 50 gp
-- [Potion of Water Breathing](https://2e.aonprd.com/Equipment.aspx?ID=2956): L3 11 gp
 - [Predator's Claw](https://2e.aonprd.com/Equipment.aspx?ID=2990): L1 3 gp
 - [Runestone](https://2e.aonprd.com/Equipment.aspx?ID=3003): L1 3 gp
 - [Salve of Antiparalysis](https://2e.aonprd.com/Equipment.aspx?ID=2940): L6 40 gp
@@ -736,14 +706,12 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Serum of Sex Shift](https://2e.aonprd.com/Equipment.aspx?ID=2957): L7 60 gp
 - [Shark Tooth Charm](https://2e.aonprd.com/Equipment.aspx?ID=2992): L5 23 gp
 - [Shining Ammunition](https://2e.aonprd.com/Equipment.aspx?ID=2926): L1 3 gp
-- [Shrinking Potion](https://2e.aonprd.com/Equipment.aspx?ID=2958): L4 15 gp; L8 90 gp
 - [Sneaky Key](https://2e.aonprd.com/Equipment.aspx?ID=2993): L5 22 gp
 - [Spellstrike Ammunition](https://2e.aonprd.com/Equipment.aspx?ID=2927): L3 12 gp; L5 30 gp; L7 70 gp; L9 150 gp
 - [Spirit Bulb](https://2e.aonprd.com/Equipment.aspx?ID=3004): L10 200 gp, uncommon
 - [Swift Block Cabochon](https://2e.aonprd.com/Equipment.aspx?ID=2994): L7 70 gp, uncommon
 - [Tiger Menuki](https://2e.aonprd.com/Equipment.aspx?ID=2995): L5 30 gp
 - [Trident of Lightning](https://2e.aonprd.com/Equipment.aspx?ID=3005): L9 110 gp
-- [Truth Potion](https://2e.aonprd.com/Equipment.aspx?ID=2961): L6 46 gp, uncommon
 - [Unholy Water](https://2e.aonprd.com/Equipment.aspx?ID=3006): L1 3 gp
 - [Vanishing Coin](https://2e.aonprd.com/Equipment.aspx?ID=2996): L10 160 gp
 - [Vine Arrow](https://2e.aonprd.com/Equipment.aspx?ID=2929): L3 10 gp
@@ -794,7 +762,7 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Ventriloquist's Ring](https://2e.aonprd.com/Equipment.aspx?ID=3114): L3 60 gp; L9 670 gp
 - [Wayfinder](https://2e.aonprd.com/Equipment.aspx?ID=3117): L2 28 gp, uncommon
 
-### Player Core 2 (35)
+### Player Core 2 (33)
 
 **Consumables**
 
@@ -806,9 +774,7 @@ a system we do not have, and some make no sense in real time. See `magic-items-p
 - [Hunter's Bane](https://2e.aonprd.com/Equipment.aspx?ID=3408): L2 6 gp
 - [Jade Bauble](https://2e.aonprd.com/Equipment.aspx?ID=3411): L8 100 gp
 - [Oil of Dynamism](https://2e.aonprd.com/Equipment.aspx?ID=3398): L8 85 gp, uncommon
-- [Oil of Revelation](https://2e.aonprd.com/Equipment.aspx?ID=3399): L5 25 gp
 - [Potion of Disguise](https://2e.aonprd.com/Equipment.aspx?ID=3402): L5 30 gp; L8 100 gp, uncommon
-- [Potion of Retaliation](https://2e.aonprd.com/Equipment.aspx?ID=3404): L1 4 gp; L3 12 gp; L6 50 gp
 - [Ration Tonic](https://2e.aonprd.com/Equipment.aspx?ID=3405): L1 3 gp; L7 55 gp
 - [Shielding Salve](https://2e.aonprd.com/Equipment.aspx?ID=3400): L1 4 gp
 - [Slumber Arrow](https://2e.aonprd.com/Equipment.aspx?ID=3394): L3 10 gp

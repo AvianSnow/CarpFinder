@@ -1,0 +1,1083 @@
+# Potions of levels 1 to 10 that do something stranger than a bonus. Most leave a draught in whoever drinks them
+# (draughts.yml), which is where their numbers are. Each is thrown, fed and bottled like any other (potions.yml).
+
+# Oak potion - Item 4, 15 gp. https://2e.aonprd.com/Equipment.aspx?ID=2945
+- type: entity
+  parent: CFBasePotion
+  id: CFOakPotion
+  name: oak potion
+  description: "A bitter brew that thickens the skin like bark for ten minutes: resistance 2 to bludgeoning and piercing, and weakness 3 to fire."
+  components:
+  - type: CFBottledBrew
+    reagent: CFOakPotion
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#8a6a3a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Plant, Potion, Primal, Wood ]
+  - type: CFItem
+    level: 4
+  - type: CFAlchemicalItem
+    itemLevel: 4
+    priceGp: 15
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtOak
+  - type: CFItemPrice
+    copper: 1500
+
+# Potion of leaping - Item 5, 21 gp. https://2e.aonprd.com/Equipment.aspx?ID=2949
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfLeaping
+  name: potion of leaping
+  description: "A fizzy potion. For one minute every leap carries you 20 feet further."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfLeaping
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#b8f0c8"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 5
+  - type: CFAlchemicalItem
+    itemLevel: 5
+    priceGp: 21
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtLeaping
+  - type: CFItemPrice
+    copper: 2100
+
+# Potion of water breathing - Item 3, 11 gp. https://2e.aonprd.com/Equipment.aspx?ID=2956
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfWaterBreathing
+  name: potion of water breathing
+  description: "Filmy, grey, and it reeks of low tide. You breathe water as well as air for one hour."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfWaterBreathing
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#8a9a9a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 3
+  - type: CFAlchemicalItem
+    itemLevel: 3
+    priceGp: 11
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtWaterBreathing
+  - type: CFItemPrice
+    copper: 1100
+
+# Potion of swimming - Item 6, 50 gp. https://2e.aonprd.com/Equipment.aspx?ID=2953
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfSwimming
+  name: potion of swimming
+  description: "It tastes of salt, and there is sand at the bottom. For ten minutes you swim as fast as you walk."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfSwimming
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#3a8fb8"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 50
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtSwimming
+  - type: CFItemPrice
+    copper: 5000
+
+# Potion of flying - Item 8, 100 gp. https://2e.aonprd.com/Equipment.aspx?ID=2948
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfFlying
+  name: potion of flying
+  description: "The bubbles in it rise, and so do you. A fly Speed of 40 feet for one minute."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfFlying
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#d8f0ff"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 8
+  - type: CFAlchemicalItem
+    itemLevel: 8
+    priceGp: 100
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFAsDrinkerEffect
+      effects:
+      - !type:CFFlightEffect
+        feet: 40
+        durationSeconds: 60
+  - type: CFItemPrice
+    copper: 10000
+
+# Shrinking potion - Item 4, 15 gp. https://2e.aonprd.com/Equipment.aspx?ID=2958
+- type: entity
+  parent: CFBasePotion
+  id: CFShrinkingPotion
+  name: shrinking potion
+  description: "It tastes of mushrooms. You and everything you wear shrink to Tiny for ten minutes, or until you choose to grow back."
+  components:
+  - type: CFBottledBrew
+    reagent: CFShrinkingPotion
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#a07ab8"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 4
+  - type: CFAlchemicalItem
+    itemLevel: 4
+    priceGp: 15
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtShrinking
+  - type: CFItemPrice
+    copper: 1500
+
+# Greater shrinking potion - Item 8, 90 gp. https://2e.aonprd.com/Equipment.aspx?ID=2958
+- type: entity
+  parent: CFBasePotion
+  id: CFShrinkingPotionGreater
+  name: greater shrinking potion
+  description: "You and everything you wear shrink to Tiny for one hour, with a +2 item bonus to Stealth meanwhile."
+  components:
+  - type: CFBottledBrew
+    reagent: CFShrinkingPotionGreater
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#7a4aa0"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 8
+  - type: CFAlchemicalItem
+    itemLevel: 8
+    priceGp: 90
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtShrinkingGreater
+  - type: CFItemPrice
+    copper: 9000
+
+# Acid breath potion - Item 7, 70 gp. https://2e.aonprd.com/Equipment.aspx?ID=2941
+- type: entity
+  parent: CFBasePotion
+  id: CFEnergyBreathPotionAcid
+  name: acid breath potion
+  description: "Distilled from dangerous spells. For one hour you can breathe acid in a 30-foot line: 4d6 damage, DC 23 basic Reflex, once every 1d4 rounds."
+  components:
+  - type: CFBottledBrew
+    reagent: CFEnergyBreathPotionAcid
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#a1d738"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Acid, Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 7
+  - type: CFAlchemicalItem
+    itemLevel: 7
+    priceGp: 70
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtAcidBreath
+  - type: CFItemPrice
+    copper: 7000
+
+# Cold breath potion - Item 7, 70 gp. https://2e.aonprd.com/Equipment.aspx?ID=2941
+- type: entity
+  parent: CFBasePotion
+  id: CFEnergyBreathPotionCold
+  name: cold breath potion
+  description: "Distilled from dangerous spells. For one hour you can breathe cold in a 15-foot cone: 4d6 damage, DC 23 basic Reflex, once every 1d4 rounds."
+  components:
+  - type: CFBottledBrew
+    reagent: CFEnergyBreathPotionCold
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#8fd8ff"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Cold, Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 7
+  - type: CFAlchemicalItem
+    itemLevel: 7
+    priceGp: 70
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtColdBreath
+  - type: CFItemPrice
+    copper: 7000
+
+# Electricity breath potion - Item 7, 70 gp. https://2e.aonprd.com/Equipment.aspx?ID=2941
+- type: entity
+  parent: CFBasePotion
+  id: CFEnergyBreathPotionElectricity
+  name: electricity breath potion
+  description: "Distilled from dangerous spells. For one hour you can breathe electricity in a 30-foot line: 4d6 damage, DC 23 basic Reflex, once every 1d4 rounds."
+  components:
+  - type: CFBottledBrew
+    reagent: CFEnergyBreathPotionElectricity
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ffe85a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Electricity, Magical, Potion ]
+  - type: CFItem
+    level: 7
+  - type: CFAlchemicalItem
+    itemLevel: 7
+    priceGp: 70
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtElectricityBreath
+  - type: CFItemPrice
+    copper: 7000
+
+# Fire breath potion - Item 7, 70 gp. https://2e.aonprd.com/Equipment.aspx?ID=2941
+- type: entity
+  parent: CFBasePotion
+  id: CFEnergyBreathPotionFire
+  name: fire breath potion
+  description: "Distilled from dangerous spells. For one hour you can breathe fire in a 15-foot cone: 4d6 damage, DC 23 basic Reflex, once every 1d4 rounds."
+  components:
+  - type: CFBottledBrew
+    reagent: CFEnergyBreathPotionFire
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ff7a2a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Fire, Magical, Potion ]
+  - type: CFItem
+    level: 7
+  - type: CFAlchemicalItem
+    itemLevel: 7
+    priceGp: 70
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtFireBreath
+  - type: CFItemPrice
+    copper: 7000
+
+# Sonic breath potion - Item 7, 70 gp. https://2e.aonprd.com/Equipment.aspx?ID=2941
+- type: entity
+  parent: CFBasePotion
+  id: CFEnergyBreathPotionSonic
+  name: sonic breath potion
+  description: "Distilled from dangerous spells. For one hour you can breathe sonic in a 15-foot cone: 4d6 damage, DC 23 basic Fortitude, once every 1d4 rounds."
+  components:
+  - type: CFBottledBrew
+    reagent: CFEnergyBreathPotionSonic
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#8fc4ff"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion, Sonic ]
+  - type: CFItem
+    level: 7
+  - type: CFAlchemicalItem
+    itemLevel: 7
+    priceGp: 70
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtSonicBreath
+  - type: CFItemPrice
+    copper: 7000
+
+# Minor potion of acid retaliation - Item 1, 4 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfAcidRetaliationMinor
+  name: minor potion of acid retaliation
+  description: "For one minute you glow faintly with acid. Whoever strikes you with bare hands, claws or teeth takes 1 damage."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfAcidRetaliationMinor
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#a1d738"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Acid, Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 1
+  - type: CFAlchemicalItem
+    itemLevel: 1
+    priceGp: 4
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationAcidMinor
+  - type: CFItemPrice
+    copper: 400
+
+# Lesser potion of acid retaliation - Item 3, 12 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfAcidRetaliationLesser
+  name: lesser potion of acid retaliation
+  description: "For one minute you glow faintly with acid. Whoever strikes you with bare hands, claws or teeth takes 1d4 damage."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfAcidRetaliationLesser
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#a1d738"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Acid, Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 3
+  - type: CFAlchemicalItem
+    itemLevel: 3
+    priceGp: 12
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationAcidLesser
+  - type: CFItemPrice
+    copper: 1200
+
+# Moderate potion of acid retaliation - Item 6, 50 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfAcidRetaliationModerate
+  name: moderate potion of acid retaliation
+  description: "For one minute you glow faintly with acid. Whoever strikes you with bare hands, claws or teeth takes 2d4 damage, and so does whoever hits you with a melee weapon from beside you."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfAcidRetaliationModerate
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#a1d738"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Acid, Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 50
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationAcidModerate
+  - type: CFItemPrice
+    copper: 5000
+
+# Minor potion of cold retaliation - Item 1, 4 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfColdRetaliationMinor
+  name: minor potion of cold retaliation
+  description: "For one minute you glow faintly with cold. Whoever strikes you with bare hands, claws or teeth takes 1 damage."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfColdRetaliationMinor
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#8fd8ff"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Cold, Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 1
+  - type: CFAlchemicalItem
+    itemLevel: 1
+    priceGp: 4
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationColdMinor
+  - type: CFItemPrice
+    copper: 400
+
+# Lesser potion of cold retaliation - Item 3, 12 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfColdRetaliationLesser
+  name: lesser potion of cold retaliation
+  description: "For one minute you glow faintly with cold. Whoever strikes you with bare hands, claws or teeth takes 1d4 damage."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfColdRetaliationLesser
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#8fd8ff"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Cold, Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 3
+  - type: CFAlchemicalItem
+    itemLevel: 3
+    priceGp: 12
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationColdLesser
+  - type: CFItemPrice
+    copper: 1200
+
+# Moderate potion of cold retaliation - Item 6, 50 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfColdRetaliationModerate
+  name: moderate potion of cold retaliation
+  description: "For one minute you glow faintly with cold. Whoever strikes you with bare hands, claws or teeth takes 2d4 damage, and so does whoever hits you with a melee weapon from beside you."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfColdRetaliationModerate
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#8fd8ff"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Cold, Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 50
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationColdModerate
+  - type: CFItemPrice
+    copper: 5000
+
+# Minor potion of electricity retaliation - Item 1, 4 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfElectricityRetaliationMinor
+  name: minor potion of electricity retaliation
+  description: "For one minute you glow faintly with electricity. Whoever strikes you with bare hands, claws or teeth takes 1 damage."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfElectricityRetaliationMinor
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ffe85a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Electricity, Magical, Potion ]
+  - type: CFItem
+    level: 1
+  - type: CFAlchemicalItem
+    itemLevel: 1
+    priceGp: 4
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationElectricityMinor
+  - type: CFItemPrice
+    copper: 400
+
+# Lesser potion of electricity retaliation - Item 3, 12 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfElectricityRetaliationLesser
+  name: lesser potion of electricity retaliation
+  description: "For one minute you glow faintly with electricity. Whoever strikes you with bare hands, claws or teeth takes 1d4 damage."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfElectricityRetaliationLesser
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ffe85a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Electricity, Magical, Potion ]
+  - type: CFItem
+    level: 3
+  - type: CFAlchemicalItem
+    itemLevel: 3
+    priceGp: 12
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationElectricityLesser
+  - type: CFItemPrice
+    copper: 1200
+
+# Moderate potion of electricity retaliation - Item 6, 50 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfElectricityRetaliationModerate
+  name: moderate potion of electricity retaliation
+  description: "For one minute you glow faintly with electricity. Whoever strikes you with bare hands, claws or teeth takes 2d4 damage, and so does whoever hits you with a melee weapon from beside you."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfElectricityRetaliationModerate
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ffe85a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Electricity, Magical, Potion ]
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 50
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationElectricityModerate
+  - type: CFItemPrice
+    copper: 5000
+
+# Minor potion of fire retaliation - Item 1, 4 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfFireRetaliationMinor
+  name: minor potion of fire retaliation
+  description: "For one minute you glow faintly with fire. Whoever strikes you with bare hands, claws or teeth takes 1 damage."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfFireRetaliationMinor
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ff7a2a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Fire, Magical, Potion ]
+  - type: CFItem
+    level: 1
+  - type: CFAlchemicalItem
+    itemLevel: 1
+    priceGp: 4
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationFireMinor
+  - type: CFItemPrice
+    copper: 400
+
+# Lesser potion of fire retaliation - Item 3, 12 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfFireRetaliationLesser
+  name: lesser potion of fire retaliation
+  description: "For one minute you glow faintly with fire. Whoever strikes you with bare hands, claws or teeth takes 1d4 damage."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfFireRetaliationLesser
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ff7a2a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Fire, Magical, Potion ]
+  - type: CFItem
+    level: 3
+  - type: CFAlchemicalItem
+    itemLevel: 3
+    priceGp: 12
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationFireLesser
+  - type: CFItemPrice
+    copper: 1200
+
+# Moderate potion of fire retaliation - Item 6, 50 gp. https://2e.aonprd.com/Equipment.aspx?ID=3404
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfFireRetaliationModerate
+  name: moderate potion of fire retaliation
+  description: "For one minute you glow faintly with fire. Whoever strikes you with bare hands, claws or teeth takes 2d4 damage, and so does whoever hits you with a melee weapon from beside you."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfFireRetaliationModerate
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ff7a2a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Fire, Magical, Potion ]
+  - type: CFItem
+    level: 6
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 50
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRetaliationFireModerate
+  - type: CFItemPrice
+    copper: 5000
+
+# Sure-step potion - Item 4, 17 gp. https://2e.aonprd.com/Equipment.aspx?ID=2094
+- type: entity
+  parent: CFBasePotion
+  id: CFSureStepPotion
+  name: sure-step potion
+  description: "For one hour your feet find the good stone: a +1 item bonus to Balance, and you can Step in difficult terrain."
+  components:
+  - type: CFBottledBrew
+    reagent: CFSureStepPotion
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#c8a06a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 4
+  - type: CFAlchemicalItem
+    itemLevel: 4
+    priceGp: 17
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtSureStep
+  - type: CFItemPrice
+    copper: 1700
+
+# Hovering potion - Item 7, 55 gp. https://2e.aonprd.com/Equipment.aspx?ID=2086
+- type: entity
+  parent: CFBasePotion
+  id: CFHoveringPotion
+  name: hovering potion
+  description: "Foam and cloud. For five minutes you float, slowly, a little above the ground, over open air too."
+  components:
+  - type: CFBottledBrew
+    reagent: CFHoveringPotion
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#e8e8f4"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 7
+  - type: CFAlchemicalItem
+    itemLevel: 7
+    priceGp: 55
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFAsDrinkerEffect
+      effects:
+      - !type:CFFlightEffect
+        feet: 10
+        durationSeconds: 300
+  - type: CFItemPrice
+    copper: 5500
+
+# Quenching potion - Item 8, 85 gp. https://2e.aonprd.com/Equipment.aspx?ID=2089
+- type: entity
+  parent: CFBasePotion
+  id: CFQuenchingPotion
+  name: quenching potion
+  description: "As clear and cold as a mountain spring. It gives a check at once to end each persistent acid, fire, poison and void harm, and a new save against any poison, which can only help."
+  components:
+  - type: CFBottledBrew
+    reagent: CFQuenchingPotion
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#c8f4ff"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 8
+  - type: CFAlchemicalItem
+    itemLevel: 8
+    priceGp: 85
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFRecoverPersistentEffect
+      damageType: Acid
+    - !type:CFRecoverPersistentEffect
+      damageType: Fire
+    - !type:CFRecoverPersistentEffect
+      damageType: Poison
+    - !type:CFRecoverPersistentEffect
+      damageType: Void
+    - !type:CFFlushPoisonEffect
+    - !type:CFPopupEffect
+      text: cf-draught-quenching
+  - type: CFItemPrice
+    copper: 8500
+
+# Roaring potion - Item 8, 90 gp. https://2e.aonprd.com/Equipment.aspx?ID=2091
+- type: entity
+  parent: CFBasePotion
+  id: CFRoaringPotion
+  name: roaring potion
+  description: "It growls when you open it. For one hour you can scream: 4d4 sonic damage in a 15-foot cone, DC 24 Fortitude, and those who fail are frightened. Once every 1d4 rounds."
+  components:
+  - type: CFBottledBrew
+    reagent: CFRoaringPotion
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#7aa8d8"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion, Sonic ]
+  - type: CFItem
+    level: 8
+  - type: CFAlchemicalItem
+    itemLevel: 8
+    priceGp: 90
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtRoaring
+  - type: CFItemPrice
+    copper: 9000
+
+# Potion of minute echoes - Item 9, 125 gp. https://2e.aonprd.com/Equipment.aspx?ID=5099
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfMinuteEchoes
+  name: potion of minute echoes
+  description: "However gently you open it, it pops, and the pop echoes. For one minute you have a +2 status bonus to Perception and hear where everything within 30 feet is, seen or not."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfMinuteEchoes
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#c8c8e8"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 9
+  - type: CFAlchemicalItem
+    itemLevel: 9
+    priceGp: 125
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtMinuteEchoes
+  - type: CFItemPrice
+    copper: 12500
+
+# Potion of grounding - Item 10, 185 gp. https://2e.aonprd.com/Equipment.aspx?ID=5097
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfGrounding
+  name: potion of grounding
+  description: "Sparks flash in the amber syrup. For one minute you are a living lightning rod: as a reaction, electricity that would hurt an ally within 30 feet strikes you instead."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfGrounding
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#ffb83a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Electricity, Magical, Potion ]
+  - type: CFItem
+    level: 10
+  - type: CFAlchemicalItem
+    itemLevel: 10
+    priceGp: 185
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtGrounding
+  - type: CFItemPrice
+    copper: 18500
+
+# Potion of living light - Item 10, 200 gp. https://2e.aonprd.com/Equipment.aspx?ID=5098
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfLivingLight
+  name: potion of living light
+  description: "A small light hangs in the dusky purple. For one hour your skin sheds it, with a +2 status bonus to saves against darkness and shadow, and you can let it all go in one blinding flash."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfLivingLight
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#6a4a9a"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Light, Magical, Potion ]
+  - type: CFItem
+    level: 10
+  - type: CFAlchemicalItem
+    itemLevel: 10
+    priceGp: 200
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtLivingLight
+  - type: PointLight
+    radius: 2
+    energy: 1.5
+    color: "#fff2c8"
+  - type: CFItemPrice
+    copper: 20000
+
+# Immovable potion - Item 10, 160 gp. https://2e.aonprd.com/Equipment.aspx?ID=2087
+- type: entity
+  parent: CFBasePotion
+  id: CFImmovablePotion
+  name: immovable potion
+  description: "Thick and slate grey. For one minute you are anchored where you stand: you cannot move, and the DC to move you or knock you down is 40. You can let go sooner."
+  components:
+  - type: CFBottledBrew
+    reagent: CFImmovablePotion
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#6a7480"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Potion ]
+  - type: CFItem
+    level: 10
+  - type: CFAlchemicalItem
+    itemLevel: 10
+    priceGp: 160
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFDraughtEffect
+      draught: CFDraughtImmovable
+  - type: CFItemPrice
+    copper: 16000
+
+# Truth potion - Item 6, 46 gp. https://2e.aonprd.com/Equipment.aspx?ID=2961
+- type: entity
+  parent: CFBasePotion
+  id: CFTruthPotion
+  name: truth potion
+  description: "Astringent. Whoever drinks it and fails a DC 19 Will save cannot tell a lie for ten minutes, and anyone who looks closely can see it."
+  components:
+  - type: CFBottledBrew
+    reagent: CFTruthPotion
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#e8e0a0"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Mental, Potion, Uncommon ]
+  - type: CFItem
+    level: 6
+    rarity: Uncommon
+  - type: CFAlchemicalItem
+    itemLevel: 6
+    priceGp: 46
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFSaveOrEffect
+      defense: Will
+      dc: 19
+      success:
+      - !type:CFPopupEffect
+        text: cf-draught-truth-resisted
+      failure:
+      - !type:CFDraughtEffect
+        draught: CFDraughtTruth
+  - type: CFItemPrice
+    copper: 4600
+
+# Potion of shared memories - Item 1, 4 gp. https://2e.aonprd.com/Equipment.aspx?ID=2952
+- type: entity
+  parent: CFBasePotion
+  id: CFPotionOfSharedMemories
+  name: potion of shared memories
+  description: "Hold it and put a memory in it, and whoever drinks it remembers what you remember. Right-click it to choose the memory."
+  components:
+  - type: CFBottledBrew
+    reagent: CFPotionOfSharedMemories
+  - type: Sprite
+    layers:
+    - state: vial
+    - state: fill-6
+      color: "#f0d8f0"
+  - type: Tag
+    tags: [ CFConsumable, CFMagical, CFPotion ]
+  - type: CFTrait
+    traits: [ Consumable, Magical, Mental, Potion ]
+  - type: CFItem
+    level: 1
+  - type: CFAlchemicalItem
+    itemLevel: 1
+    priceGp: 4
+  - type: CFDrinkEffects
+    effects:
+    - !type:CFRecallMemoryEffect
+  - type: CFMemoryPotion
+  - type: CFItemPrice
+    copper: 400
+
+# Potion Patch (lesser) - Item 4, 20 gp. https://2e.aonprd.com/Equipment.aspx?ID=2123
+- type: entity
+  parent: BaseItem
+  id: CFPotionPatch
+  name: potion patch
+  description: "A sticky pad that soaks up one potion of level 10 or lower. Click it with the potion, stick it on with use in hand, and the potion works the moment you want it, with nothing in your hands."
+  categories: [ ForkFiltered ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/medical.rsi
+    state: gauze
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Medical/medical.rsi
+    heldPrefix: gauze
+  - type: CFBulk
+    bulk: 0
+  - type: Tag
+    tags: [ CFConsumable, CFMagical ]
+  - type: CFTrait
+    traits: [ Consumable, Magical ]
+  - type: CFItem
+    level: 4
+  - type: CFPotionPatch
+  - type: CFDraught
+    seconds: 0
+    family: patch
+    begins: cf-patch-stuck
+  - type: CFWornMagic
+    actions: [ CFActPotionPatch ]
+  - type: CFItemPrice
+    copper: 2000
+    category: Potion

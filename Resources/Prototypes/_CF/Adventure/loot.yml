@@ -40,6 +40,12 @@
       - id: CFPotionOfElectricityResistanceModerate
       - id: CFPotionOfFireResistanceModerate
       - id: CFPotionOfSonicResistanceModerate
+    - !type:NestedSelector
+      tableId: CFLootWondrousPotions
+      weight: 5
+    - !type:NestedSelector
+      tableId: CFLootOils
+      weight: 4
 
 - type: entityTable
   id: CFLootBombs
@@ -577,3 +583,82 @@
     - id: CFCandle
     - id: CFCopperCoin1
       weight: 0.5
+
+- type: entityTable
+  id: CFLootWondrousPotions
+  table: !type:GroupSelector
+    children:
+    - id: CFOakPotion
+    - id: CFPotionOfLeaping
+    - id: CFPotionOfWaterBreathing
+    - id: CFPotionOfSwimming
+    - id: CFPotionOfFlying
+    - id: CFShrinkingPotion
+    - id: CFShrinkingPotionGreater
+    - id: CFSureStepPotion
+    - id: CFHoveringPotion
+    - id: CFQuenchingPotion
+    - id: CFRoaringPotion
+    - id: CFPotionOfMinuteEchoes
+    - id: CFPotionOfGrounding
+    - id: CFPotionOfLivingLight
+    - id: CFImmovablePotion
+    - id: CFTruthPotion
+      weight: 0.5
+    - id: CFPotionOfSharedMemories
+    - id: CFPotionPatch
+    - !type:GroupSelector
+      weight: 3
+      children:
+      - id: CFPotionOfAcidRetaliationMinor
+      - id: CFPotionOfAcidRetaliationLesser
+      - id: CFPotionOfAcidRetaliationModerate
+      - id: CFPotionOfColdRetaliationMinor
+      - id: CFPotionOfColdRetaliationLesser
+      - id: CFPotionOfColdRetaliationModerate
+      - id: CFPotionOfElectricityRetaliationMinor
+      - id: CFPotionOfElectricityRetaliationLesser
+      - id: CFPotionOfElectricityRetaliationModerate
+      - id: CFPotionOfFireRetaliationMinor
+      - id: CFPotionOfFireRetaliationLesser
+      - id: CFPotionOfFireRetaliationModerate
+    - !type:GroupSelector
+      weight: 2
+      children:
+      - id: CFEnergyBreathPotionAcid
+      - id: CFEnergyBreathPotionCold
+      - id: CFEnergyBreathPotionElectricity
+      - id: CFEnergyBreathPotionFire
+      - id: CFEnergyBreathPotionSonic
+
+- type: entityTable
+  id: CFLootOils
+  table: !type:GroupSelector
+    children:
+    - id: CFOilOfPotency
+    - id: CFOilOfWeightlessness
+    - id: CFOilOfWeightlessnessGreater
+    - id: CFOilOfMending
+    - id: CFOilOfUnlifeMinor
+    - id: CFOilOfUnlifeLesser
+    - id: CFOilOfUnlifeModerate
+    - id: CFOilOfRevelation
+    - id: CFLifeBoostingOilLesser
+      weight: 0.5
+    - id: CFLifeBoostingOilModerate
+      weight: 0.5
+    - id: CFOilOfSkating
+    - id: CFBurialOil
+      weight: 0.5
+    - id: CFBaneOil
+      weight: 0.5
+    - id: CFWoundingOil
+      weight: 0.5
+    - id: CFOilOfSwiftness
+      weight: 0.5
+    - id: CFWeaponWeirdOil
+    - id: CFLockpickersOil
+    - id: CFLockpickersOilGreater
+    - id: CFSerpentOilLesser
+    - id: CFSerpentOilGreater
+    - id: CFOilOfOwnership

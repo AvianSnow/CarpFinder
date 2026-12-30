@@ -1,3 +1,4 @@
+using Content.Shared.CF.Alchemy;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Checks;
 using Content.Shared.CF.DamageTypes;
@@ -163,6 +164,12 @@ public sealed partial class CFWeaponSystem : EntitySystem
             potency = Math.Max(potency, gloom.Potency);
         }
 
+        if (TryComp(weapon, out CFOiledComponent? oil))
+        {
+            striking = Math.Max(striking, oil.Striking);
+            potency = Math.Max(potency, oil.Potency);
+        }
+
         var die = data.DamageDie;
         if (traits.TwoHand > 0 && TryComp(weapon, out WieldableComponent? wield) && wield.Wielded)
             die = traits.TwoHand;
@@ -209,7 +216,7 @@ public sealed partial class CFWeaponSystem : EntitySystem
             rank = CFProficiencyRank.Expert;
 
         // A weapon group's rank (Fighter Weapon Mastery) is one step lower for advanced weapons: master makes them expert.
-        var group = CFDefense.Best(combat, data.Group.ToString(), CFProficiencyRank.Untrained);
+        var group = CFDefense.Best(combat, GroupOf(item, data).ToString(), CFProficiencyRank.Untrained);
         if (data.Category == CFWeaponCategory.Advanced && group > CFProficiencyRank.Trained)
             group -= 2;
 
@@ -298,7 +305,13 @@ public sealed partial class CFWeaponSystem : EntitySystem
         return Math.Max(reach, Traits(weapon).Reach);
     }
 
-    /// <summary>The property runes that work: a weapon or a suit of armor holds as many as its potency.</summary>
+    /// <summary>The group a weapon counts as, which weapon-weird oil changes.</summary>
+    public CFWeaponGroup GroupOf(EntityUid item, CFWeaponComponent weapon)
+    {
+        return CompOrNull<CFOiledComponent>(item)?.Group ?? weapon.Group;
+    }
+
+    /// <summary>The property runes that work, one from an oil included: a weapon or a suit of armor holds as many as its potency.</summary>
     public IEnumerable<CFPropertyRunePrototype> PropertyRunes(EntityUid item)
     {
         if (TryComp(item, out CFWeaponRunesComponent? weapon))
@@ -321,6 +334,12 @@ public sealed partial class CFWeaponSystem : EntitySystem
 
         if (TryComp(item, out CFAccessoryRuneComponent? accessory) && _prototypes.TryIndex(accessory.Rune, out var other))
             yield return other;
+
+        if (TryComp(item, out CFOiledComponent? oil) && _prototypes.TryIndex(oil.Rune, out var coat)
+            && (weapon == null || !weapon.Property.Contains(coat.ID)))
+        {
+            yield return coat;
+        }
     }
 
     /// <summary>Whether a rune lets the weapon harm what has no body.</summary>

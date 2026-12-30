@@ -33,7 +33,7 @@ public sealed partial class CFWaterSystem
         var suited = walker.DivingArmor && _inventor.IsWearing(uid);
         var speed = walker.NavalTrainingUntil > _timing.CurTime ? 20 : 0;
         var options = CompOrNull<CFCombatOptionsComponent>(uid);
-        if (suited || options is { Raging: true, RagingAthlete: true })
+        if (suited || walker.GearSwims || options is { Raging: true, RagingAthlete: true })
             speed = Math.Max(speed, landSpeed);
         else if (options is { Panache: true, FlamboyantAthlete: true })
             speed = Math.Max(speed, landSpeed / 2);

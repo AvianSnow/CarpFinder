@@ -219,8 +219,8 @@ public sealed partial class CFManeuverSystem : EntitySystem
         if (!_net.IsServer || !_sizes.CanManeuver(user, target))
             return CFDegree.Failure;
 
-        var dc = 10 + _conditions.DefenseModifier(target, CFDefenseType.Fortitude)
-            + EntityManager.System<CFBonusSystem>().Total(target, CFBonusStat.ManeuverDc);
+        var dc = _conditions.HoldsFast(target, 10 + _conditions.DefenseModifier(target, CFDefenseType.Fortitude)
+            + EntityManager.System<CFBonusSystem>().Total(target, CFBonusStat.ManeuverDc));
         var degree = CFDegrees.DegreeOfSuccess(d20 ?? _random.Next(1, 21), modifier, dc);
         if (!degree.IsSuccess())
             return degree;

@@ -4,7 +4,7 @@ Use the [Archives of Nethys equipment index](https://2e.aonprd.com/Equipment.asp
 
 ## What players can use
 
-The potion shelf now has 17 entries in `Resources/Prototypes/_CF/Entities/Objects/Consumables/Potions/`. [Potions](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=18) are drunk or fed through `CFAlchemicalItemSystem`. Each has a formula, a cauldron recipe and a place in `CFLootPotions`. The cauldron recipes and ingredient choices are CarpFinder rules.
+The potion shelf began with 17 entries, and has 35 more since 30 December 2026 (Potions and oils, below), in `Resources/Prototypes/_CF/Entities/Objects/Consumables/Potions/`. [Potions](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=18) are drunk or fed through `CFAlchemicalItemSystem`. Each has a formula, a cauldron recipe and a place in `CFLootPotions`. The cauldron recipes and ingredient choices are CarpFinder rules.
 
 | Family | Levels | Current effect |
 |---|---|---|
@@ -147,6 +147,34 @@ Where one differs from the book:
 - The three clan dagger filigrees are named for what they show, not for gods. The oath filigree always takes the refusal: the damage.
 - An hour is 5 minutes here, as with other items.
 
+### Potions and oils (30 December 2026)
+
+34 potions (`Potions/wondrous.yml`), the potion patch and 21 oils (`Oils/oils.yml`), each brewed (`Recipes/Reactions/brews_wondrous.yml`) but the patch, and all in crates (`CFLootWondrousPotions`, `CFLootOils`). Tests: `CFDraughtTest`.
+
+A potion that lasts is a draught (`Potions/draughts.yml`): an unseen entity with `CFWornMagic` inside whoever drank it. Oils are `CFOil` on the bottle and `CFOiled` on the item. An hour is a full hour here, as with the resistance potions.
+
+Where one differs from the book:
+
+- Shrinking has no onset, and its size is only size: the gear's Bulk stays.
+- Leaping is 20 feet more to every Leap. Hovering is a fly Speed of 10 feet.
+- Sure-Step's uneven ground is left out. Swimming, like all swimming here, is in water tiles.
+- Retaliation answers unarmed Strikes and, from moderate, melee Strikes from beside the drinker. Touch spells do not set it off.
+- Grounding answers electricity that would hurt an ally, for the damage only, and waits 15 seconds.
+- Minute Echoes hears everything within 30 feet for the whole minute, with no Seek.
+- Truth has no compelled answers: a failure means no lies, which is for the players to keep, and an examine line says so.
+- Roaring's bullhorn is left out.
+- A shared memory is up to 500 characters its giver writes. It is in the admin log.
+- The patch goes on for free, and stays until it is used or another takes its place.
+- Potency gives its runes' numbers and no property rune slots.
+- Mending gives a shield 10 Hit Points, or mends a broken wand or toolkit.
+- Revelation keeps its target from being concealed or hidden for a minute, as Homing Beacon does.
+- Swiftness quickens whoever puts it on, not whoever holds the weapon.
+- Weapon-Weird does not change what a class feature asks of a weapon's group, only proficiency and critical specialization. A shield is not one of its groups.
+- Lockpicker's bonus is an item bonus.
+- Serpent oil is for sticks, clubs, flails, belts and neckwear, of any size.
+- Ownership's red hands last 30 minutes.
+- Oils are not for the potion pouch.
+
 ### Stone of Encouragement
 
 This is a CarpFinder artifact from [Payton82341's PR #7](https://github.com/AvianSnow/CarpFinder/pull/7). The [contributor's commit](https://github.com/Payton82341/funycarp/commit/711d463578c3e214dd590cd6b8ebfcd7f5782183) supplies a marble block prototype and a test. It references missing action and speech code. The local version uses `CFStoneOfEncouragement` under `MagicItems/Held/`. Keep the author credit and use that path because Git ignores directories named `Artifacts`.
@@ -157,7 +185,7 @@ This is a CarpFinder artifact from [Payton82341's PR #7](https://github.com/Avia
 
 ## Next batches
 
-1. **Finish potion coverage.** Compare every grade through level 10 with the [potion list](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=18). Prioritize [Flying](https://2e.aonprd.com/Equipment.aspx?ID=2948) with temporary flight, expiry and safe landing, then [Oak](https://2e.aonprd.com/Equipment.aspx?ID=2945) with both resistances, fire weakness and the [dismissal after fire damage](https://2e.aonprd.com/Spells.aspx?ID=1617). Check Leaping, water breathing and vision effects against existing movement and senses. Track GM interactions and unavailable rules explicitly.
+1. **Finish potion coverage.** Done for the books we have the notice of (30 December 2026). What was left out is in [the plan](magic-items-plan.md).
 2. **Held and worn gear.** Begun: see the GM shopping list above and [what is left](magic-items-plan.md). Use [held items](https://2e.aonprd.com/Equipment.aspx?Category=21) for activations with charges and cooldowns. Add [worn gear](https://2e.aonprd.com/Equipment.aspx?Category=41) with investment, a ten-item daily limit, and rules for losing the benefit on removal. Start with bonuses to a single skill or sense. Test removing, transferring, re-equipping and resting, plus stacking with existing potency and resilient runes.
 3. **Spell items.** Build [scrolls](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=52) on existing spell effects. Check tradition, rank, targeting, cancellation and authorization before consuming the scroll. Then add [wands](https://2e.aonprd.com/Equipment.aspx?Category=34) with daily use and overcharge, followed by staves and their preparation and charges. Keep spell pages as their own mechanic.
 4. **Attached and single-use items.** Start with [talismans](https://2e.aonprd.com/Equipment.aspx?Category=15&Subcategory=19), oils and magical ammunition. Specify valid hosts, triggering events and consumption. Test swapping the host, missing a target, cancelling, and multiple triggers on one strike. Follow with spellhearts.
