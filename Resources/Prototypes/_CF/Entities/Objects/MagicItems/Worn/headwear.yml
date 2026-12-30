@@ -114,3 +114,34 @@
   - type: CFWornMagic
     bonuses:
     - { stat: SkillChecks, skill: Religion, value: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3073
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCrownOfWitchcraft
+  name: crown of witchcraft
+  description: A garland of twigs that flower out of season. +1 to Intimidation, and once a day it gives back a Focus Point. TBA - your patron's skill, and a tougher familiar.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/crown_of_witchcraft.rsi
+    state: icon
+    color: "#c8a0e8"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/crown_of_witchcraft.rsi
+    quickEquip: false
+    slots: [ head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+  - type: CFTrait
+    traits: [ Focused, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Intimidation, value: 1 }
+    actions:
+    - CFActDefiantHex

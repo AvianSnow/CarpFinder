@@ -17,6 +17,28 @@ public sealed partial class CFWaterSystem
 
     public int SwimBonus(EntityUid uid, CFTerrainWalkerComponent walker)
     {
+        return CircumstanceSwimBonus(uid, walker) + ItemSwimBonus(uid, walker);
+    }
+
+    /// <summary>What gear adds to a Swim check beyond any better item bonus to Athletics the check already has.</summary>
+    private int ItemSwimBonus(EntityUid uid, CFTerrainWalkerComponent walker)
+    {
+        if (walker.GearSwimBonus <= 0 || !TryComp(uid, out CFBonusesComponent? bonuses))
+            return walker.GearSwimBonus;
+
+        var existing = 0;
+        foreach (var active in bonuses.Bonuses)
+        {
+            if (active.Stat == CFBonusStat.SkillChecks && active.Type == CFBonusType.Item
+                && active.Trait == null && active.Skill is null or "Athletics")
+                existing = Math.Max(existing, active.Value);
+        }
+
+        return Math.Max(0, walker.GearSwimBonus - existing);
+    }
+
+    private int CircumstanceSwimBonus(EntityUid uid, CFTerrainWalkerComponent walker)
+    {
         var bonus = Math.Max(walker.SwimBonus, walker.ActiveSwimFeet > 0 ? 4 : 0);
         if (bonus == 0 || !TryComp(uid, out CFBonusesComponent? bonuses))
             return bonus;

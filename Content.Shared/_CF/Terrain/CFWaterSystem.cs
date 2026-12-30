@@ -116,7 +116,7 @@ public sealed partial class CFWaterSystem : EntitySystem
 
     public bool NeedsAir(EntityUid uid, CFTerrainWalkerComponent walker)
     {
-        if (walker.WaterBreathing || walker.WearingDivingArmor || walker.SuppliedUntil > _timing.CurTime)
+        if (walker.WaterBreathing || walker.GearWaterBreathing || walker.WearingDivingArmor || walker.SuppliedUntil > _timing.CurTime)
             return false;
 
         return !TryComp(uid, out CFTraitComponent? traits)

@@ -1,0 +1,45 @@
+# What some magic items turn into. See .agent/magic-items.md.
+
+# A marvelous miniature's chest. Closed once, it is a key with everything inside.
+- type: entity
+  parent: CFWoodenChest
+  id: CFMarvelousChest
+  name: painted chest
+  description: A chest that was in your pocket a moment ago. Close it and it will be a key, with everything still inside.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CFKeyChest
+    key: CFMarvelousChestKey
+
+- type: entity
+  parent: CFWoodenChest
+  id: CFMarvelousChestUnpacked
+  name: painted chest
+  description: A chest that was a key a moment ago. It has done all the magic it is going to.
+  categories: [ HideSpawnMenu ]
+
+# A wall with an insistent door knocker on it.
+- type: entity
+  parent: WoodDoor
+  id: CFKnockedDoor
+  name: insistent door
+  description: A door that was not here before. An iron bird holds the ring, and looks pleased with itself.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CFKnockedDoor
+  - type: ContainerContainer
+    containers:
+      cf-knocker: !type:ContainerSlot
+      board: !type:Container
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 120
+      behaviors:
+      - !type:EmptyAllContainersBehaviour
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

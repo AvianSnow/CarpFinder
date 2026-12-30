@@ -46,3 +46,69 @@
     - VersatileS
   - type: CFItemPrice
     copper: 50
+
+- type: entity
+  parent: [ CFBaseWeapon, CFBaseWeaponCarryBelt ]
+  id: CFKukri
+  name: kukri
+  # Paizo, via Archives of Nethys: https://2e.aonprd.com/Weapons.aspx?ID=65
+  description: The blade of this foot-long knife curves inward and lacks a cross guard at the hilt.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/kukri_knife.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: Objects/Weapons/Melee/kukri_knife.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Weapons/Melee/kukri_knife.rsi
+    slots:
+    - belt
+    - back
+    - neck
+    clothingVisuals:
+      back:
+      - sprite: Objects/Weapons/Melee/kukri_knife.rsi
+        state: equipped-BELT
+      neck:
+      - sprite: Objects/Weapons/Melee/kukri_knife.rsi
+        state: equipped-BELT
+  - type: CFWeapon
+    damageDie: 6
+    damageType: Slashing
+    category: Martial
+    group: Knife
+    hands: One
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits:
+    - Agile
+    - Finesse
+    - Trip
+  - type: CFItemPrice
+    copper: 60
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2862
+- type: entity
+  parent: CFKukri
+  id: CFBloodlettingKukri
+  name: bloodletting kukri
+  description: A +1 striking kukri with a crimson blade. Its critical hits leave 1d8 persistent bleed damage, and you take 1d8 temporary Hit Points from the wound.
+  components:
+  - type: Sprite
+    color: "#ff7a7a"
+  - type: CFWeaponRunes
+    potency: 1
+    striking: 1
+    property: [ Bloodletting ]
+  - type: CFItem
+    level: 6
+    rarity: Uncommon
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Agile, Finesse, Magical, Trip ]
+  - type: CFItemPrice
+    copper: 24000 # 240 gp

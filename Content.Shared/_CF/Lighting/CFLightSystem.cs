@@ -209,7 +209,8 @@ public sealed partial class CFLightSystem : EntitySystem
     public bool SeesInDimLight(EntityUid uid)
     {
         return CompOrNull<CFSensesComponent>(uid)?.LowLightVision == true
-            || CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(uid)?.LowLight == true;
+            || CompOrNull<Content.Shared.CF.Spells.CFHumanoidFormComponent>(uid)?.LowLight == true
+            || HasComp<Content.Shared.CF.Items.CFLentLowLightComponent>(uid);
     }
 
     /// <summary>Darkvision, from birth, an elixir or spell, or a Rage.</summary>

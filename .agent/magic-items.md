@@ -15,7 +15,7 @@ The potion shelf now has 17 entries in `Resources/Prototypes/_CF/Entities/Object
 
 ### The GM shopping list (29 December 2026)
 
-The user's spreadsheet of 105 permanent items, levels 1 to 10. 83 are in the game, with their other grades some 135 entities. The other 22 are planned in [magic items, what is left](magic-items-plan.md), by the system each needs.
+The user's spreadsheet of 105 permanent items, levels 1 to 10. 90 are in the game, with their other grades some 145 entities. The other 15 are planned in [magic items, what is left](magic-items-plan.md), by the system each needs.
 
 | File | Items |
 |---|---|
@@ -93,6 +93,35 @@ Where one differs from the book:
 - Legerdemain's limelight follows its owner for a minute with no action to keep it up. A creature that shakes it off is not caught again.
 - Darkness (the spell) is a gas with `darkens`, on the tiles it covers. It does not put out lights: no light counts in it, whatever its rank.
 - The Staff of Phantasms casts Dizzying Colors, Blur and Invisibility, Providence casts Sanctuary and Calm, the Unblinking Eye Read Aura, Greater Control Paralyze and the Spellstriker Runic Weapon, in place of spells the game lacks.
+
+### Small items and the GM Core gaps (29 December 2026)
+
+68 entities: what was left of the list's small items, and most of the GM Core items the list left out. What is still missing of every book is in [the catalogue](magic-items-catalog.md).
+
+| File | Items |
+|---|---|
+| `Worn/necklaces.yml` | Choker of Elocution and greater, Collar of the Shifting Spider, Channel Protection Amulet, Primeval Mistletoe, Shining Symbol and Symbol of Conflict with their greater grades |
+| `Worn/belts.yml` | Retrieval Belt and greater, Dancing Scarf and greater, Entertainer's Cincture |
+| `Worn/cloaks.yml` | Clandestine Cloak and greater, Cloak of Immolation (cursed), Living Mantle, Accolade Robe |
+| `Worn/headwear.yml`, `eyepieces.yml`, `gloves.yml` | Crown of Witchcraft, Eyes of the Cat, Lover's Gloves, Clawed Bracers, Handwraps of Mighty Blows (three grades) |
+| `Worn/rings.yml`, `aeon_stones.yml` | Ring of Lies, Ring of Sigils, Shadow Signet, five aeon stones (Consumed, Preserving, Delaying, Nourishing, Sprouting) |
+| `Held/ways.yml` | Rope of Climbing (three grades), Marvelous Miniature ladder and chest, Insistent Door Knocker |
+| `Held/wonders.yml`, `beads.yml` | Thurible of Revelation and moderate, Madcap Top, Eternal Eruption (three grades) |
+| `Held/staves.yml` | Animal, Mentalist's, Fluid Form, Elemental Power, Protection and Summoning with their greater grades, Verdant |
+| `Armor/`, `Shields/shields.yml` | Electric Eelskin, Moonlit Chain, Tideplate, Dragonslayer's Shield, Force Shield |
+| `Weapons/` | Bloodletting Kukri (and the plain kukri), Gloom Blade, Caterwaul Sling |
+
+Where one differs from the book:
+
+- The Cloak of Immolation looks like a clandestine cloak until it is identified. Fire damage sets its wearer burning. It can be taken off. The shop never sells it.
+- The Rope of Climbing is aimed at an open spot within 10 feet. It goes up to the first floor beside that spot, five levels at most, or down a hole, and stays for 10 minutes. The miniature ladder reaches one level.
+- The Insistent Door Knocker stays on the door it makes until someone takes it off, which puts the same wall back. It refuses a wall more than one tile thick, or with no open floor behind it.
+- The Marvelous Chest becomes its key when it is closed with nothing but items in it, up to its Bulk limit. The key turns back into the chest once. The key has no price.
+- The Symbol of Conflict casts Bless and Bane once a day each.
+- The Dancing Scarf costs 2 actions and asks for no Performance check first.
+- An item that would let its wearer Refocus better gives 1 Focus Point back.
+- The Dragonslayer's Shield's Will bonus counts against every fear effect, not a dragon's alone.
+- The Thurible burns without incense to buy.
 
 ### Stone of Encouragement
 

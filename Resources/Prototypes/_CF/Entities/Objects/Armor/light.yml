@@ -153,3 +153,54 @@
     bulk: 1
   - type: CFItemPrice
     copper: 500
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2805
+- type: entity
+  parent: CFLeatherArmor
+  id: CFElectricEelskin
+  name: electric eelskin
+  description: +1 resilient leather armor under slick, shining eelskin. You breathe water, have +2 to Swim, and can let the charge out at someone.
+  components:
+  - type: Sprite
+    color: "#7ac8d8"
+  - type: CFArmorRunes
+    potency: 1
+    resilient: 1
+  - type: CFItem
+    level: 10
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFItemPrice
+    copper: 95000 # 950 gp
+  - type: CFWornMagic
+    waterBreathing: true
+    swimBonus: 2
+    actions:
+    - CFActUnleashCharge
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2809
+- type: entity
+  parent: CFChainShirt
+  id: CFMoonlitChain
+  name: moonlit chain
+  description: A +1 chain shirt of silver, its collar stitched with the phases of the moon. You see in dim light, and once a day it clears dazzled eyes.
+  components:
+  - type: Sprite
+    color: "#d8e0ff"
+  - type: CFArmorRunes
+    potency: 1
+  - type: CFItem
+    level: 7
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Flexible, Magical, Noisy ]
+  - type: CFItemPrice
+    copper: 36000 # 360 gp
+  - type: CFWornMagic
+    actions:
+    - CFActDimSight
+    wearerHas:
+    - type: CFLentLowLight

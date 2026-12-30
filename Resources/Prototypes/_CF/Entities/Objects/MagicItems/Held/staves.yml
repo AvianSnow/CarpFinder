@@ -350,3 +350,442 @@
   - type: CFWeaponRunes
     potency: 1
     striking: 1
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3035
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFAnimalStaff
+  name: animal staff
+  description: Topped with the carved heads of beasts and stranger things. Casts Know the Way, Runic Body and Summon Animal.
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 9000 # 90 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    color: "#d8b080"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFKnowTheWay
+    - { action: CFRunicBody, rank: 1 }
+    - { action: CFSummonAnimal, rank: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3035
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFAnimalStaffGreater
+  name: animal staff (greater)
+  description: Topped with the carved heads of beasts and stranger things. Casts what the lesser staff does, Animal Form, and Summon Animal up to rank 3. TBA - speaking with animals.
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 46000 # 460 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    color: "#e8c890"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFKnowTheWay
+    - { action: CFRunicBody, rank: 1 }
+    - { action: CFSummonAnimal, rank: 1 }
+    - { action: CFSummonAnimal, rank: 2 }
+    - { action: CFAnimalForm, rank: 3 }
+    - { action: CFSummonAnimal, rank: 3 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3037
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFMentalistsStaff
+  name: mentalist's staff
+  description: Polished wood with a grain that folds like a brain. Casts Daze and Phantom Pain. TBA - Mindlink.
+  components:
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 9000 # 90 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+    color: "#d8a0e0"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFDaze
+    - { action: CFPhantomPain, rank: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3037
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFMentalistsStaffGreater
+  name: mentalist's staff (greater)
+  description: Polished wood with a grain that folds like a brain. Casts Daze, and Phantom Pain at ranks 1 and 3. TBA - Mindlink, Paranoia and Hypercognition.
+  components:
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 46000 # 460 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+    color: "#e8b0f0"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/shadow_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFDaze
+    - { action: CFPhantomPain, rank: 1 }
+    - { action: CFPhantomPain, rank: 3 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3036
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFFluidFormStaff
+  name: fluid form staff
+  description: A metal staff with a glass orb of shifting sand. Casts Animal Form and Enlarge. TBA - Pest Form and Shrink.
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    color: "#c8c0a0"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - { action: CFAnimalForm, rank: 2 }
+    - { action: CFEnlarge, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3036
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFFluidFormStaffGreater
+  name: fluid form staff (greater)
+  description: A metal staff with a glass orb of shifting sand. Casts Enlarge, and Animal Form at ranks 2 and 4. TBA - its other forms.
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    color: "#e0d8b0"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - { action: CFAnimalForm, rank: 2 }
+    - { action: CFEnlarge, rank: 2 }
+    - { action: CFAnimalForm, rank: 4 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3040
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfElementalPower
+  name: staff of elemental power
+  description: Carved to a twist of gems at the top. Casts Frostbite, Breathe Fire, Pummeling Rubble, Thunderstrike and Resist Energy. TBA - Blazing Bolt.
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    color: "#a0e0ff"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFFrostbite
+    - { action: CFBreatheFire, rank: 1 }
+    - { action: CFPummelingRubble, rank: 1 }
+    - { action: CFThunderstrike, rank: 1 }
+    - { action: CFResistEnergy, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3040
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfElementalPowerGreater
+  name: staff of elemental power (greater)
+  description: Carved to a twist of gems at the top. Casts what the lesser staff does, Fireball, Lightning Bolt, and Resist Energy at rank 4. TBA - Blazing Bolt and Wall of Fire.
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    color: "#c0f0ff"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/guard_electro_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFFrostbite
+    - { action: CFBreatheFire, rank: 1 }
+    - { action: CFPummelingRubble, rank: 1 }
+    - { action: CFThunderstrike, rank: 1 }
+    - { action: CFResistEnergy, rank: 2 }
+    - { action: CFFireball, rank: 3 }
+    - { action: CFLightningBolt, rank: 3 }
+    - { action: CFResistEnergy, rank: 4 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3045
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfProtection
+  name: staff of protection
+  description: "A wooden staff that will not be moved, and neither will you: +1 to the DC to Shove or Trip you. Casts Shield, Mystic Armor, Dispel Magic and Resist Energy. TBA - Alarm and Environmental Endurance."
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+    color: "#d0c0a0"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFShield
+    - { action: CFMysticArmor, rank: 1 }
+    - { action: CFDispelMagic, rank: 2 }
+    - { action: CFResistEnergy, rank: 2 }
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: ManeuverDc, type: Circumstance, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3045
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfProtectionGreater
+  name: staff of protection (greater)
+  description: "A wooden staff that will not be moved, and neither will you: +1 to the DC to Shove or Trip you. Casts what the lesser staff does, with Dispel Magic, Mystic Armor and Resist Energy at rank 4 too. TBA - Alarm and Safe Passage."
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+    color: "#e8d8b8"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/healing_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFShield
+    - { action: CFMysticArmor, rank: 1 }
+    - { action: CFDispelMagic, rank: 2 }
+    - { action: CFResistEnergy, rank: 2 }
+    - { action: CFDispelMagic, rank: 4 }
+    - { action: CFMysticArmor, rank: 4 }
+    - { action: CFResistEnergy, rank: 4 }
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: ManeuverDc, type: Circumstance, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3046
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfSummoning
+  name: staff of summoning
+  description: An ash staff carved with animals, elementals and dragons. Casts Tangle Vine, and Summon Animal at ranks 1 and 2. TBA - its other creatures.
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    color: "#b0c8ff"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFTangleVine
+    - { action: CFSummonAnimal, rank: 1 }
+    - { action: CFSummonAnimal, rank: 2 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3046
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFStaffOfSummoningGreater
+  name: staff of summoning (greater)
+  description: An ash staff carved with animals, elementals and dragons. Casts Tangle Vine, and Summon Animal at ranks 1 to 4. TBA - its other creatures.
+  components:
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    color: "#c8d8ff"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFTangleVine
+    - { action: CFSummonAnimal, rank: 1 }
+    - { action: CFSummonAnimal, rank: 2 }
+    - { action: CFSummonAnimal, rank: 3 }
+    - { action: CFSummonAnimal, rank: 4 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3049
+- type: entity
+  parent: CFBaseMagicStaff
+  id: CFVerdantStaff
+  name: verdant staff
+  description: An oak branch that leafs in spring and sheds in winter. Casts Tangle Vine, Runic Body and Runic Weapon. TBA - Entangling Flora, Oaken Resilience, One with Plants and Shape Wood.
+  components:
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 22500 # 225 gp
+    category: Magical
+  - type: Sprite
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    color: "#90e080"
+  - type: Item
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+  - type: Clothing
+    sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+    clothingVisuals:
+      belt:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+      back:
+      - sprite: _CF/Objects/Weapons/Magic/TwoHandedStaff/druid_staff.rsi
+        state: equipped-NECK
+  - type: CFSpellItem
+    spells:
+    - action: CFTangleVine
+    - { action: CFRunicBody, rank: 1 }
+    - { action: CFRunicWeapon, rank: 1 }

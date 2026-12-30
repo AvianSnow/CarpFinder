@@ -121,3 +121,32 @@
   - type: CFWornMagic
     bonuses:
     - { stat: SkillChecks, skill: Diplomacy, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3084
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFEyesOfTheCat
+  name: eyes of the cat
+  description: Lenses of amber crystal. You see in dim light as if it were bright, and have +2 to Perception.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/eyes_of_the_cat.rsi
+    state: icon
+    color: "#ffcf6a"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/eyes_of_the_cat.rsi
+    quickEquip: false
+    slots: [ eyes ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 70000 # 700 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: Perception, value: 2 }
+    wearerHas:
+    - type: CFLentLowLight

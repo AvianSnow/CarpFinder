@@ -1,0 +1,172 @@
+# Magic items that make a way: ropes, miniatures and a door knocker. See .agent/magic-items.md.
+
+# Advanced Player's Guide: https://2e.aonprd.com/Equipment.aspx?ID=743
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRopeOfClimbingLesser
+  name: rope of climbing (lesser)
+  description: Fifty feet of silk rope that goes where you point. Send it up to a ledge above an open spot, or down through a hole, and it makes itself fast for you to climb.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Tools/rope.rsi
+    state: icon
+    color: "#e8e0ff"
+  - type: Item
+    size: Small
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 4500 # 45 gp
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActRaiseRopeLesser
+
+# Advanced Player's Guide: https://2e.aonprd.com/Equipment.aspx?ID=743
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRopeOfClimbingModerate
+  name: rope of climbing (moderate)
+  description: Fifty feet of silk rope that goes where you point. Send it up to a ledge above an open spot, or down through a hole, and it makes itself fast for you to climb.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Tools/rope.rsi
+    state: icon
+    color: "#e8e0ff"
+  - type: Item
+    size: Small
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 12500 # 125 gp
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActRaiseRopeModerate
+
+# Advanced Player's Guide: https://2e.aonprd.com/Equipment.aspx?ID=743
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRopeOfClimbingGreater
+  name: rope of climbing (greater)
+  description: Fifty feet of silk rope that goes where you point. Send it up to a ledge above an open spot, or down through a hole, and it makes itself fast for you to climb.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Tools/rope.rsi
+    state: icon
+    color: "#e8e0ff"
+  - type: Item
+    size: Small
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 30000 # 300 gp
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActRaiseRopeGreater
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3002
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFMarvelousMiniatureLadder
+  name: marvelous miniature (ladder)
+  description: A thumb-sized ladder of painted wood. Use it before an open spot with a floor above, or a hole with a floor below, and it is a real one.
+  components:
+  - type: Sprite
+    sprite: _CE/Structures/Furniture/ladder.rsi
+    state: wooden
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 1
+  - type: CFItemPrice
+    copper: 300 # 3 gp
+  - type: CFTrait
+    traits: [ Consumable, Magical ]
+  - type: CFUnfoldsLadder
+    ladder: CFFreestandingLadder
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3002
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFMarvelousMiniatureChest
+  name: marvelous miniature (chest)
+  description: A thumb-sized chest of painted wood. Set it down with a word and it is a real one. Fill it, close it, and it is a key in your hand with everything inside. The key turns back into the chest once.
+  components:
+  - type: Sprite
+    sprite: _CF/Structures/Storage/Crates/chest.rsi
+    layers:
+    - state: base
+    - state: closed
+    scale: 0.6, 0.6
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 1000 # 10 gp
+  - type: CFTrait
+    traits: [ Consumable, Magical ]
+  - type: CFUnfolds
+    into: CFMarvelousChest
+    sound:
+      path: /Audio/Effects/woodenclosetopen.ogg
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3002
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFMarvelousChestKey
+  name: brass chest key
+  description: A brass key, heavier than it looks but not as heavy as it should be. Use it in hand and it is a chest again, with everything still inside.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Tools/magic_key.rsi
+    state: key_brass
+  - type: Item
+    size: Tiny
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 0 # 0 gp
+  - type: CFTrait
+    traits: [ Consumable, Extradimensional, Magical ]
+  - type: CFExtradimensional
+    bulk: 10
+  - type: CFChestKey
+    chest: CFMarvelousChestUnpacked
+  - type: ContainerContainer
+    containers:
+      cf-chest: !type:Container
+
+# Character Guide: https://2e.aonprd.com/Equipment.aspx?ID=511
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFInsistentDoorKnocker
+  name: insistent door knocker
+  description: "A dark iron bird with a ring in its talons. It whispers hints while you hold it to a lock: +1 to pick it. Once a day, knock on a thin wall and there is a door, until you take the knocker off it."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Tools/door_knocker.rsi
+    state: ring-0
+    color: "#6a6a78"
+  - type: Item
+    size: Small
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 22500 # 225 gp
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: PickLock, value: 1 }
+    actions:
+    - CFActKnockDoor

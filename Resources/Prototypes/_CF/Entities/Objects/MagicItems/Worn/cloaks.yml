@@ -233,3 +233,160 @@
     - { stat: SkillChecks, skill: Deception, value: 2 }
     actions:
     - CFActCharlatansCape
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3067
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFClandestineCloak
+  name: clandestine cloak
+  description: A cloak so gray and plain that eyes slide off it. +1 to Stealth, -1 to Diplomacy and Intimidation. TBA - hiding from divination.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/clandestine_cloak.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/clandestine_cloak.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFItem
+    level: 6
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Stealth, value: 1 }
+    - { stat: SkillChecks, type: Item, skill: Diplomacy, value: -1 }
+    - { stat: SkillChecks, type: Item, skill: Intimidation, value: -1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3067
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFClandestineCloakGreater
+  name: clandestine cloak (greater)
+  description: A cloak so gray and plain that eyes slide off it. +2 to Stealth, -1 to Diplomacy and Intimidation. TBA - hiding from divination.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/clandestine_cloak.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/clandestine_cloak.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFItem
+    level: 10
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Stealth, value: 2 }
+    - { stat: SkillChecks, type: Item, skill: Diplomacy, value: -1 }
+    - { stat: SkillChecks, type: Item, skill: Intimidation, value: -1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3129
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCloakOfImmolation
+  name: clandestine cloak
+  description: A cloak so gray and plain that eyes slide off it. It smells a little of lamp oil.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/clandestine_cloak.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/clandestine_cloak.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFItem
+    level: 7
+    rarity: Rare
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+    lootOnly: true
+  - type: CFTrait
+    traits: [ Cursed, Magical ]
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFVolatileCloth
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3092
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFLivingMantle
+  name: living mantle
+  description: A thick cloak of moss that picks up the plants of every land it visits. +2 to Nature, severe heat and cold are only mild to you, and once a day it gives back a Focus Point.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/living_mantle.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/living_mantle.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+  - type: CFTrait
+    traits: [ Focused, Magical, Plant, Primal ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Nature, value: 2 }
+    actions:
+    - CFActDruidicSecrets
+    wearerHas:
+    - type: CFTemperatureTolerance
+      heatSteps: 2
+      coldSteps: 2
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3054
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFAccoladeRobe
+  name: accolade robe
+  description: A robe of honor, its hem heavy with the marks of examinations passed. +2 to Arcana, and once a day it gives back a Focus Point. TBA - its pockets.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/accolade_robe.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/accolade_robe.rsi
+    quickEquip: false
+    slots: [ neck ]
+    clothingVisuals:
+      neck:
+      - state: equipped-CLOAK
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+  - type: CFTrait
+    traits: [ Arcane, Focused, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Arcana, value: 2 }
+    actions:
+    - CFActExtraCredit

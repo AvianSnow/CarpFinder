@@ -794,3 +794,1008 @@
   - type: CFTranslocate
     rangeFeet: 120
     gas: CFCapeSmoke
+
+# Small items: .agent/magic-items-plan.md, step 4
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActRetrievalStore
+  name: Store Item
+  description: 1 action, once a minute. The item in your hand, of 1 Bulk or less, vanishes into the belt.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/utility.rsi
+    layers:
+    - state: icon
+  - type: Action
+    useDelay: 60
+  - type: InstantAction
+    event: !type:CFRetrievalActionEvent
+  - type: CFTrait
+    traits: [ Extradimensional, Magical, Manipulate ]
+  - type: CFRetrievalAction
+    store: true
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActRetrievalTake
+  name: Retrieve Item
+  description: Free, once a minute, with a free hand. What is in the belt is in your hand. Right-click the belt to choose what comes next.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/utility.rsi
+    layers:
+    - state: icon
+    color: "#a0e0a0"
+  - type: CFRadialSlot
+    group: Free
+  - type: Action
+    useDelay: 60
+  - type: InstantAction
+    event: !type:CFRetrievalActionEvent
+  - type: CFTrait
+    traits: [ Extradimensional, Magical, Manipulate ]
+  - type: CFRetrievalAction
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActRaiseRopeLesser
+  name: Send the Rope
+  description: "1 action, once a day. Aim at an open spot within 10 feet: the rope climbs to a ledge beside it, up to 50 feet up, or hangs down a hole. It stays for 10 minutes, or until you send it somewhere else."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Tools/rope.rsi
+    layers:
+    - state: icon
+  - type: Action
+    useDelay: 900
+  - type: TargetAction
+    range: 2.5
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFRaiseLadderEvent
+  - type: CFTrait
+    traits: [ Magical, Manipulate ]
+  - type: CFRaiseLadderAction
+    ladder: CFClimbingRope
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActRaiseRopeModerate
+  name: Send the Rope
+  description: "1 action, once every 5 minutes. Aim at an open spot within 10 feet: the rope climbs to a ledge beside it, up to 50 feet up, or hangs down a hole. It stays for 10 minutes, or until you send it somewhere else."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Tools/rope.rsi
+    layers:
+    - state: icon
+  - type: Action
+    useDelay: 300
+  - type: TargetAction
+    range: 2.5
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFRaiseLadderEvent
+  - type: CFTrait
+    traits: [ Magical, Manipulate ]
+  - type: CFRaiseLadderAction
+    ladder: CFClimbingRope
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActRaiseRopeGreater
+  name: Send the Rope
+  description: "1 action, as often as you like. Aim at an open spot within 10 feet: the rope climbs to a ledge beside it, up to 50 feet up, or hangs down a hole. It stays for 10 minutes, or until you send it somewhere else."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/Tools/rope.rsi
+    layers:
+    - state: icon
+  - type: Action
+    useDelay: 6
+  - type: TargetAction
+    range: 2.5
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFRaiseLadderEvent
+  - type: CFTrait
+    traits: [ Magical, Manipulate ]
+  - type: CFRaiseLadderAction
+    ladder: CFClimbingRope
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActKnockDoor
+  name: Knock
+  description: 2 actions, once a day. The wall beside you becomes a door, if it is no thicker than one tile and has floor behind it. Right-click the door to take the knocker off, and it is a wall again.
+  components:
+  - type: Sprite
+    sprite: Structures/Doors/MaterialDoors/wood-door.rsi
+    layers:
+    - state: closed
+  - type: CFRadialSlot
+    actions: 2
+  - type: Action
+    useDelay: 900
+  - type: TargetAction
+    range: 1.6
+    checkCanAccess: false
+    targetingIndicator: true
+  - type: WorldTargetAction
+    event: !type:CFKnockDoorEvent
+  - type: CFTrait
+    traits: [ Magical, Manipulate ]
+  - type: CFKnockDoorAction
+    door: CFKnockedDoor
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActUnleashCharge
+  name: Unleash Charge
+  description: 2 actions, once every 5 minutes. Lightning strikes a creature within 120 feet for 2d12 electricity, DC 29 basic Reflex.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: fireball
+  - type: CFRadialSlot
+    actions: 2
+  - type: Action
+    useDelay: 300
+  - type: TargetAction
+    range: 24.5
+  - type: CFTargeting
+    rangeFeet: 120
+    lineOfEffect: true
+  - type: CFTrait
+    traits: [ Electricity, Magical, Manipulate ]
+  - type: CFEffectAction
+  - type: CFCheck
+    defense: Reflex
+    dcSource: Fixed
+    fixedDc: 29
+  - type: CFBeamVisual
+    beam: CFVfxLightningBeam
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/Lightning/lightningbolt.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 2
+      die: 12
+      damageType: Electricity
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActDimSight
+  name: Dim Sight
+  description: 1 action, once a day. Touch the new moon on the collar, and you are no longer dazzled.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Magical, Manipulate ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/chime.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFEndConditionsEffect
+      conditions: [ Dazzled ]
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActForceBubble
+  name: Force Bubble
+  description: 1 action, once a day. Resistance 5 to bludgeoning, piercing and slashing for a minute.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: mysticarmor
+  - type: Action
+    useDelay: 900
+  - type: CFTrait
+    traits: [ Concentrate, Force, Magical ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillMotes
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Magic/forcewall.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFResistanceEffect
+      damageType: Bludgeoning
+      amount: 5
+      durationSeconds: 60
+    - !type:CFResistanceEffect
+      damageType: Piercing
+      amount: 5
+      durationSeconds: 60
+    - !type:CFResistanceEffect
+      damageType: Slashing
+      amount: 5
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActBreathBase
+  id: CFActCaterwaul
+  name: Unleash Roar
+  description: "2 actions, once a day. A scream in a 30-foot cone: 4d6 sonic, DC 21 basic Fortitude. Whoever fails is deafened."
+  components:
+  - type: CFBreathWeapon
+    rechargeDice: 150
+    rechargeDie: 1
+  - type: CFTrait
+    traits: [ Magical, Manipulate, Sonic ]
+  - type: CFAreaEffect
+    shape: Cone
+    sizeFeet: 30
+  - type: CFAreaFill
+    tile: CFFillSonic
+    spreadSeconds: 0.2
+  - type: CFCheck
+    defense: Fortitude
+    dcSource: Fixed
+    fixedDc: 21
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Voice/Human/malescream_1.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFDamageEffect
+      dice: 4
+      damageType: Sonic
+    failure:
+    - !type:CFApplyConditionEffect
+      condition: Deafened
+      value: 1
+      durationSeconds: 6
+    criticalFailure:
+    - !type:CFApplyConditionEffect
+      condition: Deafened
+      value: 1
+      durationSeconds: 300
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActExtraCredit
+  name: Extra Credit
+  description: Free, once a day. You regain 1 Focus Point.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    group: Free
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Concentrate, Magical ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/chime.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFRegainFocusEffect
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActDefiantHex
+  name: Defiant Hex
+  description: Free, once a day. You regain 1 Focus Point.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    group: Free
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Concentrate, Magical ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/chime.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFRegainFocusEffect
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActEncore
+  name: Encore
+  description: Free, once a day. You regain 1 Focus Point.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    group: Free
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Concentrate, Magical ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/chime.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFRegainFocusEffect
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActDruidicSecrets
+  name: Druidic Secrets
+  description: Free, once a day. You regain 1 Focus Point.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    group: Free
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Concentrate, Magical ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/chime.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFRegainFocusEffect
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSwirlingScarf
+  name: Swirling Scarf
+  description: 2 actions. You dance, the scarf swirls, and you are concealed for 6 seconds.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/generic_thin.rsi
+    layers:
+    - state: icon
+    color: "#e08ac0"
+  - type: CFRadialSlot
+    actions: 2
+  - type: Action
+    useDelay: 6
+  - type: CFTrait
+    traits: [ Magical, Manipulate, Visual ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillMotes
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/rustle2.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFApplyConditionEffect
+      condition: Concealed
+      value: 1
+      durationSeconds: 6
+
+- type: entity
+  parent: CFActSwirlingScarf
+  id: CFActSwirlingScarfGreater
+  name: Swirling Scarf
+  description: 2 actions. You dance, the scarf swirls, and you are concealed for 6 seconds and 10 feet faster.
+  components:
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFApplyConditionEffect
+      condition: Concealed
+      value: 1
+      durationSeconds: 6
+    - !type:CFBonusEffect
+      stat: Speed
+      type: Status
+      value: 10
+      durationSeconds: 6
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActExtendClaws
+  name: Extend Claws
+  description: 1 action, once every 5 minutes. For 10 minutes you have claws, 1d6 slashing, agile and finesse, and climb bare walls at 20 feet.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: Action
+    useDelay: 300
+  - type: CFTrait
+    traits: [ Magical, Manipulate, Morph, Primal ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillBristles
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFWallClimbEffect
+      durationSeconds: 600
+    - !type:CFFormAttackEffect
+      dice: 1
+      die: 6
+      damageType: Slashing
+      finesse: true
+      agile: true
+      durationSeconds: 600
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActLoversBond
+  name: Bond
+  description: 1 action, once a day. Clasp the hands of an ally beside you. For 10 minutes you both have +1 to saves and 10 temporary Hit Points.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: heal
+    color: "#ff90b0"
+  - type: CFDailyUses
+  - type: CFTargeting
+    rangeFeet: 5
+    touch: true
+    filter: Allies
+  - type: CFTrait
+    traits: [ Emotion, Magical, Manipulate, Mental ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/chime.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Status
+      value: 1
+      durationSeconds: 600
+    - !type:CFTemporaryHpEffect
+      amount: 10
+    - !type:CFOnUserEffect
+      effects:
+      - !type:CFBonusEffect
+        stat: Saves
+        value: 1
+        durationSeconds: 600
+      - !type:CFTemporaryHpEffect
+        amount: 10
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActAnointWeapon
+  name: Anoint a Weapon
+  description: "2 actions, once a minute. Berry juice on a blade: for a minute, weapon Strikes by you or an ally beside you deal one more damage die."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: runicweapon
+  - type: CFRadialSlot
+    actions: 2
+  - type: Action
+    useDelay: 60
+  - type: CFTargeting
+    rangeFeet: 5
+    touch: true
+    filter: Allies
+  - type: EntityTargetAction
+    canTargetSelf: true
+  - type: CFTrait
+    traits: [ Magical, Manipulate, Primal ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/plant_rustle.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: WeaponDice
+      type: Status
+      value: 1
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActAnointBody
+  name: Anoint a Body
+  description: "2 actions, once a minute. Berry juice on the skin: for a minute, unarmed attacks by you or an ally beside you are +1 striking."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: runicbody
+  - type: CFRadialSlot
+    actions: 2
+  - type: Action
+    useDelay: 60
+  - type: CFTargeting
+    rangeFeet: 5
+    touch: true
+    filter: Allies
+  - type: EntityTargetAction
+    canTargetSelf: true
+  - type: CFTrait
+    traits: [ Magical, Manipulate, Primal ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/plant_rustle.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: UnarmedPotency
+      type: Item
+      value: 1
+      durationSeconds: 60
+    - !type:CFBonusEffect
+      stat: UnarmedDice
+      type: Item
+      value: 1
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSweetenLies
+  name: Sweeten Lies
+  description: 2 actions, once a day. Snap your fingers, and for a minute you have +4 to Deception.
+  components:
+  - type: Sprite
+    sprite: Objects/Magic/magicactions.rsi
+    layers:
+    - state: spell_default
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Magical, Manipulate ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/snap.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: SkillChecks
+      skill: Deception
+      value: 4
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSpiritualLight
+  name: Spiritual Light
+  description: "2 actions, once a day. Enemies within 20 feet shine from inside: -1 to Deception and Stealth for a minute."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: bless
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Concentrate, Light, Magical ]
+  - type: CFEffectAction
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 20
+  - type: CFAreaFill
+    tile: CFFillMotes
+    tint: true
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/holy.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: SkillChecks
+      skill: Deception
+      value: -1
+      durationSeconds: 60
+    - !type:CFBonusEffect
+      stat: SkillChecks
+      skill: Stealth
+      value: -1
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSpiritualLightGreater
+  name: Spiritual Light
+  description: "2 actions, once a day. Enemies within 20 feet shine from inside: -2 to Deception and Stealth, and weakness 5 to spirit damage, for a minute."
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: bless
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Concentrate, Light, Magical ]
+  - type: CFEffectAction
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 20
+  - type: CFAreaFill
+    tile: CFFillMotes
+    tint: true
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/holy.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: SkillChecks
+      skill: Deception
+      value: -2
+      durationSeconds: 60
+    - !type:CFBonusEffect
+      stat: SkillChecks
+      skill: Stealth
+      value: -2
+      durationSeconds: 60
+    - !type:CFWeaknessEffect
+      damageType: Spirit
+      amount: 5
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSymbolBless
+  name: Presence (Bless)
+  description: 2 actions, once a day. For a minute, you and allies within 15 feet have +1 to attack rolls. It moves with you.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: bless
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Concentrate, Divine, Magical, Manipulate ]
+  - type: CFEffectAction
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 15
+    includeSelf: true
+    filter: Allies
+    followsSeconds: 60
+  - type: CFAreaFill
+    tile: CFFillMotes
+    tint: true
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/holy.ogg
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFBonusEffect
+      stat: AttackRoll
+      type: Status
+      value: 1
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActSymbolBane
+  name: Presence (Bane)
+  description: 2 actions, once a day. For a minute, enemies within 10 feet that fail a DC 18 Will save have -1 to attack rolls and saves. It moves with you.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: bane
+  - type: CFRadialSlot
+    actions: 2
+  - type: CFDailyUses
+  - type: CFTrait
+    traits: [ Concentrate, Divine, Magical, Manipulate, Mental ]
+  - type: CFEffectAction
+  - type: CFAreaEffect
+    shape: Emanation
+    sizeFeet: 10
+    followsSeconds: 60
+  - type: CFAreaFill
+    tile: CFFillMotes
+    tint: true
+  - type: CFCheck
+    defense: Will
+    basicSave: false
+    dcSource: Fixed
+    fixedDc: 18
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/desecration-01.ogg
+  - type: CFDegreeEffects
+    landed:
+    - !type:CFBonusEffect
+      stat: AttackRoll
+      type: Status
+      value: -1
+      durationSeconds: 60
+    - !type:CFBonusEffect
+      stat: Saves
+      type: Status
+      value: -1
+      durationSeconds: 60
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActFlowOfLife
+  name: Flow of Life
+  description: 1 action, once every 5 minutes. 8 temporary Hit Points for a minute.
+  components:
+  - type: Sprite
+    sprite: _CF/Actions/Spells/1.rsi
+    layers:
+    - state: heal
+    color: "#a0f0a0"
+  - type: Action
+    useDelay: 300
+  - type: CFTrait
+    traits: [ Concentrate, Magical, Vitality ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/plant_rustle.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFTemporaryHpEffect
+      amount: 8
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActBurnIncense
+  name: Burn Incense
+  description: 2 actions, once every 5 minutes. The incense burns for 5 minutes, and you have +1 to Religion meanwhile.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/arabianlamp.rsi
+    layers:
+    - state: lamp
+  - type: CFRadialSlot
+    actions: 2
+  - type: Action
+    useDelay: 300
+  - type: CFTrait
+    traits: [ Divine, Magical, Manipulate ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillRising
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/cig_light.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: SkillChecks
+      skill: Religion
+      type: Item
+      value: 1
+      durationSeconds: 300
+
+- type: entity
+  parent: CFActivityInstant
+  id: CFActBurnIncenseModerate
+  name: Burn Incense
+  description: 2 actions, once every 5 minutes. The incense burns for 5 minutes, and you have +2 to Religion meanwhile.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/arabianlamp.rsi
+    layers:
+    - state: lamp
+  - type: CFRadialSlot
+    actions: 2
+  - type: Action
+    useDelay: 300
+  - type: CFTrait
+    traits: [ Divine, Magical, Manipulate ]
+  - type: CFEffectAction
+  - type: CFUseVfx
+    effect: CFFillRising
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/cig_light.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFBonusEffect
+      stat: SkillChecks
+      skill: Religion
+      type: Item
+      value: 2
+      durationSeconds: 300
+
+- type: entity
+  parent: CFActivityTarget
+  id: CFActSpinTheTop
+  name: Spin the Top
+  description: 2 actions, about once every 15 minutes. Pick a creature within 60 feet and spin. Anything may happen, to it or to you.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/pondering_orb.rsi
+    layers:
+    - state: icon
+    color: "#ff9af0"
+  - type: CFRadialSlot
+    actions: 2
+  - type: Action
+    useDelay: 900
+  - type: TargetAction
+    range: 12.25
+  - type: CFTargeting
+    rangeFeet: 60
+    lineOfEffect: true
+  - type: CFTrait
+    traits: [ Concentrate, Magical, Manipulate ]
+  - type: CFEffectAction
+  - type: CFSpellSound
+    cast:
+      path: /Audio/Effects/toss.ogg
+  - type: CFDegreeEffects
+    effects:
+    - !type:CFFillEffect
+      tile: CFFillMotes
+    - !type:CFRollTableEffect
+      rolls:
+      - weight: 1
+        popup: cf-madcap-spins-you
+        user:
+        - !type:CFApplyConditionEffect
+          condition: Stunned
+          value: 2
+          durationSeconds: 6
+        - !type:CFApplyConditionEffect
+          condition: Confused
+          value: 1
+          durationSeconds: 6
+      - weight: 2
+        popup: cf-madcap-slow
+        target:
+        - !type:CFApplyConditionEffect
+          condition: Dazzled
+          value: 1
+          durationSeconds: 12
+        - !type:CFApplyConditionEffect
+          condition: Slowed
+          value: 1
+          durationSeconds: 30
+      - weight: 1
+        popup: cf-madcap-chocolate
+        user:
+        - !type:CFSpawnEffect
+          prototype: FoodSnackChocolate
+          at: User
+          toHand: true
+      - weight: 2
+        popup: cf-madcap-gravity
+        target:
+        - !type:CFApplyConditionEffect
+          condition: Immobilized
+          value: 1
+          durationSeconds: 6
+        - !type:CFApplyConditionEffect
+          condition: Prone
+          value: 1
+          durationSeconds: 6
+        user:
+        - !type:CFApplyConditionEffect
+          condition: Immobilized
+          value: 1
+          durationSeconds: 6
+      - weight: 2
+        popup: cf-madcap-laughs
+        target:
+        - !type:CFApplyConditionEffect
+          condition: Prone
+          value: 1
+          durationSeconds: 6
+      - weight: 1
+        popup: cf-madcap-wine
+        target:
+        - !type:CFFillEffect
+          tile: CFFillWater
+        - !type:CFSoakEffect
+        user:
+        - !type:CFSoakEffect
+      - weight: 2
+        popup: cf-madcap-invisible
+        user:
+        - !type:CFApplyConditionEffect
+          condition: Invisible
+          value: 1
+          durationSeconds: 60
+      - weight: 1
+        popup: cf-madcap-birds
+        target:
+        - !type:CFApplyConditionEffect
+          condition: Dazzled
+          value: 1
+          durationSeconds: 30
+        - !type:CFApplyConditionEffect
+          condition: Fascinated
+          value: 1
+          durationSeconds: 6
+      - weight: 2
+        popup: cf-madcap-fire
+        target:
+        - !type:CFFillEffect
+          tile: CFFillFlame
+        - !type:CFDamageEffect
+          dice: 6
+          die: 6
+          damageType: Fire
+      - weight: 1
+        popup: cf-madcap-heals
+        target:
+        - !type:CFHealEffect
+          dice: 3
+          die: 8
+      - weight: 1
+        popup: cf-madcap-frightens
+        target:
+        - !type:CFApplyConditionEffect
+          condition: Frightened
+          value: 3
+          durationSeconds: 60
+      - weight: 1
+        popup: cf-madcap-kicks
+        target:
+        - !type:CFFillEffect
+          tile: CFFillGust
+        - !type:CFDamageEffect
+          dice: 2
+          die: 6
+          damageType: Force
+        - !type:CFForcedMovementEffect
+          feet: 30
+      - weight: 1
+        popup: cf-madcap-frost
+        target:
+        - !type:CFFillEffect
+          tile: CFFillFrost
+        - !type:CFDamageEffect
+          dice: 5
+          die: 6
+          damageType: Cold
+        - !type:CFApplyConditionEffect
+          condition: Clumsy
+          value: 2
+          durationSeconds: 30
+      - weight: 1
+        popup: cf-madcap-sick
+        target:
+        - !type:CFApplyConditionEffect
+          condition: Sickened
+          value: 2
+          durationSeconds: 30
+        user:
+        - !type:CFApplyConditionEffect
+          condition: Sickened
+          value: 1
+          durationSeconds: 30
+      - weight: 1
+        popup: cf-madcap-bites-you
+        user:
+        - !type:CFDamageEffect
+          dice: 3
+          die: 6
+          damageType: Force

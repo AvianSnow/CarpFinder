@@ -63,7 +63,7 @@ public sealed partial class CFMagicToySystem : EntitySystem
     #region Set down in front
 
     /// <summary>The middle of the open floor tile in front of a creature, or null when something is in the way.</summary>
-    private EntityCoordinates? InFront(EntityUid user)
+    public EntityCoordinates? InFront(EntityUid user)
     {
         var ahead = Transform(user).Coordinates.Offset(Transform(user).LocalRotation.ToWorldVec());
         if (_turf.TryGetTileRef(ahead, out var tile) && !tile.Value.Tile.IsEmpty

@@ -30,3 +30,37 @@
     bulk: 3
   - type: CFItemPrice
     copper: 1800
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2810
+- type: entity
+  parent: CFHalfPlate
+  id: CFTideplate
+  name: tideplate
+  description: +1 resilient full plate with ripples worked into the steel. You breathe water and have +2 to Swim. TBA - walking on water, and becoming it.
+  components:
+  - type: Sprite
+    color: "#8ab8e8"
+  - type: CFArmorRunes
+    potency: 1
+    resilient: 1
+  - type: CFItem
+    level: 10
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Bulwark, Magical ]
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+  - type: CFWornMagic
+    waterBreathing: true
+    swimBonus: 2
+  - type: CFArmor
+    category: Heavy
+    group: Plate
+    acBonus: 6
+    dexCap: 0
+    checkPenalty: -3
+    speedPenalty: -10
+    strength: 4
+  - type: CFBulk
+    bulk: 4

@@ -343,3 +343,75 @@
     traits: [ Magical ]
   - type: CFItemPrice
     copper: 36000 # 360 gp
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2818
+- type: entity
+  parent: CFSteelShield
+  id: CFDragonslayersShield
+  name: dragonslayer's shield
+  description: A steel shield covered in the hide of a dragon that lost. While it is raised, +2 to Reflex saves as well as AC. While you hold it, +2 to Will saves against fear. Use it in hand to raise it.
+  components:
+  - type: Sprite
+    state: metal-icon
+    color: "#c86a4a"
+  - type: Item
+    heldPrefix: metal
+  - type: CFShield
+    hardness: 8
+    maxHp: 32
+    brokenThreshold: 16
+    whileRaised:
+    - affects: Allies
+      includeSelf: true
+      sizeFeet: 0
+      stat: Reflex
+      type: Circumstance
+      value: 2
+      ring: false
+  - type: CFWornMagic
+    held: true
+    bonuses:
+    - { stat: Will, type: Circumstance, value: 2, trait: Fear }
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 9
+    rarity: Uncommon
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical ]
+  - type: CFItemPrice
+    copper: 67000 # 670 gp
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2820
+- type: entity
+  parent: CFSteelShield
+  id: CFForceShield
+  name: force shield
+  description: A steel shield with an edge of tiny glass tiles. Once a day it wraps you in a bubble of force. Use it in hand to raise it.
+  components:
+  - type: Sprite
+    state: metal-icon
+    color: "#a8d0ff"
+  - type: Item
+    heldPrefix: metal
+  - type: CFShield
+    hardness: 8
+    maxHp: 32
+    brokenThreshold: 16
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActForceBubble
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFItem
+    level: 9
+    rarity: Uncommon
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Force, Magical ]
+  - type: CFItemPrice
+    copper: 65000 # 650 gp

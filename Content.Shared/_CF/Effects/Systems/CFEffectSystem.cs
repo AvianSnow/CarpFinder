@@ -655,7 +655,7 @@ public sealed partial class CFEffectSystem : EntitySystem
         var landed = true;
         if (check != null && check.Defense == CFDefenseType.ArmorClass)
         {
-            args.Degree = RollAttack(user, target, check, stats.AttackBonus + taunted);
+            args.Degree = RollAttack(user, target, check, stats.AttackBonus + taunted, HasComp<CFSpellComponent>(source));
 
             landed = args.Degree.IsSuccess();
             _auras.NoteAttacked(target, user);
@@ -834,7 +834,7 @@ public sealed partial class CFEffectSystem : EntitySystem
     /// The user's attack roll against the target's AC. Takes and adds to the multiple attack penalty.
     /// Bonuses, frightened, and sure strike apply.
     /// </summary>
-    private CFDegree RollAttack(EntityUid user, EntityUid target, CFCheckComponent check, int attackBonus)
+    private CFDegree RollAttack(EntityUid user, EntityUid target, CFCheckComponent check, int attackBonus, bool spell = false)
     {
         var armorClass = CFCommonerStats.ArmorClass;
         if (_bridge.TryEnsureCombatTarget(target, out var defender, out _, out _))
@@ -855,6 +855,14 @@ public sealed partial class CFEffectSystem : EntitySystem
         armorClass += cover + ward;
         armorClass += _bonuses.AgainstSource(target, CFBonusStat.ArmorClass, user);
         armorClass -= check.TargetAcPenalty;
+
+        // A Shadow Signet sends the spell round the armor, at the body itself.
+        if (spell
+            && CompOrNull<Content.Shared.CF.Items.CFShadowSignetWearerComponent>(user)?.Against is { } against and not CFDefenseType.ArmorClass
+            && !_conditions.Petrified(target))
+        {
+            armorClass = 10 + _conditions.DefenseModifier(target, against);
+        }
 
         attackBonus += check.AttackModifier;
         attackBonus += _bonuses.Total(user, CFBonusStat.AttackRoll);

@@ -725,6 +725,16 @@ public sealed partial class CFBonusSystem : EntitySystem
                 var entry = comp.Entries[i];
                 var amount = CFEffectSystem.Roll(_random, entry.Dice, entry.Die, entry.Flat, critical: false);
                 var source = entry.Source is { } who && Exists(who) ? who : uid;
+                if (TryComp(uid, out Content.Shared.CF.Items.CFPersistentWardComponent? ward))
+                {
+                    amount -= ward.Amount;
+                    if (amount <= 0)
+                    {
+                        comp.Entries.RemoveAt(i);
+                        continue;
+                    }
+                }
+
                 _effects.DealDamage(source, uid, amount, entry.DamageType, critical: false, persistent: true);
 
                 var dc = PersistentFlatCheckDc;

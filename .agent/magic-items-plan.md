@@ -1,6 +1,8 @@
 # Magic items: what is left of the GM shopping list
 
-The user's spreadsheet of 29 December 2026 lists 105 permanent magic items of levels 1 to 10. 83 of them are in the game (see [magic items](magic-items.md)). The other 22 are here, sorted by the system they wait for. The numbers count spreadsheet items, not grades.
+The user's spreadsheet of 29 December 2026 lists 105 permanent magic items of levels 1 to 10. 90 of them are in the game (see [magic items](magic-items.md)). The other 15 are here, sorted by the system they wait for. The numbers count spreadsheet items, not grades.
+
+The user has also asked for every other PF2e magic item of level 0 to 10. They are listed by book in [the catalogue](magic-items-catalog.md), and "After the list" below says in what order to take them.
 
 Do the steps in this order: each is playable alone, and the first three open the most items for the least work. Read an item on Archives of Nethys before building it. Write its text in our own words, name no god or place, and give everything it does something to see and hear.
 
@@ -9,9 +11,9 @@ Do the steps in this order: each is playable alone, and the first three open the
 | 1 | Casting a spell from an item (done) | 0 |
 | 2 | Reactions and shield effects from gear (done) | 0 |
 | 3 | Movement from gear (done) | 0 |
-| 4 | Small items, each with one thing of its own | 7 |
+| 4 | Small items, each with one thing of its own (done but one) | 1 |
 | 5 | Spellhearts | 3 |
-| 6 | Tools for casters | 5 |
+| 6 | Tools for casters | 4 |
 | 7 | Wayfinders and aeon resonance | 3 |
 | 8 | Disguise and illusion | 4 |
 | 9 | Ring slots and investment | 0, but it lets a character wear more of them |
@@ -37,17 +39,21 @@ All five: see "Movement gear" in [magic items](magic-items.md). `!type:CFFlightE
 - The Potion of Flying: `!type:CFFlightEffect` in its `CFDrinkEffects`.
 - Warp Step and other teleports of the caster: an action with `CFTranslocate`.
 
-## Step 4. Small items
+## Step 4. Small items — done but one (29 December 2026)
+
+See "Small items and the GM Core gaps" in [magic items](magic-items.md). Left of the list: the **Bag of Cats**, a summoned leopard, which needs a stat block, art and its book's licence notice. Its curse is the Bag of Weasels'.
+
+GM Core items passed over on the way, and what each waits for:
 
 | Item | What it needs |
 |---|---|
-| Choker of Elocution | `languages` on `CFWornMagic`, taken back as it comes off, unless known another way |
-| Retrieval Belt | A one-item slot on the belt, and an action that moves the item to a free hand. `CFQuickItemSystem` does the drawing already |
-| Collar of the Shifting Spider | The same slot for an elixir, and an action that runs its `CFDrinkEffects` for half as long. Mutagens come with the Alchemist |
-| Rope of Climbing | An action at an opening: a ladder entity between two levels for 10 minutes, which anyone can climb |
-| Marvelous Miniature (chest) | `CFUnfolds` with a way back, that keeps what is inside. The campfire works now, and the ladder waits for the rope |
-| Insistent Door Knocker | A door set in a wall for a while. It must refuse the edge of a map, `Invulnerable` walls and a dungeon's core |
-| Bag of Cats | A summoned leopard, which needs a stat block and art. Its curse is the Bag of Weasels' |
+| Doubling Rings | One weapon's runes read by the weapon in the other hand, and two ring slots |
+| Smoothing and Envisioning aeon stones | A reroll of a flat check, and a sense that shows what is behind a wall |
+| Horseshoes of Speed, Barding of the Zephyr, Collars of Empathy and Inconspicuousness | `CFWornMagic` on what a pet wears |
+| Bottled Air | A bubble of air that keeps gases off its holder |
+| Twining Staff, Chaplain's Cudgel | A weapon that is two items, and one that heals when it hits |
+| Staff of Illumination, Staff of the Dead | Most of their spells |
+| Marvelous Miniature boat and horse | Boats, and a rideable horse for a day |
 
 ## Step 5. Spellhearts
 
@@ -61,7 +67,6 @@ A spellheart is fixed to a weapon or armor and does something different on each.
 |---|---|
 | Ring of Wizardry | Slots that come and go with the item. `CFSpellbookSystem.SetSlots` on the main entry for arcane casters. It works from the next long rest after it goes on, or taking it off and on would refill slots |
 | Endless Grimoire | One more prepared spell, the same way |
-| Shadow Signet | A free toggle, as a spellshape: the next spell attack is against the Fortitude or Reflex DC. `CFCheck.defense` read through the caster |
 | Book of Lingering Blaze, Book of Warding Prayers | A once a day spellshape that needs the book in hand |
 
 ## Step 7. Wayfinders and aeon resonance
@@ -85,6 +90,20 @@ Rings, bracelets and gloves share the one glove slot, and aeon stones use an ear
 
 1. Two ring slots and a wrist slot in the `human` inventory template, as a marked edit, with their HUD slots (`CFGameHud.ClaimSlotGroups`). Every species template that copies `human` needs them. Then change `slots` in `Worn/rings.yml`.
 2. Investment: at most 10 worn magic items work. An `Invested` trait on the items and a count in `CFWornMagicSystem.Begin`: the eleventh says so and does nothing. With today's slots nobody can reach 10, so there is no use for it before the ring slots.
+
+## After the list
+
+Every import follows the checklist in `Projectinstructions.md`, and [the catalogue](magic-items-catalog.md) is written again after each batch with `python .agent/port-scripts/magic_catalog.py`. In this order, because each group shares one system and opens the most pages:
+
+1. **Property runes** (weapon and armor): most are an `onHit` or `onCritical` list in `property_runes.yml`, with a rune item, a recipe and a formula.
+2. **Potions and oils**: `CFDrinkEffects`, and the same list on an oil used on an item or a creature.
+3. **Magical ammunition**: a `CFDrinkEffects`-like list on the arrow, run by the Strike.
+4. **Scrolls**: `CFSpellItem` already pays for a cast. A scroll is one that is used up. Magic wands of the other spells are data.
+5. **Talismans**: one system (a slot on a weapon, armor or shield, a trigger and a list), some 200 pages.
+6. **Spellhearts** (step 5), then the staves, worn and held items book by book: Treasure Vault, Impossible Magic, Battlecry!.
+7. **Grimoires, tattoos, banners' magic**: each a small system of its own.
+
+Books without a notice in `licenses/` come last: find each one's notice first. Artifacts, relics and intelligent items are the GM's to give, and are not planned.
 
 ## Parts missing from items in the game
 

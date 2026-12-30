@@ -236,3 +236,66 @@
     radius: 1.5
     energy: 1
     color: "#ff9a4a"
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3020
+- type: entity
+  parent: CFFrozenLava
+  id: CFEternalEruption
+  name: eternal eruption
+  description: "Like frozen lava, but caught in a loop of time. Thrown, it bursts where it lands: 5d6 fire in a 20-foot burst, DC 21. 2 actions. About 25 minutes later it is back in your hand."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#ff4a2a"
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 16000 # 160 gp
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits: [ Fire, Magical ]
+  - type: CFReforms
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3020
+- type: entity
+  parent: CFFrozenLavaGreater
+  id: CFEternalEruptionGreater
+  name: eternal eruption (greater)
+  description: "Like frozen lava, but caught in a loop of time. Thrown, it bursts where it lands: 7d6 fire in a 20-foot burst, DC 25. 2 actions. About 25 minutes later it is back in your hand."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#ff4a2a"
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 36000 # 360 gp
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits: [ Fire, Magical ]
+  - type: CFReforms
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3020
+- type: entity
+  parent: CFFrozenLavaMajor
+  id: CFEternalEruptionMajor
+  name: eternal eruption (major)
+  description: "Like frozen lava, but caught in a loop of time. Thrown, it bursts where it lands: 9d6 fire in a 20-foot burst, DC 27. 2 actions. About 25 minutes later it is back in your hand."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#ff4a2a"
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 70000 # 700 gp
+  - type: CFBulk
+    bulk: 0.1
+  - type: CFTrait
+    traits: [ Fire, Magical ]
+  - type: CFReforms

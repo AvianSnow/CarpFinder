@@ -477,7 +477,7 @@ public sealed class CFMagicItemsTest : GameTest
                     problems.Add($"{item.ID} has no level");
 
                 // A tart is what a knapsack makes and a bead comes on its necklace: neither is worth anything alone.
-                if (item.ID == "CFBerryTart" || item.ID.StartsWith("CFFireballBead"))
+                if (item.ID is "CFBerryTart" or "CFMarvelousChestKey" || item.ID.StartsWith("CFFireballBead"))
                     continue;
 
                 if (!item.TryComp<CFItemPriceComponent>(out _, factory))

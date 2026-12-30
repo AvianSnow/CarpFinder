@@ -435,3 +435,299 @@
   - type: CFWornMagic
     actions:
     - CFActPluckKnife
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3066
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFChokerOfElocution
+  name: choker of elocution
+  description: A platinum choker engraved with foreign letters. +1 to Society, and you speak and understand the language on it. Right-click it to choose another common language.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/bellcollar.rsi
+    state: icon
+    color: "#d8dce8"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/bellcollar.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 20000 # 200 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Society, value: 1 }
+  - type: CFWornLanguages
+    count: 1
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3066
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFChokerOfElocutionGreater
+  name: choker of elocution (greater)
+  description: A platinum choker engraved with foreign letters. +2 to Society, and you speak and understand the three languages on it. Right-click it to choose another common language.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/bellcollar.rsi
+    state: icon
+    color: "#d8dce8"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/bellcollar.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 85000 # 850 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Society, value: 2 }
+  - type: CFWornLanguages
+    count: 3
+
+# Treasure Vault (Remastered): https://2e.aonprd.com/Equipment.aspx?ID=1975
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFCollarOfTheShiftingSpider
+  name: collar of the shifting spider
+  description: A heavy collar with a hollow tube and two points like a spider's fangs. Load it with an elixir. As your next fight begins it bites, for 1 piercing damage, and the elixir is in your blood at once.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/bellcollar.rsi
+    state: icon
+    color: "#6a5a78"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/bellcollar.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 5
+  - type: CFItemPrice
+    copper: 13300 # 133 gp
+  - type: CFTrait
+    traits: [ Alchemical, Magical ]
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFCollared
+  - type: CFElixirCollar
+  - type: ContainerContainer
+    containers:
+      elixir: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      elixir:
+        name: cf-collar-slot
+        ejectOnInteract: false
+        insertSound: /Audio/Effects/pill_insert.ogg
+        whitelist:
+          tags:
+          - CFElixir
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3062
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFChannelProtectionAmulet
+  name: channel protection amulet
+  description: A nugget of tektite in a cage of braided wire. Resistance 5 to void damage, such as a Harm spell's.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/dogtags.rsi
+    state: icon
+    color: "#8fae7a"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/dogtags.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 5600 # 56 gp
+  - type: CFWornMagic
+    resistances:
+    - { damageType: Void, amount: 5 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3100
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFPrimevalMistletoe
+  name: primeval mistletoe
+  description: A sprig of holly and mistletoe that never wilts. +1 to Nature, and its berries can charm a weapon or a pair of fists. TBA - hiding inside a tree.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/primeval_mistletoe.rsi
+    state: icon
+    color: "#8fd07a"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/primeval_mistletoe.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 6
+  - type: CFItemPrice
+    copper: 23000 # 230 gp
+  - type: CFTrait
+    traits: [ Magical, Primal ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Nature, value: 1 }
+    actions:
+    - CFActAnointWeapon
+    - CFActAnointBody
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3109
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFShiningSymbol
+  name: shining symbol
+  description: A golden amulet that takes the shape of your deity's symbol and sheds dim light. +1 to Religion, and once a day it shows your enemies' spirits through their skin.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/dinkystar.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/dinkystar.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 5500 # 55 gp
+  - type: CFTrait
+    traits: [ Divine, Light, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Religion, value: 1 }
+    actions:
+    - CFActSpiritualLight
+  - type: PointLight
+    radius: 4 # dim, 20 feet
+    energy: 0.7
+    color: "#ffe08a"
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3109
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFShiningSymbolGreater
+  name: shining symbol (greater)
+  description: A golden amulet that takes the shape of your deity's symbol and sheds dim light. +2 to Religion, and once a day it shows your enemies' spirits through their skin.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/dinkystar.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/dinkystar.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 65000 # 650 gp
+  - type: CFTrait
+    traits: [ Divine, Light, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Religion, value: 2 }
+    actions:
+    - CFActSpiritualLightGreater
+  - type: PointLight
+    radius: 4 # dim, 20 feet
+    energy: 0.7
+    color: "#ffe08a"
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3111
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFSymbolOfConflict
+  name: symbol of conflict
+  description: A tarnished necklace for those who have taken a side. +1 to Religion, +1 to saves against holy and unholy effects, and once a day each it casts Bless and Bane.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/scapular.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/scapular.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 4
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 9000 # 90 gp
+  - type: CFTrait
+    traits: [ Divine, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Religion, value: 1 }
+    - { stat: Saves, type: Circumstance, value: 1, trait: Holy }
+    - { stat: Saves, type: Circumstance, value: 1, trait: Unholy }
+    actions:
+    - CFActSymbolBless
+    - CFActSymbolBane
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3111
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFSymbolOfConflictGreater
+  name: symbol of conflict (greater)
+  description: A tarnished necklace for those who have taken a side. +2 to Religion, +1 to saves against holy and unholy effects, and once a day each it casts Bless and Bane. TBA - its higher spells.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/scapular.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/scapular.rsi
+    quickEquip: false
+    slots: [ neck ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+  - type: CFTrait
+    traits: [ Divine, Magical ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Religion, value: 2 }
+    - { stat: Saves, type: Circumstance, value: 1, trait: Holy }
+    - { stat: Saves, type: Circumstance, value: 1, trait: Unholy }
+    actions:
+    - CFActSymbolBless
+    - CFActSymbolBane

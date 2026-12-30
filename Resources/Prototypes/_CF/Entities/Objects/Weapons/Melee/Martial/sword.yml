@@ -387,3 +387,24 @@
     - Trip
   - type: CFItemPrice
     copper: 200
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2866
+- type: entity
+  parent: CFShortsword
+  id: CFGloomBlade
+  name: gloom blade
+  description: A shortsword as black as coal. In bright light it is a +1 weapon. In dim light and darkness it is +2 striking. TBA - striking harder from hiding.
+  components:
+  - type: Sprite
+    color: "#4a4658"
+  - type: CFWeaponRunes
+    potency: 1
+  - type: CFGloomBlade
+  - type: CFItem
+    level: 9
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Agile, Finesse, Magical, VersatileS ]
+  - type: CFItemPrice
+    copper: 70000 # 700 gp

@@ -288,3 +288,95 @@
   - type: CFItemPrice
     copper: 92500 # 925 gp
     lootOnly: true
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3104
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRingOfLies
+  name: ring of lies
+  description: A plain silver ring with an oily sheen. +2 to Deception, and once a day your lies are sweeter still.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Rings/basic.rsi
+    layers:
+    - state: ring
+    - state: gem
+      color: "#7a8a5a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: Clothing/Hands/Rings/basic.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 85000 # 850 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Deception, value: 2 }
+    actions:
+    - CFActSweetenLies
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3105
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRingOfSigils
+  name: ring of sigils
+  description: A silver band carved with other people's marks, and now yours. You can cast Sigil. TBA - finding the last sigil you made.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Rings/basic.rsi
+    layers:
+    - state: ring
+    - state: gem
+      color: "#9ad0ff"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: Clothing/Hands/Rings/basic.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 1
+  - type: CFItemPrice
+    copper: 2000 # 20 gp
+  - type: CFTrait
+    traits: [ Arcane, Magical ]
+  - type: CFWornMagic
+    actions:
+    - CFSigil
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3108
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFShadowSignet
+  name: shadow signet
+  description: "An obsidian ring that lets a spell slip through the armor. Right-click it to choose what your spell attacks must beat: Armor Class, Fortitude or Reflex."
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Rings/basic.rsi
+    layers:
+    - state: ring
+    - state: gem
+      color: "#2a2438"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: Clothing/Hands/Rings/basic.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFShadowSignetWearer

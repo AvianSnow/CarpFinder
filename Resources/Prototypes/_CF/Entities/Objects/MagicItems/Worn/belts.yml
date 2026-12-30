@@ -47,3 +47,168 @@
     copper: 8500 # 85 gp
   - type: CFWornMagic
     hitPoints: 4
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3102
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRetrievalBelt
+  name: retrieval belt
+  description: A belt of small pouches with buttons of carved stone. One item of 1 Bulk or less can wait in a space of its own, weighing nothing, and be in your hand in a blink.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/utility.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Belt/utility.rsi
+    quickEquip: false
+    slots: [ belt ]
+  - type: CFItem
+    level: 7
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 34000 # 340 gp
+  - type: CFTrait
+    traits: [ Extradimensional, Magical ]
+  - type: CFWornMagic
+    actions:
+    - CFActRetrievalStore
+    - CFActRetrievalTake
+  - type: CFRetrievalBelt
+    limit: 1
+  - type: CFExtradimensional
+    bulk: 1
+    maxItemBulk: 1
+  - type: ContainerContainer
+    containers:
+      cf-retrieval: !type:Container
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3102
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFRetrievalBeltGreater
+  name: retrieval belt (greater)
+  description: A belt of small pouches with buttons of carved stone. Up to three items of 1 Bulk or less can wait in a space of its own, weighing nothing, and be in your hand in a blink.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/utility.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Belt/utility.rsi
+    quickEquip: false
+    slots: [ belt ]
+  - type: CFItem
+    level: 9
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 60000 # 600 gp
+  - type: CFTrait
+    traits: [ Extradimensional, Magical ]
+  - type: CFWornMagic
+    actions:
+    - CFActRetrievalStore
+    - CFActRetrievalTake
+  - type: CFRetrievalBelt
+    limit: 3
+  - type: CFExtradimensional
+    bulk: 3
+    maxItemBulk: 1
+  - type: ContainerContainer
+    containers:
+      cf-retrieval: !type:Container
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3074
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFDancingScarf
+  name: dancing scarf
+  description: A long billowing scarf hung with small bells. +1 to Performance, and you can dance until nobody is sure where you are.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/generic_thin.rsi
+    state: icon
+    color: "#e08ac0"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Belt/generic_thin.rsi
+    quickEquip: false
+    slots: [ belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 6000 # 60 gp
+  - type: CFTrait
+    traits: [ Magical, Visual ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Performance, value: 1 }
+    actions:
+    - CFActSwirlingScarf
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3074
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFDancingScarfGreater
+  name: dancing scarf (greater)
+  description: A long billowing scarf hung with small bells. +2 to Performance, and you can dance until nobody is sure where you are.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/generic_thin.rsi
+    state: icon
+    color: "#e08ac0"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Belt/generic_thin.rsi
+    quickEquip: false
+    slots: [ belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 9
+  - type: CFItemPrice
+    copper: 65000 # 650 gp
+  - type: CFTrait
+    traits: [ Magical, Visual ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Performance, value: 2 }
+    actions:
+    - CFActSwirlingScarfGreater
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3082
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFEntertainersCincture
+  name: entertainer's cincture
+  description: A lush sash embroidered like the curtain of a great theater. +2 to Performance, and once a day it gives back a Focus Point. TBA - another skill, and writing down what you play.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/generic_thin.rsi
+    state: icon
+    color: "#c04a5a"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Belt/generic_thin.rsi
+    quickEquip: false
+    slots: [ belt ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+  - type: CFTrait
+    traits: [ Focused, Magical, Occult ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Performance, value: 2 }
+    actions:
+    - CFActEncore

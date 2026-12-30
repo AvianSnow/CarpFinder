@@ -187,6 +187,40 @@ public sealed partial class CFWornMagicSystem : EntitySystem
         }
 
         RefreshTerrain(wearer);
+        ent.Comp.Lending.Clear();
+        foreach (var (name, entry) in ent.Comp.WearerHas)
+        {
+            if (!HasComp(wearer, entry.Component.GetType()))
+                ent.Comp.Lending.Add(name);
+        }
+
+        EntityManager.AddComponents(wearer, ent.Comp.WearerHas, removeExisting: false);
+        var began = new CFWornMagicBeganEvent(wearer);
+        RaiseLocalEvent(ent, ref began);
+    }
+
+    /// <summary>Takes away what the item put on its wearer, unless something else it wears gives the same.</summary>
+    private void TakeComponents(Entity<CFWornMagicComponent> ent, EntityUid wearer)
+    {
+        foreach (var name in ent.Comp.Lending)
+        {
+            var stays = false;
+            foreach (var item in _inventory.GetHandOrInventoryEntities(wearer))
+            {
+                if (!TryComp(item, out CFWornMagicComponent? magic) || magic.Wearer != wearer || !magic.WearerHas.ContainsKey(name))
+                    continue;
+
+                // It is the other item's to take away now.
+                stays = true;
+                magic.Lending.Add(name);
+                break;
+            }
+
+            if (!stays)
+                RemComp(wearer, ent.Comp.WearerHas[name].Component.GetType());
+        }
+
+        ent.Comp.Lending.Clear();
     }
 
     /// <summary>Puts the item's bonuses on its wearer, or takes them off while the armor under them gets in the way.</summary>
@@ -243,18 +277,33 @@ public sealed partial class CFWornMagicSystem : EntitySystem
         }
 
         RefreshTerrain(wearer);
+        TakeComponents(ent, wearer);
+        var ended = new CFWornMagicEndedEvent(wearer);
+        RaiseLocalEvent(ent, ref ended);
     }
 
     private void RefreshTerrain(EntityUid wearer)
     {
         var causes = new HashSet<CFTerrainCause>();
+        var swim = 0;
+        var breathes = false;
         foreach (var item in _inventory.GetHandOrInventoryEntities(wearer))
         {
-            if (TryComp(item, out CFWornMagicComponent? magic) && magic.Wearer == wearer)
-                causes.UnionWith(magic.IgnoresTerrain);
+            if (!TryComp(item, out CFWornMagicComponent? magic) || magic.Wearer != wearer)
+                continue;
+
+            causes.UnionWith(magic.IgnoresTerrain);
+            swim = Math.Max(swim, magic.SwimBonus);
+            breathes |= magic.WaterBreathing;
         }
 
-        if (causes.Count > 0 || HasComp<CFTerrainWalkerComponent>(wearer))
-            _terrain.Walker(wearer).GearIgnores = causes;
+        if (causes.Count == 0 && swim == 0 && !breathes && !HasComp<CFTerrainWalkerComponent>(wearer))
+            return;
+
+        var walker = _terrain.Walker(wearer);
+        walker.GearIgnores = causes;
+        walker.GearSwimBonus = swim;
+        walker.GearWaterBreathing = breathes;
+        Dirty(wearer, walker);
     }
 }

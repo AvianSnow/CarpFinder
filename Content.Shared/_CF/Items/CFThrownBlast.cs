@@ -32,6 +32,11 @@ public sealed partial class CFThrownBlastSystem : EntitySystem
 
         bead.Comp.Spent = true;
         _effects.ResolveArea(bead, user, _transform.GetMapCoordinates(bead));
-        QueueDel(bead);
+
+        // An Eternal Eruption goes back to its thrower. The server's CFSmallMagicSystem keeps the time.
+        if (TryComp(bead, out CFReformsComponent? reforms))
+            reforms.Thrower = user;
+        else
+            QueueDel(bead);
     }
 }

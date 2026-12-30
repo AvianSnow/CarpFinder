@@ -527,6 +527,20 @@ public sealed partial class CFDyingSystem : EntitySystem
             Die(target, combatant, origin);
     }
 
+    /// <summary>
+    /// Leaves a creature one step from death, unconscious and rolling to recover. For whoever answers
+    /// <see cref="CFAboutToDieEvent"/> without putting it back on its feet (a delaying aeon stone).
+    /// </summary>
+    public void HoldAtDeathsDoor(EntityUid target, CFCombatantComponent combatant)
+    {
+        combatant.CurrentHp = 0;
+        combatant.Dying = Math.Max(1, DeathValue(target) - 1);
+        Dirty(target, combatant);
+        EnsureComp<CFDyingTrackerComponent>(target).NextRecoveryCheck = _timing.CurTime
+            + TimeSpan.FromSeconds(CFDyingTrackerComponent.RecoveryIntervalSeconds);
+        SyncSs14Critical(target, null);
+    }
+
     /// <returns>False when something saved the creature at the last moment.</returns>
     private bool Die(EntityUid target, CFCombatantComponent combatant, EntityUid? origin)
     {

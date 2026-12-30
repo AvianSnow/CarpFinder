@@ -284,3 +284,78 @@
       reagents:
       - ReagentId: Ale
         Quantity: 30
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3033
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFThuribleOfRevelationLesser
+  name: thurible of revelation (lesser)
+  description: A brass censer on a length of chain. Light it, and for as long as it burns you have +1 to Religion.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/arabianlamp.rsi
+    state: lamp
+    color: "#d8a860"
+  - type: Item
+    size: Small
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 3
+  - type: CFItemPrice
+    copper: 5500 # 55 gp
+  - type: CFTrait
+    traits: [ Divine, Magical ]
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActBurnIncense
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3033
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFThuribleOfRevelationModerate
+  name: thurible of revelation (moderate)
+  description: A brass censer on a length of chain. Light it, and for as long as it burns you have +2 to Religion. TBA - looking through the smoke at what cannot be seen.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/arabianlamp.rsi
+    state: lamp
+    color: "#d8a860"
+  - type: Item
+    size: Small
+  - type: CFBulk
+    bulk: 1
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 90000 # 900 gp
+  - type: CFTrait
+    traits: [ Divine, Magical ]
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActBurnIncenseModerate
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3025
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFMadcapTop
+  name: madcap top
+  description: A top in twenty clashing colors. Spin it at someone within 60 feet and see what happens. Nobody knows, least of all you.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/pondering_orb.rsi
+    state: icon
+    color: "#ff9af0"
+  - type: Item
+    size: Small
+  - type: CFItem
+    level: 8
+    rarity: Rare
+  - type: CFItemPrice
+    copper: 45900 # 459 gp
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActSpinTheTop

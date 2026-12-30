@@ -54,6 +54,22 @@ public sealed partial class CFWornMagicComponent : Component
     [DataField]
     public List<CFReaction> Reactions = new();
 
+    /// <summary>Components the wearer has meanwhile, such as <see cref="CFLentLowLightComponent"/>.</summary>
+    [DataField]
+    public ComponentRegistry WearerHas = new();
+
+    /// <summary>Those of <see cref="WearerHas"/> the wearer did not have before, to be taken away again.</summary>
+    [ViewVariables]
+    public HashSet<string> Lending = new();
+
+    /// <summary>The wearer can breathe under water.</summary>
+    [DataField]
+    public bool WaterBreathing;
+
+    /// <summary>An item bonus to Athletics checks to Swim.</summary>
+    [DataField]
+    public int SwimBonus;
+
     /// <summary>The bonuses only count without armor, as for bands that are armor themselves.</summary>
     [DataField]
     public bool Unarmored;

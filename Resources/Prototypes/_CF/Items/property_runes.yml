@@ -85,3 +85,21 @@
     criticalFailure:
     - !type:CFApplyConditionEffect
       condition: Sickened
+
+# Only on the Bloodletting Kukri: no rune item gives it.
+- type: cfPropertyRune
+  id: Bloodletting
+  name: Bloodletting
+  level: 6
+  price: 0
+  summary: "On a critical hit, 1d8 persistent bleed damage, and the wielder gains 1d8 temporary Hit Points."
+  onCriticalHit:
+  - !type:CFDamageEffect
+    damageType: Bleed
+    scaleByDegree: false
+    persistentDice: 1
+    persistentDie: 8
+  - !type:CFTemporaryHpEffect
+    dice: 1
+    die: 8
+    toUser: true

@@ -26,3 +26,28 @@
   # The rules give a sling away. The shop will not list anything at 0, so it costs 1 copper.
   - type: CFItemPrice
     copper: 1
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=2863
+- type: entity
+  parent: CFSling
+  id: CFCaterwaulSling
+  name: caterwaul sling
+  description: A +1 striking sling of shiny brown leather with one white thread. Pull the thread and whirl it, and it screams.
+  components:
+  - type: Sprite
+    color: "#c88a5a"
+  - type: CFWeaponRunes
+    potency: 1
+    striking: 1
+  - type: CFItem
+    level: 5
+  - type: Tag
+    tags: [ CFMagical ]
+  - type: CFTrait
+    traits: [ Magical, Propulsive ]
+  - type: CFWornMagic
+    held: true
+    actions:
+    - CFActCaterwaul
+  - type: CFItemPrice
+    copper: 15500 # 155 gp

@@ -44,3 +44,50 @@ cf-mode-bat-wings-desc = Fly at 30 feet for 10 minutes
 cf-mode-bat-form = Bat
 cf-mode-bat-form-desc = Tiny and hard to hit. You cannot attack or cast, and blows hurt you more
 cf-battle-form-bat = Bat
+
+cf-choker-verb = Choose a language
+cf-choker-examine = The letters on it are those of [color=#b8d0f0]{ $languages }[/color].
+
+cf-retrieval-nothing-held = You are holding nothing to put away.
+cf-retrieval-full = There is no more room in the belt.
+cf-retrieval-too-big = That does not go into the belt.
+cf-retrieval-empty = The belt is empty.
+cf-retrieval-verb-next = Next: { $item }
+cf-retrieval-examine = It holds [color=#b8d0f0]{ $item }[/color].
+
+cf-collar-slot = Elixir
+cf-collar-injects = The collar bites, and { $elixir } burns through your veins.
+
+cf-delaying-stone = The pink stone cracks, and { $name } does not die.
+cf-immolation-lights = The cloak bursts into flames!
+
+cf-signet-verb = Aim spell attacks at
+cf-signet-armorclass = Armor Class
+cf-signet-fortitude = Fortitude
+cf-signet-reflex = Reflex
+
+cf-key-chest-too-full = It holds more than 10 Bulk, and stays a chest.
+cf-key-chest-closes = The lid shuts, and you are holding a brass key.
+cf-eruption-reforms = { CAPITALIZE(THE($item)) } is whole again, and warm in your hand.
+
+cf-raise-ladder-nowhere = There is nowhere to climb to from there.
+cf-knocker-cannot = That wall will not do. It must be beside you, one tile thick, with floor behind it.
+cf-knocker-someone = Somebody is in the doorway.
+cf-knocker-verb-take = Take the knocker off
+cf-knocker-verb-take-desc = 1 action. The door is a wall again.
+
+cf-madcap-spins-you = The top spins, and so do you!
+cf-madcap-slow = Everything about them slows to a crawl.
+cf-madcap-chocolate = A small and rather good likeness, in chocolate.
+cf-madcap-gravity = Up is down! For a moment, anyway.
+cf-madcap-laughs = Something is very, very funny.
+cf-madcap-wine = Wine bursts from the top in a fountain!
+cf-madcap-invisible = Where did they go?
+cf-madcap-birds = Four small birds sing in close harmony.
+cf-madcap-fire = The top spits fire!
+cf-madcap-heals = The top seems to like them.
+cf-madcap-frightens = The top whispers something terrible.
+cf-madcap-kicks = An unseen boot swings!
+cf-madcap-frost = Snow falls, sideways and hard.
+cf-madcap-sick = The colors. Oh, the colors.
+cf-madcap-bites-you = The top jumps up and bites!

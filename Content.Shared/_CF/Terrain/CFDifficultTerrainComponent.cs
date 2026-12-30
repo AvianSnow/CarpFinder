@@ -116,6 +116,10 @@ public sealed partial class CFTerrainWalkerComponent : Component
     public int ActiveSwimFeet => Math.Max(SwimFeet, BorrowedSwimFeet);
 
     [DataField] public int SwimBonus;
+
+    /// <summary>From what it wears. The server's worn magic keeps both.</summary>
+    public int GearSwimBonus;
+    [DataField, AutoNetworkedField] public bool GearWaterBreathing;
     [DataField] public bool RiverSwimmer;
     [DataField] public bool ConvergentTides;
     [DataField, AutoNetworkedField] public bool MarshRunner;

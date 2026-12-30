@@ -144,6 +144,13 @@ public sealed partial class CFWeaponSystem : EntitySystem
         var traits = Traits(weapon);
         var runes = CompOrNull<CFWeaponRunesComponent>(weapon);
         var striking = Math.Clamp(runes?.Striking ?? 0, 0, 3);
+        var potency = Math.Clamp(runes?.Potency ?? 0, 0, 3);
+        if (TryComp(weapon, out Content.Shared.CF.Items.CFGloomBladeComponent? gloom)
+            && EntityManager.System<Content.Shared.CF.Lighting.CFLightSystem>().LevelAt(weapon) != Content.Shared.CF.Lighting.CFLightLevel.Bright)
+        {
+            striking = Math.Max(striking, gloom.Striking);
+            potency = Math.Max(potency, gloom.Potency);
+        }
 
         var die = data.DamageDie;
         if (traits.TwoHand > 0 && TryComp(weapon, out WieldableComponent? wield) && wield.Wielded)
@@ -160,7 +167,7 @@ public sealed partial class CFWeaponSystem : EntitySystem
             traits,
             Ranged: ranged || thrown,
             RangeIncrementFeet: increment,
-            Potency: Math.Clamp(runes?.Potency ?? 0, 0, 3),
+            Potency: potency,
             Striking: striking,
             Reload: ranged ? shooter!.Reload : 0,
             ThrownStrike: thrown,

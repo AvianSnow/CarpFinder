@@ -100,3 +100,104 @@
   components:
   - type: CFLadder
     climbSpeedModifier: 1
+
+# Ladders that stand where there is no wall: a miniature's, and a climbing rope. The side to climb out on is to their
+# north. A climber has to push against something, so CFFreeLadder sets an unseen edge there.
+- type: entity
+  id: CFFreestandingLadder
+  name: painted ladder
+  description: A ladder standing on its own feet, a little too brightly painted. Walk into it to climb, stand still to hang on, run to slide down.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _CE/Structures/Furniture/ladder.rsi
+    state: wooden
+    drawdepth: Mobs
+    offset: 0, 0.6
+    color: "#ffe0b0"
+  - type: Physics
+    bodyType: Static
+    canCollide: true
+  - type: Fixtures
+    fixtures:
+      ladder:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,0.1,0.4,0.5"
+        hard: false
+        layer:
+        - SlipLayer
+  - type: CFLadder
+  - type: CFFreeLadder
+  - type: Damageable
+    damageModifierSet: CFWood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 25
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  id: CFClimbingRope
+  name: climbing rope
+  description: A silk rope, knotted by nobody. Walk into it to climb, stand still to hang on, run to slide down.
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _CE/Structures/Furniture/ladder.rsi
+    state: wooden
+    drawdepth: Mobs
+    offset: 0, 0.6
+    scale: 0.35, 1
+    color: "#e8e0ff"
+  - type: Physics
+    bodyType: Static
+    canCollide: true
+  - type: Fixtures
+    fixtures:
+      ladder:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,0.1,0.4,0.5"
+        hard: false
+        layer:
+        - SlipLayer
+  - type: CFLadder
+  - type: CFFreeLadder
+  - type: TimedDespawn
+    lifetime: 600
+
+- type: entity
+  id: CFLadderEdge
+  name: edge
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: Physics
+    bodyType: Static
+    canCollide: true
+  - type: Fixtures
+    fixtures:
+      edge:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,0.45,0.45,0.5"
+        density: 100
+        layer:
+        - MidImpassable
+        - LowImpassable

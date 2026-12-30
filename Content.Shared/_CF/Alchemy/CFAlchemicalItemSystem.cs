@@ -108,6 +108,13 @@ public sealed partial class CFAlchemicalItemSystem : EntitySystem
             QueueDel(item.Owner);
     }
 
+    /// <summary>What drinking it does, all at once and without a sip. The item is used up. Server only.</summary>
+    public void Inject(Entity<CFAlchemicalItemComponent> item, EntityUid target)
+    {
+        ApplyEffects(item, target, target);
+        QueueDel(item);
+    }
+
     private void ApplyEffects(Entity<CFAlchemicalItemComponent> item, EntityUid user, EntityUid target)
     {
         if (TryComp(item, out CFHealConsumableComponent? heal))

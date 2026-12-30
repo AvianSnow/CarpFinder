@@ -129,3 +129,144 @@
   - type: CFTrait
     traits: [ Cursed, Magical ]
   - type: CFCarelessGloves
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3093
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFLoversGloves
+  name: lover's gloves
+  description: White silk gloves with red hearts that glow beside someone you care for. +1 to Diplomacy, and once a day a clasp of hands steels you both.
+  components:
+  - type: Sprite
+    sprite: Clothing/Hands/Gloves/evening_gloves.rsi
+    state: icon
+    color: "#ffd0d8"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Hands/Gloves/evening_gloves.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 8
+  - type: CFItemPrice
+    copper: 50000 # 500 gp
+  - type: CFTrait
+    traits: [ Emotion, Magical, Mental ]
+  - type: CFWornMagic
+    bonuses:
+    - { stat: SkillChecks, skill: Diplomacy, value: 1 }
+    actions:
+    - CFActLoversBond
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3068
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFClawedBracers
+  name: clawed bracers
+  description: Leather bracers with animal claws woven into them. The claws can grow out over your fingers, to climb with and to fight with.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/clawed_bracers.rsi
+    state: icon
+    color: "#a8764a"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/clawed_bracers.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFItem
+    level: 7
+  - type: CFItemPrice
+    copper: 32500 # 325 gp
+  - type: CFTrait
+    traits: [ Magical, Primal ]
+  - type: CFWornMagic
+    actions:
+    - CFActExtendClaws
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3086
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFHandwrapsOfMightyBlows1
+  name: handwraps of mighty blows (+1)
+  description: Strips of cloth stitched with runes. While you wear them, your unarmed attacks have +1 to hit.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/handwraps.rsi
+    state: icon
+    color: "#e8dcc0"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/handwraps.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 2
+  - type: CFItemPrice
+    copper: 3500 # 35 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: UnarmedPotency, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3086
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFHandwrapsOfMightyBlows1Striking
+  name: handwraps of mighty blows (+1 striking)
+  description: Strips of cloth stitched with runes. While you wear them, your unarmed attacks have +1 to hit and one more damage die.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/handwraps.rsi
+    state: icon
+    color: "#e8dcc0"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/handwraps.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 4
+  - type: CFItemPrice
+    copper: 10000 # 100 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: UnarmedPotency, value: 1 }
+    - { stat: UnarmedDice, value: 1 }
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3086
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFHandwrapsOfMightyBlows2Striking
+  name: handwraps of mighty blows (+2 striking)
+  description: Strips of cloth stitched with runes. While you wear them, your unarmed attacks have +2 to hit and one more damage die.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/handwraps.rsi
+    state: icon
+    color: "#e8dcc0"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/handwraps.rsi
+    quickEquip: false
+    slots: [ gloves ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 10
+  - type: CFItemPrice
+    copper: 100000 # 1000 gp
+  - type: CFWornMagic
+    bonuses:
+    - { stat: UnarmedPotency, value: 2 }
+    - { stat: UnarmedDice, value: 1 }

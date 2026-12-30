@@ -238,6 +238,85 @@
     - id: CFSpinedShield
     - id: CFFightersFork
     - id: CFRetributionAxe
+    - id: CFChokerOfElocution
+    - id: CFChokerOfElocutionGreater
+    - id: CFCollarOfTheShiftingSpider
+    - id: CFChannelProtectionAmulet
+    - id: CFPrimevalMistletoe
+    - id: CFShiningSymbol
+    - id: CFShiningSymbolGreater
+    - id: CFSymbolOfConflict
+    - id: CFSymbolOfConflictGreater
+    - id: CFRetrievalBelt
+    - id: CFRetrievalBeltGreater
+    - id: CFDancingScarf
+    - id: CFDancingScarfGreater
+    - id: CFEntertainersCincture
+    - id: CFClandestineCloak
+    - id: CFClandestineCloakGreater
+    - id: CFCloakOfImmolation
+      weight: 0.3
+    - id: CFLivingMantle
+    - id: CFAccoladeRobe
+    - id: CFCrownOfWitchcraft
+    - id: CFEyesOfTheCat
+    - id: CFLoversGloves
+    - id: CFClawedBracers
+    - id: CFHandwrapsOfMightyBlows1
+      weight: 0.4
+    - id: CFHandwrapsOfMightyBlows1Striking
+      weight: 0.4
+    - id: CFHandwrapsOfMightyBlows2Striking
+      weight: 0.4
+    - id: CFRingOfLies
+    - id: CFRingOfSigils
+    - id: CFShadowSignet
+    - id: CFAeonStoneConsumed
+      weight: 0.3
+    - id: CFAeonStonePreserving
+    - id: CFAeonStoneDelaying
+    - id: CFAeonStoneNourishing
+    - id: CFAeonStoneSprouting
+    - id: CFRopeOfClimbingLesser
+      weight: 0.4
+    - id: CFRopeOfClimbingModerate
+      weight: 0.4
+    - id: CFRopeOfClimbingGreater
+      weight: 0.4
+    - id: CFMarvelousMiniatureLadder
+    - id: CFMarvelousMiniatureChest
+    - id: CFInsistentDoorKnocker
+    - id: CFThuribleOfRevelationLesser
+    - id: CFThuribleOfRevelationModerate
+    - id: CFMadcapTop
+      weight: 0.5
+    - id: CFEternalEruption
+      weight: 0.4
+    - id: CFEternalEruptionGreater
+      weight: 0.4
+    - id: CFEternalEruptionMajor
+      weight: 0.4
+    - id: CFAnimalStaff
+    - id: CFAnimalStaffGreater
+    - id: CFMentalistsStaff
+    - id: CFMentalistsStaffGreater
+    - id: CFFluidFormStaff
+    - id: CFFluidFormStaffGreater
+    - id: CFStaffOfElementalPower
+    - id: CFStaffOfElementalPowerGreater
+    - id: CFStaffOfProtection
+    - id: CFStaffOfProtectionGreater
+    - id: CFStaffOfSummoning
+    - id: CFStaffOfSummoningGreater
+    - id: CFVerdantStaff
+    - id: CFElectricEelskin
+    - id: CFMoonlitChain
+    - id: CFTideplate
+    - id: CFDragonslayersShield
+    - id: CFForceShield
+    - id: CFBloodlettingKukri
+    - id: CFGloomBlade
+    - id: CFCaterwaulSling
 
 - type: entityTable
   id: CFLootCommon

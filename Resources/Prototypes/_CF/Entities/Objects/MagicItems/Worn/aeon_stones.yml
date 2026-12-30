@@ -56,3 +56,141 @@
     traits: [ Healing, Magical ]
   - type: CFWornMagic
     healPerMinute: 1
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3055
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFAeonStoneConsumed
+  name: aeon stone (consumed)
+  description: A dull lump that has lost its magic. It still circles your head, which is more than most rocks do.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#8a8a8a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    quickEquip: false
+    slots: [ ears, head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 1
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 900 # 9 gp
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3055
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFAeonStonePreserving
+  name: aeon stone (preserving)
+  description: "A red crystal star. While a wound keeps hurting you, a faint aura covers you: resistance 3 to persistent damage, which ends once it cannot get through. TBA - its resonant power."
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#e04a4a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    quickEquip: false
+    slots: [ ears, head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 5
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 15000 # 150 gp
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFPersistentWard
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3055
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFAeonStoneDelaying
+  name: aeon stone (delaying)
+  description: A smooth pink stone. The first time dying would be the end of you, it is not, and the stone is only a stone. TBA - its resonant power.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#f0a8c0"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    quickEquip: false
+    slots: [ ears, head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 7
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 35000 # 350 gp
+  - type: CFWornMagic
+    wearerHas:
+    - type: CFDeathDelayed
+  - type: CFDelayingStone
+    into: CFAeonStoneConsumed
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3055
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFAeonStoneNourishing
+  name: aeon stone (nourishing)
+  description: A stone as clear as water. You need no food and no drink. TBA - its resonant power.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#ffffff"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    quickEquip: false
+    slots: [ ears, head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 7
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 32500 # 325 gp
+  - type: CFWornMagic
+    sustains: true
+
+# GM Core: https://2e.aonprd.com/Equipment.aspx?ID=3055
+- type: entity
+  parent: CFBaseMagicItem
+  id: CFAeonStoneSprouting
+  name: aeon stone (sprouting)
+  description: A green ovoid, often found among seedlings. Once every 5 minutes it can give you 8 temporary Hit Points for a minute. TBA - its resonant power.
+  components:
+  - type: Sprite
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    state: medium
+    color: "#6ad07a"
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _CF/Objects/MagicItems/Worn/aeon_stone.rsi
+    quickEquip: false
+    slots: [ ears, head ]
+  - type: CFBulk
+    bulk: 0
+  - type: CFItem
+    level: 6
+    rarity: Uncommon
+  - type: CFItemPrice
+    copper: 22000 # 220 gp
+  - type: CFWornMagic
+    actions:
+    - CFActFlowOfLife
