@@ -146,7 +146,8 @@ public abstract partial class SharedChatSystem
             return false;
 
         // try to get specific sound for this emote
-        if (!proto.Sounds.TryGetValue(emoteId, out var sound))
+        if (!proto.Sounds.TryGetValue(emoteId, out var sound)
+            && !TryGetCFSharedSound(emoteId, out sound)) // CarpFinder: emotes every voice can make
         {
             // no specific sound - check fallback
             sound = proto.FallbackSound;

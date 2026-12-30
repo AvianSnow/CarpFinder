@@ -163,6 +163,10 @@ Carps & Crypts is a free, non-commercial game. The files below are under licence
 - `Resources/Audio/Voice/Zombie/zombie-3.ogg`: Zombie Snarl by gneube. Converted from MP3 to OGG.
 - `Resources/Audio/Weapons/Guns/Misc/selector.ogg`: Taken from tgstation, modified by Carrionamita
 - `Resources/Audio/Weapons/Xeno/alien_spitacid.ogg`: Taken from tgstation
+- `Resources/Audio/_CF/Voice/Emotes/cat_mew1.ogg`: Darkrell (ported from Starlight)
+- `Resources/Audio/_CF/Voice/Emotes/cat_mew2.ogg`: Darkrell (ported from Starlight)
+- `Resources/Audio/_CF/Voice/Emotes/cat_mew3.ogg`: Darkrell (ported from Starlight)
+- `Resources/Audio/_CF/Voice/Emotes/cat_mew4.ogg`: Darkrell (ported from Starlight)
 - `Resources/Textures/Clothing/Eyes/Glasses/noir.rsi`: taken from goonstation at commit https://github.com/goonstation/goonstation/commit/9affe47cd1b192f6d1900a64a5b5a07a54251e37
 - `Resources/Textures/Clothing/Head/Soft/bizarresoft.rsi`: Taken from Civ13 from https://github.com/Civ13/Civ13/pull/804, originally ported by Odisurin (GitHub)
 - `Resources/Textures/Clothing/Uniforms/Jumpsuit/black_flannel_jeans.rsi`: taken from BigIron github | modified by Skubman

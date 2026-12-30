@@ -1,0 +1,19 @@
+- files: ["emote-glub.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created by SummerIsTooWarm (ported from Starlight)"
+  source: "https://github.com/SummerIsTooWarm"
+
+- files: ["emote-hum.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Modified from sigh.png by Sarahon (ported from Starlight)"
+  source: "https://github.com/SummerIsTooWarm"
+
+- files: ["emote-neutral.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "By DocMoth (ported from Starlight)"
+  source: "https://github.com/DocMoth"
+
+- files: ["stomp-emote.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "By DocMoth (ported from Starlight)"
+  source: "https://github.com/DocMoth"

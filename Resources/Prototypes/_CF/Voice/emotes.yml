@@ -1,0 +1,523 @@
+# Ported from Starlight (https://github.com/ss14Starlight/space-station-14). See the attributions.yml beside each file.
+- type: emote
+  id: CFYip
+  name: cf-chat-emote-name-yip
+  priority: 48
+  category: Vocal
+  icon: Interface/Actions/scream.png
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-yip"]
+  chatTriggers:
+  - yip
+  - yip.
+  - yip?
+  - yip!
+  - yips
+  - yips.
+  - yips?
+  - yips!
+
+- type: emote
+  id: CFMew
+  name: cf-chat-emote-name-mew
+  priority: 23
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_felionoid.rsi, state: cat_print }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-mew"]
+  chatTriggers:
+    - mew
+    - mew.
+    - mew!
+    - mew?
+    - mews
+    - mews.
+    - mews!
+    - mews?
+
+- type: emote
+  id: CFMeow
+  name: cf-chat-emote-name-meow
+  priority: 26
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_felionoid.rsi, state: cat_print }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-meow"]
+  chatTriggers:
+    - meow
+    - meow.
+    - meow!
+    - meow?
+    - meows
+    - meows.
+    - meows!
+    - meows?
+    - meowing
+    - meowing.
+    - meowing!
+    - meowing?
+
+- type: emote
+  id: CFPurr
+  name: cf-chat-emote-name-purr
+  priority: 45
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_felionoid.rsi, state: cat_print }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-purr"]
+  chatTriggers:
+    - purr
+    - purr.
+    - purr!
+    - purr?
+    - purrs
+    - purrs.
+    - purrs!
+    - purrs?
+    - purring
+    - purring.
+    - purring?
+    - purring!
+
+- type: emote
+  id: CFTrill
+  name: cf-chat-emote-name-trill
+  priority: 5
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_felionoid.rsi, state: cat_print }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-trill"]
+  chatTriggers:
+    - trill
+    - trill.
+    - trill!
+    - trill?
+    - trills
+    - trills.
+    - trills!
+    - trills?
+    - trilling
+    - trilling.
+    - trilling!
+    - trilling?
+
+- type: emote
+  id: CFMarr
+  name: cf-chat-emote-name-marr
+  priority: 9
+  category: Vocal
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-marr"]
+  chatTriggers:
+    - marr
+    - marr.
+    - marr!
+    - marr?
+    - marrs
+    - marrs.
+    - marrs!
+    - marrs?
+
+- type: emote
+  id: CFWurble
+  name: cf-chat-emote-name-wurble
+  priority: 12
+  category: Vocal
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-wurble"]
+  chatTriggers:
+    - wurble
+    - wurble.
+    - wurble!
+    - wurble?
+    - wurbles
+    - wurbles.
+    - wurbles!
+    - wurbles?
+
+- type: emote
+  id: CFScree
+  name: cf-chat-emote-name-scree
+  priority: 30
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_resomi.rsi, state: bird_call }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-scree"]
+  chatTriggers:
+  - scree
+  - scree.
+  - scree!
+  - scree?
+  - screeing
+  - screeing.
+  - screeing!
+  - screeing?
+  - screes
+  - screes.
+  - screes!
+  - screes?
+
+- type: emote
+  id: CFCall
+  name: cf-chat-emote-name-call
+  priority: 46
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_resomi.rsi, state: bird_call }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-call"]
+  chatTriggers:
+  - call
+  - call.
+  - call!
+  - call?
+  - calling
+  - calling.
+  - calling!
+  - calling?
+  - calls
+  - calls.
+  - calls!
+  - calls?
+
+- type: emote
+  id: CFSquawk
+  name: cf-chat-emote-name-squawk
+  priority: 31
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_resomi.rsi, state: bird_call }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-squawk"]
+  chatTriggers:
+  - squawk
+  - squawk.
+  - squawk!
+  - squawk?
+  - squawking
+  - squawking.
+  - squawking!
+  - squawking?
+  - squawks
+  - squawks.
+  - squawks!
+  - squawks?
+
+- type: emote
+  id: CFLurr
+  name: cf-chat-emote-name-lurr
+  priority: 43
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_retilian.rsi, state: reptile_call }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-lurr"]
+  chatTriggers:
+  - lurr
+  - lurr.
+  - lurr!
+  - lurr?
+  - lurring
+  - lurring.
+  - lurring!
+  - lurring?
+  - lurrs
+  - lurrs.
+  - lurrs!
+  - lurrs?
+
+- type: emote
+  id: CFLiss
+  name: cf-chat-emote-name-liss
+  priority: 21
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_retilian.rsi, state: reptile_call }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-liss"]
+  chatTriggers:
+  - liss
+  - liss.
+  - liss!
+  - liss?
+  - lissing
+  - lissing.
+  - lissing!
+  - lissing?
+  - lisses
+  - lisses.
+  - lisses!
+  - lisses?
+
+- type: emote
+  id: CFRattle
+  name: cf-chat-emote-name-rattle
+  priority: 17
+  category: Vocal
+  icon: { sprite: _CF/Interface/Emotes/actions_retilian.rsi, state: rattle }
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-rattle"]
+  chatTriggers:
+  - rattle
+  - rattle.
+  - rattle!
+  - rattle?
+  - rattleing
+  - rattleing.
+  - rattleing!
+  - rattleing?
+  - rattles
+  - rattles.
+  - rattles!
+  - rattles?
+
+- type: emote
+  id: CFBubble
+  name: cf-chat-emote-name-bubble
+  priority: 34
+  category: Vocal
+  icon: Interface/Emotes/squish.png
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-bubble"]
+  chatTriggers:
+  - bubbles
+  - bubbles.
+  - bubbles!
+  - bubbles?
+
+- type: emote
+  id: CFPop
+  name: cf-chat-emote-name-pop
+  priority: 44
+  category: Vocal
+  icon: Interface/Emotes/squish.png
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-pop"]
+  chatTriggers:
+  - pops
+  - pops.
+  - pops!
+  - pops?
+
+- type: emote
+  id: CFSquee
+  name: cf-chat-emote-name-squee
+  priority: 0
+  category: Vocal
+  icon: /Textures/_CF/Interface/Emotes/emote-neutral.png
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-squee"]
+  chatTriggers:
+  - squeek
+  - squeek.
+  - squeek?
+  - squeek!
+  - squeeks
+  - squeeks.
+  - squeeks?
+  - squeeks!
+
+- type: emote
+  id: CFSnort
+  name: cf-chat-emote-name-snort
+  priority: 18
+  category: Vocal
+  icon: /Textures/_CF/Interface/Emotes/emote-neutral.png
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-snort"]
+  chatTriggers:
+  - snort
+  - snort.
+  - snort?
+  - snort!
+  - snorts
+  - snorts.
+  - snorts?
+  - snorts!
+
+- type: emote
+  id: CFStomp
+  name: cf-chat-emote-name-stomp
+  priority: 1
+  category: Hands
+  icon: /Textures/_CF/Interface/Emotes/stomp-emote.png
+  whitelist:
+    components:
+    - Hands
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-stomp"]
+  chatTriggers:
+  - stomp
+  - stomp.
+  - stomp?
+  - stomp!
+  - stomps
+  - stomps.
+  - stomps?
+  - stomps!
+
+- type: emote
+  id: CFGlub
+  name: cf-chat-emote-name-glub
+  priority: 7
+  category: Vocal
+  icon: /Textures/_CF/Interface/Emotes/emote-glub.png
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-glub"]
+  chatTriggers:
+    - glub
+    - glub.
+    - glub!
+    - glub?
+    - glubs
+    - glubs.
+    - glubs!
+    - glubs?
+
+- type: emote
+  id: CFHum
+  name: cf-chat-emote-name-hum
+  priority: 19
+  category: Vocal
+  icon: /Textures/_CF/Interface/Emotes/emote-hum.png
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-hum"]
+  chatTriggers:
+    - hum
+    - hum.
+    - hum!
+    - hum?
+    - hums
+    - hums.
+    - hums!
+    - hums?
+
+- type: emote
+  id: CFArf
+  name: cf-chat-emote-name-arf
+  category: Vocal
+  icon: Interface/Actions/scream.png
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-arf"]
+  chatTriggers:
+  - arf
+  - arf.
+  - arf!
+  - arf?
+  - arfs
+  - arfs.
+  - arfs!
+  - arfs?
+
+- type: emote
+  id: CFDrool
+  name: cf-chat-emote-name-drool
+  category: Vocal
+  icon: Interface/Actions/scream.png
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["cf-chat-emote-msg-drool"]
+  chatTriggers:
+  - drool
+  - drools
+  - drooled
+  - drooling

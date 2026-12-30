@@ -763,6 +763,11 @@ Code housekeeping, also when next touched:
 - [ ] Before release, check the harvest values, refining costs and acid and bane powers against Battlezoo Bestiary (Pathfinder, Remastered), the edition we credit since 28 December 2026. Keep Kris's (trade goods) and eshhhed's (z-levels) permissions in writing.
 - [ ] The YAML linter reports about 260 errors, nearly all stock `GuideHelp` naming deleted guides; `CFMobShadow` has a null `damageType`; `scent.yml` sets `icon` and `iconOn` on `Action`.
 
+## Emotes (30 December 2026)
+
+- [x] Starlight's chat emotes for everyone, Weh and Hew made usable, and Gestures on the wheel. Tests: `CFEmoteTest`.
+- [ ] Starlight's pop-up bubble emotes over the head.
+
 ## Known bugs
 
 Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a failure (`ss14rules.md`).

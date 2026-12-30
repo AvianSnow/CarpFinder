@@ -1,0 +1,189 @@
+- files: ["yip.ogg"]
+  license: "CC0-1.0"
+  copyright: "Modified from 'Video Game Squeak' by freesound user 'Breviceps'. The original audio was converted from WAV to OGG format (ported from Starlight)"
+  source: "https://freesound.org/people/Breviceps/sounds/468442/"
+
+- files: ["cat_mew1.ogg"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Darkrell (ported from Starlight)"
+  source: "https://github.com/ss14Starlight/space-station-14"
+
+- files: ["cat_mew2.ogg"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Darkrell (ported from Starlight)"
+  source: "https://github.com/ss14Starlight/space-station-14"
+
+- files: ["cat_mew3.ogg"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Darkrell (ported from Starlight)"
+  source: "https://github.com/ss14Starlight/space-station-14"
+
+- files: ["cat_mew4.ogg"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Darkrell (ported from Starlight)"
+  source: "https://github.com/ss14Starlight/space-station-14"
+
+- files: ["cat_meow1.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from freesound.org, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/Sarahussain374/sounds/812250/"
+
+- files: ["cat_meow2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from freesound.org, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/spacether/sounds/385892/"
+
+- files: ["cat_meow3.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from freesound.org, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/Abir19/sounds/629502/"
+
+- files: ["cat_meow4.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "Taken from freesound.org, author is ebcrosby, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/ebcrosby/sounds/334435/"
+
+- files: ["cat_meow5.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "Taken from freesound.org, author is Christyboy100, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/Christyboy100/sounds/495694/"
+
+- files: ["cat_meow6.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Taken from freesound.org, author is Dave_Girtsman, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/Dave_Girtsman/sounds/397661/"
+
+- files: ["cat_purr1.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from freesound.org, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/druulian/sounds/656500/"
+
+- files: ["cat_purr2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from freesound.org, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/druulian/sounds/656500/"
+
+- files: ["cat_purr3.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from freesound.org, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/druulian/sounds/656500/"
+
+- files: ["cat_trill1.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from freesound.org, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/jsbarrett/sounds/200336/"
+
+- files: ["cat_trill2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from freesound.org, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/jsbarrett/sounds/200336/"
+
+- files: ["cat_trill3.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken from freesound.org, converted to ogg and small edits made by Rinary(SS14 Starlight) (ported from Starlight)"
+  source: "https://freesound.org/people/jsbarrett/sounds/200336/"
+
+- files: ["mar.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from CHOMPStation (ported from Starlight)"
+  source: "https://github.com/CHOMPStation2/CHOMPStation2"
+
+- files: ["wurble.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from CHOMPStation (ported from Starlight)"
+  source: "https://github.com/CHOMPStation2/CHOMPStation2"
+
+- files: ["lizard_purr.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "raptor_purr.ogg\" by Citadel-Station-13 (ported from Starlight)"
+  source: "https://github.com/BlackMajor/Citadel-Station-13/blob/c2b09cf3ee949e9454a10d8f8fa40296bf435428/modular_citadel/sound/voice/raptor_purr.ogg"
+
+- files: ["lizard_hiss1.ogg"]
+  license: "CC0-1.0"
+  copyright: "adapted from schreibsel on Freesound (ported from Starlight)"
+  source: "https://freesound.org/people/schreibsel/sounds/540162/"
+
+- files: ["lizard_hiss2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Adapted from xoiziox on Freesound (ported from Starlight)"
+  source: "https://freesound.org/people/xoiziox/sounds/553374/"
+
+- files: ["lizard_hiss3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "hiss.ogg\" by Skyrat-SS13 (ported from Starlight)"
+  source: "https://github.com/Skyrat-SS13/Skyrat-tg/blob/595b17aaeaaf9fec87550bf1f8242fa9bb8e1d92/modular_skyrat/modules/emotes/sound/voice/hiss.ogg"
+
+- files: ["lizard_rattle.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "rattle.ogg\" by Skyrat-SS13 (ported from Starlight)"
+  source: "https://github.com/Skyrat-SS13/Skyrat-tg/blob/c45bc517706f5708c107fdcb018115a4a6b7320b/modular_skyrat/modules/emotes/sound/voice/rattle.ogg"
+
+- files: ["slime_bubble.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Audiolarx on freesound.org, mixed to mono by DinnerCalzone (github) (ported from Starlight)"
+  source: "https://freesound.org/people/audiolarx/sounds/263945/"
+
+- files: ["slime_pop.ogg"]
+  license: "CC0-1.0"
+  copyright: "greenvwbeetle on freesound.org (ported from Starlight)"
+  source: "https://freesound.org/people/greenvwbeetle/sounds/244653/"
+
+- files: ["squeak1.ogg"]
+  license: "CC0-1.0"
+  copyright: "bunny sneeze by lucyve (ported from Starlight)"
+  source: "https://quicksounds.com/sound/4076/new-zealand-white-rabbit-squealing"
+
+- files: ["squeak2.ogg"]
+  license: "CC0-1.0"
+  copyright: "bunny sneeze by lucyve (ported from Starlight)"
+  source: "https://quicksounds.com/sound/4076/new-zealand-white-rabbit-squealing"
+
+- files: ["snort1.ogg"]
+  license: "CC0-1.0"
+  copyright: "Rabbit snarls and growls by kessir (ported from Starlight)"
+  source: "https://freesound.org/s/322744/"
+
+- files: ["snort2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Rabbit snarls and growls by kessir (ported from Starlight)"
+  source: "https://freesound.org/s/322744/"
+
+- files: ["thaven-bubble.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "by Glaneur de sons (ported from Starlight)"
+  source: "https://freesound.org/people/Glaneur%20de%20sons/sounds/104946/"
+
+- files: ["thavenFhum1.ogg"]
+  license: "CC0-1.0"
+  copyright: "Humming by iamkaylagreen (ported from Starlight)"
+  source: "https://freesound.org/people/Glaneur%20de%20sons/sounds/104946/"
+
+- files: ["thavenFhum2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Humming by iamkaylagreen (ported from Starlight)"
+  source: "https://freesound.org/people/Glaneur%20de%20sons/sounds/104946/"
+
+- files: ["alien_drool1.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13 (ported from Starlight)"
+  source: "https://github.com/cmss13-devs/cmss13/blob/8cad63ffa63108258510a649a07a045274771fb1/sound/voice/alien_drool1.ogg"
+
+- files: ["alien_drool2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13 (ported from Starlight)"
+  source: "https://github.com/cmss13-devs/cmss13/blob/8cad63ffa63108258510a649a07a045274771fb1/sound/voice/alien_drool2.ogg"
+
+- files: ["snore1.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Loud bunny rabbit snoring by pfranzen (ported from Starlight)"
+  source: "https://freesound.org/s/372076/"
+
+- files: ["snore2.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Loud bunny rabbit snoring by pfranzen (ported from Starlight)"
+  source: "https://freesound.org/s/372076/"
+
+- files: ["snore3.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Loud bunny rabbit snoring by pfranzen (ported from Starlight)"
+  source: "https://freesound.org/s/372076/"

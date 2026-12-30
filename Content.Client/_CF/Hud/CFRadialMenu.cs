@@ -14,6 +14,18 @@ using Robust.Shared.Utility;
 namespace Content.Client.CF.Hud;
 
 /// <summary>
+/// A part of the wheel that emotes are picked from.
+/// </summary>
+public enum CFEmoteSection
+{
+    None,
+    Vocal,
+    Beast,
+    Critter,
+    Gesture,
+}
+
+/// <summary>
 /// The wheel: vocal chat, actions, free actions, cantrips, and spell ranks.
 /// Ranks 1 through 3 are always present. A higher rank appears when an action uses it.
 /// </summary>
@@ -32,12 +44,21 @@ public static class CFRadialMenu
         Action<Entity<ActionComponent>> useAction)
     {
         var vocal = Layer(menu);
+        var beasts = Layer(menu);
+        var critters = Layer(menu);
+        var gestures = Layer(menu);
         foreach (var emote in emotes)
         {
-            if (emote.Category != EmoteCategory.Vocal || emote.ChatTriggers.Count == 0)
-                continue;
+            var layer = SectionOf(emote) switch
+            {
+                CFEmoteSection.Vocal => vocal,
+                CFEmoteSection.Beast => beasts,
+                CFEmoteSection.Critter => critters,
+                CFEmoteSection.Gesture => gestures,
+                _ => null,
+            };
 
-            if (player is not { } body)
+            if (layer == null || player is not { } body)
                 continue;
 
             if (!whitelist.IsWhitelistPassOrNull(emote.Whitelist, body)
@@ -49,7 +70,7 @@ public static class CFRadialMenu
                 && !speech.AllowedEmotes.Contains(emote.ID))
                 continue;
 
-            vocal.Add(new RadialMenuActionOption<EmotePrototype>(playEmote, emote)
+            layer.Add(new RadialMenuActionOption<EmotePrototype>(playEmote, emote)
             {
                 IconSpecifier = RadialMenuIconSpecifier.With(emote.Icon),
                 ToolTip = Loc.GetString(emote.Name),
@@ -103,18 +124,55 @@ public static class CFRadialMenu
         {
             Nest(vocal, 0, "cf-radial-vocal",
                 new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Emotes/vocal.png"))),
-            Nest(main, 1, "cf-radial-actions", CFRadialSheetlet.Action),
-            Nest(free, 2, "cf-radial-free", CFRadialSheetlet.Free),
-            Nest(spells[0], 3, "cf-radial-cantrips", CFRadialSheetlet.Cantrip),
+            Nest(beasts, 1, "cf-radial-beasts",
+                new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Actions/scream.png"))),
+            Nest(critters, 1, "cf-radial-critters",
+                new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Emotes/squish.png"))),
+            Nest(gestures, 2, "cf-radial-gestures",
+                new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Emotes/clap.png"))),
+            Nest(main, 3, "cf-radial-actions", CFRadialSheetlet.Action),
+            Nest(free, 4, "cf-radial-free", CFRadialSheetlet.Free),
+            Nest(spells[0], 5, "cf-radial-cantrips", CFRadialSheetlet.Cantrip),
         };
 
         for (var rank = 1; rank < spells.Length; rank++)
         {
             var label = Loc.GetString("cf-radial-rank", ("rank", rank));
-            wheel.Add(Nest(spells[rank], 3 + rank, label, CFRadialSheetlet.Spell, rank.ToString()));
+            wheel.Add(Nest(spells[rank], 5 + rank, label, CFRadialSheetlet.Spell, rank.ToString()));
         }
 
         return wheel;
+    }
+
+    // Animal noises are split in two, or their ring would not fit a small screen. Weh stays with the voices.
+    private static readonly HashSet<string> Beasts = new()
+    {
+        "CFYip", "CFMew", "CFMeow", "CFPurr", "CFTrill", "CFMarr", "CFWurble", "CFScree", "CFCall", "CFSquawk",
+        "CFSquee", "CFSnort", "CFArf", "Bark", "Snarl", "Whine", "Howl", "Growl", "Caw", "Chirp",
+    };
+
+    private static readonly HashSet<string> Critters = new()
+    {
+        "CFLurr", "CFLiss", "CFRattle", "CFBubble", "CFPop", "CFGlub", "CFHum", "CFDrool", "Squish", "Chitter",
+        "Squeak", "Click", "Hiss",
+    };
+
+    /// <summary>
+    /// Which part of the wheel an emote is picked from. One with no chat words is not on it.
+    /// </summary>
+    public static CFEmoteSection SectionOf(EmotePrototype emote)
+    {
+        if (emote.ChatTriggers.Count == 0 || emote.ID.EndsWith("Deathgasp"))
+            return CFEmoteSection.None;
+
+        if (Beasts.Contains(emote.ID))
+            return CFEmoteSection.Beast;
+
+        if (Critters.Contains(emote.ID))
+            return CFEmoteSection.Critter;
+
+        // Stock gives Gasp no category.
+        return emote.Category == EmoteCategory.Vocal || emote.ID == "Gasp" ? CFEmoteSection.Vocal : CFEmoteSection.Gesture;
     }
 
     private static List<RadialMenuOptionBase> Layer(SimpleRadialMenu menu)

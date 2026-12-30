@@ -88,3 +88,6 @@
   name: chat-emote-name-snore
   category: Vocal
   chatMessages: ["chat-emote-msg-snore"]
+  chatTriggers: # CarpFinder: players may type it and pick it on the wheel
+  - snore
+  - snores

@@ -1,0 +1,155 @@
+# Ported from Starlight (https://github.com/ss14Starlight/space-station-14). See the attributions.yml beside each file.
+# Heard from any voice that has no sound of its own for the emote.
+- type: emoteSounds
+  id: CFSharedEmotes
+  params:
+    variation: 0.125
+  sounds:
+    CFYip:
+      path: /Audio/_CF/Voice/Emotes/yip.ogg
+    CFMew:
+      collection: CFEmoteMew
+    CFMeow:
+      collection: CFEmoteMeow
+    CFPurr:
+      collection: CFEmotePurr
+    CFTrill:
+      collection: CFEmoteTrill
+    CFMarr:
+      path: /Audio/_CF/Voice/Emotes/mar.ogg
+    CFWurble:
+      path: /Audio/_CF/Voice/Emotes/wurble.ogg
+    CFScree:
+      path: /Audio/Animals/penguin_squawk.ogg
+    CFCall:
+      path: /Audio/Animals/nymph_chirp.ogg
+    CFSquawk:
+      path: /Audio/Animals/parrot_raught.ogg
+    CFLurr:
+      path: /Audio/_CF/Voice/Emotes/lizard_purr.ogg
+    CFLiss:
+      collection: CFEmoteLiss
+    CFRattle:
+      path: /Audio/_CF/Voice/Emotes/lizard_rattle.ogg
+    CFBubble:
+      path: /Audio/_CF/Voice/Emotes/slime_bubble.ogg
+    CFPop:
+      path: /Audio/_CF/Voice/Emotes/slime_pop.ogg
+    CFSquee:
+      collection: CFEmoteSquee
+    CFSnort:
+      collection: CFEmoteSnort
+    CFStomp:
+      path: /Audio/Voice/Reptilian/reptilian_tailthump.ogg
+    CFGlub:
+      path: /Audio/_CF/Voice/Emotes/thaven-bubble.ogg
+    CFHum:
+      collection: CFEmoteHum
+    CFArf:
+      collection: VulpkaninBarks
+    CFDrool:
+      collection: CFEmoteDrool
+    Weh:
+      collection: Weh
+    Hew:
+      collection: Hew
+    Snore:
+      collection: CFEmoteSnore
+    Squish:
+      collection: Squishes
+    Chitter:
+      path: /Audio/Voice/Arachnid/arachnid_chitter.ogg
+    Squeak:
+      path: /Audio/Voice/Moth/moth_squeak.ogg
+    Click:
+      path: /Audio/Voice/Arachnid/arachnid_click.ogg
+    Hiss:
+      path: /Audio/Voice/Vox/vox_hiss.ogg
+    Bark:
+      collection: VulpkaninBarks
+    Snarl:
+      collection: VulpkaninSnarls
+    Whine:
+      collection: VulpkaninWhines
+    Howl:
+      collection: VulpkaninHowls
+    Growl:
+      collection: VulpkaninGrowls
+    Caw:
+      path: /Audio/Voice/Vox/vox_caw.ogg
+    Thump:
+      path: /Audio/Voice/Reptilian/reptilian_tailthump.ogg
+    Chirp:
+      path: /Audio/Animals/nymph_chirp.ogg
+    Flap:
+      path: /Audio/Voice/Moth/moth_flap.ogg
+
+- type: soundCollection
+  id: CFEmoteMew
+  files:
+  - /Audio/_CF/Voice/Emotes/cat_mew1.ogg
+  - /Audio/_CF/Voice/Emotes/cat_mew2.ogg
+  - /Audio/_CF/Voice/Emotes/cat_mew3.ogg
+  - /Audio/_CF/Voice/Emotes/cat_mew4.ogg
+
+- type: soundCollection
+  id: CFEmoteMeow
+  files:
+  - /Audio/_CF/Voice/Emotes/cat_meow1.ogg
+  - /Audio/_CF/Voice/Emotes/cat_meow2.ogg
+  - /Audio/_CF/Voice/Emotes/cat_meow3.ogg
+  - /Audio/_CF/Voice/Emotes/cat_meow4.ogg
+  - /Audio/_CF/Voice/Emotes/cat_meow5.ogg
+  - /Audio/_CF/Voice/Emotes/cat_meow6.ogg
+
+- type: soundCollection
+  id: CFEmotePurr
+  files:
+  - /Audio/_CF/Voice/Emotes/cat_purr1.ogg
+  - /Audio/_CF/Voice/Emotes/cat_purr2.ogg
+  - /Audio/_CF/Voice/Emotes/cat_purr3.ogg
+
+- type: soundCollection
+  id: CFEmoteTrill
+  files:
+  - /Audio/_CF/Voice/Emotes/cat_trill1.ogg
+  - /Audio/_CF/Voice/Emotes/cat_trill2.ogg
+  - /Audio/_CF/Voice/Emotes/cat_trill3.ogg
+
+- type: soundCollection
+  id: CFEmoteLiss
+  files:
+  - /Audio/_CF/Voice/Emotes/lizard_hiss1.ogg
+  - /Audio/_CF/Voice/Emotes/lizard_hiss2.ogg
+  - /Audio/_CF/Voice/Emotes/lizard_hiss3.ogg
+
+- type: soundCollection
+  id: CFEmoteSquee
+  files:
+  - /Audio/_CF/Voice/Emotes/squeak1.ogg
+  - /Audio/_CF/Voice/Emotes/squeak2.ogg
+
+- type: soundCollection
+  id: CFEmoteSnort
+  files:
+  - /Audio/_CF/Voice/Emotes/snort1.ogg
+  - /Audio/_CF/Voice/Emotes/snort2.ogg
+
+- type: soundCollection
+  id: CFEmoteHum
+  files:
+  - /Audio/_CF/Voice/Emotes/thavenFhum1.ogg
+  - /Audio/_CF/Voice/Emotes/thavenFhum2.ogg
+
+- type: soundCollection
+  id: CFEmoteDrool
+  files:
+  - /Audio/_CF/Voice/Emotes/alien_drool1.ogg
+  - /Audio/_CF/Voice/Emotes/alien_drool2.ogg
+
+- type: soundCollection
+  id: CFEmoteSnore
+  files:
+  - /Audio/_CF/Voice/Emotes/snore1.ogg
+  - /Audio/_CF/Voice/Emotes/snore2.ogg
+  - /Audio/_CF/Voice/Emotes/snore3.ogg

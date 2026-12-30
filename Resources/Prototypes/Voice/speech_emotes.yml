@@ -131,7 +131,7 @@
   id: Squish
   name: chat-emote-name-squish
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   icon: Interface/Emotes/squish.png
   whitelist:
     components:
@@ -149,7 +149,7 @@
   id: Chitter
   name: chat-emote-name-chitter
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   icon: Interface/Emotes/chitter.png
   whitelist:
     components:
@@ -167,7 +167,7 @@
   id: Squeak
   name: chat-emote-name-squeak
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   icon: Interface/Emotes/squeak.png
   whitelist:
     components:
@@ -185,7 +185,7 @@
   id: Click
   name: chat-emote-name-click
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   icon: Interface/Emotes/click.png
   whitelist:
     components:
@@ -202,7 +202,7 @@
   id: Hiss
   name: chat-emote-name-hiss
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   icon: Interface/Emotes/hiss.png
   whitelist:
     components:
@@ -222,7 +222,7 @@
   id: Bark
   name: chat-emote-name-bark
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   whitelist:
     components:
     - Vocal
@@ -240,7 +240,7 @@
   id: Snarl
   name: chat-emote-name-snarl
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   whitelist:
     components:
     - Vocal
@@ -258,7 +258,7 @@
   id: Whine
   name: chat-emote-name-whine
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   whitelist:
     components:
     - Vocal
@@ -276,7 +276,7 @@
   id: Howl
   name: chat-emote-name-howl
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   whitelist:
     components:
     - Vocal
@@ -294,7 +294,7 @@
   id: Growl
   name: chat-emote-name-growl
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   whitelist:
     components:
     - Vocal
@@ -314,7 +314,7 @@
   name: chat-emote-name-caw
   category: Vocal
   icon: Interface/Emotes/caw.png
-  available: false
+  available: true # CarpFinder: everyone may use it
   whitelist:
     components:
     - Vocal
@@ -395,7 +395,7 @@
   id: Thump
   name: chat-emote-name-thump
   category: Hands
-  available: false
+  available: true # CarpFinder: everyone may use it
   icon: Interface/Emotes/tailslap.png
   whitelist:
     components:
@@ -497,6 +497,9 @@
   category: Vocal
   icon: Interface/Emotes/weh.png
   chatMessages: ["chat-emote-msg-weh"]
+  chatTriggers: # CarpFinder: players may type it and pick it on the wheel
+  - weh
+  - wehs
 
 - type: emote
   id: Hew
@@ -504,12 +507,15 @@
   category: Vocal
   icon: Interface/Emotes/hew.png
   chatMessages: ["chat-emote-msg-hew"]
+  chatTriggers: # CarpFinder: players may type it and pick it on the wheel
+  - hew
+  - hews
 
 - type: emote
   id: Chirp
   name: chat-emote-name-chirp
   category: Vocal
-  available: false
+  available: true # CarpFinder: everyone may use it
   icon: Interface/Emotes/chirp.png
   whitelist:
     components:
@@ -529,7 +535,7 @@
   id: Flap
   name: chat-emote-name-flap
   category: Hands # Not really "hands", but how far it to vocal? (moth mimes want to flap too!)
-  available: false
+  available: true # CarpFinder: everyone may use it
   icon: Interface/Emotes/flap.png
   whitelist:
     components:

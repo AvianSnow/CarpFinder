@@ -124,3 +124,6 @@ cf-hud-sky-clear = The sky is clear
 cf-hud-sky-cloudy = The sky is covered
 cf-hud-sky-rain = It is raining
 cf-hud-sky-storm = There is a storm
+cf-radial-beasts = Beasts and birds
+cf-radial-critters = Other creatures
+cf-radial-gestures = Gestures
