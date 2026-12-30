@@ -69,6 +69,8 @@ public sealed partial class CFDyingSystem : EntitySystem
             Dirty(uid, tracker);
             AttemptRecoveryCheck(uid, combatant);
         }
+
+        UpdateDowned(frameTime);
     }
 
     /// <summary>
@@ -146,7 +148,8 @@ public sealed partial class CFDyingSystem : EntitySystem
     }
 
     /// <summary>
-    /// Nonlethal damage brought the creature to 0 HP: it stays unconscious but is not dying.
+    /// Nonlethal damage brought the creature to 0 HP: it is unconscious but not dying. A player character wakes by
+    /// itself after <see cref="NonlethalSeconds"/>.
     /// Call after <see cref="KnockOut"/>.
     /// </summary>
     public void KnockOutNonlethal(EntityUid target, CFCombatantComponent combatant)
@@ -154,6 +157,10 @@ public sealed partial class CFDyingSystem : EntitySystem
         combatant.Dying = 0;
         Dirty(target, combatant);
         RemComp<CFDyingTrackerComponent>(target);
+
+        var downed = EnsureComp<CFDownedComponent>(target);
+        downed.Since = _timing.CurTime;
+        downed.Nonlethal = true;
     }
 
     /// <summary>
@@ -206,7 +213,8 @@ public sealed partial class CFDyingSystem : EntitySystem
         bool criticalHit,
         EntityUid? origin = null)
     {
-        if (combatant.CurrentHp > 0)
+        // A body cannot be dying again: that put the dead back into critical.
+        if (combatant.CurrentHp > 0 || _mobState.IsDead(target))
             return;
 
         if (combatant.Dying <= 0)

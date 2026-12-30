@@ -7,6 +7,10 @@ Every 6 seconds you roll a flat check against DC 10 plus your dying value. A cri
 
 Taking damage while dying raises your dying value by 1, or 2 from a critical hit.
 
+Nonlethal damage, such as a punch, knocks you out instead: you are not dying, and you wake at 1 Hit Point after a minute.
+
+Succumb gives up and kills your character at once. A character who has been down for 5 minutes dies.
+
 ## Getting back up
 - Any healing that brings you above 0 Hit Points gets you up.
 - An ally can right-click you and choose Stabilize (Medicine): a Medicine check against DC 5 plus your dying value. It brings you back at 1 Hit Point.
