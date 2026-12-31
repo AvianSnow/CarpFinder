@@ -16,6 +16,7 @@ namespace Content.Client.CF.Airship;
 /// Draws the floor of a timed climb at the same vertical offset as the sprites aboard.
 /// The capture overlay hides the original tiles underneath. A ship on its own transit
 /// map uses the engine's normal floor pass and skips both overlays.
+/// A ship's hull and rim move with its floor, so they are drawn here for as long.
 /// </summary>
 public sealed partial class CFAirshipClimbFloorOverlay : Overlay
 {
@@ -27,12 +28,13 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
     private static readonly ProtoId<ShaderPrototype> CoverShader = "CFAirshipCover";
     private static readonly ProtoId<ShaderPrototype> StencilMask = "StencilMask";
     private static readonly ProtoId<ShaderPrototype> StencilClear = "StencilClear";
-
+    private static readonly ProtoId<ShaderPrototype> StencilDraw = "StencilDraw";
 
     private readonly SharedTransformSystem _transform;
     private readonly SharedMapSystem _maps;
     private readonly CFAirshipClimbVisualsSystem _visuals;
     private readonly CFAirshipClimbCaptureOverlay _capture;
+    private CFShipHullSystem? _hulls;
 
     // Reused each frame, so a climb allocates nothing but the lookups' closures.
     private readonly List<Vector2i> _floor = new();
@@ -99,6 +101,10 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
                 var turned = new Box2Rotated(quad, CFAirshipFloorTiles.EdgeRotation(piece.Direction), quad.Center);
                 handle.DrawTextureRect(_cache.GetTexture(edge), turned);
             }
+
+            _hulls ??= _entities.System<CFShipHullSystem>();
+            if (_hulls.TryGet((ship, grid), out var hull))
+                _hulls.DrawDeck(handle, hull);
         }
 
         handle.SetTransform(Matrix3x2.Identity);
@@ -168,6 +174,22 @@ public sealed partial class CFAirshipClimbFloorOverlay : Overlay
             {
                 handle.DrawRect(Quad(cell, shipGrid.TileSize).Enlarged(shipGrid.TileSize), Color.White);
             }
+        }
+
+        // The hulls, over the cover and under the floor drawn after this. Other grids' floor is still marked, so a dock
+        // hides a hull here too.
+        handle.UseShader(_prototypes.Index(StencilDraw).Instance());
+        _hulls ??= _entities.System<CFShipHullSystem>();
+        query = _entities.EntityQueryEnumerator<CFAirshipClimbComponent, MapGridComponent, TransformComponent>();
+        while (query.MoveNext(out var ship, out var climb, out var shipGrid, out var xform))
+        {
+            var offset = _visuals.DeckOffset(climb);
+            if (xform.MapID != mapId || offset == Vector2.Zero || !_hulls.TryGet((ship, shipGrid), out var hull))
+                continue;
+
+            handle.SetTransform(_transform.GetWorldMatrix(xform) * Matrix3x2.CreateTranslation(offset));
+            _hulls.DrawHull(handle, hull, CFShipHullOverlay.ScreenDown(args.Viewport.Eye?.Rotation ?? Angle.Zero,
+                _transform.GetWorldRotation(xform)));
         }
 
         // The stencil outlives this overlay: left marked, the weather drawn later would treat those grids oddly.

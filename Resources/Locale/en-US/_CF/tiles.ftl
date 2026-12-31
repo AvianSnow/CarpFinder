@@ -5,6 +5,7 @@ cf-tiles-roof-blue = blue roof tile
 
 # Airship tiles (Prototypes/_CF/Tiles/airship.yml)
 cf-tiles-airship-wing = airship wing
+cf-tiles-ship-deck = ship deck
 
 # Tiles for art that had none (Prototypes/_CF/Tiles/added.yml)
 cf-tiles-grass-autumn = autumn grass

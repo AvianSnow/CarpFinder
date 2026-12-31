@@ -32,6 +32,9 @@
                         <CheckBox Name="ViewportLowResCheckBox" Text="{Loc 'ui-options-vp-low-res'}" />
                         <CheckBox Name="ParallaxLowQualityCheckBox" Text="{Loc 'ui-options-parallax-low-quality'}" />
                         <CheckBox Name="AmbientOcclusionCheckBox" Text="{Loc 'ui-options-ambient-occlusion'}" />
+                        <CheckBox Name="ShipHullsCheckBox"
+                                  Text="{Loc 'cf-options-ship-hulls'}"
+                                  ToolTip="{Loc 'cf-options-ship-hulls-tooltip'}" />
                         <ui:OptionSlider Name="SharpnessSlider" Title="{Loc 'ui-options-sharpness'}" />
                     </BoxContainer>
                 </PanelContainer>

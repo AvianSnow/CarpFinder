@@ -3,6 +3,7 @@
 // CarpFinder changes: CF names and namespaces, and whatever each file's comments say.
 
 using System.Numerics;
+using Content.Client.CF.Airship;
 using Content.Client.Parallax;
 using Content.Client.Resources;
 using Content.Shared.Maps;
@@ -18,6 +19,7 @@ namespace Content.Client.CF.ZLevels.TileVolume;
 /// Gives z-level floors visual thickness: under every tile edge that borders an opening and faces
 /// screen-down, draws a thin lip from <see cref="ContentTileDefinition.VolumeSprite"/>.
 /// Runs in every z-level render pass, each pass drawing only the grids of its own map.
+/// An airship with a hull has no lip (<see cref="CFShipHullOverlay"/>).
 /// Camera rotation is assumed to snap to 90 degrees, so only one edge per tile is ever visible.
 /// </summary>
 public sealed partial class CFTileVolumeOverlay : Overlay
@@ -28,6 +30,7 @@ public sealed partial class CFTileVolumeOverlay : Overlay
 
     private readonly CFClientTileVolumeSystem _volume;
     private readonly SharedMapSystem _map;
+    private CFShipHullSystem? _hulls;
     private readonly SharedTransformSystem _transform;
 
     private List<Entity<MapGridComponent>> _grids = new();
@@ -67,8 +70,12 @@ public sealed partial class CFTileVolumeOverlay : Overlay
         _grids.Clear();
         _map.FindGridsIntersecting(args.MapId, args.WorldAABB, ref _grids, approx: true, includeMap: true);
 
+        _hulls ??= _entity.System<CFShipHullSystem>();
         foreach (var grid in _grids)
         {
+            if (_hulls.TryGet(grid, out _))
+                continue;
+
             var cache = _volume.EnsureCache(grid);
             var (_, worldRot, worldMatrix, invMatrix) = _transform.GetWorldPositionRotationMatrixWithInv(grid.Owner);
 

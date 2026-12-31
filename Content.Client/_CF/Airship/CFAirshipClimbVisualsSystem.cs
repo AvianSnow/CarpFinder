@@ -53,6 +53,12 @@ public sealed partial class CFAirshipClimbVisualsSystem : EntitySystem
         return height == 0f ? Vector2.Zero : CFAirshipClimbProjection.LevelShift(_eye.CurrentEye.Rotation, height);
     }
 
+    /// <summary>Whether a timed climb draws this ship's deck away from where it is.</summary>
+    public bool IsDisplaced(EntityUid ship)
+    {
+        return TryComp(ship, out CFAirshipClimbComponent? climb) && DeckOffset(climb) != Vector2.Zero;
+    }
+
     public override void FrameUpdate(float frameTime)
     {
         var ships = EntityQueryEnumerator<CFAirshipClimbComponent, MapGridComponent, TransformComponent>();

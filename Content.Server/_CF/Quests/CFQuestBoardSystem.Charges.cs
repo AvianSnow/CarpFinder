@@ -1,3 +1,4 @@
+using Content.Shared.CF.Adventure;
 using Content.Server.CF.Adventure;
 using Content.Server.CF.Companions;
 using Content.Server.CF.GOAP;

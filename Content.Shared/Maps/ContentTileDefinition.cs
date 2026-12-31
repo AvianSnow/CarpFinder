@@ -155,6 +155,9 @@ public sealed partial class ContentTileDefinition : IPrototype, IInheritingProto
 
     /// <summary>CarpFinder: the tile's difficult terrain is greater difficult terrain.</summary>
     [DataField("cfGreaterDifficultTerrain")] public bool CFGreaterDifficultTerrain;
+
+    /// <summary>CarpFinder: an airship with this tile is drawn with this hull under its deck.</summary>
+    [DataField("cfShipHull")] public ProtoId<Content.Shared.CF.Airship.CFShipHullPrototype>? CFShipHull;
     // CarpFinder end
 
     [DataField] public bool EditorHidden { get; private set; } = false;

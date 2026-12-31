@@ -619,6 +619,13 @@ Asked for by the user after an audit of auras, areas and feats. Only the aura pa
 
 The Tools build passed, and Release builds the server and client. All 30 aura, composition, white dragon and counteract tests passed, and 268 of 272 in two wider runs; the four others are the two `CFEffectPipelineTest` cases already under Known bugs, counted in each run. A headless client loaded with sandboxing on and joined a local server with no sandbox failure.
 
+## Airship hulls (31 December 2026)
+
+- [x] Airships have a wooden hull under the deck that turns with the ship and the camera: a V keel on narrow ships, round to flat on wide ones, and a rounded wood edge. New `CFFloorShipDeck` tile, laid on the three saved airships. A setting on the Graphics tab turns the hull off. Tests: `CFShipHullShapeTest`, `CFShipHullTest`.
+- [ ] Wings can still show a stray pixel of another floor along their seams as a ship turns, as any turned floor can.
+
+Looked at in a real client: turning seen from a still dock, the camera turning aboard, landed, a level change, a hole in the deck. Four turning ships cost 0.11 ms a frame at 60 frames a second.
+
 ## Later work
 
 Keep the five stages above first. Pull in spells, items, encounter or AI fixes as needed for a specific feature.

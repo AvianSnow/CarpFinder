@@ -44,5 +44,7 @@ ui-options-hud-layout-rack = Side: The Rack
 ui-options-hud-layout-fullview = Side: Full View
 ui-options-hud-layout-twosides = Side: Two Sides
 cf-options-game-view-label = Game view
+cf-options-ship-hulls = Show airship hulls
+cf-options-ship-hulls-tooltip = Airships have a wooden hull hanging under the deck, which turns with them. Off, they are drawn flat.
 cf-options-scale-auto = Automatic
 cf-options-scale-tooltip = Automatic is 75% on a small screen, such as a Steam Deck's.

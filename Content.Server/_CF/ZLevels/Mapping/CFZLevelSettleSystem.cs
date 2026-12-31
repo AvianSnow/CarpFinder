@@ -1,3 +1,4 @@
+using Content.Shared.CF.Adventure;
 using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.CF.Adventure;

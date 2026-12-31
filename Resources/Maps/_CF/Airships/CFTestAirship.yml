@@ -17,7 +17,7 @@ nullspace:
 - 146
 tilemap:
   0: Space
-  1: CFFloorBirchWoodPlanks
+  1: CFFloorShipDeck
   51: FloorConcrete
   89: FloorSteel
   104: FloorTechMaint2

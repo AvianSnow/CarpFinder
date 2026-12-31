@@ -114,4 +114,10 @@ public sealed partial class CFCVars
     /// </summary>
     public static readonly CVarDef<string> ColorPickerSaved =
         CVarDef.Create("ui.color_picker_saved", "", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Airships are drawn with a hull hanging under the deck. Off, a ship is a flat deck with its wood edge.
+    /// </summary>
+    public static readonly CVarDef<bool> ShipHulls =
+        CVarDef.Create("graphics.ship_hulls", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 }

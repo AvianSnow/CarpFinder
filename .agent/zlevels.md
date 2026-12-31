@@ -33,7 +33,7 @@ Everything is under `_CF/ZLevels/` on each side.
 | `Weather/`, `DayCycle/` | One weather and one time of day for the whole stack (`cf_znetwork_weather`, `cf_znetwork_time_set`), and `CFStationWeather`, a weather graph for the station |
 | `Mapping/` (server) | The `cf_znetwork_*` admin commands and the `zMap` prototype, for building a stack in the editor |
 | `Chat/` (server) | Speech is whispered to the level above and below, as "(from above)" |
-| `Audio/`, `TileVolume/` (client) | Sounds from other levels are quieter, and a lip drawn under floor edges that border an opening |
+| `Audio/`, `TileVolume/` (client) | Sounds from other levels are quieter, and a lip drawn under floor edges that border an opening (not on a grid with an airship's hull, which has its own) |
 
 ## View range and network load
 

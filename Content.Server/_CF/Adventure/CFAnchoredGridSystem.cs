@@ -1,3 +1,4 @@
+using Content.Shared.CF.Adventure;
 using System.Numerics;
 using Content.Shared.Shuttles.Components;
 using Content.Server.Shuttles.Events;

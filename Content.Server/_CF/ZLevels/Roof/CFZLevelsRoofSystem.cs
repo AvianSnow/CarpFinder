@@ -6,6 +6,7 @@
 // itself stays; a grid whose bounds do not reach a tile gets neither its roof nor its weather. A level that leaves its
 // network loses the roofs cast on it.
 
+using Content.Shared.CF.Adventure;
 using System.Linq;
 using Content.Server.CF.Adventure;
 using Content.Server.CF.ZLevels.Core;

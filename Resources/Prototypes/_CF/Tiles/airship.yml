@@ -20,3 +20,45 @@
     collection: FootstepWood
   heatCapacity: 10000
   weather: true
+
+# The deck of an airship. It is a birch floor, but a grid with any of it is drawn with a hull hanging under its floor
+# (CFShipHullSystem on the client), and with a rim bent round the deck in place of edge pieces. Build a new ship's deck of
+# this. The hull follows the floor by itself: wings and lattice have none, and an island never gets one.
+- type: tile
+  id: CFFloorShipDeck
+  name: cf-tiles-ship-deck
+  sprite: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  cfShipHull: Wooden
+  edgeSpritePriority: 101 # as birch, so other floors draw no edge on it
+  baseTurf: CFFloorPlanks
+  isSubfloor: false
+  deconstructTools: [ Prying ]
+  itemDrop: CFFloorTileBirchWoodplanks
+  footstepSounds:
+    collection: FootstepWood
+  heatCapacity: 10000
+  weather: true
+  burnedTile: CFFloorWoodPlanksBurned
+
+# The hull's numbers were chosen by the user on 31 December 2026, for a ship up to keelBeam tiles wide. Wider ones are
+# flatter and rounder, up to flatBeam.
+- type: shipHull
+  id: Wooden
+  keelDepth: 80
+  raise: 20
+  straightSide: 30
+  sharpness: 0.8
+  rise: 0.6
+  cornerRound: 20
+  keelBeam: 5
+  flatBeam: 11
+  planks: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_woodplanks.png
+  trim: /Textures/_CF/Tiles/WoodPlanks/DarkWood/dark_double_edge_N.png
+  rim: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_double_edge_N.png
+  deck: /Textures/_CF/Tiles/WoodPlanks/BirchWood/birch_woodplanks.png
