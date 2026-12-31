@@ -3,6 +3,8 @@
 // CarpFinder changes: CF names and namespaces, and whatever each file's comments say.
 
 using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.CF.ZLevels.Pulling;
+using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Throwing;
 using Robust.Shared.Physics.Components;
 
@@ -15,9 +17,8 @@ public abstract partial class CFSharedZLevelsSystem
 
     /// <summary>
     /// CarpFinder: one step of vertical physics, run by <see cref="CFZPhysicsController"/> after each physics solve.
-    /// With <paramref name="prediction"/> (the client) only predicted bodies are stepped, a body never changes level
-    /// (the server does that, and the height below 0 or above 1 waits for it), and events with side effects are
-    /// raised only the first time a tick is predicted.
+    /// With <paramref name="prediction"/> (the client) only predicted bodies are stepped, and events with side effects
+    /// are raised only the first time a tick is predicted.
     /// </summary>
     public void StepBodies(bool prediction, float frameTime)
     {
@@ -90,7 +91,13 @@ public abstract partial class CFSharedZLevelsSystem
             zPhysicsComponent.LocalPosition -= distanceToGround;
 
         if (zPhysicsComponent.CachedStickyGround)
+        {
             zPhysicsComponent.LocalPosition -= distanceToGround;
+
+            // CarpFinder: held to the ramp it is not falling. The speed used to build up all the way down, and then
+            // bounced the body off the ramp for a tick.
+            zPhysicsComponent.Velocity = MathF.Max(zPhysicsComponent.Velocity, -zPhysicsComponent.SleepThreshold * 0.9f);
+        }
 
         if (zPhysicsComponent is { Velocity: < 0, Fallable: true })
         {
@@ -117,13 +124,16 @@ public abstract partial class CFSharedZLevelsSystem
             }
         }
 
-        // Level changes are the server's alone, prediction or not: with prediction off a client also steps unpredicted.
-        if (_net.IsServer && zPhysicsComponent.LocalPosition < 0)
+        // The client predicts its own level changes. Left to the server, the client walked on where it was for as long
+        // as its ping, past the ramp's slowdown and off its foot, and was then pulled back.
+        var changesLevel = _net.IsServer || prediction && PredictsLevelChange(entity);
+
+        if (changesLevel && zPhysicsComponent.LocalPosition < 0)
         {
             if (TryMoveDown(entity))
             {
                 zPhysicsComponent.LocalPosition += 1;
-                if (zPhysicsComponent is { CachedStickyGround: false, Fallable: true })
+                if (_net.IsServer && zPhysicsComponent is { CachedStickyGround: false, Fallable: true })
                 {
                     var fallEv = new CFZLevelFallMapEvent();
                     RaiseLocalEvent(entity, ref fallEv);
@@ -144,7 +154,7 @@ public abstract partial class CFSharedZLevelsSystem
                 zPhysicsComponent.LocalPosition = 1;
                 zPhysicsComponent.Velocity = -zPhysicsComponent.Velocity * zPhysicsComponent.Bounciness;
             }
-            else if (_net.IsServer && TryMoveUp(entity))
+            else if (changesLevel && TryMoveUp(entity))
             {
                 zPhysicsComponent.LocalPosition -= 1;
             }
@@ -174,6 +184,17 @@ public abstract partial class CFSharedZLevelsSystem
         }
 
         SleepUpdate((entity, entity.Comp1), frameTime, raise);
+    }
+
+    /// <summary>
+    /// CarpFinder: whether the client changes this body's level by itself. Not with a pull on either end: what is
+    /// pulled follows by the server's walk (CFZLevelPullingSystem), and the height past 0 or 1 waits for the server.
+    /// </summary>
+    private bool PredictsLevelChange(EntityUid uid)
+    {
+        return !HasComp<ActivePullerComponent>(uid) &&
+               !HasComp<CFZLevelPullingTransitionComponent>(uid) &&
+               !(TryComp(uid, out PullableComponent? pullable) && pullable.BeingPulled);
     }
 
     /// <param name="counts">False on a re-run of a predicted tick, which must not add to the rest time again.</param>

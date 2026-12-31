@@ -11,6 +11,7 @@ using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using JetBrains.Annotations;
 using Robust.Server.GameObjects;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Analyzers;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map.Components;
@@ -31,6 +32,10 @@ public sealed partial class CFZLevelsSystem : CFSharedZLevelsSystem
     public override void Initialize()
     {
         base.Initialize();
+
+        // CarpFinder: a body changes level in the physics step. The viewer's eyes have to follow in the same tick, or
+        // the state sent at its end leaves out the whole level it came from, which blinks out for a tick.
+        UpdatesAfter.Add(typeof(SharedPhysicsSystem));
     }
 
     [SubscribeLocalEvent]

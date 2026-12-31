@@ -5,6 +5,7 @@
 
 using System.Numerics;
 using Content.Client.CF.ZLevels.Core.Overlays;
+using Content.Client.Movement.Systems;
 using Content.Shared.CF.Airship;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
@@ -12,9 +13,11 @@ using Content.Shared.Camera;
 using Content.Shared.StatusEffectNew.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Timing;
 
 namespace Content.Client.CF.ZLevels.Core;
 
@@ -26,6 +29,7 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
     [Dependency] private IOverlayManager _overlay = default!;
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private EntityQuery<CFZVisualHeightComponent> _visualQuery = default!;
+    [Dependency] private EntityQuery<CFZPredictedMotionComponent> _motionQuery = default!;
 
     public override void Initialize()
     {
@@ -72,6 +76,9 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
         var localPosition = VisualHeight(ent, ent.Comp, Transform(ent), ZPhysicsQuery, _visualQuery);
         var offset = rotation.RotateVec(new Vector2(0, localPosition * ZLevelOffset));
         args.Offset += offset;
+
+        if (_motionQuery.TryComp(ent, out var motion))
+            args.Offset += motion.Shift;
     }
 
     /// <summary>
@@ -156,7 +163,11 @@ public sealed partial class CFClientZLevelsSystem : CFSharedZLevelsSystem
 /// </summary>
 internal sealed partial class CFClientZLevelsPreAnimSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private EntityQuery<CFZPredictedMotionComponent> _motionQuery = default!;
     [Dependency] private EntityQuery<CFZPhysicsComponent> _zPhysQuery = default!;
     [Dependency] private EntityQuery<CFZVisualHeightComponent> _visualQuery = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
@@ -173,29 +184,113 @@ internal sealed partial class CFClientZLevelsPreAnimSystem : EntitySystem
     /// <summary>Riders to mark and settled bodies to unmark, applied after the marker query is walked.</summary>
     private readonly List<EntityUid> _toMark = new();
     private readonly List<EntityUid> _toUnmark = new();
+    private readonly List<EntityUid> _toForget = new();
 
     public override void Initialize()
     {
         base.Initialize();
         UpdatesBefore.Add(typeof(AnimationPlayerSystem));
+
+        // CarpFinder: after the engine has moved bodies for this frame, and before the camera reads their heights.
+        UpdatesAfter.Add(typeof(TransformSystem));
+        UpdatesBefore.Add(typeof(ContentEyeSystem));
+    }
+
+    /// <summary>A body that went further than this in one tick was put there, and is not drawn on its way.</summary>
+    private const float MaxStitchDistance = 2f;
+
+    /// <summary>
+    /// CarpFinder: moves the drawn height of a predicted body between its last tick and this one. Heights change once
+    /// a tick and positions every frame, so on a ramp the camera lurched 30 times a second. It also carries the body
+    /// across a change of parent, where the engine draws no movement at all.
+    /// </summary>
+    private CFZPredictedMotionComponent TrackPredicted(EntityUid uid, CFZPhysicsComponent zPhys, TransformComponent xform)
+    {
+        var height = zPhys.CurrentZLevel + zPhys.LocalPosition;
+        if (!_motionQuery.TryComp(uid, out var motion) || motion.Tick != _timing.CurTick)
+        {
+            // Where the tick ends: while the engine moves a body, its local position is somewhere on the way.
+            var end = xform.ActivelyLerping && xform.LerpParent == xform.ParentUid && xform.NextPosition is { } next
+                ? next
+                : xform.LocalPosition;
+            var position = Vector2.Transform(end, _transform.GetWorldMatrix(xform.ParentUid));
+
+            if (motion == null)
+            {
+                motion = AddComp<CFZPredictedMotionComponent>(uid);
+                motion.To = position;
+                motion.ToHeight = height;
+                motion.Parent = xform.ParentUid;
+                motion.Loose = CFSharedZLevelsSystem.IsLoose(xform);
+            }
+
+            motion.From = motion.To;
+            motion.FromHeight = motion.ToHeight;
+            motion.To = position;
+            motion.ToHeight = height;
+            motion.Tick = _timing.CurTick;
+
+            var near = (motion.To - motion.From).LengthSquared() < MaxStitchDistance * MaxStitchDistance;
+            if (!near || MathF.Abs(motion.ToHeight - motion.FromHeight) > 1f)
+                motion.FromHeight = motion.ToHeight;
+
+            // Only between grids and maps: getting into a chair or a closet is not a walk.
+            var loose = CFSharedZLevelsSystem.IsLoose(xform);
+            motion.Reparented = near && loose && motion.Loose && motion.Parent != xform.ParentUid;
+            motion.Parent = xform.ParentUid;
+            motion.Loose = loose;
+        }
+
+        var step = Math.Clamp((float) (_timing.TickRemainder / _timing.TickPeriod), 0f, 1f);
+        motion.Height = MathHelper.Lerp(motion.FromHeight, motion.ToHeight, step) - zPhys.CurrentZLevel;
+        motion.Shift = motion.Reparented
+            ? Vector2.Lerp(motion.From, motion.To, step) - _transform.GetWorldPosition(xform)
+            : Vector2.Zero;
+
+        return motion;
+    }
+
+    /// <summary>
+    /// The player's own body is tracked all the time, standing on its floor or not: the step onto a ramp needs to know
+    /// where the one before it ended.
+    /// </summary>
+    private void TrackOwnBody()
+    {
+        if (_player.LocalEntity is not { } own ||
+            !_zPhysQuery.TryComp(own, out var zPhys) ||
+            !_xformQuery.TryComp(own, out var xform) ||
+            !xform.ParentUid.IsValid() ||
+            !_physicsQuery.TryComp(own, out var physics) ||
+            !physics.Predict)
+            return;
+
+        var motion = TrackPredicted(own, zPhys, xform);
+        if ((motion.Height != 0f || motion.Shift != Vector2.Zero) && !_visualQuery.HasComp(own))
+            AddComp<CFZVisualHeightComponent>(own).VisualLevel = zPhys.CurrentZLevel;
     }
 
     public override void FrameUpdate(float frameTime)
     {
         ZVisualEntities.Clear();
+        TrackOwnBody();
 
         // CarpFinder: ease each marked body's drawn height toward its networked one first, so riders read the eased
         // height of what they ride.
         var query = EntityQueryEnumerator<CFZVisualHeightComponent, CFZPhysicsComponent>();
         while (query.MoveNext(out var uid, out var visual, out var zPhys))
         {
-            if (_physicsQuery.TryComp(uid, out var physics) && physics.Predict)
+            if (_physicsQuery.TryComp(uid, out var physics) && physics.Predict &&
+                _xformQuery.TryComp(uid, out var predictedXform) && predictedXform.ParentUid.IsValid())
             {
-                visual.VisualPosition = zPhys.LocalPosition;
+                visual.VisualPosition = TrackPredicted(uid, zPhys, predictedXform).Height;
                 visual.VisualLevel = zPhys.CurrentZLevel;
             }
             else
             {
+                // Let go of by the player: from here on the server's height is eased.
+                if (_motionQuery.HasComp(uid))
+                    _toForget.Add(uid);
+
                 if (visual.VisualLevel != zPhys.CurrentZLevel)
                 {
                     visual.VisualPosition -= zPhys.CurrentZLevel - visual.VisualLevel;
@@ -241,7 +336,8 @@ internal sealed partial class CFClientZLevelsPreAnimSystem : EntitySystem
             if (height == 0f &&
                 zPhys.LocalPosition == 0f &&
                 _visualQuery.TryComp(uid, out var visual) &&
-                visual.VisualPosition == 0f)
+                visual.VisualPosition == 0f &&
+                (!_motionQuery.TryComp(uid, out var motion) || motion.Shift == Vector2.Zero))
             {
                 _toUnmark.Add(uid);
             }
@@ -256,10 +352,18 @@ internal sealed partial class CFClientZLevelsPreAnimSystem : EntitySystem
         foreach (var uid in _toUnmark)
         {
             RemComp<CFZVisualHeightComponent>(uid);
+            if (uid != _player.LocalEntity)
+                RemComp<CFZPredictedMotionComponent>(uid);
+        }
+
+        foreach (var uid in _toForget)
+        {
+            RemComp<CFZPredictedMotionComponent>(uid);
         }
 
         _toMark.Clear();
         _toUnmark.Clear();
+        _toForget.Clear();
     }
 }
 
@@ -273,8 +377,10 @@ internal sealed partial class CFClientZLevelsPreAnimSystem : EntitySystem
 internal sealed partial class CFClientZLevelsPostAnimSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IEyeManager _eye = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private CFClientZLevelsPreAnimSystem _preAnim = default!;
+    [Dependency] private EntityQuery<CFZPredictedMotionComponent> _motionQuery = default!;
     [Dependency] private EntityQuery<CFZPhysicsComponent> _zPhysQuery = default!;
     [Dependency] private EntityQuery<CFZVisualHeightComponent> _visualQuery = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
@@ -302,15 +408,17 @@ internal sealed partial class CFClientZLevelsPostAnimSystem : EntitySystem
 
             var localPosition = CFClientZLevelsSystem.VisualHeight(uid, zPhys, xform, _zPhysQuery, _visualQuery);
 
-            if (localPosition == 0f)
+            var shift = _motionQuery.TryComp(uid, out var motion) ? motion.Shift : Vector2.Zero;
+
+            if (localPosition == 0f && shift == Vector2.Zero)
                 continue;
 
             var rawZ = new Vector2(0, localPosition * CFSharedZLevelsSystem.ZLevelOffset);
             Vector2 zOffset;
             if (sprite.NoRotation)
-                zOffset = rawZ;
+                zOffset = rawZ + _eye.CurrentEye.Rotation.RotateVec(shift); // the shift is in the world, the sprite on the screen
             else
-                zOffset = new Angle(-_xform.GetWorldRotation(xform)).RotateVec(rawZ);
+                zOffset = new Angle(-_xform.GetWorldRotation(xform)).RotateVec(rawZ + shift);
             _sprite.SetOffset((uid, sprite), sprite.Offset + zOffset);
         }
     }

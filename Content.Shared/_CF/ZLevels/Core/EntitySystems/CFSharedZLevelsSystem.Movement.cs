@@ -5,6 +5,7 @@
 using System.Numerics;
 using Robust.Shared.Analyzers;
 using Content.Shared.CF.ZLevels.Core.Components;
+using Content.Shared.Gravity;
 using Content.Shared.Inventory;
 using JetBrains.Annotations;
 using Robust.Shared.Map;
@@ -95,15 +96,66 @@ public abstract partial class CFSharedZLevelsSystem
         // CarpFinder: the void fall (CFVoidSystem) checks a body only when it comes over a new tile, not every tick.
         if (moved || groundChanged)
         {
+            // Off its grid the map decides, and a level in the sky has no gravity of its own: see OnWeightless.
+            if (Transform(entity).GridUid == null && _gravityQuery.HasComp(entity))
+                _gravity.RefreshWeightless(entity.Owner);
+
             var ev = new CFZTileEnteredEvent();
             RaiseLocalEvent(entity, ref ev);
         }
+    }
+
+    /// <summary>
+    /// CarpFinder: the open tile over the upper half of a ramp has no floor, so a body there is on no grid, and the map
+    /// of a level in the sky has no gravity. It stands on the ramp all the same. Without this everyone at the top of
+    /// a stair or a dirt cliff was weightless for half a tile: no grip, no steering, and the floating animation.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnWeightless(Entity<CFZPhysicsComponent> ent, ref IsWeightlessEvent args)
+    {
+        if (args.Handled || !ent.Comp.VelocityGravity || Transform(ent).GridUid != null)
+            return;
+
+        if (!HighGroundStraightBelow(ent))
+            return;
+
+        args.IsWeightless = false;
+        args.Handled = true;
+    }
+
+    /// <summary>
+    /// CarpFinder: whether a ramp stands on the level straight below a body. Looked up afresh: gravity is asked about as
+    /// the parent changes, before the ground is cached again, and the cached height is 0 where no level lies below.
+    /// </summary>
+    private bool HighGroundStraightBelow(EntityUid uid)
+    {
+        if (Transform(uid).MapUid is not { } map || !TryMapDown((map, null), out var below))
+            return false;
+
+        var worldPos = _transform.GetWorldPosition(uid);
+        if (!_map.TryFindGridAt(below.Owner, worldPos, out var gridUid, out var grid))
+            return false;
+
+        var anchored = _map.GetAnchoredEntities(gridUid, grid, _map.WorldToTile(gridUid, grid, worldPos));
+        while (anchored.MoveNext(out var other))
+        {
+            if (_zHighGroundQuery.HasComp(other))
+                return true;
+        }
+
+        return false;
     }
 
     [SubscribeLocalEvent]
     private void OnMoveEvent(Entity<CFZPhysicsComponent> entity, ref MoveEvent args)
     {
         _dirtyMovementBodies.Add(entity);
+
+        // CarpFinder: the client's own body was put back where the server last had it, to be predicted forward again.
+        // Its tile goes back with it. Otherwise the first step of the replay came over a "new" tile halfway down a
+        // ramp, which from the level above looks like a hole stepped into from the side, and it hung there.
+        if (_timing.ApplyingState && Simulated(entity))
+            entity.Comp.CachedTile = _transform.GetGridOrMapTilePosition(entity);
     }
 
     [SubscribeLocalEvent]

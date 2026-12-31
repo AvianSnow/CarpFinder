@@ -653,6 +653,41 @@ public sealed class CFZLevelTest : GameTest
         });
     }
 
+    /// <summary>
+    /// The open tile over the top of a ramp is on no grid, and a level in the sky has no gravity of its own. Whoever is
+    /// there stands on the ramp. Beside the ramp, and under the open sky of the lowest level, nothing holds anyone.
+    /// </summary>
+    [Test]
+    public async Task ARampHoldsYouWhereTheLevelHasNoGravity()
+    {
+        MapId low = default;
+        MapId high = default;
+        EntityUid onRamp = default;
+        EntityUid overFloor = default;
+        EntityUid outside = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            high = Level(floor: false);
+            Combine(low, high);
+            SEntMan.SpawnAtPosition("CFZLevelStairsDirtCliff", At(low, 0, 0));
+            onRamp = SEntMan.Spawn("CFZTestHero", new MapCoordinates(new Vector2(0.5f, 0.9f), high));
+            overFloor = SEntMan.Spawn("CFZTestHero", new MapCoordinates(new Vector2(-2.5f, 0.5f), high));
+            outside = SEntMan.Spawn("CFZTestHero", new MapCoordinates(new Vector2(20.5f, 0.5f), low));
+        });
+
+        await Pair.RunTicksSync(1);
+
+        await Server.WaitAssertion(() =>
+        {
+            var gravity = SEntMan.System<SharedGravitySystem>();
+            Assert.That(MapOf(onRamp), Is.EqualTo(high));
+            Assert.That(gravity.IsWeightless(onRamp), Is.False, "It stands on the ramp.");
+            Assert.That(gravity.IsWeightless(overFloor), "Floor a whole level down holds nobody up.");
+            Assert.That(gravity.IsWeightless(outside), "Off the edge of the lowest level there is only sky.");
+        });
+    }
+
     [Test]
     public async Task StairsCarryYouDownWithoutAFall()
     {
