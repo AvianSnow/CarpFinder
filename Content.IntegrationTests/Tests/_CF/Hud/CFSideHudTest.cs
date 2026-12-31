@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.CF.Hud;
 using Content.Client.CF.Hud.Side;
+using Content.Client.Chat.UI;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Screens;
 using Content.Client.UserInterface.Systems.Actions.Controls;
@@ -18,10 +19,13 @@ using Content.Shared.Actions;
 using Content.Shared.Alert;
 using Content.Shared.CCVar;
 using Content.Shared.CF;
+using Content.Shared.Chat;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.CF.Hud;
@@ -339,6 +343,58 @@ public sealed class CFSideHudTest : GameTest
                     Assert.That(list.Children.OfType<ActionButton>().Count(), Is.EqualTo(3), $"{layout}");
                     Assert.That(list.Children.OfType<CFEmptySlot>(), Is.Not.Empty, $"{layout}");
                     Assert.That(list.ChildCount % list.Columns, Is.Zero, $"{layout}: whole rows");
+                });
+            }
+        }
+        finally
+        {
+            await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue));
+        }
+    }
+
+    /// <summary>What someone says is over their head, wherever on the screen the game view begins.</summary>
+    [Test]
+    public async Task SpeechBubblesAreOverTheSpeaker()
+    {
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var eye = Client.ResolveDependency<IEyeManager>();
+        var map = await CFDevMap.Load(Pair, new Box2i(0, 0, 1, 1));
+        EntityUid player = default;
+        await Server.WaitPost(() =>
+        {
+            player = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            SEntMan.System<Content.Shared.Mind.SharedMindSystem>()
+                .ControlMob(Server.ResolveDependency<IPlayerManager>().Sessions.Single().UserId, player);
+        });
+        await RunTicksSync(30);
+        try
+        {
+            foreach (var layout in new[] { ScreenType.Default, ScreenType.Rack, ScreenType.FullView, ScreenType.TwoSides })
+            {
+                await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, layout.ToString()));
+                await Client.WaitRunTicks(5);
+                await Client.WaitAssertion(() =>
+                {
+                    var screen = ui.ActiveScreen!;
+                    var message = new ChatMessage(ChatChannel.Local, "Hello", "[BubbleHeader]Me[/BubbleHeader][BubbleContent]Hello[/BubbleContent]", default, null);
+                    var speaker = ToClientUid(player);
+                    var root = new LayoutContainer();
+                    screen.FindControl<LayoutContainer>("ViewportContainer").AddChild(root);
+                    LayoutContainer.SetAnchorPreset(root, LayoutContainer.LayoutPreset.Wide);
+                    root.AddChild(SpeechBubble.CreateSpeechBubble(SpeechBubble.SpeechType.Say, message, speaker));
+                });
+                await Client.WaitRunTicks(10);
+                await Client.WaitAssertion(() =>
+                {
+                    var view = ui.ActiveScreen!.FindControl<LayoutContainer>("ViewportContainer");
+                    var bubble = Descendants<SpeechBubble>(view).First();
+                    var head = eye.WorldToScreen(CEntMan.System<SharedTransformSystem>().GetWorldPosition(ToClientUid(player)));
+                    if (layout == ScreenType.Rack)
+                        Assert.That(view.GlobalPixelPosition.X, Is.GreaterThan(100), "The bar is beside the view.");
+
+                    Assert.That(bubble.GlobalPixelPosition.X + bubble.PixelWidth / 2f, Is.EqualTo(head.X).Within(3f), $"{layout}");
+                    bubble.Parent!.Orphan();
                 });
             }
         }

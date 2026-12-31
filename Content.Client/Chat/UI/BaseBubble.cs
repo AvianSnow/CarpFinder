@@ -68,7 +68,9 @@ public abstract partial class BaseBubble : Control
         var offset = (-EyeManager.CurrentEye.Rotation).ToWorldVec() * -(EntityVerticalOffset + baseOffset);
         var worldPos = TransformSystem.GetWorldPosition(xform) + offset;
 
-        var lowerCenter = EyeManager.WorldToScreen(worldPos) / UIScale;
+        // CarpFinder: the side HUD layouts have a bar left of the game view, so the bubbles' parent does not begin at the screen's corner.
+        var lowerCenter = (EyeManager.WorldToScreen(worldPos) - (Parent?.GlobalPixelPosition ?? Vector2.Zero)) / UIScale;
+        // CarpFinder end
         var screenPos = lowerCenter - new Vector2(ContentSize.X / 2, ContentSize.Y + VerticalOffsetAchieved);
         // Round to nearest 0.5
         screenPos = (screenPos * 2).Rounded() / 2;
