@@ -212,6 +212,7 @@ public sealed partial class CFInventorSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -337,7 +338,7 @@ public sealed partial class CFInventorSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
-        var degree = CFDegrees.DegreeOfSuccess(_random.Next(1, 21), 0, UnstableDc);
+        var degree = _rolls.RollCheck(user, "cf-log-unstable", 0, UnstableDc);
         if (degree.IsSuccess())
             return;
 
@@ -414,7 +415,7 @@ public sealed partial class CFInventorSystem : EntitySystem
         var overdrive = EnsureComp<CFOverdriveComponent>(user);
         var active = _timing.CurTime < overdrive.Until;
         var modifier = CFDefense.SkillModifier(_prototypes, combat, abilities, Crafting, CFAbility.Intelligence, _conditions.SkillBonus(user, Crafting));
-        var degree = CFDefense.Roll(_random, modifier, CFCraftingRules.LevelDc(combat.Level));
+        var degree = _rolls.RollCheck(user, "cf-log-overdrive", modifier, CFCraftingRules.LevelDc(combat.Level));
         var intelligence = Math.Max(0, abilities.GetModifier(CFAbility.Intelligence));
         var training = CompOrNull<CFCombatOptionsComponent>(user) switch
         {

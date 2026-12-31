@@ -136,7 +136,7 @@ public sealed partial class CFManeuverSystem
         if (!_net.IsServer || !_actions.TrySpendActions(helper, 1))
             return false;
 
-        var degree = CFDefense.Roll(_random, AidModifier(helper), AidDc);
+        var degree = _rolls.RollCheck(helper, "cf-log-aid", AidModifier(helper), AidDc);
         var bonus = degree switch
         {
             CFDegree.CriticalSuccess => CFDefense.PerceptionRank(_prototypes, CompOrNull<CFCombatantComponent>(helper)) switch
@@ -370,7 +370,7 @@ public sealed partial class CFManeuverSystem
         // The roll works the modifier out again, so what it does not count is passed along. Assurance then leaves it out.
         var extra = _conditions.SkillBonus(user, best.Skill, circumstanceFloor: circumstance)
                     - _conditions.SkillBonus(user, best.Skill);
-        return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc, out _, itemBonus: bestKeen + extra);
+        return _conditions.RollSkillAgainst(user, best.Skill, best.Ability, dc, out _, itemBonus: bestKeen + extra, secret: true);
     }
 
     public bool Whisper(EntityUid user, EntityUid target)

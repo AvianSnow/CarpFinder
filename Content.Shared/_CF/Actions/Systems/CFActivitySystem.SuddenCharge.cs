@@ -202,7 +202,7 @@ public sealed partial class CFActivitySystem
             // Check only enemies actually encountered. The first check consumes Aid and any reroll once.
             var dc = 10 + _conditions.DefenseModifier(enemy, CFDefenseType.Fortitude);
             var degree = charge.AthleticsDie == 0
-                ? _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, dc, out charge.AthleticsTotal, out charge.AthleticsDie)
+                ? _conditions.RollSkillAgainst(user, "Athletics", CFAbility.Strength, dc, out charge.AthleticsTotal, out charge.AthleticsDie, against: enemy)
                 : CFDegrees.DegreeOfSuccess(charge.AthleticsDie, charge.AthleticsTotal - charge.AthleticsDie, dc);
             if (degree is not (CFDegree.Success or CFDegree.CriticalSuccess))
                 return false;

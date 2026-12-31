@@ -69,7 +69,7 @@ public sealed partial class CFSkillActionSystem
         var observers = Observers(user);
         // The total also decides whether a thief finds it later.
         var results = _conditions.RollGroupSkill(user, "Stealth", CFAbility.Dexterity,
-            observers, 0, _conditions.PerceptionDc, out var total, SmugglerDie(user));
+            observers, 0, _conditions.PerceptionDc, out var total, SmugglerDie(user), secret: true);
         for (var i = 0; i < results.Count; i++)
         {
             if (legend || results[i].IsSuccess())

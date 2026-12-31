@@ -25,8 +25,8 @@ public sealed partial class CFConditionSystem
         var victim = degree.IsSuccess() ? target : user;
         var source = degree.IsSuccess() ? BonMotPenalty : BadQuip;
         var value = degree == CFDegree.CriticalSuccess ? -3 : -2;
-        _bonuses.AddBonus(victim, CFBonusStat.Will, CFBonusType.Status, value, 60f, source: source);
-        _bonuses.AddBonus(victim, CFBonusStat.Perception, CFBonusType.Status, value, 60f, source: source);
+        _bonuses.AddBonus(victim, CFBonusStat.Will, CFBonusType.Status, value, 60f, source: source, label: Loc.GetString("cf-factor-bon-mot"));
+        _bonuses.AddBonus(victim, CFBonusStat.Perception, CFBonusType.Status, value, 60f, source: source, label: Loc.GetString("cf-factor-bon-mot"));
     }
 
     public bool CanRetort(EntityUid user)

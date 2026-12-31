@@ -118,7 +118,7 @@ public sealed partial class CFConditionSystem
             if (worst > 0)
             {
                 foreach (var stat in SicknessPenalties)
-                    _bonuses.AddPermanentBonus(uid, stat, CFBonusType.Status, -worst, source: SicknessSource);
+                    _bonuses.AddPermanentBonus(uid, stat, CFBonusType.Status, -worst, source: SicknessSource, label: Loc.GetString("cf-hud-status-sickened"));
             }
             Dirty(uid, cond);
         }

@@ -75,7 +75,7 @@ public sealed partial class CFNpcAttitudeSystem
         kit.Role = role;
         kit.SeenBy.Add(target);
         var check = _conditions.RollSkillAgainst(user, "Deception", CFAbility.Charisma,
-            _conditions.PerceptionDc(target), out _);
+            _conditions.PerceptionDc(target), out _, secret: true);
         if (check.IsSuccess())
         {
             kit.Fooled.Add(target);

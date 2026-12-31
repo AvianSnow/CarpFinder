@@ -38,6 +38,7 @@ public sealed partial class CFHarvestSystem : EntitySystem
 
     [Dependency] private INetManager _net = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -188,7 +189,7 @@ public sealed partial class CFHarvestSystem : EntitySystem
 
         var modifier = CFDefense.SkillModifier(_prototypes, combat, abilities, Skill, CFAbility.Wisdom,
             _conditions.SkillBonus(user, Skill));
-        return CFDefense.Roll(_random, modifier, CFCraftingRules.LevelDc(Level(target)));
+        return _rolls.RollCheck(user, "cf-log-harvest", modifier, CFCraftingRules.LevelDc(Level(target)));
     }
 
     private int Level(EntityUid target)

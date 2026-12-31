@@ -376,7 +376,7 @@ public sealed partial class CFBeastTechniqueSystem : EntitySystem
         if (bonus == 0)
             return false;
 
-        _bonuses.AddBonus(uid, CFBonusStat.AttackRoll, CFBonusType.Circumstance, bonus, 1f, source: ChargeSource);
+        _bonuses.AddBonus(uid, CFBonusStat.AttackRoll, CFBonusType.Circumstance, bonus, 1f, source: ChargeSource, label: Loc.GetString("cf-factor-charge"));
         try
         {
             if (kind == CFBeastTechnique.LeapingCharge)

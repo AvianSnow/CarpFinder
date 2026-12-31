@@ -10,6 +10,14 @@
     <PanelContainer Name="ChatWindowPanel" Access="Public" HorizontalExpand="True" VerticalExpand="True"
                     StyleClasses="ChatPanel">
         <BoxContainer Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True" VerticalExpand="True">
+            <!-- CarpFinder: Chat or Log, see ChatBox.CF.cs -->
+            <BoxContainer Name="CFViews" Access="Public" Orientation="Horizontal" Margin="8 6 8 0" Visible="False">
+                <Button Name="CFChatView" Access="Public" ToggleMode="True" Pressed="True" StyleClasses="OpenRight"
+                        MinWidth="64" Text="{Loc 'cf-chat-view-chat'}" ToolTip="{Loc 'cf-chat-view-chat-tooltip'}" />
+                <Button Name="CFLogView" Access="Public" ToggleMode="True" StyleClasses="OpenLeft"
+                        MinWidth="64" Text="{Loc 'cf-chat-view-log'}" ToolTip="{Loc 'cf-chat-view-log-tooltip'}" />
+            </BoxContainer>
+            <!-- CarpFinder end -->
             <OutputPanel Name="Contents" HorizontalExpand="True" VerticalExpand="True" Margin="8 8 8 4" ShowScrollDownButton="True" />
             <controls:ChatInputBox HorizontalExpand="True" Name="ChatInput" Access="Public" Margin="2"/>
         </BoxContainer>

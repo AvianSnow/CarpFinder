@@ -42,7 +42,7 @@ public sealed partial class CFCharmedSleepSystem : EntitySystem
             return fooled;
 
         var degree = _conditions.RollSkillAgainst(sleeper, "Deception", CFAbility.Charisma,
-            _conditions.PerceptionDc(observer), out _, itemBonus: Bonus(sleeper, combat));
+            _conditions.PerceptionDc(observer), out _, itemBonus: Bonus(sleeper, combat), secret: true);
         return charm.Fooled[observer] = degree.IsSuccess();
     }
 }

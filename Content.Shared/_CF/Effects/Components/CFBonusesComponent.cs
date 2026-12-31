@@ -78,6 +78,10 @@ public sealed partial class CFActiveBonus
     /// <summary>What added a bonus that can end early, such as a stance. See <see cref="CFBonusSystem.RemoveBonusesFrom"/>.</summary>
     [DataField]
     public string? Source;
+
+    /// <summary>What the chat's Log calls it, already worded. A spell's or an aura's name comes from its source.</summary>
+    [DataField]
+    public string? Label;
 }
 
 /// <summary>One save result that becomes a degree better, such as a success against fear.</summary>

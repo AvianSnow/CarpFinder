@@ -43,6 +43,7 @@ public sealed partial class CFEffectSystem : EntitySystem
     [Dependency] private ProfManager _prof = default!;
     [Dependency] private CFSpellshapeSystem _spellshapes = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
 
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -852,6 +853,15 @@ public sealed partial class CFEffectSystem : EntitySystem
                 - _bonuses.Total(target, CFBonusStat.ArmorClass);
             ward = Math.Max(0, extra - _shields.RaisedBonus(target) - cover);
         }
+        var factors = _rolls.Collect(user, target);
+        if (factors != null)
+        {
+            _conditions.AddFactor(factors, "cf-factor-cover", cover, onDc: true);
+            _conditions.AddFactor(factors, "cf-factor-protection", ward, onDc: true);
+            if (!_conditions.Petrified(target))
+                _conditions.AddArmorFactors(factors, target, user);
+        }
+
         armorClass += cover + ward;
         armorClass += _bonuses.AgainstSource(target, CFBonusStat.ArmorClass, user);
         armorClass -= check.TargetAcPenalty;
@@ -862,14 +872,21 @@ public sealed partial class CFEffectSystem : EntitySystem
             && !_conditions.Petrified(target))
         {
             armorClass = 10 + _conditions.DefenseModifier(target, against);
+            factors?.Clear();
         }
+
+        if (factors != null)
+            _conditions.AddAttackFactors(factors, user, target, ranged: true);
 
         attackBonus += check.AttackModifier;
         attackBonus += _bonuses.Total(user, CFBonusStat.AttackRoll);
         attackBonus += _bonuses.AgainstSource(user, CFBonusStat.AttackRoll, target);
         attackBonus -= _conditions.Frightened(user);
         attackBonus += _conditions.CircumstanceAttackPenalty(user, target, ranged: true);
-        attackBonus += _conditions.NoteAttackRoll(user, target, melee: false);
+        var noted = _conditions.NoteAttackRoll(user, target, melee: false);
+        attackBonus += noted;
+        if (factors != null)
+            _conditions.AddFactor(factors, "cf-factor-support", noted);
         if (check.MultipleAttackPenalty)
         {
             attackBonus += _actions.MapPenalty(user, agile: false);
@@ -880,14 +897,19 @@ public sealed partial class CFEffectSystem : EntitySystem
         if (!altered)
             EntityManager.System<CFHeroPointSystem>().TryReroll(user, ref d20, attackBonus, armorClass);
 
-        return AttackDegree(user, target, d20, attackBonus, armorClass);
+        return AttackDegree(user, target, d20, attackBonus, armorClass, factors);
     }
 
     /// <summary>A rolled attack's result, after the target's reactions. A spell is not a projectile, so it counts as melee to them.</summary>
-    public CFDegree AttackDegree(EntityUid user, EntityUid target, int d20, int attackBonus, int armorClass)
+    public CFDegree AttackDegree(EntityUid user, EntityUid target, int d20, int attackBonus, int armorClass, List<Content.Shared.CF.RollLog.CFRollFactor>? factors = null)
     {
         var degree = CFDegrees.DegreeOfSuccess(d20, attackBonus, armorClass);
-        return _reactions.AnswerAttack(target, user, ranged: false, d20, attackBonus, ref armorClass, degree, strike: false);
+        var before = armorClass;
+        degree = _reactions.AnswerAttack(target, user, ranged: false, d20, attackBonus, ref armorClass, degree, strike: false);
+        if (factors != null)
+            _conditions.AddFactor(factors, "cf-factor-reaction", armorClass - before, onDc: true);
+        _rolls.Attack(user, target, null, d20, attackBonus, armorClass, degree, factors);
+        return degree;
     }
 
     /// <summary>A source's traits: those on the entity, and for a spell those on its prototype.</summary>

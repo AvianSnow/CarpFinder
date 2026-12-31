@@ -45,6 +45,7 @@ public sealed partial class CFLockSystem : EntitySystem
     public const int JammedPenalty = -2;
 
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private LockSystem _lock = default!;
@@ -261,7 +262,7 @@ public sealed partial class CFLockSystem : EntitySystem
         var d20 = _random.Next(1, 21);
         modifier -= ent.Comp.BlastPenalty;
         var total = d20 + modifier;
-        var degree = CFDegrees.DegreeOfSuccess(d20, modifier, ent.Comp.Dc);
+        var degree = _rolls.RollCheck(user, "cf-log-blast", modifier, ent.Comp.Dc, d20);
         PopupRoll(user, Loc.GetString("cf-lock-blast"), total, degree);
         ent.Comp.Tampered = true;
         switch (degree)

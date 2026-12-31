@@ -111,7 +111,7 @@ public sealed partial class CFWarbandSystem : EntitySystem
         {
             if (_conditions.Deafened(uid) || _conditions.IsImmuneToTraits(uid, CryTraits))
                 continue;
-            _bonuses.AddBonus(uid, CFBonusStat.AttackRoll, CFBonusType.Status, 1, 6f, source: source);
+            _bonuses.AddBonus(uid, CFBonusStat.AttackRoll, CFBonusType.Status, 1, 6f, source: source, label: Loc.GetString("cf-factor-battle-cry"));
             _bonuses.AddBonus(uid, CFBonusStat.Damage, CFBonusType.Status, 1, 6f, source: source);
         }
 

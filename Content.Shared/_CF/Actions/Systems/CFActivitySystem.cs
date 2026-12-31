@@ -372,7 +372,7 @@ public sealed partial class CFActivitySystem : EntitySystem
                 // Superstition: the same amount in real Hit Points, once per 10 minutes.
                 if (opt.RageHeals && now >= opt.RageHealReadyAt)
                 {
-                    _dying.RestoreHitPoints(user, level + constitution);
+                    _dying.RestoreHitPoints(user, level + constitution, user);
                     opt.RageHealReadyAt = now + TimeSpan.FromMinutes(10);
                 }
             }

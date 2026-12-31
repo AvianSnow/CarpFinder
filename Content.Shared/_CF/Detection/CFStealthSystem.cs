@@ -757,7 +757,8 @@ public sealed partial class CFStealthSystem : EntitySystem
             CFAbility.Dexterity,
             _conditions.PerceptionDc(observer),
             out _,
-            itemBonus: Math.Max(cover, _conditions.OutwitBonus(user, observer)));
+            itemBonus: Math.Max(cover, _conditions.OutwitBonus(user, observer)),
+            secret: true);
     }
 
     /// <summary>Concealed by a condition, or by dim light or darkness the observer cannot see in.</summary>

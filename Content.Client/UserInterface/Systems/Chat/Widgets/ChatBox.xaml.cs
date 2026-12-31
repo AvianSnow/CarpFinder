@@ -47,6 +47,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         _controller.MessageAdded += OnMessageAdded;
         _controller.HighlightsUpdated += OnHighlightsUpdated;
         _controller.RegisterChat(this);
+        InitializeCFViews(); // CarpFinder: the Chat and Log buttons
     }
 
     private void OnTextEntered(LineEditEventArgs args)
@@ -57,7 +58,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     private void OnMessageAdded(ChatMessage msg)
     {
         _sawmill.Debug($"{msg.Channel}: {msg.Message}");
-        if (!ChatInput.FilterButton.Popup.IsActive(msg.Channel))
+        if (!CFShows(msg.Channel)) // CarpFinder: the Log view shows only rolls, else the filters decide
         {
             return;
         }
@@ -241,6 +242,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         base.Dispose(disposing);
 
         if (!disposing) return;
+        _controller.FilterableChannelsChanged -= OnCFChannelsChanged; // CarpFinder
         _controller.UnregisterChat(this);
         ChatInput.Input.OnTextEntered -= OnTextEntered;
         ChatInput.Input.OnKeyBindDown -= OnInputKeyBindDown;

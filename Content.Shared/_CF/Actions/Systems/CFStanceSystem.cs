@@ -210,7 +210,8 @@ public sealed partial class CFStanceSystem : EntitySystem
 
         foreach (var bonus in ent.Comp.Bonuses)
         {
-            _bonuses.AddPermanentBonus(user, bonus.Stat, bonus.Type, bonus.Value, skill: bonus.Skill, source: BonusSource);
+            _bonuses.AddPermanentBonus(user, bonus.Stat, bonus.Type, bonus.Value, skill: bonus.Skill, source: BonusSource,
+                label: MetaData(ent).EntityName);
         }
 
         // Before the refresh, so what a handler adds under BonusSource counts at once.

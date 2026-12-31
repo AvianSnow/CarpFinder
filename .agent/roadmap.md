@@ -726,6 +726,9 @@ Follow the [magic item plan](magic-items.md) for the level 10 catalog. The first
 - [x] A slider for how see-through the HUD and guidebook are, and slots in the theme's own colour (29 December 2026).
 - [x] Every window follows that slider, not only the HUD and guidebook, and the HUD, windows, chat and lobby all start at 85% (31 December 2026). Tests: `CFStyleThemeTest`.
 - [x] Three HUD layouts down the left side, beside Default and Separated (31 December 2026): The Rack, Full View and Two Sides, with worn gear that folds away. The body's alerts are a grid two wide on every layout. With the UI scale on Automatic, a screen lower than 900 pixels gets 75%. Tests: `CFSideHudTest`, `CFSmallScreenScaleTest`. Designs: https://www.figma.com/design/bJFXXezus0I36bUFxjy5sA
+- [x] A Log in the chat, after Baldur's Gate 3 (31 December 2026): two buttons above the chat, Chat and Log. The Log has every roll, damage, healing and fall players are part of. Tests: `CFRollLogTest`.
+- [x] The Log hides monsters' AC, DCs and modifiers, and says which bonus or penalty changed a result (31 December 2026), after Foundry's "PF2e Modifiers Matter". Tests: `CFRollFactorsTest`, `CFRollLogTest`.
+- [ ] The Log, when next touched: what changed a check rolled once against several creatures, or an escape, a dispel or another check outside the shared rolls; where a modifier comes from (proficiency, bonuses, the attack penalty), and the checks that roll their own d20 without it, such as noticing a trap, Topple the Titans and the Resurrection Gem.
 - [ ] Separated leaves a black strip beside its chat on a wide screen.
 - [ ] Journal: tree and fold arrows, and check box outlines, are white on cream.
 - [ ] Common tab icons are stock placeholders (Grapple, Feint, Aid, Recall Knowledge). Throw, Stride, Reposition and Sneak have no button.
@@ -778,6 +781,8 @@ Tests that fail now and then. A `Skipped` with "Test was dirty-disposed" is a fa
 - Stock `TestAntagGhostRoles("ParadoxCloneSpawn")` and `TestEventScheduler("ParadoxCloneSpawn")` always fail. The event is never used here.
 - `CFNewArtTest.SwappedSheetsMatchTheEngineNumbering` always fails (29 December 2026): `Walls/cave_stone.rsi` has no corner state files under the names it looks for.
 - A player on an old laptop (i5-4200U, Intel HD 4400) freezes for about 15 seconds as the lobby opens. Decoding the lobby music (1 second on a fast computer) and building the character editor (half a second, no longer done on joining) explain part of it. Their next log's `cf.freeze` lines say the rest.
+- `CFRecallExamineTest.TheExamineRequestRollsRecall` fails whenever it runs after other tests, and passes alone (31 December 2026).
+- `CFManeuverTest.TripKnocksProneAndACriticalFailureDropsTheTripper` fails on a natural 20, 1 run in 20: force the roll.
 - An adventure rift's generated map (`CFAdventureSiteSystem.Open`) is never deleted within a round.
 - `CFEffectPipelineTest.WillSaveAppliesConditionByDegree` always fails: it expects the legacy Fear (frightened 2 on a critical failure); the remaster's is 3. Update the test.
 - `CFJuvenileHornedDragonTest.WhileItRechargesItOnlyGoesForWhatComesClose(2)` always fails: at 2 tiles the lair keeper already counts the hero in reach and Strikes without closing.

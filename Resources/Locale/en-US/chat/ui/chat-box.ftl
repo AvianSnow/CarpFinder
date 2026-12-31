@@ -29,7 +29,8 @@ hud-chatbox-channel-Radio = Radio
 hud-chatbox-channel-Notifications = Notifications
 hud-chatbox-channel-Server = Server
 hud-chatbox-channel-Visual = Actions
-hud-chatbox-channel-Damage = Damage
+# CarpFinder: this channel carries our Log of rolls and damage
+hud-chatbox-channel-Damage = Log
 hud-chatbox-channel-Unspecified = Unspecified
 
 hud-chatbox-highlights = Highlights:

@@ -1115,11 +1115,24 @@ public sealed partial class CFReactionSystem : EntitySystem
         }
     }
 
-    /// <summary>Gives a saving throw the chance of being improved. Fires only if that could help.</summary>
+    /// <summary>The same for a caller that has no use for the die a reroll leaves.</summary>
     public CFDegree AnswerSave(
         EntityUid uid,
         CFDefenseType defense,
         int d20,
+        int modifier,
+        int dc,
+        ref int total,
+        CFDegree degree,
+        HashSet<ProtoId<CFTraitPrototype>>? traits = null,
+        bool fortune = false)
+        => AnswerSave(uid, defense, ref d20, modifier, dc, ref total, degree, traits, fortune);
+
+    /// <summary>Gives a saving throw the chance of being improved. Fires only if that could help.</summary>
+    public CFDegree AnswerSave(
+        EntityUid uid,
+        CFDefenseType defense,
+        ref int d20,
         int modifier,
         int dc,
         ref int total,
@@ -1165,6 +1178,7 @@ public sealed partial class CFReactionSystem : EntitySystem
                 if (reaction.KeepsBetter && rerolled <= degree)
                     return degree;
 
+                d20 = second;
                 total = second + modifier;
                 return rerolled;
             }

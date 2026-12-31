@@ -20,6 +20,7 @@ public sealed partial class ChannelFilterPopup : Popup
         ChatChannel.Emotes,
         ChatChannel.Radio,
         ChatChannel.Notifications,
+        ChatChannel.Damage, // CarpFinder: the Log of rolls and damage
         ChatChannel.LOOC,
         ChatChannel.OOC,
         ChatChannel.Dead,
@@ -92,7 +93,7 @@ public sealed partial class ChannelFilterPopup : Popup
                 checkbox = new ChannelFilterCheckbox(channel);
                 _filterStates.Add(channel, checkbox);
                 checkbox.OnPressed += CheckboxPressed;
-                checkbox.Pressed = true;
+                checkbox.Pressed = channel != ChatChannel.Damage; // CarpFinder: rolls have a view of their own, so they start hidden here
             }
 
             if ((channels & channel) == 0)

@@ -57,7 +57,7 @@ public sealed partial class CFSkillActionSystem
 
         var observers = Observers(user);
         var results = _conditions.RollGroupSkill(user, "Thievery", CFAbility.Dexterity,
-            observers, 0, _conditions.PerceptionDc);
+            observers, 0, _conditions.PerceptionDc, secret: true);
         for (var i = 0; i < results.Count; i++)
         {
             if (results[i].IsSuccess())

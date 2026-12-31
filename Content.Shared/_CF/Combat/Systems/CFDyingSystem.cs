@@ -30,6 +30,7 @@ public sealed partial class CFDyingSystem : EntitySystem
     [Dependency] private CFReactionSystem _reactions = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
@@ -281,7 +282,8 @@ public sealed partial class CFDyingSystem : EntitySystem
             _damageable.HealEvenly((target, damageable), -amount, origin: healer);
         }
 
-        _ = healedCf;
+        if (healer is { } from)
+            _rolls.Healed(target, healedCf, from);
     }
 
     /// <summary>A long rest: full hit points and no wounded. The dead and dying get nothing.</summary>
@@ -338,7 +340,7 @@ public sealed partial class CFDyingSystem : EntitySystem
             _bonuses.Total(healer, CFBonusStat.SkillChecks, skill: "Medicine"));
         var dc = CFDyingTrackerComponent.BaseStabilizeDc + patient.Dying;
         var d20 = _random.Next(1, 21);
-        var degree = CFDegrees.DegreeOfSuccess(d20, bonus, dc);
+        var degree = _rolls.RollCheck(healer, "cf-log-stabilize", bonus, dc, d20);
         var total = d20 + bonus;
 
         _popup.PopupEntity(
@@ -439,7 +441,7 @@ public sealed partial class CFDyingSystem : EntitySystem
     {
         var dc = RecoveryDc(uid, combatant);
         var d20 = _random.Next(1, 21);
-        var degree = CFDegrees.DegreeOfSuccess(d20, 0, dc);
+        var degree = _rolls.RollCheck(uid, "cf-log-recovery", 0, dc, d20);
 
         var delta = degree switch
         {
@@ -493,6 +495,7 @@ public sealed partial class CFDyingSystem : EntitySystem
         if (value >= deathValue && EntityManager.System<CFFastHealingSystem>().Active(target))
             value = deathValue - 1;
 
+        var before = combatant.Dying;
         combatant.Dying = Math.Max(0, value);
         Dirty(target, combatant);
 
@@ -501,6 +504,9 @@ public sealed partial class CFDyingSystem : EntitySystem
 
         if (combatant.Dying > 0)
         {
+            if (combatant.Dying != before)
+                _rolls.Dying(target, combatant.Dying);
+
             var tracker = EnsureComp<CFDyingTrackerComponent>(target);
             if (knockedOut || tracker.NextRecoveryCheck == default)
             {
@@ -565,6 +571,7 @@ public sealed partial class CFDyingSystem : EntitySystem
         RemCompDeferred<CFDyingTrackerComponent>(target);
 
         SyncSs14Dead(target, origin);
+        _rolls.Died(target, origin);
         PopupPvs(Loc.GetString("cf-combat-dying-death"), target, PopupType.LargeCaution);
 
         if (combatant.DiesAtZeroHp && origin is { } killer && killer != target)

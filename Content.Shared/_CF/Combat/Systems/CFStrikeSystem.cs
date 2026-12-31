@@ -47,6 +47,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
     [Dependency] private Content.Shared.CF.MonsterGear.CFMonsterGearSystem _gear = default!;
     [Dependency] private CFWarbandSystem _warband = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private ProfManager _prof = default!;
@@ -471,8 +472,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
         var ac = ArmorClassAgainst(user, target, defender, melee: false, unseen: false, isObject: false, alreadyDown: false);
         modifier += _conditions.NoteAttackRoll(user, target, false);
         var roll = _random.Next(1, 21);
-        var degree = CFDegrees.DegreeOfSuccess(roll, modifier, ac);
-        return AdjustDefense(target, user, true, roll, modifier, ref ac, degree) is CFDegree.Success or CFDegree.CriticalSuccess;
+        var degree = AdjustDefense(target, user, true, roll, modifier, ref ac, CFDegrees.DegreeOfSuccess(roll, modifier, ac));
+        _rolls.Attack(user, target, null, roll, modifier, ac, degree);
+        return degree.IsSuccess();
     }
 
     /// <summary>
@@ -951,13 +953,27 @@ public sealed partial class CFStrikeSystem : EntitySystem
         var support = EntityManager.System<CFCompanionSupportSystem>();
         var aid = _conditions.TakeAid(user);
         var circumstanceFloor = Math.Max(0, aid);
-        var attackBonus = mapPenalty + attackPenalty + (isObject ? 0 : support.AttackBonus(user, target)) + Math.Min(0, aid) + (isObject ? 0 : _taunts.NoteAttack(user, target))
+        var supported = isObject ? 0 : support.AttackBonus(user, target);
+        var taunted = isObject ? 0 : _taunts.NoteAttack(user, target);
+
+        // What passing bonuses and penalties are in this roll, for the Log. Null when no player is part of it.
+        var factors = _rolls.Collect(user, target);
+        if (factors != null)
+        {
+            AddStandingFactors(factors, user, target, weapon);
+            _conditions.AddFactor(factors, "cf-factor-support", supported);
+            _conditions.AddFactor(factors, "cf-factor-taunted", taunted);
+            _conditions.AddFactor(factors, "cf-log-aid", Math.Min(0, aid));
+        }
+
+        var attackBonus = mapPenalty + attackPenalty + supported + Math.Min(0, aid) + taunted
                           + StandingAttackBonus(user, target, attackerCombat, attackerAbilities, weapon, distanceFeet, ignoreVolley);
 
         // Sweep: +1 circumstance when this turn's earlier attack went at a different creature.
         var attacksBefore = AttacksBefore(mapPenalty);
         TryComp(user, out CFActionPoolComponent? pool);
-        if (weapon.Traits.Sweep && attacksBefore > 0 && pool?.LastStrikeTarget is { } last && last != target)
+        var swept = weapon.Traits.Sweep && attacksBefore > 0 && pool?.LastStrikeTarget is { } last && last != target;
+        if (swept)
             circumstanceFloor = Math.Max(circumstanceFloor, 1);
 
         if (pool != null)
@@ -972,6 +988,9 @@ public sealed partial class CFStrikeSystem : EntitySystem
             return false;
         }
 
+        if (factors != null)
+            AddArmorFactors(factors, user, target, melee, unseen, isObject, alreadyDown, ignoreConcealed);
+
         var targetAc = ArmorClassAgainst(user, target, defender, melee, unseen, isObject, alreadyDown, ignoreConcealed);
         var scuttled = !isObject && !alreadyDown && HasComp<CFCrabShellComponent>(target)
                        && EntityManager.System<CFWoodlandMonsterSystem>().TryScuttle(target, user);
@@ -979,11 +998,17 @@ public sealed partial class CFStrikeSystem : EntitySystem
         {
             var circumstance = Math.Max(_bonuses.TotalOfType(target, CFBonusStat.ArmorClass, CFBonusType.Circumstance),
                 _cover.AcBonus(target, user, !melee, ignoreConcealed));
-            targetAc += Math.Max(0, 2 - circumstance);
+            var tucked = Math.Max(0, 2 - circumstance);
+            targetAc += tucked;
+            if (factors != null)
+                _conditions.AddFactor(factors, "cf-factor-reaction", tucked, onDc: true);
         }
         if (_tomes.TakeInsight(user, target))
             circumstanceFloor = Math.Max(circumstanceFloor, 1);
-        attackBonus += _conditions.NoteAttackRoll(user, target, melee, circumstanceFloor);
+        var noted = _conditions.NoteAttackRoll(user, target, melee, circumstanceFloor);
+        attackBonus += noted;
+        if (factors != null)
+            _conditions.AddFactor(factors, aid > 0 && aid >= circumstanceFloor ? "cf-log-aid" : swept ? "cf-factor-sweep" : "cf-factor-support", noted);
 
         var rolled = weapon with { DamageType = ChooseDamageType(target, weapon) };
         // Die size goes up one step at most, however many things would raise it.
@@ -1060,6 +1085,8 @@ public sealed partial class CFStrikeSystem : EntitySystem
         // A thrall attacks with its Necromancer's spell attack.
         if (TryComp(user, out CFThrallComponent? thrall) && TryComp(thrall.Necromancer, out CFCombatantComponent? masterCombat))
         {
+            // Nothing on the thrall itself counts any more, only what is on its target.
+            factors?.RemoveAll(factor => !factor.OnDc);
             attackBonus = CFCasting.Spellcasting(_prototypes, masterCombat, CompOrNull<CFAbilityScoreComponent>(thrall.Necromancer)).AttackBonus;
             for (var i = 0; i < thrall.ChargeDice; i++)
             {
@@ -1116,7 +1143,12 @@ public sealed partial class CFStrikeSystem : EntitySystem
 
         var degree = CFDegrees.DegreeOfSuccess(d20, attackBonus, targetAc);
         if (!isObject)
+        {
+            var before = targetAc;
             degree = AdjustDefense(target, user, !melee, d20, attackBonus, ref targetAc, degree);
+            if (factors != null)
+                _conditions.AddFactor(factors, "cf-factor-reaction", targetAc - before, onDc: true);
+        }
 
         var damage = 0;
         var sneakHit = false;
@@ -1124,6 +1156,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
         if (degree is CFDegree.Failure or CFDegree.CriticalFailure && !isObject && HasComp<CFThrallComponent>(target))
             degree = CFDegree.Success;
 
+        _rolls.Attack(user, target, weaponUid, d20, attackBonus, targetAc, degree, factors);
         var criticalHit = degree == CFDegree.CriticalSuccess;
         var hit = degree is CFDegree.Success or CFDegree.CriticalSuccess;
 
@@ -1167,6 +1200,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 var doubled = criticalHit && !_conditions.ImmuneToCriticalHits(target);
                 var specialization = _weapons.SpecializationDamage(attackerCombat, style, weapon);
                 damage = CFMelee.RollStrikeDamage(_random, rolled, damageMod + specialization.Weapon, doubled, extra);
+                var rolledDamage = damage;
                 var weakness = isObject ? 0 : _bonuses.ExploitedWeakness(style, target);
                 if (HasComp<CFWerewolfComponent>(target))
                     weakness = Math.Max(weakness, EntityManager.System<CFWoodlandMonsterSystem>().SilverWeakness(target, weaponUid));
@@ -1197,6 +1231,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 if (TryComp(target, out CFFormationComponent? formation))
                     damage = CFFormationSystem.LimitDamage(formation, defender, damage);
 
+                _rolls.Damage(user, target, damage, rolledDamage, rolled.DamageType);
                 if (damage > 0)
                 {
                     if (!HasComp<CFHydraComponent>(target)
@@ -1260,6 +1295,7 @@ public sealed partial class CFStrikeSystem : EntitySystem
                 damage = _tempHp.Absorb(target, defender, damage);
                 if (TryComp(target, out CFFormationComponent? formation))
                     damage = CFFormationSystem.LimitDamage(formation, defender, damage);
+                _rolls.Damage(user, target, damage, 2, "precision");
                 defender.CurrentHp = Math.Max(0, defender.CurrentHp - damage);
                 Dirty(target, defender);
                 MirrorToSs14(user, target, defender, damage, "precision", isObject);

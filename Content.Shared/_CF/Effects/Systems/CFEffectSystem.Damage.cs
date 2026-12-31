@@ -126,6 +126,7 @@ public sealed partial class CFEffectSystem
         if (!_bridge.TryEnsureCombatTarget(target, out var combat, out var hardness, out var isObject))
             return;
 
+        var rolled = amount;
         var formation = CompOrNull<CFFormationComponent>(target);
         amount = _bonuses.ModifyDamage(target, damageType, amount, magical, area ? formation?.AreaWeakness ?? 0 : 0);
         if (isObject && hardness > 0)
@@ -134,12 +135,16 @@ public sealed partial class CFEffectSystem
         var display = amount > 0 && critical ? CFDegree.CriticalSuccess : CFDegree.Success;
         if (!isObject && amount > 0 && !persistent && HasComp<CFHydraComponent>(target)
             && EntityManager.System<CFHydraSystem>().RouteDamage(user, target, amount, damageType, area))
+        {
+            _rolls.Damage(user, target, amount, rolled, damageType, persistent);
             return;
+        }
 
         if (!isObject && _dying.IsDown(combat))
         {
             if (amount <= 0)
                 return;
+            _rolls.Damage(user, target, amount, rolled, damageType, persistent);
             EntityManager.System<CFFastHealingSystem>().Deactivate(target, damageType);
             _dying.ApplyDamageWhileDown(target, combat, critical, user);
             ShowNumber(target, display, amount, damageType);
@@ -161,6 +166,7 @@ public sealed partial class CFEffectSystem
                 amount = CFFormationSystem.LimitDamage(formation, combat, amount, area);
         }
 
+        _rolls.Damage(user, target, amount, rolled, damageType, persistent);
         if (amount > 0)
         {
             combat.CurrentHp = Math.Max(0, combat.CurrentHp - amount);

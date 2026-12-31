@@ -26,6 +26,7 @@ public sealed partial class CFSpellSystem : EntitySystem
     [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private CFPsiSystem _psi = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -492,6 +493,7 @@ public sealed partial class CFSpellSystem : EntitySystem
         if (!HasComp<CFMessageSpellComponent>(spell) && !_spellshapes.IsSubtle(caster))
         {
             _vfx.Cast(caster, spell);
+            _rolls.Cast(caster, spell);
 
             _reactions.RecognizeSpell(caster, spell.Comp);
 

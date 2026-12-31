@@ -7,6 +7,8 @@ Nearly everything is a check: a d20 plus a modifier, against a DC. Beat or meet 
 
 An attack roll is a check against the target's AC. A saving throw is the target's check against your DC.
 
+To see the numbers, click [bold]Log[/bold] above the chat. It lists the rolls, damage and healing around you, and [bold]Chat[/bold] goes back to what is said. A monster's AC and DCs are not shown, and of its rolls you see only the total. When a bonus or penalty such as flanking changed the result, a line under the roll says so.
+
 ## Where to start
 - [textlink="Actions" link="CFActionEconomy"]: the action pool, reactions, and what "until your next turn" means here.
 - [textlink="Strikes" link="CFStrikes"]: attacking, the multiple attack penalty, critical hits.

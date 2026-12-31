@@ -717,7 +717,7 @@ public sealed partial class CFAuraSystem : EntitySystem
     {
         var effect = entry.Effect;
         if (effect.Stat is { } stat)
-            _bonuses.AddPermanentBonus(target, stat, effect.Type, effect.Value, effect.Trait, effect.Skill, source: Source(owner, entry));
+            _bonuses.AddPermanentBonus(target, stat, effect.Type, effect.Value, effect.Trait, effect.Skill, source: Source(owner, entry), label: Label(entry));
 
         if (effect.Resistance is { } resistance)
         {
@@ -829,6 +829,18 @@ public sealed partial class CFAuraSystem : EntitySystem
     public static bool IsAuraSource(string? source)
     {
         return source != null && source.StartsWith(SourcePrefix, StringComparison.Ordinal);
+    }
+
+    /// <summary>The spell or composition an entry is from, for the chat's Log.</summary>
+    private string? Label(CFAuraEntry entry)
+    {
+        if (entry.Spell is { } spell && !TerminatingOrDeleted(spell))
+            return MetaData(spell).EntityName;
+
+        return entry.Effect.Composition.Length > 0
+               && _prototypes.TryIndex<Content.Shared.CF.Character.CFSpellPrototype>(entry.Effect.Composition, out var composition)
+            ? composition.Name
+            : null;
     }
 
     private static string Source(EntityUid owner, CFAuraEntry entry)

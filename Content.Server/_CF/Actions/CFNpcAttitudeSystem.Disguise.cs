@@ -278,7 +278,7 @@ public sealed partial class CFNpcAttitudeSystem
         var bonus = asTraveller ? TravellerBonus(user)
             : voice ? VoiceBonus(user, skill) : HumanDisguiseBonus(user, asSelf);
         var degree = _conditions.RollSkillAgainst(user, skill, ability,
-            _conditions.PerceptionDc(target), out _, itemBonus: bonus);
+            _conditions.PerceptionDc(target), out _, itemBonus: bonus, secret: true);
         var conversation = Conversation(contact, user) ?? new CFConversation { Attitude = CFNpcAttitude.Indifferent };
         conversation.Impersonated = true;
         conversation.RecognizedCourier = !asSelf && !asTraveller && degree.IsSuccess();

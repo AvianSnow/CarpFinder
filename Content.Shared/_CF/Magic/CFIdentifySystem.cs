@@ -213,7 +213,7 @@ public sealed partial class CFIdentifySystem : EntitySystem
             return null;
 
         var degree = _conditions.RollSkillAgainst(user, skill, ability, Dc(item) + harder, out _,
-            itemBonus: IdentifyBonus(user, skill, item));
+            itemBonus: IdentifyBonus(user, skill, item), secret: true);
         if (degree == CFDegree.CriticalFailure && CompOrNull<CFCombatOptionsComponent>(user)?.AssuredIdentification == true)
             degree = CFDegree.Failure;
         switch (degree)

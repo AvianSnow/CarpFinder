@@ -109,8 +109,8 @@ public sealed partial class CFMonsterPerformanceSystem : EntitySystem
             else if (results[i].IsSuccess())
             {
                 var duration = results[i] == CFDegree.CriticalSuccess ? 60f : 6f;
-                _bonuses.AddBonus(foe, CFBonusStat.Will, CFBonusType.Status, -1, duration, source: "goblin-song");
-                _bonuses.AddBonus(foe, CFBonusStat.Perception, CFBonusType.Status, -1, duration, source: "goblin-song");
+                _bonuses.AddBonus(foe, CFBonusStat.Will, CFBonusType.Status, -1, duration, source: "goblin-song", label: Loc.GetString("cf-factor-goblin-song"));
+                _bonuses.AddBonus(foe, CFBonusStat.Perception, CFBonusType.Status, -1, duration, source: "goblin-song", label: Loc.GetString("cf-factor-goblin-song"));
             }
         }
     }

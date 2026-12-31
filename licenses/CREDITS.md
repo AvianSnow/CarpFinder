@@ -28,5 +28,6 @@ Each keeps its own licence; every sprite and sound names its licence and author 
 
 - Pathfinder Second Edition rules (referenced via [Archives of Nethys](https://2e.aonprd.com/) and written in our own words) are used under the [Open Game License](OGL.md) (for 2019 Legacy Core rules) and the [ORC License](ORC.md) (for Remaster rules).
 - Monster part values, refining, and imbuing rules come from _Battlezoo Bestiary_ (Remastered) and _Battlezoo Bestiary: Strange & Unusual_ under the [ORC License](ORC.md).
+- The chat Log says which bonus or penalty changed a roll, after the Foundry VTT module [PF2e Modifiers Matter](https://github.com/shemetz/pf2e-modifiers-matter) by shemetz. Only the idea is theirs; the code is ours.
 - Prices of raw materials and trade goods come from [Kris's Compendium of Trade Goods](https://github.com/Syrious/kctg-a5e) by Kris (kristkos, Syrious), used with permission.
 - Additional mechanics are adapted from the [System Reference Document 5.2](SRD-5.2.md)

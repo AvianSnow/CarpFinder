@@ -91,7 +91,7 @@ public sealed partial class CFIdentifySystem
         if (!_net.IsServer || args.Cancelled || args.Handled || args.Target is not { } item || !CanTestAlchemy(ent, item))
             return;
         args.Handled = true;
-        var check = _conditions.RollSkillAgainst(ent, "Crafting", CFAbility.Intelligence, Dc(item), out _);
+        var check = _conditions.RollSkillAgainst(ent, "Crafting", CFAbility.Intelligence, Dc(item), out _, secret: true);
         if (check == CFDegree.Failure)
         {
             _popup.PopupEntity(Loc.GetString("cf-identify-alchemy-failure"), ent, ent);

@@ -58,6 +58,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private CFSizeSystem _sizes = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PullingSystem _pulling = default!;
@@ -221,7 +222,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
 
         var dc = _conditions.HoldsFast(target, 10 + _conditions.DefenseModifier(target, CFDefenseType.Fortitude)
             + EntityManager.System<CFBonusSystem>().Total(target, CFBonusStat.ManeuverDc));
-        var degree = CFDegrees.DegreeOfSuccess(d20 ?? _random.Next(1, 21), modifier, dc);
+        var degree = _rolls.RollCheck(user, "cf-log-shove-item", modifier, dc, d20, target);
         if (!degree.IsSuccess())
             return degree;
 
@@ -449,7 +450,7 @@ public sealed partial class CFManeuverSystem : EntitySystem
         // Escape is an attack even when Acrobatics is the strongest modifier.
         // An ally's Liberating Step grants an immediate attempt outside the victim's turn.
         var penalty = free ? 0 : _actions.TakeAttackMap(ent, CFAttackMap.Count);
-        var degree = CFDefense.Roll(_random, EscapeModifier(ent) + penalty, escapeDc);
+        var degree = _rolls.RollCheck(ent, "cf-log-escape", EscapeModifier(ent) + penalty, escapeDc, against: grabber);
         if (!degree.IsSuccess())
         {
             if (degree == CFDegree.CriticalFailure)

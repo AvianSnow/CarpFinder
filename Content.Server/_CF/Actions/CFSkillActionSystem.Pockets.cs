@@ -105,7 +105,7 @@ public sealed partial class CFSkillActionSystem
             if (_conditions.DisruptsManipulation(user) || !_hands.IsHolding(user, item))
                 return false;
             var degree = _conditions.RollSkillAgainst(user, "Thievery", CFAbility.Dexterity,
-                _conditions.PerceptionDc(target), out _);
+                _conditions.PerceptionDc(target), out _, against: target);
             if (!degree.IsSuccess())
             {
                 _popup.PopupEntity(Loc.GetString("cf-plant-noticed", ("user", user)), target, target);

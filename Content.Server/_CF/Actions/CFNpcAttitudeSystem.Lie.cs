@@ -94,7 +94,7 @@ public sealed partial class CFNpcAttitudeSystem
             return;
 
         var check = _conditions.RollSkillAgainst(ent, "Deception", CFAbility.Charisma,
-            LieDc(target), out _, itemBonus: args.ClaimInnocence ? InnocenceBonus(ent) : 0);
+            LieDc(target), out _, itemBonus: args.ClaimInnocence ? InnocenceBonus(ent) : 0, secret: true);
 
         var conversation = Conversation(contact, ent) ?? new CFConversation { Attitude = CFNpcAttitude.Indifferent };
         conversation.Lied = true;

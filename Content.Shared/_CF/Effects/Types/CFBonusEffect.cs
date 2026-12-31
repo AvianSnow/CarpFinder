@@ -71,7 +71,10 @@ public sealed partial class CFBonusEffect : CFEffect
         }
 
         var source = entities.System<CFCounteractSystem>().Note(args, target, DurationSeconds, bonus: true);
-        entities.System<CFBonusSystem>().AddBonus(target, Stat, Type, value, DurationSeconds, trait, Skill?.Id, source);
+        entities.System<CFBonusSystem>().AddBonus(target, Stat, Type, value, DurationSeconds, trait, Skill?.Id, source,
+            source == null && entities.HasComponent<Content.Shared.Actions.Components.ActionComponent>(args.Source)
+                ? entities.GetComponent<MetaDataComponent>(args.Source).EntityName
+                : null);
         if (Popup != null)
             entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString(Popup), target);
     }

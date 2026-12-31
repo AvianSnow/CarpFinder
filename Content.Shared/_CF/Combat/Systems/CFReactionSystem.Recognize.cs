@@ -143,7 +143,7 @@ public sealed partial class CFReactionSystem
             return CFDegree.Success;
         }
 
-        var degree = _conditions.RollSkillAgainst(ent, skill, ability, CFCraftingRules.Dc(rank * 2 - 1, cast.Rarity), out _);
+        var degree = _conditions.RollSkillAgainst(ent, skill, ability, CFCraftingRules.Dc(rank * 2 - 1, cast.Rarity), out _, secret: true);
         switch (degree)
         {
             case CFDegree.CriticalSuccess:

@@ -28,6 +28,7 @@ public sealed partial class CFBonusSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFArmorSystem _armor = default!;
     [Dependency] private CFShieldSystem _shields = default!;
@@ -52,6 +53,7 @@ public sealed partial class CFBonusSystem : EntitySystem
 
     /// <param name="trait">The bonus only counts against a source with this trait.</param>
     /// <param name="skill">With <see cref="CFBonusStat.SkillChecks"/>, the bonus only counts for this skill.</param>
+    /// <param name="label">What the chat's Log calls it when it changes a result.</param>
     public void AddBonus(
         EntityUid uid,
         CFBonusStat stat,
@@ -60,7 +62,8 @@ public sealed partial class CFBonusSystem : EntitySystem
         float seconds,
         ProtoId<CFTraitPrototype>? trait = null,
         string? skill = null,
-        string? source = null)
+        string? source = null,
+        string? label = null)
     {
         if (value == 0)
             return;
@@ -100,6 +103,7 @@ public sealed partial class CFBonusSystem : EntitySystem
             Trait = trait,
             Skill = skill,
             Source = source,
+            Label = label,
         });
         Dirty(uid, comp);
 
@@ -112,6 +116,9 @@ public sealed partial class CFBonusSystem : EntitySystem
     /// two untyped bonuses from two feats both count.
     /// </summary>
     /// <param name="source">Set this if the bonus can end, then call <see cref="RemoveBonusesFrom"/>.</param>
+    /// <param name="label">
+    /// What the chat's Log calls it when it changes a result. Only for one that comes and goes, not for a feat's.
+    /// </param>
     public void AddPermanentBonus(
         EntityUid uid,
         CFBonusStat stat,
@@ -119,7 +126,8 @@ public sealed partial class CFBonusSystem : EntitySystem
         int value,
         ProtoId<CFTraitPrototype>? trait = null,
         string? skill = null,
-        string? source = null)
+        string? source = null,
+        string? label = null)
     {
         if (value == 0)
             return;
@@ -134,6 +142,7 @@ public sealed partial class CFBonusSystem : EntitySystem
             Trait = trait,
             Skill = skill,
             Source = source,
+            Label = label,
         });
         Dirty(uid, comp);
 
@@ -753,7 +762,7 @@ public sealed partial class CFBonusSystem : EntitySystem
                 if (entry.DamageType.Id is "Fire" or "Acid" && TryComp(uid, out CFQuenchingComponent? quenching))
                     dc = Math.Min(dc, quenching.Dc);
 
-                if (_random.Next(1, 21) >= dc)
+                if (_rolls.RollCheck(uid, "cf-log-flat-persistent", 0, dc).IsSuccess())
                     comp.Entries.RemoveAt(i);
             }
 

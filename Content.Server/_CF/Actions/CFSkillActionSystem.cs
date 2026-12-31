@@ -288,7 +288,7 @@ public sealed partial class CFSkillActionSystem : EntitySystem
             return false;
 
         var penalty = Options(user).Pickpocket ? 0 : PocketPenalty;
-        var degree = _conditions.RollSkillAgainst(user, "Thievery", CFAbility.Dexterity, _conditions.PerceptionDc(target) + penalty, out _);
+        var degree = _conditions.RollSkillAgainst(user, "Thievery", CFAbility.Dexterity, _conditions.PerceptionDc(target) + penalty, out _, against: target);
         if (!degree.IsSuccess())
         {
             if (degree == CFDegree.CriticalFailure)

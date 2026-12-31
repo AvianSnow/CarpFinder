@@ -1,3 +1,4 @@
+using Content.Shared.CF.RollLog;
 using Content.Shared.CF.Terrain;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Companions;
@@ -46,6 +47,7 @@ public sealed partial class CFConditionSystem : EntitySystem
     [Dependency] private CFWaterSystem _water = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -630,8 +632,12 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         var roll = d20 ?? _random.Next(1, 21);
         if (roll >= dc && (roll >= dc + 2 || !_reactions.BlendIntoShadows(target, attacker, ignoreConcealed)))
+        {
+            _rolls.Check(attacker, "cf-log-flat", roll, 0, dc, CFDegree.Success, target);
             return true;
+        }
 
+        _rolls.Check(attacker, "cf-log-flat", roll, 0, dc, CFDegree.Failure, target);
         _popup.PopupEntity(Loc.GetString("cf-cond-flat-miss"), attacker, attacker);
         return false;
     }
@@ -1161,14 +1167,15 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// <summary>One roll against each observer's defense. A reroll changes that die for everyone.</summary>
     public List<CFDegree> RollGroupSkill(EntityUid user, string skill, CFAbility ability,
         IReadOnlyList<EntityUid> listeners, int adjustment, Func<EntityUid, int> defense,
-        Func<EntityUid, int>? listenerBonus = null)
-        => RollGroupSkill(user, skill, ability, listeners, adjustment, defense, out _, 0, listenerBonus);
+        Func<EntityUid, int>? listenerBonus = null, bool secret = false)
+        => RollGroupSkill(user, skill, ability, listeners, adjustment, defense, out _, 0, listenerBonus, secret);
 
     /// <param name="total">The check's result. With a <paramref name="dieFloor"/> it is rolled even with nobody there to beat.</param>
     /// <param name="dieFloor">The least the die counts as (Experienced Smuggler).</param>
+    /// <param name="secret">Leaves the roll out of the chat's Log, for one whose result the roller must not learn.</param>
     public List<CFDegree> RollGroupSkill(EntityUid user, string skill, CFAbility ability,
         IReadOnlyList<EntityUid> listeners, int adjustment, Func<EntityUid, int> defense, out int total, int dieFloor,
-        Func<EntityUid, int>? listenerBonus = null)
+        Func<EntityUid, int>? listenerBonus = null, bool secret = false)
     {
         total = 0;
         var results = new List<CFDegree>();
@@ -1200,11 +1207,15 @@ public sealed partial class CFConditionSystem : EntitySystem
             results.Add(degree);
         }
 
+        if (!secret)
+            _rolls.GroupSkill(user, skill, d20, total - d20, results);
+
         return results;
     }
 
     /// <summary>A d20 against a DC with a skill modifier already worked out, with the creature's reactions to a bad roll.</summary>
-    private CFDegree RollSkillCheck(EntityUid user, string skill, int modifier, int dc)
+    private CFDegree RollSkillCheck(EntityUid user, EntityUid target, string skill, int modifier, int dc, CFDefenseType defense,
+        HashSet<ProtoId<CFTraitPrototype>> traits)
     {
         var assured = IsAssured(user, skill, out var steady, out _);
         if (assured)
@@ -1212,8 +1223,18 @@ public sealed partial class CFConditionSystem : EntitySystem
 
         var d20 = assured ? AssuredDie : _random.Next(1, 21);
         var total = d20 + modifier;
-        return _reactions.AnswerSkillCheck(user, skill, d20, modifier, dc, ref total,
+        var degree = _reactions.AnswerGroupSkillCheck(user, skill, ref d20, modifier, dc, ref total,
             CFDegrees.DegreeOfSuccess(d20, modifier, dc), fortune: assured);
+        var factors = assured ? null : _rolls.Collect(user, target);
+        if (factors != null)
+        {
+            AddSkillFactors(factors, user, skill, CFAbility.Charisma);
+            AddDefenseFactors(factors, target, defense, traits, onDc: true);
+            AddFactor(factors, "cf-factor-boost", total - d20 - modifier);
+        }
+
+        _rolls.Skill(user, skill, d20, total - d20, dc, degree, target, factors);
+        return degree;
     }
 
     public bool TryDemoralize(EntityUid user, EntityUid target, int circumstance = 0)
@@ -1233,7 +1254,7 @@ public sealed partial class CFConditionSystem : EntitySystem
             return false;
 
         cond.DemoralizedUntil[user] = _timing.CurTime + TimeSpan.FromSeconds(60);
-        var degree = RollSkillCheck(user, "Intimidation", skill, dc);
+        var degree = RollSkillCheck(user, target, "Intimidation", skill, dc, CFDefenseType.Will, DemoralizeTraits);
         if (degree is CFDegree.Success or CFDegree.CriticalSuccess)
         {
             ApplyFrightened(target, degree == CFDegree.CriticalSuccess ? 2 : 1);
@@ -1284,7 +1305,7 @@ public sealed partial class CFConditionSystem : EntitySystem
         if (!TryGetFeintCheck(user, target, out var skill, out var dc))
             return false;
 
-        var degree = RollSkillCheck(user, "Deception", skill, dc);
+        var degree = RollSkillCheck(user, target, "Deception", skill, dc, CFDefenseType.Perception, FeintTraits);
         if (degree is not (CFDegree.Success or CFDegree.CriticalSuccess))
         {
             if (degree == CFDegree.CriticalFailure)
@@ -1465,8 +1486,10 @@ public sealed partial class CFConditionSystem : EntitySystem
 
             d20 = AssuredDie;
             total = d20 + steady;
-            return _reactions.AnswerGroupSkillCheck(user, skill, ref d20, steady, against, ref total,
+            var certain = _reactions.AnswerGroupSkillCheck(user, skill, ref d20, steady, against, ref total,
                 CFDegrees.DegreeOfSuccess(d20, steady, against), fortune: true);
+            _rolls.Skill(user, skill, d20, total - d20, against, certain, target);
+            return certain;
         }
 
         var aid = TakeAid(user);
@@ -1477,10 +1500,22 @@ public sealed partial class CFConditionSystem : EntitySystem
         var maneuver = attackTrait && skill == "Athletics";
         var skillBonus = SkillBonus(user, skill, maneuver || disarm ? CFBonusStat.Maneuvers : also, floor);
         var mod = CFDefense.SkillModifier(_prototypes, combat, abilities, skill, ability, itemBonus + skillBonus, Frightened(user));
+        var factors = _rolls.Collect(user, target);
+        if (factors != null)
+        {
+            CFBonusStat? stat = maneuver || disarm ? CFBonusStat.Maneuvers : also;
+            AddFactor(factors, disarm && aid >= floor ? "cf-log-aid" : disarm ? "cf-factor-grip" : "cf-log-aid",
+                disarm ? skillBonus - SkillBonus(user, skill, stat) + Math.Min(0, aid) : aid);
+            AddSkillFactors(factors, user, skill, ability, stat, floor);
+        }
+
         if (attackTrait)
         {
             mod += _actions.TakeAttackMap(user, map, agile);
-            mod += _bonuses.TakeKnowledgeBonus(user, target, skill, also);
+            var known = _bonuses.TakeKnowledgeBonus(user, target, skill, also);
+            mod += known;
+            if (factors != null)
+                AddFactor(factors, "cf-factor-support", known);
         }
 
         mod += _armor.CheckPenalty(user, skill, ability, attackTrait) + (disarm ? Math.Min(0, aid) : aid);
@@ -1493,12 +1528,29 @@ public sealed partial class CFConditionSystem : EntitySystem
         var dc = disarm ? DisarmDc(target) : 10 + DefenseModifier(target, defense);
 
         // Only Athletics attacks are maneuvers. A Thievery attack still counts toward the attack penalty.
+        var fast = false;
         if (!disarm && maneuver)
-            dc = HoldsFast(target, dc + _bonuses.Total(target, CFBonusStat.ManeuverDc));
+        {
+            var braced = dc + _bonuses.Total(target, CFBonusStat.ManeuverDc);
+            dc = HoldsFast(target, braced);
+            fast = dc > braced;
+        }
+
+        // A creature that holds fast has the one DC, whatever is on it.
+        if (factors != null && !fast)
+        {
+            AddDefenseFactors(factors, target, disarm ? CFDefenseType.Reflex : defense, onDc: true);
+            if (disarm || maneuver)
+                _bonuses.AddFactors(factors, target, CFBonusStat.ManeuverDc, onDc: true);
+        }
 
         d20 = _random.Next(1, 21);
         total = d20 + mod;
-        return _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc));
+        var degree = _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc));
+        if (factors != null)
+            AddFactor(factors, "cf-factor-boost", total - d20 - mod);
+        _rolls.Skill(user, skill, d20, total - d20, dc, degree, target, factors);
+        return degree;
     }
 
     /// <summary>The DC to move a creature or knock it down, which an immovable potion makes much higher.</summary>
@@ -1537,6 +1589,8 @@ public sealed partial class CFConditionSystem : EntitySystem
     /// A skill check against a fixed DC (disabling a trap, picking a lock). Armor check penalty and clumsy apply.
     /// <paramref name="total"/> is the d20 plus modifier, for the popup.
     /// </summary>
+    /// <param name="secret">Leaves the roll out of the chat's Log, for one whose result the roller must not learn.</param>
+    /// <param name="against">The creature the DC is from, when it is one's. The Log does not show a monster's DC.</param>
     public CFDegree RollSkillAgainst(
         EntityUid user,
         string skill,
@@ -1545,23 +1599,40 @@ public sealed partial class CFConditionSystem : EntitySystem
         out int total,
         bool attackTrait = false,
         int itemBonus = 0,
-        CFBonusStat? also = null)
-        => RollSkillAgainst(user, skill, ability, dc, out total, out _, attackTrait, itemBonus, also);
+        CFBonusStat? also = null,
+        bool secret = false,
+        EntityUid? against = null)
+        => RollSkillAgainst(user, skill, ability, dc, out total, out _, attackTrait, itemBonus, also, secret, against);
 
     /// <summary>Retain the final die after reactions for checks against more than one DC.</summary>
     public CFDegree RollSkillAgainst(EntityUid user, string skill, CFAbility ability, int dc,
-        out int total, out int d20, bool attackTrait = false, int itemBonus = 0, CFBonusStat? also = null)
+        out int total, out int d20, bool attackTrait = false, int itemBonus = 0, CFBonusStat? also = null, bool secret = false,
+        EntityUid? against = null)
     {
         var altered = true;
         d20 = AssuredDie;
+        List<CFRollFactor>? factors = null;
         if (!IsAssured(user, skill, out var mod, out var cancelled))
         {
-            mod = SkillCheckModifier(user, skill, ability, attackTrait, itemBonus, also) + TakeAid(user);
+            var aid = TakeAid(user);
+            mod = SkillCheckModifier(user, skill, ability, attackTrait, itemBonus, also) + aid;
+            factors = secret ? null : _rolls.Collect(user);
+            if (factors != null)
+            {
+                AddFactor(factors, "cf-log-aid", aid);
+                AddSkillFactors(factors, user, skill, ability, also);
+            }
+
             d20 = _bonuses.RollWithFortune(user, _random, _random.Next(1, 21), fortune: cancelled, out altered);
         }
 
         total = d20 + mod;
-        return _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc), altered);
+        var degree = _reactions.AnswerGroupSkillCheck(user, skill, ref d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc), altered);
+        if (factors != null)
+            AddFactor(factors, "cf-factor-boost", total - d20 - mod);
+        if (!secret)
+            _rolls.Skill(user, skill, d20, total - d20, dc, degree, factors: factors, against: against);
+        return degree;
     }
 
     /// <summary>
@@ -1629,14 +1700,26 @@ public sealed partial class CFConditionSystem : EntitySystem
             && EntityManager.System<CFKitsuneSystem>().InvokePrivilege(uid))
             floor = 1;
         var mod = DefenseModifier(uid, defense, traits, floor, esoteric);
+        var factors = _rolls.Collect(uid, source);
+        if (factors != null)
+        {
+            AddDefenseFactors(factors, uid, defense, traits, floor, esoteric);
+            // Cover has already lowered the DC.
+            AddFactor(factors, "cf-factor-cover", cover);
+        }
+
         var d20 = _random.Next(1, 21);
         var fortune = _bonuses.TryConsumeSaveFortune(uid);
         if (fortune)
             d20 = Math.Max(d20, _random.Next(1, 21));
 
         total = d20 + mod;
-        var degree = _reactions.AnswerSave(uid, defense, d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc), traits, fortune);
-        return _bonuses.UpgradeSave(uid, defense, degree, traits);
+        var degree = _reactions.AnswerSave(uid, defense, ref d20, mod, dc, ref total, CFDegrees.DegreeOfSuccess(d20, mod, dc), traits, fortune);
+        degree = _bonuses.UpgradeSave(uid, defense, degree, traits);
+        if (factors != null)
+            AddFactor(factors, "cf-factor-boost", total - d20 - mod);
+        _rolls.Save(uid, defense, d20, total - d20, dc, degree, source, factors);
+        return degree;
     }
 
     public bool CanAvertGaze(EntityUid user)

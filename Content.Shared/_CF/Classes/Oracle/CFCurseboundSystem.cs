@@ -144,14 +144,14 @@ public sealed partial class CFCurseboundSystem : EntitySystem
         _bonuses.RemoveBonusesFrom(uid, BonusSource);
         foreach (var bonus in curse.PerValue)
         {
-            _bonuses.AddPermanentBonus(uid, bonus.Stat, bonus.Type, bonus.Value * value, bonus.Trait, source: BonusSource);
+            _bonuses.AddPermanentBonus(uid, bonus.Stat, bonus.Type, bonus.Value * value, bonus.Trait, source: BonusSource, label: Loc.GetString("cf-factor-curse"));
         }
 
         if (value >= 2)
         {
             foreach (var bonus in curse.AtTwo)
             {
-                _bonuses.AddPermanentBonus(uid, bonus.Stat, bonus.Type, bonus.Value, bonus.Trait, source: BonusSource);
+                _bonuses.AddPermanentBonus(uid, bonus.Stat, bonus.Type, bonus.Value, bonus.Trait, source: BonusSource, label: Loc.GetString("cf-factor-curse"));
             }
         }
 

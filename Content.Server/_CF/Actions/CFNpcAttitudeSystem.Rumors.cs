@@ -130,7 +130,7 @@ public sealed partial class CFNpcAttitudeSystem
 
         conversation.Gathered = true;
         var skill = GatherSkill(ent, out var ability);
-        var roll = _conditions.RollSkillAgainst(ent, skill, ability, 15, out _);
+        var roll = _conditions.RollSkillAgainst(ent, skill, ability, 15, out _, secret: true);
         var result = GatherResult(ent, roll);
         var hint = result == CFDegree.CriticalFailure && SpotsFalseLead(ent, target)
             ? Loc.GetString("cf-gather-inconsistent")
@@ -160,7 +160,7 @@ public sealed partial class CFNpcAttitudeSystem
         if (dc <= _conditions.PerceptionDc(user) || !CanTalk(user, storyteller, out _))
             return false;
 
-        return !_conditions.RollSkillAgainst(storyteller, "Deception", CFAbility.Charisma, dc, out _).IsSuccess();
+        return !_conditions.RollSkillAgainst(storyteller, "Deception", CFAbility.Charisma, dc, out _, secret: true).IsSuccess();
     }
 
     public CFDegree GatherResult(EntityUid user, CFDegree result)

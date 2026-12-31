@@ -53,6 +53,7 @@ public sealed partial class CFCounteractSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private Content.Shared.CF.RollLog.CFRollLogSystem _rolls = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private CFBonusSystem _bonuses = default!;
     [Dependency] private CFConditionSystem _conditions = default!;
@@ -143,13 +144,13 @@ public sealed partial class CFCounteractSystem : EntitySystem
         if (TryDispelLingering(dispeller, target, counteractRank, modifier, d20))
             return true;
 
-        return TryDispelSustained(target, counteractRank, modifier, d20) || TryDispelSummoned(target, counteractRank, modifier, d20);
+        return TryDispelSustained(dispeller, target, counteractRank, modifier, d20) || TryDispelSummoned(dispeller, target, counteractRank, modifier, d20);
     }
 
     /// <summary>
     /// A sustained spell the target is keeping going. It is the only way to end one early: the highest rank is aimed at.
     /// </summary>
-    private bool TryDispelSustained(EntityUid target, int counteractRank, int modifier, int? d20)
+    private bool TryDispelSustained(EntityUid dispeller, EntityUid target, int counteractRank, int modifier, int? d20)
     {
         if (!TryComp(target, out CFSustainedCastsComponent? casts) || casts.Casts.Count == 0)
             return false;
@@ -161,7 +162,7 @@ public sealed partial class CFCounteractSystem : EntitySystem
                 aim = cast;
         }
 
-        var degree = CFDegrees.DegreeOfSuccess(d20 ?? _random.Next(1, 21), modifier, aim.Dc);
+        var degree = _rolls.RollCheck(dispeller, "cf-log-counteract", modifier, aim.Dc, d20, target);
         if (!Counteracts(degree, counteractRank, aim.Rank))
         {
             _popup.PopupEntity(Loc.GetString("cf-spell-dispel-failed", ("spell", aim.Name)), target);
@@ -174,13 +175,13 @@ public sealed partial class CFCounteractSystem : EntitySystem
     }
 
     /// <summary>A creature a summoning spell called is itself the spell: a dispel sends it back.</summary>
-    private bool TryDispelSummoned(EntityUid target, int counteractRank, int modifier, int? d20)
+    private bool TryDispelSummoned(EntityUid dispeller, EntityUid target, int counteractRank, int modifier, int? d20)
     {
         if (!TryComp(target, out CFSummonedComponent? summoned) || !summoned.FromSpell)
             return false;
 
         var name = MetaData(target).EntityName;
-        var degree = CFDegrees.DegreeOfSuccess(d20 ?? _random.Next(1, 21), modifier, summoned.Dc);
+        var degree = _rolls.RollCheck(dispeller, "cf-log-counteract", modifier, summoned.Dc, d20, target);
         if (!Counteracts(degree, counteractRank, Math.Max(1, summoned.Rank)))
         {
             _popup.PopupEntity(Loc.GetString("cf-spell-dispel-failed", ("spell", name)), target);
@@ -210,8 +211,7 @@ public sealed partial class CFCounteractSystem : EntitySystem
         if (aim == null)
             return false;
 
-        var roll = d20 ?? _random.Next(1, 21);
-        var degree = CFDegrees.DegreeOfSuccess(roll, modifier, aim.Dc);
+        var degree = _rolls.RollCheck(dispeller, "cf-log-counteract", modifier, aim.Dc, d20, aim.Caster);
         if (!Counteracts(degree, counteractRank, aim.Rank))
         {
             _popup.PopupEntity(Loc.GetString("cf-spell-dispel-failed", ("spell", aim.Name)), target);
