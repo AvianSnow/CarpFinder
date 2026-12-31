@@ -5,6 +5,7 @@ using Content.Client.CF.Hud;
 using Content.Client.CF.Hud.Side;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Screens;
+using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.Client.UserInterface.Systems.Alerts.Controls;
 using Content.Client.UserInterface.Systems.Alerts.Widgets;
@@ -13,6 +14,7 @@ using Content.Client.UserInterface.Systems.Inventory;
 using Content.Client.UserInterface.Systems.Inventory.Widgets;
 using Content.Client.UserInterface.Systems.MenuBar.Widgets;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.Actions;
 using Content.Shared.Alert;
 using Content.Shared.CCVar;
 using Content.Shared.CF;
@@ -139,6 +141,34 @@ public sealed class CFSideHudTest : GameTest
         });
     }
 
+    /// <summary>On a tall screen the hotbar under The Rack's basic actions fills the room they leave.</summary>
+    [Test]
+    public async Task TheRacksHotbarFillsTheBasicTab()
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        await Client.WaitAssertion(() =>
+        {
+            // 1920 by 1080 at a UI scale of 75%.
+            var size = new Vector2(2560, 1440);
+            var screen = Make(ScreenType.Rack);
+            screen.FitBars(size);
+            ui.RootControl.AddChild(screen);
+            try
+            {
+                screen.Hud.SetCombatant(true);
+                screen.Measure(size);
+                screen.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
+                var hotbar = (CFActionGrid) screen.Hud.Deck.FindControl<ActionsBar>("Bar").ActionsContainer;
+                Assert.That(hotbar.VisibleColumns, Is.EqualTo(5));
+                Assert.That(hotbar.VisibleRows, Is.GreaterThanOrEqualTo(8), "All 40 slots.");
+            }
+            finally
+            {
+                screen.Orphan();
+            }
+        });
+    }
+
     /// <summary>Goes through every layout in a round: the slots, hands and alerts must turn up in each, and in stock's after.</summary>
     [Test]
     public async Task ALayoutCanBeChangedInPlay()
@@ -204,6 +234,118 @@ public sealed class CFSideHudTest : GameTest
             cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue);
             cfg.SetCVar(CFCVars.HudGearOpen, CFCVars.HudGearOpen.DefaultValue);
         });
+    }
+
+    /// <summary>
+    /// The Rack's numbered hotbar is there with the Basic tab's words. Class and Spells have the number keys to
+    /// themselves, with the key on each slot, in a grid of slots down to the bottom.
+    /// </summary>
+    [Test]
+    public async Task TheRacksHotbarAndItsKeysFollowTheTab()
+    {
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var map = await CFDevMap.Load(Pair, new Box2i(0, 0, 1, 1));
+        await Server.WaitPost(() =>
+        {
+            var player = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            SEntMan.System<Content.Shared.Mind.SharedMindSystem>()
+                .ControlMob(Server.ResolveDependency<IPlayerManager>().Sessions.Single().UserId, player);
+            for (var i = 0; i < 12; i++)
+                SEntMan.System<SharedActionsSystem>().AddAction(player, "CFLight");
+        });
+        await RunTicksSync(30);
+        await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, nameof(ScreenType.Rack)));
+        await Client.WaitRunTicks(5);
+        try
+        {
+            await Client.WaitAssertion(() =>
+            {
+                var deck = ui.ActiveScreen!.GetWidget<CFGameHud>()!.Deck;
+                var sections = deck.FindControl<BoxContainer>("Sections");
+                deck.SelectTab(CFDeckTab.Common);
+                Assert.That(sections.Visible, Is.True, "The hotbar is under the basic actions.");
+                Assert.That(deck.TryKeyed(0, out _), Is.False, "The keys are the hotbar's.");
+
+                deck.SelectTab(CFDeckTab.ClassFeatures);
+                Assert.That(sections.Visible, Is.False);
+                Assert.That(deck.TryKeyed(0, out _), Is.True);
+                deck.SelectTab(CFDeckTab.Spells);
+                Assert.That(sections.Visible, Is.False);
+            });
+            await Client.WaitRunTicks(30);
+            await Client.WaitAssertion(() =>
+            {
+                var deck = ui.ActiveScreen!.GetWidget<CFGameHud>()!.Deck;
+                var list = deck.FindControl<GridContainer>("List");
+                var buttons = list.Children.OfType<ActionButton>().ToList();
+                Assert.That(buttons, Has.Count.EqualTo(12));
+                Assert.That(deck.TryKeyed(0, out var first), Is.True);
+                Assert.That(first, Is.EqualTo(buttons[0].Action?.Owner), "1 is the first spell.");
+                Assert.That(buttons.Select(button => button.Label.Text),
+                    Is.EqualTo(new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "S1", "S2" }));
+
+                var empty = list.Children.OfType<CFEmptySlot>().Count();
+                Assert.That(empty, Is.GreaterThan(0));
+                Assert.That((buttons.Count + empty) % list.Columns, Is.Zero, "Whole rows.");
+                Assert.That(list.Children.Take(12), Is.All.InstanceOf<ActionButton>(), "The empty ones come last.");
+                deck.SelectTab(CFDeckTab.Common);
+            });
+            await Client.WaitRunTicks(30);
+            await Client.WaitAssertion(() =>
+            {
+                var hud = ui.ActiveScreen!.GetWidget<CFGameHud>()!;
+                var hotbar = hud.Deck.FindControl<ActionsBar>("Bar").ActionsContainer;
+                var holder = hud.Deck.FindControl<Control>("ListHolder");
+                Assert.That(hotbar[0].Label.Text, Is.EqualTo("1"));
+                Assert.That(hotbar[10].Label.Text, Is.EqualTo("S1"));
+                Assert.That(hotbar.GlobalPosition.Y, Is.GreaterThanOrEqualTo(holder.GlobalPosition.Y + holder.Height), "Under the words.");
+                Assert.That(hotbar.GlobalPosition.Y + hotbar.Height, Is.LessThanOrEqualTo(hud.Deck.GlobalPosition.Y + hud.Deck.Height));
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue));
+        }
+    }
+
+    /// <summary>Full View and Two Sides have a grid of slots on their tabs too.</summary>
+    [Test]
+    public async Task TheOtherSideBarsHaveTheGridToo()
+    {
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var map = await CFDevMap.Load(Pair, new Box2i(0, 0, 1, 1));
+        await Server.WaitPost(() =>
+        {
+            var player = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            SEntMan.System<Content.Shared.Mind.SharedMindSystem>()
+                .ControlMob(Server.ResolveDependency<IPlayerManager>().Sessions.Single().UserId, player);
+            for (var i = 0; i < 3; i++)
+                SEntMan.System<SharedActionsSystem>().AddAction(player, "CFLight");
+        });
+        await RunTicksSync(30);
+        try
+        {
+            foreach (var layout in new[] { ScreenType.FullView, ScreenType.TwoSides })
+            {
+                await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, layout.ToString()));
+                await Client.WaitRunTicks(5);
+                await Client.WaitPost(() => ui.ActiveScreen!.GetWidget<CFGameHud>()!.Deck.SelectTab(CFDeckTab.Spells));
+                await Client.WaitRunTicks(30);
+                await Client.WaitAssertion(() =>
+                {
+                    var list = ui.ActiveScreen!.GetWidget<CFGameHud>()!.Deck.FindControl<GridContainer>("List");
+                    Assert.That(list.Children.OfType<ActionButton>().Count(), Is.EqualTo(3), $"{layout}");
+                    Assert.That(list.Children.OfType<CFEmptySlot>(), Is.Not.Empty, $"{layout}");
+                    Assert.That(list.ChildCount % list.Columns, Is.Zero, $"{layout}: whole rows");
+                });
+            }
+        }
+        finally
+        {
+            await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue));
+        }
     }
 
     private static void Inside(Control bar, string name)

@@ -9,7 +9,7 @@ namespace Content.Client.CF.Hud;
 
 /// <summary>
 /// The numbered hotbar: the deck's Custom section. Slots 1 to 10 are keys 1–0, and 11 to 20 use the same numbers with
-/// whatever modifier the player bound, where the label shows only the key. Later slots have no key.
+/// whatever modifier the player bound (<see cref="CFKeyLabel"/>). Later slots have no key.
 /// </summary>
 public sealed class CFActionGrid : ActionButtonContainer
 {
@@ -91,12 +91,7 @@ public sealed class CFActionGrid : ActionButtonContainer
 
     protected override string FormatKeyLabel(int index, IKeyBinding binding)
     {
-        var text = binding.GetKeyString();
-        if (index < ColumnCount)
-            return text;
-
-        var plus = text.LastIndexOf('+');
-        return plus >= 0 && plus < text.Length - 1 ? text[(plus + 1)..] : text;
+        return CFKeyLabel.For(_keys, binding);
     }
 
     protected override Vector2 MeasureOverride(Vector2 availableSize)

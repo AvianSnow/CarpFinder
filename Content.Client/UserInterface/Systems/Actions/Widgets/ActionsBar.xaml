@@ -9,7 +9,7 @@
     HorizontalExpand="False"
 >
     <BoxContainer Orientation="Vertical">
-        <!-- CarpFinder: two rows of ten. The second row label is only the key. -->
+        <!-- CarpFinder: two rows of ten. The second row has S before its keys, for Shift. -->
         <hud:CFActionGrid
             HorizontalAlignment="Center"
             VerticalAlignment="Center"

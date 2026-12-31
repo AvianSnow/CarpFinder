@@ -255,7 +255,7 @@ An area with `CFAreaFill` or `CFBreathGas` is drawn on its tiles. `ResolveArea` 
 | Alt+Z with a melee weapon, with panache | The finisher the weapon is set to, at the enemy being aimed at. Confident Finisher until it is switched | `CFFinisherSystem.TryUse` |
 | Play a held instrument, as a Bard | Courageous Anthem for as long as the music lasts. 1 action to start it, nothing to keep it going. Closing the window does not stop the song while the instrument stays in hand | `CFAnthemSystem`, `CFInstrumentSystem` |
 | Radial wheel, HUD deck or hotbar | Activities, stances, spellshapes, Strike actions and spells | `CFActivitySystem`, `CFStanceSystem`, `CFSpellshapeSystem`, `CFStrikeActionSystem`, `CFSpellSystem` |
-| 1 to 0, and Shift with them, while the deck shows Basic, Class or Spells | Use that tab's first or second row | `CFHudDeck.TryKeyed` |
+| 1 to 0, and Shift with them, while the deck shows Basic, Class or Spells | Use that tab's first ten slots, or the next ten. On The Rack, Basic keeps them on the numbered hotbar under it | `CFHudDeck.TryKeyed` |
 | HUD deck, Common tab | Shove or Disarm, Grapple, Tumble Through, Demoralize, Feint, Aid, Recall Knowledge, Hide, Take Cover, Balance, Seek, Leap | `CFBasicActionComponent`, `CFManeuverSystem.TryUse` |
 | Sheet, Daily tab | Plan what a pick that changes each day becomes at the next long rest | `CFDailyChoicesTab`, `CFDailyChoiceSystem` |
 | Sheet, Spell Preparation | Plan what a prepared caster prepares at the next long rest | `CFSpellPreparationSystem` |

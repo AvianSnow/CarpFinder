@@ -71,7 +71,7 @@ public partial class ActionButtonContainer : GridContainer
     }
 
     /// <summary>
-    /// Text drawn on a slot. The action grid drops the modifier from the second row.
+    /// Text drawn on a slot. The action grid shortens it.
     /// </summary>
     protected virtual string FormatKeyLabel(int index, IKeyBinding binding)
     {
