@@ -1,4 +1,5 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), its UI themes.
+using Content.Client.CF.Hud;
 using Content.Client.Examine;
 using Content.Client.Resources;
 using Content.Client.Stylesheets;
@@ -36,7 +37,7 @@ public sealed class CFFlatControlsSheetlet : Sheetlet<NanotrasenStylesheet>
         StyleBox tabActive = CFFlatBox.Underlined(proto.SurfaceRaised, theme.Accent, 2)
             .WithContentMargin(StyleBox.Margin.Horizontal, 8)
             .WithContentMargin(StyleBox.Margin.Vertical, 3);
-        StyleBox tabInactive = CFFlatBox.Fill(proto.Surface)
+        StyleBox tabInactive = CFFlatBox.Fill(CFHudPalette.FadeInner(proto.Surface))
             .WithContentMargin(StyleBox.Margin.Horizontal, 8)
             .WithContentMargin(StyleBox.Margin.Vertical, 3);
 
@@ -87,7 +88,7 @@ public sealed class CFFlatControlsSheetlet : Sheetlet<NanotrasenStylesheet>
             E<TextEdit>().Pseudo(TextEdit.StylePseudoClassPlaceholder).Prop("font-color", proto.TextPlaceholder ?? proto.TextDisabled),
 
             E<TabContainer>()
-                .Prop(TabContainer.StylePropertyPanelStyleBox, CFFlatBox.BorderedOrChamfered(theme.ClassicDecor, proto.Surface, proto.Border, proto.SecondaryBorderThickness))
+                .Prop(TabContainer.StylePropertyPanelStyleBox, CFFlatBox.BorderedOrChamfered(theme.ClassicDecor, CFHudPalette.FadeInner(proto.Surface), proto.Border, proto.SecondaryBorderThickness))
                 .Prop(TabContainer.StylePropertyTabStyleBox, tabActive)
                 .Prop(TabContainer.StylePropertyTabStyleBoxInactive, tabInactive)
                 .Prop(TabContainer.stylePropertyTabFontColor, proto.Skin?.TabActiveText ?? proto.Text)
@@ -99,13 +100,13 @@ public sealed class CFFlatControlsSheetlet : Sheetlet<NanotrasenStylesheet>
 
             E<PanelContainer>()
                 .Class(CFStyleClass.InsetPanel)
-                .Panel(CFFlatBox.Bordered(proto.Surface, proto.Border, proto.SecondaryBorderThickness)),
+                .Panel(CFFlatBox.Bordered(CFHudPalette.FadeInner(proto.Surface), proto.Border, proto.SecondaryBorderThickness)),
 
-            E<StripeBack>().Prop(StripeBack.StylePropertyBackground, CFFlatBox.Fill(proto.Surface)),
+            E<StripeBack>().Prop(StripeBack.StylePropertyBackground, CFFlatBox.Fill(CFHudPalette.FadeInner(proto.Surface))),
 
             E<ItemList>()
-                .Prop(ItemList.StylePropertyBackground, CFFlatBox.Fill(proto.Background))
-                .Prop(ItemList.StylePropertyItemBackground, ListItem(proto.Surface))
+                .Prop(ItemList.StylePropertyBackground, CFFlatBox.Fill(CFHudPalette.FadeInner(proto.Background)))
+                .Prop(ItemList.StylePropertyItemBackground, ListItem(CFHudPalette.FadeInner(proto.Surface)))
                 .Prop(ItemList.StylePropertyDisabledItemBackground, ListItem(proto.ElementDisabled))
                 .Prop(ItemList.StylePropertySelectedItemBackground, ListItem(theme.ElementActive)),
             E<PanelContainer>()

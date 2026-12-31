@@ -58,6 +58,12 @@ public static class CFHudPalette
     public static float Opacity
         => Math.Clamp(IoCManager.Resolve<IConfigurationManager>().GetCVar(CFCVars.HudOpacity), 0f, 1f);
 
+    /// <summary>
+    /// How solid a panel that lies on a window is. The window behind it is see-through already, and two layers as solid
+    /// as each other would show almost nothing, so it is a lighter tint. Fully solid when the option is.
+    /// </summary>
+    public static float InnerOpacity => MathF.Pow(Opacity, 3f);
+
     /// <summary>The deck and the defenses.</summary>
     public static StyleBox Frame()
     {
@@ -97,6 +103,12 @@ public static class CFHudPalette
     public static Color Fade(Color color)
     {
         return color.WithAlpha(color.A * Opacity);
+    }
+
+    /// <summary>The background colour of a panel that lies on a window (<see cref="InnerOpacity"/>).</summary>
+    public static Color FadeInner(Color color)
+    {
+        return color.WithAlpha(color.A * InnerOpacity);
     }
 
     /// <summary>

@@ -15,7 +15,7 @@ cf-window-restore = Back to a window
 ## Options, Interface tab.
 
 cf-options-lobby-label = Lobby
-cf-options-hud-opacity = HUD and guidebook opacity
+cf-options-hud-opacity = HUD and window opacity
 cf-options-lobby-opacity = Lobby panel opacity
 
 ## Windows that pop out to the desktop, and the colour picker.

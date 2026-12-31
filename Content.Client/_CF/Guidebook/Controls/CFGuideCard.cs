@@ -218,7 +218,10 @@ public sealed partial class CFGuideCard : PanelContainer, ISearchableControl
 
     private void ApplyTheme()
     {
-        PanelOverride = CFHudPalette.Card();
+        var card = CFHudPalette.Card();
+        // It lies on the guidebook's own background.
+        card.BackgroundColor = card.BackgroundColor.WithAlpha(CFHudPalette.InnerOpacity);
+        PanelOverride = card;
         _headerPanel.PanelOverride = new StyleBoxFlat { BackgroundColor = CFHudPalette.Strip };
     }
 

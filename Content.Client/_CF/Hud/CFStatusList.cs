@@ -38,14 +38,14 @@ public sealed class CFStatusList : PanelContainer
 
     private static readonly StyleBoxEmpty Nothing = new();
 
-    private readonly GridContainer _grid = new()
+    private Container _grid = new GridContainer
     {
         Columns = Columns,
         HSeparationOverride = 12,
         VSeparationOverride = 0,
     };
 
-    private string _shown = "";
+    private string? _shown;
 
     /// <summary>On a theme with a skin each condition has a little panel of its own.</summary>
     private bool _chips;
@@ -57,6 +57,14 @@ public sealed class CFStatusList : PanelContainer
         AddChild(_grid);
     }
 
+    /// <summary>The conditions go on as many rows as the width needs, for a side bar.</summary>
+    public void Wrap()
+    {
+        RemoveChild(_grid);
+        AddChild(_grid = new WrapContainer());
+        ApplyTheme();
+    }
+
     /// <summary>
     /// Takes the backdrop colour of the UI theme again.
     /// </summary>
@@ -65,10 +73,19 @@ public sealed class CFStatusList : PanelContainer
         _backdrop.BackgroundColor = CFHudPalette.Backdrop;
         _chips = CFHudPalette.Skin != null;
         MinHeight = _chips ? 30f : 22f;
-        _grid.HSeparationOverride = _chips ? 3 : 12;
-        _grid.VSeparationOverride = _chips ? 3 : 0;
+        if (_grid is GridContainer grid)
+        {
+            grid.HSeparationOverride = _chips ? 3 : 12;
+            grid.VSeparationOverride = _chips ? 3 : 0;
+        }
+        else if (_grid is WrapContainer wrap)
+        {
+            wrap.SeparationOverride = _chips ? 3 : 12;
+            wrap.CrossSeparationOverride = _chips ? 3 : 0;
+        }
+
         // Written again in the new colours the next time they are read.
-        _shown = "";
+        _shown = null;
         _grid.RemoveAllChildren();
         PanelOverride = Nothing;
     }
@@ -81,6 +98,16 @@ public sealed class CFStatusList : PanelContainer
 
         _shown = key;
         _grid.RemoveAllChildren();
+        if (statuses.Count == 0 && _grid is WrapContainer)
+        {
+            _grid.AddChild(new Label
+            {
+                Text = Loc.GetString("cf-hud-side-no-conditions"),
+                StyleClasses = { "LabelSubText" },
+                Margin = new Thickness(2, 6, 0, 0),
+            });
+        }
+
         foreach (var status in statuses)
         {
             var label = new Label

@@ -84,8 +84,8 @@ Same pattern for the in-game character menu (`C`):
 Starlight's options menu (9 December 2026), the same way:
 
 - Stock: `Content.Client/Options/UI/OptionsMenu.*`, `OptionSlider.*`, `OptionDropDown.*`, `Tabs/MiscTab.*`, `Tabs/AccessibilityTab.*` are swapped out whole (Compile, EmbeddedResource and AdditionalFiles Remove). `Tabs/GraphicsTab.xaml`, `AudioTab.xaml` and `AdminOptionsTab.xaml` are swapped out as XAML only: their stock code-behind still compiles, against the control names our XAML generates, so keep every `Name` when editing them.
-- CF: `Content.Client/_CF/Options/UI/`, each with `x:Class` set to the stock type. `OptionsMenu` is a `CFSectionNav` sidebar (`Sections`, which `OptionsUIController` uses to open a tab). `Tabs/CFInterfaceTab` is new: theme, accents, classic styling, HUD theme and layout, chat opacity, separated chat width.
-- `KeyRebindTab` stays stock, because it carries a marked edit. UI scale stays on the Graphics tab.
+- CF: `Content.Client/_CF/Options/UI/`, each with `x:Class` set to the stock type. `OptionsMenu` is a `CFSectionNav` sidebar (`Sections`, which `OptionsUIController` uses to open a tab). `Tabs/CFInterfaceTab` is new: theme, accents, classic styling, UI scale, HUD theme and layout, chat opacity, separated chat width.
+- `KeyRebindTab` stays stock, because it carries a marked edit. UI scale moved from Graphics to the Interface tab (31 December 2026), so its block in `GraphicsTab.xaml.cs` is commented out in a marked edit. On Automatic, `CFSmallScreenScale` (`Content.Client/_CF/UserInterface/`) makes the main window 75% when it is lower than 900 pixels, by moving the engine's autoscale cutoffs. How the game view is scaled stays on Graphics, under Game view.
 
 ## Lobby overlay and the character setup window
 

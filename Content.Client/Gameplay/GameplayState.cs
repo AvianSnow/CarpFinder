@@ -127,6 +127,17 @@ namespace Content.Client.Gameplay
                 case ScreenType.Separated:
                     _uiManager.LoadScreen<SeparatedChatGameScreen>();
                     break;
+                // CarpFinder: the HUD in a bar down the left side
+                case ScreenType.Rack:
+                    _uiManager.LoadScreen<Content.Client.CF.Hud.Side.CFRackGameScreen>();
+                    break;
+                case ScreenType.FullView:
+                    _uiManager.LoadScreen<Content.Client.CF.Hud.Side.CFFullViewGameScreen>();
+                    break;
+                case ScreenType.TwoSides:
+                    _uiManager.LoadScreen<Content.Client.CF.Hud.Side.CFTwoSidesGameScreen>();
+                    break;
+                // CarpFinder end
             }
 
             _loadController.LoadScreen();

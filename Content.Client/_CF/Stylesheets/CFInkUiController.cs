@@ -30,7 +30,7 @@ public sealed class CFInkUiController : UIController
     private static void Turn(Control control)
     {
         // The HUD takes its own colours, and a button's words go with its picture.
-        if (control is CFGameHud or Button)
+        if (control is CFGameHud or CFHudDeck or Button)
             return;
 
         if (control is Label { FontColorOverride: { } color } label && CFInk.TryTurn(color, out var now))

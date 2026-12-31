@@ -1,0 +1,249 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Content.Client.CF.Hud;
+using Content.Client.CF.Hud.Side;
+using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Screens;
+using Content.Client.UserInterface.Systems.Actions.Widgets;
+using Content.Client.UserInterface.Systems.Alerts.Controls;
+using Content.Client.UserInterface.Systems.Alerts.Widgets;
+using Content.Client.UserInterface.Systems.Hotbar.Widgets;
+using Content.Client.UserInterface.Systems.Inventory;
+using Content.Client.UserInterface.Systems.Inventory.Widgets;
+using Content.Client.UserInterface.Systems.MenuBar.Widgets;
+using Content.IntegrationTests.Fixtures;
+using Content.Shared.Alert;
+using Content.Shared.CCVar;
+using Content.Shared.CF;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using Robust.Server.Player;
+using Robust.Shared.Configuration;
+using Robust.Shared.Maths;
+
+namespace Content.IntegrationTests.Tests.CF.Hud;
+
+/// <summary>The three layouts with the HUD down the left side, and the grid of body alerts every layout has.</summary>
+[TestFixture]
+[TestOf(typeof(CFSideGameScreen))]
+public sealed class CFSideHudTest : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = true, DummyTicker = false, Dirty = true };
+
+    private static readonly string[] Alerts = { "Debug1", "Debug2", "Debug3", "Debug4", "Debug5", "Debug6" };
+
+    private static CFSideGameScreen Make(ScreenType layout)
+    {
+        return layout switch
+        {
+            ScreenType.Rack => new CFRackGameScreen(),
+            ScreenType.FullView => new CFFullViewGameScreen(),
+            _ => new CFTwoSidesGameScreen(),
+        };
+    }
+
+    [Test]
+    public void AlertsTakeMoreColumnsWhenTheyWouldLeaveTheScreen()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(CFAlertGrid.ColumnsFor(1, 700f), Is.EqualTo(2));
+            Assert.That(CFAlertGrid.ColumnsFor(6, 192f), Is.EqualTo(2), "Two by three.");
+            Assert.That(CFAlertGrid.ColumnsFor(7, 192f), Is.EqualTo(3), "A seventh needs a third column.");
+            Assert.That(CFAlertGrid.ColumnsFor(5, 10f), Is.EqualTo(5), "With no room at all they lie in one row.");
+        });
+    }
+
+    [Test]
+    public void TheBarsLeaveRoomForTheGame()
+    {
+        var tiles = new Vector2(21f, 15f);
+        Assert.Multiple(() =>
+        {
+            Assert.That(CFSideGameScreen.BarWidths(ScreenType.FullView, new Vector2(1920f, 1080f), tiles, 440f), Is.EqualTo((408f, 0f)),
+                "Full View covers just what the game does not draw on.");
+            Assert.That(CFSideGameScreen.BarWidths(ScreenType.Rack, new Vector2(1920f, 1080f), tiles, 440f), Is.EqualTo((372f, 440f)));
+            Assert.That(CFSideGameScreen.BarWidths(ScreenType.Rack, new Vector2(1280f, 800f), tiles, 440f), Is.EqualTo((372f, 300f)),
+                "The chat gives way on a small screen.");
+            Assert.That(CFDeckLayout.Fit(129f), Is.EqualTo(2), "Two rows of 130, rounded down by a UI scale of 75%.");
+            Assert.That(CFDeckLayout.Fit(120f), Is.EqualTo(1));
+            Assert.That(CFDeckStack.Share(new[] { 3, 2, 4 }, 0), Is.EqualTo(new[] { 1, 1, 1 }), "Every section has a row.");
+            Assert.That(CFDeckStack.Share(new[] { 3, 2, 4 }, 3), Is.EqualTo(new[] { 2, 1, 3 }), "The one with the most out of sight comes first.");
+            Assert.That(CFDeckStack.Share(new[] { 1, 1, 1 }, 2), Is.EqualTo(new[] { 1, 1, 3 }), "What nobody needs goes to the hotbar.");
+        });
+    }
+
+    /// <summary>Nothing reaches past its bar's edge, at usual screen sizes, with the gear folded and not.</summary>
+    [Test]
+    public async Task EverythingFitsInsideItsBar()
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var old = cfg.GetCVar(CFCVars.HudGearOpen);
+        await Client.WaitAssertion(() =>
+        {
+            try
+            {
+                foreach (var layout in new[] { ScreenType.Rack, ScreenType.FullView, ScreenType.TwoSides })
+                foreach (var size in new[] { new Vector2(1920, 1080), new Vector2(2560, 1440), new Vector2(1280, 800), new Vector2(1024, 640) })
+                foreach (var open in new[] { true, false })
+                {
+                    cfg.SetCVar(CFCVars.HudGearOpen, open ? layout.ToString() : "");
+                    var screen = Make(layout);
+                    screen.FitBars(size);
+                    ui.RootControl.AddChild(screen);
+                    try
+                    {
+                        var hud = screen.Hud;
+                        hud.SetCombatant(true);
+                        hud.Defenses.Visible = true;
+                        hud.Status.Set(new List<CFHudStatus>
+                        {
+                            new("Shield raised", true), new("Frightened 1", false), new("Animal Form: Cat", true),
+                            new("Your cover +2 AC", true), new("MAP -5", false), new("Dim light", true),
+                        });
+                        foreach (var tab in Enum.GetValues<CFDeckTab>())
+                            hud.Deck.SelectTab(tab);
+                        hud.Deck.SelectTab(CFDeckTab.All);
+
+                        screen.Measure(size);
+                        screen.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
+
+                        var name = $"{layout} at {size.X}x{size.Y}, gear {(open ? "open" : "folded")}";
+                        Assert.That(hud.GearOpen, Is.EqualTo(open), name);
+                        Inside(screen.LeftBar, name);
+                        if (screen.RightBar.Visible)
+                            Inside(screen.RightBar, name);
+                        Inside(hud.Deck, name);
+                        Assert.That(hud.Deck.LockButton.GlobalPosition.X + hud.Deck.LockButton.Width,
+                            Is.LessThanOrEqualTo(hud.Deck.GlobalPosition.X + hud.Deck.Width - 6f), $"{name}: the lock is inside the frame.");
+
+                        var game = screen.ViewportContainer.Width;
+                        if (layout == ScreenType.FullView && size.X == 1920)
+                            Assert.That(game, Is.EqualTo(1512f).Within(1f), "All 21 tiles stay in view.");
+
+                        if (size.Y >= 1080 && !open)
+                            Assert.That(hud.Height, Is.LessThanOrEqualTo(size.Y + 0.5f), $"{name}: nothing to scroll.");
+                    }
+                    finally
+                    {
+                        screen.Orphan();
+                    }
+                }
+            }
+            finally
+            {
+                cfg.SetCVar(CFCVars.HudGearOpen, old);
+            }
+        });
+    }
+
+    /// <summary>Goes through every layout in a round: the slots, hands and alerts must turn up in each, and in stock's after.</summary>
+    [Test]
+    public async Task ALayoutCanBeChangedInPlay()
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var map = await CFDevMap.Load(Pair, new Box2i(0, 0, 1, 1));
+        await Server.WaitPost(() =>
+        {
+            var players = Server.ResolveDependency<IPlayerManager>();
+            var player = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            SEntMan.System<Content.Shared.Mind.SharedMindSystem>().ControlMob(players.Sessions.Single().UserId, player);
+            foreach (var alert in Alerts)
+                SEntMan.System<AlertsSystem>().ShowAlert(player, alert);
+        });
+        await RunTicksSync(60);
+
+        var layouts = new[]
+        {
+            ScreenType.Separated, ScreenType.Rack, ScreenType.FullView, ScreenType.TwoSides, ScreenType.Default, ScreenType.Rack, ScreenType.Separated,
+        };
+        foreach (var layout in layouts)
+        {
+            await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, layout.ToString()));
+            await Client.WaitRunTicks(3);
+            await Client.WaitAssertion(() =>
+            {
+                var screen = ui.ActiveScreen!;
+                var hud = screen.GetWidget<CFGameHud>()!;
+                Assert.Multiple(() =>
+                {
+                    Assert.That(screen.GetWidget<ActionsBar>(), Is.Not.Null, $"{layout}: the hotbar");
+                    Assert.That(screen.GetWidget<HotbarGui>(), Is.Not.Null, $"{layout}: open bags");
+                    Assert.That(screen.GetWidget<InventoryGui>(), Is.Not.Null, $"{layout}: the inventory key");
+                    Assert.That(screen.GetWidget<GameTopMenuBar>(), Is.Not.Null, $"{layout}: the menu");
+                    Assert.That(screen.GetWidget<MainViewport>(), Is.Not.Null, $"{layout}: the game");
+                    Assert.That(hud.Hands.GetButtons().Count(), Is.EqualTo(2), $"{layout}: hands");
+                });
+
+                var alerts = screen.GetWidget<AlertsUI>()!;
+                var shown = alerts.AlertContainer.Children.OfType<AlertControl>().Select(alert => alert.Alert.ID);
+                Assert.That(shown, Is.SupersetOf(Alerts), $"{layout}: every alert");
+
+                Control root = screen is CFSideGameScreen ? hud : screen;
+                var slots = Descendants<SlotButton>(root).Select(slot => slot.SlotName).ToList();
+                foreach (var slot in new[] { "head", "jumpsuit", "shoes", "belt", "back", "pocket1", "id" })
+                    Assert.That(slots.Count(name => name == slot), Is.EqualTo(1), $"{layout}: one {slot} slot");
+
+                if (screen is not CFSideGameScreen)
+                    return;
+
+                var open = hud.GearOpen;
+                ui.GetUIController<InventoryUIController>().ToggleInventoryBar();
+                hud.ToggleGear();
+                Assert.That(hud.GearOpen, Is.EqualTo(open), "The key and the heading turn the same gear.");
+                hud.ToggleGear();
+                Assert.That(hud.GearOpen, Is.Not.EqualTo(open));
+            });
+        }
+
+        await Client.WaitPost(() =>
+        {
+            cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue);
+            cfg.SetCVar(CFCVars.HudGearOpen, CFCVars.HudGearOpen.DefaultValue);
+        });
+    }
+
+    private static void Inside(Control bar, string name)
+    {
+        var right = bar.GlobalPosition.X + bar.Width + 0.5f;
+        foreach (var control in Shown(bar))
+        {
+            Assert.That(control.GlobalPosition.X + control.Width, Is.LessThanOrEqualTo(right),
+                $"{name}: {control.GetType().Name} {control.Name} {(control as Label)?.Text} reaches past its bar.");
+            Assert.That(control.Width + 0.5f, Is.GreaterThanOrEqualTo(control.DesiredSize.X - control.Margin.SumHorizontal),
+                $"{name}: {control.GetType().Name} {control.Name} {(control as Label)?.Text} is squeezed.");
+        }
+    }
+
+    /// <summary>What can be seen: not what a deck keeps on its other pages.</summary>
+    private static IEnumerable<Control> Shown(Control control)
+    {
+        foreach (var child in control.Children)
+        {
+            if (!child.Visible)
+                continue;
+
+            yield return child;
+            if (child is CFActionGrid or CFDeckSlotGrid)
+                continue;
+
+            foreach (var deeper in Shown(child))
+                yield return deeper;
+        }
+    }
+
+    private static IEnumerable<T> Descendants<T>(Control control) where T : Control
+    {
+        foreach (var child in control.Children)
+        {
+            if (child is T found)
+                yield return found;
+
+            foreach (var deeper in Descendants<T>(child))
+                yield return deeper;
+        }
+    }
+}

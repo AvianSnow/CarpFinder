@@ -8,6 +8,7 @@ public static class CFDeckLayout
 {
     public const float Slot = 64f;
     public const float Separation = 2f;
+    private const float Rounding = 2f;
 
     /// <summary>The columns of the whole deck.</summary>
     public const int TotalColumns = 10;
@@ -22,6 +23,15 @@ public static class CFDeckLayout
     public static float Height(int rows)
     {
         return rows * Slot + (rows - 1) * Separation;
+    }
+
+    /// <summary>
+    /// How many slots fit in a row this wide, or a column this high. A UI scale such as 75% rounds sizes to whole pixels,
+    /// so room that is a hair short still counts.
+    /// </summary>
+    public static int Fit(float room)
+    {
+        return Math.Max(1, (int) MathF.Floor((room + Separation + Rounding) / (Slot + Separation)));
     }
 
     /// <summary>At least one page, even with nothing to show.</summary>

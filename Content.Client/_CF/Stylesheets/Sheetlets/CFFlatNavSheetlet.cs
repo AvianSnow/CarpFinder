@@ -1,4 +1,5 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), its UI themes.
+using Content.Client.CF.Hud;
 using Content.Client.CF.Options.UI;
 using Content.Client.CF.UserInterface.Controls;
 using Content.Client.Stylesheets;
@@ -29,15 +30,15 @@ public sealed class CFFlatNavSheetlet : Sheetlet<NanotrasenStylesheet>
                 .Class(CFSectionNav.StyleClassNavPanel)
                 .Panel(new StyleBoxFlat
                 {
-                    BackgroundColor = proto.Surface,
+                    BackgroundColor = CFHudPalette.FadeInner(proto.Surface),
                     BorderColor = proto.Border,
                     BorderThickness = new Thickness(0, 0, 1, 0),
                 }),
 
-            NavButton().PseudoNormal().Box(Item(proto.Surface, null)).Modulate(Color.White),
+            NavButton().PseudoNormal().Box(Item(Color.Transparent, null)).Modulate(Color.White),
             NavButton().PseudoHovered().Box(Item(proto.ElementHovered, null)).Modulate(Color.White),
             NavButton().PseudoPressed().Box(Item(theme.ElementActive, theme.Accent)).Modulate(Color.White),
-            NavButton().PseudoDisabled().Box(Item(proto.Surface, null)).Modulate(Color.White),
+            NavButton().PseudoDisabled().Box(Item(Color.Transparent, null)).Modulate(Color.White),
 
             E<ContainerButton>()
                 .Class(CFSectionNav.StyleClassNavButton)

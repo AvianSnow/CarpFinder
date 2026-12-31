@@ -82,6 +82,7 @@ public sealed partial class CFHudDeck : Control
     {
         Frame.PanelOverride = CFHudPalette.Frame();
         PaintTabs();
+        PaintWords();
     }
 
     /// <summary>Each tab has a colour of its own, or the theme's pictures when it has them.</summary>
@@ -105,6 +106,9 @@ public sealed partial class CFHudDeck : Control
                 plain.SetContentMarginOverride(StyleBox.Margin.Vertical, 3);
                 button.StyleBoxOverride = plain;
             }
+
+            if (_shape != CFDeckShape.Drawer)
+                button.StyleBoxOverride?.SetContentMarginOverride(StyleBox.Margin.Horizontal, 5);
         }
     }
 
@@ -185,7 +189,8 @@ public sealed partial class CFHudDeck : Control
     {
         base.FrameUpdate(args);
 
-        Sections.Visible = _tab is CFDeckTab.All or CFDeckTab.Custom || Controller.IsDragging;
+        Sections.Visible = _tab is CFDeckTab.All or CFDeckTab.Custom || _shape == CFDeckShape.Words || Controller.IsDragging;
+        FitList();
 
         _refresh -= args.DeltaSeconds;
         if (_refresh > 0f)
@@ -251,6 +256,10 @@ public sealed partial class CFHudDeck : Control
 
     public void SelectTab(CFDeckTab tab)
     {
+        // The Rack has its hotbar under every tab, so there is no All, and Custom only for a body with nothing else.
+        if (_shape == CFDeckShape.Words && (tab == CFDeckTab.All || tab == CFDeckTab.Custom && !_customOnly))
+            tab = CFDeckTab.Common;
+
         _tab = tab;
         foreach (var (key, button) in _tabs)
         {
@@ -262,11 +271,11 @@ public sealed partial class CFHudDeck : Control
         var all = tab == CFDeckTab.All;
         RankRow.Visible = tab == CFDeckTab.Spells;
         ListHolder.Visible = tab is not (CFDeckTab.All or CFDeckTab.Custom);
-        Sections.Visible = all || tab == CFDeckTab.Custom;
+        Sections.Visible = all || tab == CFDeckTab.Custom || _shape == CFDeckShape.Words;
         BasicSection.Visible = all;
         FeaturesSection.Visible = all;
-        Divider0.Visible = all;
-        Divider1.Visible = all;
+        Divider0.Visible = all && _shape == CFDeckShape.Drawer;
+        Divider1.Visible = Divider0.Visible;
         CustomTitle.Visible = all;
 
         ApplyLayout();
@@ -325,6 +334,7 @@ public sealed partial class CFHudDeck : Control
             return;
 
         hotbar.ShowEmpty = false;
+        hotbar.Fill = false;
         Bar.Orphan();
         parent.AddChild(Bar);
         Bar.SetPositionInParent(Math.Min(index, parent.ChildCount - 1));
@@ -335,6 +345,13 @@ public sealed partial class CFHudDeck : Control
 
     private void ApplyLayout()
     {
+        if (_shape != CFDeckShape.Drawer)
+        {
+            Bar.ActionsContainer.Fill = Bar.Parent == CustomSection;
+            UpdatePagers();
+            return;
+        }
+
         BasicGrid.SlotColumns = _widths[0];
         FeaturesGrid.SlotColumns = _widths[1];
         BasicGrid.SlotRows = _rows;
@@ -493,7 +510,13 @@ public sealed partial class CFHudDeck : Control
         foreach (var action in listed)
             _listed.Add(action.Owner);
 
-        ShowActions(List, ListKey, listed, actions);
+        var words = _shape == CFDeckShape.Words && _tab == CFDeckTab.Common;
+        List.Visible = !words;
+        _words.Visible = words;
+        if (words)
+            ShowWords(listed);
+        else
+            ShowActions(List, ListKey, listed, actions);
         EmptyLabel.Visible = listed.Count == 0;
     }
 
@@ -514,7 +537,9 @@ public sealed partial class CFHudDeck : Control
         return true;
     }
 
-    private bool Keyed => _tab is CFDeckTab.Common or CFDeckTab.ClassFeatures or CFDeckTab.Spells;
+    // The Rack shows the numbered hotbar under every tab, so the keys stay on it.
+    private bool Keyed => _shape != CFDeckShape.Words
+                          && _tab is CFDeckTab.Common or CFDeckTab.ClassFeatures or CFDeckTab.Spells;
 
     /// <summary>Only remakes the buttons when the list changed, so a drag is not cut off.</summary>
     private void ShowActions(Control grid, int keyIndex, List<Entity<ActionComponent>> listed, ActionsSystem actions)
@@ -553,6 +578,7 @@ public sealed partial class CFHudDeck : Control
             var has = _spellGroups.ContainsKey(group);
             var button = _rankButtons[group];
             button.Disabled = !has;
+            button.Visible = has || _shape == CFDeckShape.Drawer;
             button.Pressed = group == _spellGroup && has;
         }
     }
@@ -560,6 +586,7 @@ public sealed partial class CFHudDeck : Control
     private void UpdateSlotStates()
     {
         var caster = _player.LocalEntity;
+        RefreshWords(caster);
         RefreshOverlays(List, caster);
         RefreshOverlays(BasicGrid, caster);
         RefreshOverlays(FeaturesGrid, caster);

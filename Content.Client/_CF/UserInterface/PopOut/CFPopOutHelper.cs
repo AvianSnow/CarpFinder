@@ -40,6 +40,9 @@ public static class CFPopOutHelper
     /// </summary>
     public const string HeaderButtonStyleClass = "CFWindowHeaderButton";
 
+    /// <summary>Style class of what is behind a popped out window: always solid.</summary>
+    public const string BackgroundStyleClass = "CFPopOutBackground";
+
     public const string PopOutIcon = "/Textures/_Starlight/Interface/Nano/pop_out.svg.png";
 
     /// <summary>
@@ -69,7 +72,7 @@ public static class CFPopOutHelper
             };
         }
 
-        var panel = new PanelContainer { StyleClasses = { "BackgroundDark" } };
+        var panel = new PanelContainer { StyleClasses = { BackgroundStyleClass } };
         panel.AddChild(content);
 
         window.AddChild(panel);

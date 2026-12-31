@@ -36,6 +36,11 @@ public sealed class CFActionGrid : ActionButtonContainer
     /// <summary>Draws the boxes of empty slots too, on a theme with a skin. Not for a ghost's few actions.</summary>
     public bool ShowEmpty { get; set; } = true;
 
+    /// <summary>As many slots as there is room for, and never less than <see cref="LeastRows"/>. For a side bar.</summary>
+    public bool Fill;
+
+    public int LeastRows = 1;
+
     /// <summary>How many rows are on show. The rest stay assigned, and their keys still work.</summary>
     public int VisibleRows
     {
@@ -99,11 +104,20 @@ public sealed class CFActionGrid : ActionButtonContainer
         foreach (var child in Children)
             child.Measure(new Vector2(CFDeckLayout.Slot, CFDeckLayout.Slot));
 
+        if (Fill && float.IsFinite(availableSize.X))
+            return new Vector2(CFDeckLayout.Width(CFDeckLayout.Fit(availableSize.X)), CFDeckLayout.Height(LeastRows));
+
         return new Vector2(CFDeckLayout.Width(_columns), CFDeckLayout.Height(_rows));
     }
 
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
+        if (Fill)
+        {
+            _columns = CFDeckLayout.Fit(finalSize.X);
+            _rows = CFDeckLayout.Fit(finalSize.Y);
+        }
+
         CFDeckLayout.Arrange(this, _columns, _rows, _page);
         return finalSize;
     }

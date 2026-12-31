@@ -49,7 +49,6 @@ public sealed partial class CFGameHud : UIWidget
         _drawer.Expanded = Deck.Pinned;
     }
 
-    /// <summary>A body with no Pathfinder stats (a ghost, an animal) keeps its actions on show, and has no bars to fill.</summary>
     /// <summary>
     /// Takes the ID, belt, bag, pocket and suit storage slot groups for this HUD's buttons. The inventory keeps one
     /// container per group, and the first one in wins. After a screen change (to the separated chat layout, say) the old
@@ -57,16 +56,22 @@ public sealed partial class CFGameHud : UIWidget
     /// </summary>
     public void ClaimSlotGroups()
     {
-        foreach (var container in new[] { Id, Belt, Bag, Pockets, SuitStorage })
+        IEnumerable<Content.Client.UserInterface.Systems.Inventory.Controls.ItemSlotButtonContainer> containers =
+            _side == null ? new[] { Id, Belt, Bag, Pockets, SuitStorage } : _places;
+        foreach (var container in containers)
         {
             // Setting the group gives it up and registers it again, for this container.
             container.SlotGroup = container.SlotGroup;
         }
     }
 
+    /// <summary>A body with no Pathfinder stats (a ghost, an animal) keeps its actions on show, and has no bars to fill.</summary>
     public void SetCombatant(bool combatant)
     {
         _combatant = combatant;
+        foreach (var control in _combatantOnly)
+            control.Visible = combatant;
+
         LeftPanel.Visible = combatant;
         BarPanel.Visible = combatant;
         ExpandButton.Visible = combatant;
@@ -98,6 +103,11 @@ public sealed partial class CFGameHud : UIWidget
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        if (_side != null)
+        {
+            UpdateSide();
+            return;
+        }
 
         // The sky is only for show: it goes first when the screen is narrow.
         Sky.Visible = _combatant && CFHudPalette.Skin != null && Parent is { } screen && screen.Width >= SkyScreenWidth;
@@ -130,6 +140,7 @@ public sealed partial class CFGameHud : UIWidget
     {
         base.ExitedTree();
         CFHudPalette.Changed -= ApplyTheme;
+        ReleasePlaces();
     }
 
     /// <summary>
@@ -148,5 +159,7 @@ public sealed partial class CFGameHud : UIWidget
         HpBar.ApplyTheme();
         TempBar.ApplyTheme();
         Sky.ApplyTheme();
+        if (_side != null)
+            ApplySideTheme();
     }
 }

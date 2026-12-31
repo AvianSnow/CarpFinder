@@ -18,7 +18,7 @@ public sealed class CFSpellPips : BoxContainer
     private static readonly Color GemReady = new(150, 110, 230);
     private static readonly Color GemSpent = new(72, 72, 76);
 
-    private readonly BoxContainer _ranks = new()
+    private Container _ranks = new BoxContainer
     {
         Orientation = LayoutOrientation.Horizontal,
         SeparationOverride = 12,
@@ -32,6 +32,7 @@ public sealed class CFSpellPips : BoxContainer
     };
 
     private string _shown = string.Empty;
+    private bool _wraps;
 
     /// <summary>A rank's boxes were clicked.</summary>
     public event Action<int>? RankPressed;
@@ -42,6 +43,14 @@ public sealed class CFSpellPips : BoxContainer
         SeparationOverride = 8;
         AddChild(_ranks);
         AddChild(_focus);
+    }
+
+    /// <summary>The ranks and the gems go on as many rows as the width needs. Called before there are any.</summary>
+    public void Wrap()
+    {
+        _wraps = true;
+        RemoveAllChildren();
+        AddChild(_ranks = new WrapContainer { SeparationOverride = 12, CrossSeparationOverride = 2, HorizontalExpand = true });
     }
 
     public void SetBook(CFSpellbookComponent? book, CFFocusPoolComponent? pool, bool prepared = false)
@@ -87,6 +96,9 @@ public sealed class CFSpellPips : BoxContainer
 
         if (pool != null && pool.FocusPoints > 0)
             AddGems(pool);
+
+        if (_wraps && _focus.ChildCount > 0)
+            _ranks.AddChild(_focus);
 
         Visible = _ranks.ChildCount > 0 || _focus.ChildCount > 0;
     }

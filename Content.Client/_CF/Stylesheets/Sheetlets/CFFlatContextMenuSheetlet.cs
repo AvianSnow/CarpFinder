@@ -1,4 +1,5 @@
 // Ported from Starlight (https://github.com/ss14Starlight/space-station-14), its UI themes.
+using Content.Client.CF.Hud;
 using Content.Client.ContextMenu.UI;
 using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.Palette;
@@ -26,7 +27,7 @@ public sealed class CFFlatContextMenuSheetlet : Sheetlet<NanotrasenStylesheet>
 
         if (theme.ClassicDecor)
         {
-            var menuFrame = CFFlatBox.Bordered(proto.Surface, proto.Border, proto.BorderThickness)
+            var menuFrame = CFFlatBox.Bordered(CFHudPalette.Fade(proto.Surface), proto.Border, proto.BorderThickness)
                 .WithContentMargin(StyleBox.Margin.All, ContextMenuElement.ElementMargin);
             var rules = new List<StyleRule>
             {
@@ -56,13 +57,13 @@ public sealed class CFFlatContextMenuSheetlet : Sheetlet<NanotrasenStylesheet>
             return rules.ToArray();
         }
 
-        var flatButtonPalette = theme.Primary with { Element = proto.Surface };
+        var flatButtonPalette = theme.Primary with { Element = CFHudPalette.FadeInner(proto.Surface) };
 
         var flatRules = new List<StyleRule>
         {
             E<PanelContainer>()
                 .Class(ContextMenuPopup.StyleClassContextMenuPopup)
-                .Panel(CFFlatBox.Bordered(proto.Surface, proto.Border, proto.BorderThickness)
+                .Panel(CFFlatBox.Bordered(CFHudPalette.Fade(proto.Surface), proto.Border, proto.BorderThickness)
                     .WithContentMargin(StyleBox.Margin.All, ContextMenuElement.ElementMargin)),
         };
 

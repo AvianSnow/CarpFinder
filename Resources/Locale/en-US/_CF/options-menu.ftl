@@ -37,3 +37,12 @@ style-theme-nanotrasen = NanoTrasen
 
 ui-options-chat-label = Chat
 ui-options-chat-width = Separated chat width
+
+## HUD layouts, beside stock's Default and Separated
+
+ui-options-hud-layout-rack = Side: The Rack
+ui-options-hud-layout-fullview = Side: Full View
+ui-options-hud-layout-twosides = Side: Two Sides
+cf-options-game-view-label = Game view
+cf-options-scale-auto = Automatic
+cf-options-scale-tooltip = Automatic is 75% on a small screen, such as a Steam Deck's.

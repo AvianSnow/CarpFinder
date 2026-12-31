@@ -100,12 +100,12 @@ public static class CFInk
     private static void Paint(StyleBoxFlat box, Color fill, Color? border)
     {
         var proto = CFHudPalette.WindowTheme?.Proto;
-        box.BackgroundColor = proto switch
+        box.BackgroundColor = CFHudPalette.FadeInner(proto switch
         {
             { Light: true } => proto.SurfaceRaised,
             { Skin: not null } when border != null => proto.Background,
             _ => fill,
-        };
+        });
         if (border is { } edge)
             box.BorderColor = proto is { Light: true } or { Skin: not null } ? proto.Border : edge;
     }

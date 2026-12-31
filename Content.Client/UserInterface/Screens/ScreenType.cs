@@ -9,5 +9,10 @@ public enum ScreenType
     /// <summary>
     ///     The classic SS13 user interface.
     /// </summary>
-    Separated
+    Separated,
+    // CarpFinder: the HUD in a bar down the left side (CFSideGameScreen)
+    Rack,
+    FullView,
+    TwoSides,
+    // CarpFinder end
 }

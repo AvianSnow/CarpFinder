@@ -55,16 +55,29 @@ public sealed partial class CFCVars
         CVarDef.Create("ui.separated_chat_min_width", 610, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
-    /// How opaque the backgrounds of the game HUD and the guidebook are. Frames, words, icons and bars stay solid.
+    /// How opaque the backgrounds of the game HUD and of every window are. Frames, words, icons, buttons and bars stay
+    /// solid. The chat and the lobby have settings of their own, with the same default.
     /// </summary>
     public static readonly CVarDef<float> HudOpacity =
-        CVarDef.Create("ui.hud_opacity", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("ui.hud_opacity", 0.85f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// The side HUD layouts whose worn gear is unfolded, comma-separated.
+    /// </summary>
+    public static readonly CVarDef<string> HudGearOpen =
+        CVarDef.Create("ui.hud_gear_open", "TwoSides", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Width of the right bar of the side HUD layouts that have one, in pixels at UI scale 1. Dragged by its left edge.
+    /// </summary>
+    public static readonly CVarDef<int> SideRightWidth =
+        CVarDef.Create("ui.side_right_width", 440, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
     /// How opaque the lobby's cards, top bar and ready panel are, so the lobby art shows through. From Starlight.
     /// </summary>
     public static readonly CVarDef<float> LobbyOpacity =
-        CVarDef.Create("ui.lobby_opacity", 0.95f, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("ui.lobby_opacity", 0.85f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
     /// Width of the lobby's chat column, in pixels at UI scale 1. Dragged by its left edge.

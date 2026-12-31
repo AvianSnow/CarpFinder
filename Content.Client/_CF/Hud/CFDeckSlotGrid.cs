@@ -15,6 +15,9 @@ public sealed class CFDeckSlotGrid : Control
         RectClipContent = true;
     }
 
+    /// <summary>As many slots as there is room for, and never less than one row. For a side bar.</summary>
+    public bool Fill;
+
     public int SlotColumns
     {
         get => _columns;
@@ -53,11 +56,20 @@ public sealed class CFDeckSlotGrid : Control
         foreach (var child in Children)
             child.Measure(new Vector2(CFDeckLayout.Slot, CFDeckLayout.Slot));
 
+        if (Fill && float.IsFinite(availableSize.X))
+            return new Vector2(CFDeckLayout.Width(CFDeckLayout.Fit(availableSize.X)), CFDeckLayout.Height(1));
+
         return new Vector2(CFDeckLayout.Width(_columns), CFDeckLayout.Height(_rows));
     }
 
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
+        if (Fill)
+        {
+            _columns = CFDeckLayout.Fit(finalSize.X);
+            _rows = CFDeckLayout.Fit(finalSize.Y);
+        }
+
         CFDeckLayout.Arrange(this, _columns, _rows, _page);
         return finalSize;
     }

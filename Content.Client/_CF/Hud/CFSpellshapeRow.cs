@@ -19,6 +19,9 @@ public sealed class CFSpellshapeRow : BoxContainer
     private readonly Dictionary<string, Button> _buttons = new();
     private string _shown = string.Empty;
 
+    /// <summary>What holds the buttons: this row, or a wrapping one in a side bar.</summary>
+    private Container _row;
+
     /// <summary>A button was clicked: the spellshape's action, and whether it was on.</summary>
     public event Action<EntityUid, bool>? Pressed;
 
@@ -27,6 +30,13 @@ public sealed class CFSpellshapeRow : BoxContainer
         Orientation = LayoutOrientation.Horizontal;
         SeparationOverride = 4;
         Visible = false;
+        _row = this;
+    }
+
+    /// <summary>The buttons go on as many rows as the width needs. Called before there are any.</summary>
+    public void Wrap()
+    {
+        AddChild(_row = new WrapContainer { SeparationOverride = 4, CrossSeparationOverride = 4, HorizontalExpand = true });
     }
 
     /// <summary>"Reach Spell" is "Reach" on its button. Any other name is kept whole.</summary>
@@ -46,7 +56,7 @@ public sealed class CFSpellshapeRow : BoxContainer
         {
             _shown = key;
             _buttons.Clear();
-            RemoveAllChildren();
+            _row.RemoveAllChildren();
             foreach (var shape in shapes)
             {
                 var button = new Button
@@ -60,7 +70,7 @@ public sealed class CFSpellshapeRow : BoxContainer
                 var chosen = shape;
                 button.OnPressed += _ => Pressed?.Invoke(chosen.Action, _active == chosen.Prototype);
                 _buttons[shape.Prototype] = button;
-                AddChild(button);
+                _row.AddChild(button);
             }
 
             Visible = shapes.Count > 0;

@@ -1,5 +1,5 @@
 // After Starlight's UI tab (https://github.com/ss14Starlight/space-station-14): the colour theme, accents and classic
-// styling, the HUD theme and layout (moved from the General tab), and chat (moved from Accessibility).
+// styling, the HUD theme and layout (moved from the General tab), the UI scale (moved from Graphics), and chat (moved from Accessibility).
 using Content.Shared.CF.Stylesheets;
 using System.Linq;
 using Content.Client.Options.UI;
@@ -59,6 +59,19 @@ public sealed partial class CFInterfaceTab : Control
         Control.AddOption(new CFOptionCustomAccentCVar(Control, _cfg, SecondaryAccentPicker, CFCVars.StyleCustomSecondaryAccent));
         SecondaryAccentPicker.SetTitle("ui-options-style-secondary-accent");
 
+        Control.AddOptionDropDown(
+            CVars.DisplayUIScale,
+            DropDownUIScale,
+            [
+                // CFSmallScreenScale makes it 75% on a small screen
+                new OptionDropDownCVar<float>.ValueOption(0f, Loc.GetString("cf-options-scale-auto")),
+                new OptionDropDownCVar<float>.ValueOption(0.75f, Loc.GetString("ui-options-scale-75")),
+                new OptionDropDownCVar<float>.ValueOption(1.00f, Loc.GetString("ui-options-scale-100")),
+                new OptionDropDownCVar<float>.ValueOption(1.25f, Loc.GetString("ui-options-scale-125")),
+                new OptionDropDownCVar<float>.ValueOption(1.50f, Loc.GetString("ui-options-scale-150")),
+                new OptionDropDownCVar<float>.ValueOption(1.75f, Loc.GetString("ui-options-scale-175")),
+                new OptionDropDownCVar<float>.ValueOption(2.00f, Loc.GetString("ui-options-scale-200")),
+            ]);
         Control.AddOptionDropDown(CVars.InterfaceTheme, DropDownHudTheme, themeEntries);
         Control.AddOptionDropDown(CCVars.UILayout, DropDownHudLayout, layoutEntries);
 

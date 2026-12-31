@@ -33,6 +33,8 @@ public sealed partial class GraphicsTab : Control
             20,
             (_, value) => Loc.GetString("ui-options-value-percent", ("value", value / 10f)));
 
+        // CarpFinder: the UI scale is on the Interface tab (CFInterfaceTab)
+        /*
         Control.AddOptionDropDown(
             CVars.DisplayUIScale,
             DropDownUIScale,
@@ -47,6 +49,8 @@ public sealed partial class GraphicsTab : Control
                 new OptionDropDownCVar<float>.ValueOption(1.75f, Loc.GetString("ui-options-scale-175")),
                 new OptionDropDownCVar<float>.ValueOption(2.00f, Loc.GetString("ui-options-scale-200")),
             ]);
+        */
+        // CarpFinder end
 
         Control.AddOptionDropDown(
             CCVars.ViewportScalingFilterMode,

@@ -4,25 +4,42 @@
 - type: alertCategory
   id: CFHeroPoints
 
+# The pack's icons are 16 pixels, where an alert is drawn for 32.
+- type: entity
+  id: CFAlertSpriteViewSmallIcon
+  parent: AlertSpriteView
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    scale: 2, 2
+
 - type: alert
   id: CFHeroPoint1
   category: CFHeroPoints
   checkConsciousness: false
   checkCanInteract: false
   clickEvent: !type:CFHeroPointAlertEvent
-  icons: [ /Textures/Interface/VerbIcons/star-regular.svg.192dpi.png ]
+  alertViewEntity: CFAlertSpriteViewSmallIcon
+  icons:
+  - sprite: _CF/Interface/Pack/icons.rsi
+    state: star_bronze
   description: cf-hero-point-desc
   name: cf-hero-point-1
 
 - type: alert
   id: CFHeroPoint2
   parent: CFHeroPoint1
-  icons: [ /Textures/Interface/VerbIcons/star-solid-yellow.svg.192dpi.png ]
+  icons:
+  - sprite: _CF/Interface/Pack/icons.rsi
+    state: star_silver
   name: cf-hero-point-2
 
 - type: alert
   id: CFHeroPoint3
   parent: CFHeroPoint2
+  icons:
+  - sprite: _CF/Interface/Pack/icons.rsi
+    state: star_gold
   name: cf-hero-point-3
 
 - type: alertCategory

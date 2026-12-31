@@ -1,5 +1,4 @@
 using Content.Client.CF.Hud;
-using Content.Client.Guidebook.Controls;
 using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.Sheetlets;
 using Content.Client.Stylesheets.Stylesheets;
@@ -12,30 +11,21 @@ using static Content.Client.Stylesheets.StylesheetHelpers;
 namespace Content.Client.CF.Stylesheets.Sheetlets;
 
 /// <summary>
-/// The guidebook, which can be read with the game showing through it: its background and the rows of its list are as
-/// solid as the HUD's (<c>ui.hud_opacity</c>).
+/// Rows of a tree, such as the guidebook's list, let the window behind them show (<c>ui.hud_opacity</c>). The window
+/// itself is <see cref="CFFlatWindowSheetlet"/>'s.
 /// </summary>
 [CFSheetlet]
 public sealed class CFFlatGuidebookSheetlet : Sheetlet<NanotrasenStylesheet>
 {
     public override StyleRule[] GetRules(NanotrasenStylesheet sheet, object config)
     {
-        if (sheet.Theme is not { } theme || CFHudPalette.Opacity is var opacity && opacity >= 1f)
+        if (sheet.Theme == null || CFHudPalette.Opacity >= 1f)
             return [];
-
-        var proto = theme.Proto;
-        var background = E<GuidebookWindow>().ParentOf(E<PanelContainer>().Class(StyleClass.BackgroundPanel));
-        // A frame drawn over a fill stays solid. Any other background fades whole.
-        var window = proto is { Skin: not null, Window: { } decor }
-            ? background.Prop(PanelContainer.StylePropertyPanel,
-                CFThemeBox.Or(decor, ResCache, CFFlatBox.Bordered(CFHudPalette.Fade(proto.Background), proto.Border), opacity))
-            : background.Modulate((proto.WindowBackground ?? Color.White).WithAlpha(opacity));
 
         return
         [
-            window,
-            Row(TreeItem.StyleClassEvenRow, CFHudPalette.Fade(sheet.SecondaryPalette.BackgroundLight)),
-            Row(TreeItem.StyleClassOddRow, CFHudPalette.Fade(sheet.SecondaryPalette.Background)),
+            Row(TreeItem.StyleClassEvenRow, CFHudPalette.FadeInner(sheet.SecondaryPalette.BackgroundLight)),
+            Row(TreeItem.StyleClassOddRow, CFHudPalette.FadeInner(sheet.SecondaryPalette.Background)),
             // Said again, because the rows above come after stock's.
             Row(TreeItem.StyleClassSelected, sheet.PrimaryPalette.Element),
             E<ContainerButton>()

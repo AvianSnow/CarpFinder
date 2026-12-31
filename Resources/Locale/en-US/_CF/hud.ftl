@@ -127,3 +127,11 @@ cf-hud-sky-storm = There is a storm
 cf-radial-beasts = Beasts and birds
 cf-radial-critters = Other creatures
 cf-radial-gestures = Gestures
+
+# The side HUD layouts
+cf-hud-side-gear = Worn gear
+cf-hud-side-gear-tooltip = Folds or unfolds what you wear. Key: { $key }.
+cf-hud-side-summary = { $class } { $level }
+cf-hud-side-deck-basic = Basic
+cf-hud-side-deck-class = Class
+cf-hud-side-no-conditions = No conditions

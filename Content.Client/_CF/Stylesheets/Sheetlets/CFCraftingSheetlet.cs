@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.CF.Hud;
 using Content.Client.Resources;
 using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.Sheetlets;
@@ -45,9 +46,9 @@ public sealed class CFCraftingSheetlet : Sheetlet<NanotrasenStylesheet>
         var mat = CFFlatBox.Bordered(Mat, Brass, 1);
         mat.SetContentMarginOverride(StyleBox.Margin.All, 8);
 
-        var plain = CFFlatBox.Bordered(proto.Surface, proto.Border, 1);
+        var plain = CFFlatBox.Bordered(CFHudPalette.FadeInner(proto.Surface), proto.Border, 1);
         plain.SetContentMarginOverride(StyleBox.Margin.All, 8);
-        var panel = CFFlatBox.Bordered(proto.SurfaceRaised, proto.Border, 1);
+        var panel = CFFlatBox.Bordered(CFHudPalette.FadeInner(proto.SurfaceRaised), proto.Border, 1);
         panel.SetContentMarginOverride(StyleBox.Margin.All, 6);
 
         return

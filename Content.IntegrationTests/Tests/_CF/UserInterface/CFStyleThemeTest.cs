@@ -6,10 +6,14 @@ using Content.IntegrationTests.Fixtures;
 using Content.Shared.CF;
 using Content.Client.CF.Hud;
 using Content.Client.CF.Stylesheets;
+using Content.Client.CF.UserInterface.PopOut;
 using Content.Client.Guidebook.Controls;
+using Content.Client.UserInterface.Controls;
+using Content.Shared.CCVar;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Maths;
@@ -111,12 +115,38 @@ public sealed class CFStyleThemeTest : GameTest
         });
     }
 
+    /// <summary>How solid the background of a panel is drawn.</summary>
+    private static float Alpha(PanelContainer panel)
+    {
+        panel.ForceRunStyleUpdate();
+        panel.TryGetStyleProperty<StyleBox>(PanelContainer.StylePropertyPanel, out var box);
+        var alpha = box switch
+        {
+            CFFramedBox framed => framed.Fill.A,
+            StyleBoxFlat flat => flat.BackgroundColor.A,
+            CFFlatBox.ChamferedBox chamfered => chamfered.BackgroundColor.A,
+            StyleBoxTexture texture => texture.Modulate.A,
+            _ => 1f,
+        };
+        return alpha * panel.ActualModulateSelf.A;
+    }
+
+    /// <summary>A new player gets see-through menus, the chat and lobby as see-through as the rest.</summary>
+    [Test]
+    public void EverythingIsSeeThroughByDefault()
+    {
+        Assert.That(CFCVars.HudOpacity.DefaultValue, Is.EqualTo(CCVars.ChatWindowOpacity.DefaultValue));
+        Assert.That(CFCVars.LobbyOpacity.DefaultValue, Is.EqualTo(CCVars.ChatWindowOpacity.DefaultValue));
+    }
+
     /// <summary>The opacity setting fades what is behind the words and leaves the gold frame alone.</summary>
     [Test]
     [TestCase("Hearthwood")]
     [TestCase("RoyalBlue")]
+    [TestCase("Journal")]
     [TestCase("Graphite")]
-    public async Task TheHudAndGuidebookFade(string theme)
+    [TestCase("NanoTrasen")]
+    public async Task TheHudAndWindowsFade(string theme)
     {
         var cfg = Client.ResolveDependency<IConfigurationManager>();
         var ui = Client.ResolveDependency<IUserInterfaceManager>();
@@ -143,14 +173,26 @@ public sealed class CFStyleThemeTest : GameTest
                     Assert.That(CFHudPalette.Box(skin.Slot), Is.InstanceOf<CFFramedBox>(), "A slot is the theme's colour, not the pack's grey.");
                 }
 
-                var guide = new GuidebookWindow();
-                ui.WindowRoot.AddChild(guide);
-                var panel = guide.Children.OfType<PanelContainer>().First();
-                panel.ForceRunStyleUpdate();
-                panel.TryGetStyleProperty<StyleBox>(PanelContainer.StylePropertyPanel, out var box);
-                var alpha = box is CFFramedBox framed ? framed.Fill.A : panel.ActualModulateSelf.A;
-                Assert.That(alpha, Is.EqualTo(0.5f).Within(0.01f));
-                guide.Orphan();
+                // Any window of either kind, and what lies on one: a lighter tint, so the game shows through both.
+                foreach (var window in new Control[] { new GuidebookWindow(), new FancyWindow(), new DefaultWindow() })
+                {
+                    ui.WindowRoot.AddChild(window);
+                    Assert.That(Alpha(window.Children.OfType<PanelContainer>().First()), Is.EqualTo(0.5f).Within(0.01f), window.GetType().Name);
+
+                    foreach (var name in new[] { "PanelDeep", "PanelDark", "BackgroundDark", "BackgroundPanelDark", "InsetPanel", "CraftPanel" })
+                    {
+                        var inner = new PanelContainer { StyleClasses = { name } };
+                        window.AddChild(inner);
+                        Assert.That(Alpha(inner), Is.EqualTo(0.125f).Within(0.01f), name);
+                    }
+
+                    var popped = new PanelContainer { StyleClasses = { CFPopOutHelper.BackgroundStyleClass } };
+                    window.AddChild(popped);
+                    Assert.That(Alpha(popped), Is.EqualTo(1f), "A desktop window stays solid.");
+                    window.Orphan();
+                }
+
+                Assert.That(CFInk.Panel("#202124", "#61513B").BackgroundColor.A, Is.EqualTo(0.125f).Within(0.01f));
             });
         }
         finally

@@ -140,7 +140,7 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
 
         foreach (var (_, data) in clientInv.SlotData)
         {
-            if (!data.ShowInWindow || !_slotGroups.TryGetValue(data.SlotGroup, out var container))
+            if (!data.ShowInWindow || CFSlotGroup(data.SlotGroup, data.SlotName) is not { } container) // CarpFinder
                 continue;
 
             if (!container.TryGetButton(data.SlotName, out var button))
@@ -372,7 +372,7 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
 
     private void AddSlot(SlotData data)
     {
-        if (!_slotGroups.TryGetValue(data.SlotGroup, out var slotGroup))
+        if (CFSlotGroup(data.SlotGroup, data.SlotName) is not { } slotGroup) // CarpFinder
             return;
 
         var button = CreateSlotButton(data);
@@ -381,7 +381,7 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
 
     private void RemoveSlot(SlotData data)
     {
-        if (!_slotGroups.TryGetValue(data.SlotGroup, out var slotGroup))
+        if (CFSlotGroup(data.SlotGroup, data.SlotName) is not { } slotGroup) // CarpFinder
             return;
 
         slotGroup.TryRemoveButton(data.SlotName, out _);
@@ -433,7 +433,7 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
             inventoryButton.StorageButton.Visible = showStorage;
         }
 
-        if (_slotGroups.GetValueOrDefault(group)?.GetButton(name) is not { } button)
+        if (CFSlotGroup(group, name)?.GetButton(name) is not { } button) // CarpFinder
             return;
 
         if (_entities.TryGetComponent(entity, out VirtualItemComponent? virtb))
@@ -448,6 +448,18 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
             button.StorageButton.Visible = showStorage;
         }
     }
+
+    // CarpFinder: a side HUD has a place of its own for each slot, and one for any slot it does not know.
+    public const string CFOwnSlot = "CFSlot:";
+    public const string CFOtherSlots = "CFSlot:*";
+
+    private ItemSlotButtonContainer? CFSlotGroup(string group, string slot)
+    {
+        return _slotGroups.GetValueOrDefault(CFOwnSlot + slot)
+               ?? _slotGroups.GetValueOrDefault(CFOtherSlots)
+               ?? _slotGroups.GetValueOrDefault(group);
+    }
+    // CarpFinder end
 
     public bool RegisterSlotGroupContainer(ItemSlotButtonContainer slotContainer)
     {

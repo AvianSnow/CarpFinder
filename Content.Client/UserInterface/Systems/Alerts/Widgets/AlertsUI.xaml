@@ -1,7 +1,9 @@
 ﻿<widgets:AlertsUI xmlns="https://spacestation14.io"
+                  xmlns:hud="clr-namespace:Content.Client.CF.Hud"
                   xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Alerts.Widgets"
                   MinSize="64 64">
     <PanelContainer HorizontalAlignment="Right" VerticalAlignment="Top">
-        <BoxContainer Name="AlertContainer" Access="Public" Orientation="Vertical" />
+        <!-- CarpFinder: a grid, so many alerts at once do not run off the screen -->
+        <hud:CFAlertGrid Name="AlertContainer" Access="Public" />
     </PanelContainer>
 </widgets:AlertsUI>

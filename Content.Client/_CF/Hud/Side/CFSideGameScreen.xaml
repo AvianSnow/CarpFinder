@@ -1,0 +1,44 @@
+<side:CFSideGameScreen
+    xmlns="https://spacestation14.io"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:side="clr-namespace:Content.Client.CF.Hud.Side"
+    xmlns:hud="clr-namespace:Content.Client.CF.Hud"
+    xmlns:cfui="clr-namespace:Content.Client.CF.UserInterface.Controls"
+    xmlns:menuBar="clr-namespace:Content.Client.UserInterface.Systems.MenuBar.Widgets"
+    xmlns:alerts="clr-namespace:Content.Client.UserInterface.Systems.Alerts.Widgets"
+    xmlns:ghost="clr-namespace:Content.Client.UserInterface.Systems.Ghost.Widgets"
+    xmlns:hotbar="clr-namespace:Content.Client.UserInterface.Systems.Hotbar.Widgets"
+    xmlns:inventory="clr-namespace:Content.Client.UserInterface.Systems.Inventory.Widgets"
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    x:Class="Content.Client.CF.Hud.Side.CFSideGameScreen">
+    <BoxContainer Name="Bars" Orientation="Horizontal">
+        <PanelContainer Name="LeftBar" Access="Public">
+            <!-- Only a short screen has anything to scroll -->
+            <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
+                <hud:CFGameHud Name="Hud" Access="Public" />
+            </ScrollContainer>
+        </PanelContainer>
+        <LayoutContainer Name="ViewportContainer" Access="Public" HorizontalExpand="True" VerticalExpand="True" RectClipContent="True">
+            <controls:MainViewport Name="MainViewport" />
+            <BoxContainer Name="TopLeft" Orientation="Vertical">
+                <menuBar:GameTopMenuBar Name="TopBar" Access="Public" HorizontalAlignment="Left" />
+                <BoxContainer Name="VoteMenu" Access="Public" Margin="0 10 0 10" Orientation="Vertical" />
+            </BoxContainer>
+            <ghost:GhostGui Name="Ghost" Access="Protected" />
+            <inventory:InventoryGui Name="Inventory" Access="Public" />
+            <hotbar:HotbarGui Name="Hotbar" Access="Protected" />
+            <alerts:AlertsUI Name="Alerts" Access="Public" />
+        </LayoutContainer>
+        <PanelContainer Name="RightBar" Access="Public" Visible="False">
+            <BoxContainer Orientation="Horizontal">
+                <cfui:CFResizeHandle Name="Handle" />
+                <BoxContainer Orientation="Vertical" SeparationOverride="2" HorizontalExpand="True">
+                    <PanelContainer Name="ChatFrame" VerticalExpand="True">
+                        <BoxContainer Name="ChatColumn" Orientation="Vertical" SeparationOverride="6" Margin="6 4" />
+                    </PanelContainer>
+                    <Control Name="DeckHolder" VerticalExpand="True" Visible="False" />
+                </BoxContainer>
+            </BoxContainer>
+        </PanelContainer>
+    </BoxContainer>
+</side:CFSideGameScreen>

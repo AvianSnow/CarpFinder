@@ -29,6 +29,10 @@ public sealed partial class VoteUIController : UIController
             case SeparatedChatGameScreen separated:
                 _votes.SetPopupContainer(separated.VoteMenu);
                 break;
+            // CarpFinder: the side HUD layouts
+            case Content.Client.CF.Hud.Side.CFSideGameScreen side:
+                _votes.SetPopupContainer(side.VoteMenu);
+                break;
         }
     }
 

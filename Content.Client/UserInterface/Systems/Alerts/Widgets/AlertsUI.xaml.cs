@@ -22,6 +22,8 @@ public sealed partial class AlertsUI : UIWidget
     {
         _sawmill = Logger.GetSawmill("alert");
         RobustXamlLoader.Load(this);
+        // CarpFinder: a second column goes to the left, not off the screen
+        LayoutContainer.SetGrowHorizontal(this, LayoutContainer.GrowDirection.Begin);
     }
 
     public void SyncControls(AlertsSystem alertsSystem,

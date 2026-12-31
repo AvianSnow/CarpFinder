@@ -5,7 +5,7 @@
     xmlns:actions="clr-namespace:Content.Client.UserInterface.Systems.Actions.Widgets"
     x:Class="Content.Client.CF.Hud.CFHudDeck">
     <PanelContainer Name="Frame" HorizontalExpand="True">
-        <BoxContainer Orientation="Vertical" SeparationOverride="4" Margin="6">
+        <BoxContainer Name="Rows" Orientation="Vertical" SeparationOverride="4" Margin="6">
             <BoxContainer Orientation="Horizontal" SeparationOverride="4">
                 <Button Name="TabAll" MinHeight="26" Text="{Loc 'cf-hud-deck-all'}" />
                 <Button Name="TabCommon" MinHeight="26" Text="{Loc 'cf-hud-deck-common'}" />
@@ -15,11 +15,11 @@
                 <Control HorizontalExpand="True" />
                 <Button Name="RowsLess" MinSize="26 26" ToolTip="{Loc 'cf-hud-deck-rows-less'}" />
                 <Button Name="RowsMore" MinSize="26 26" ToolTip="{Loc 'cf-hud-deck-rows-more'}" />
-                <Button Name="LockButton" MinSize="26 26" ToggleMode="True" ToolTip="{Loc 'cf-hud-deck-lock'}" />
+                <Button Name="LockButton" Access="Public" MinSize="26 26" ToggleMode="True" ToolTip="{Loc 'cf-hud-deck-lock'}" />
                 <Button Name="PinButton" MinSize="26 26" ToggleMode="True" ToolTip="{Loc 'cf-hud-deck-pin'}" />
             </BoxContainer>
             <BoxContainer Name="RankRow" Orientation="Horizontal" SeparationOverride="2" Visible="False" />
-            <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <BoxContainer Name="TrackerRow" Orientation="Horizontal" SeparationOverride="8">
                 <hud:CFSpellshapeRow Name="Shapes" />
                 <hud:CFSpellPips Name="Trackers" HorizontalExpand="True" Visible="False" />
             </BoxContainer>
