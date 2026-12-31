@@ -90,6 +90,8 @@ public abstract partial class CFSharedZLevelsSystem
 
         var moved = tile != entity.Comp.CachedTile;
         entity.Comp.CachedTile = tile;
+        entity.Comp.CachedOnRamp = false;
+        entity.Comp.CachedSlopeSpeed = 1f;
         entity.Comp.CachedGroundHeight = ComputeGroundHeightInternal((entity, entity), out var sticky);
         entity.Comp.CachedStickyGround = sticky;
 
@@ -215,6 +217,7 @@ public abstract partial class CFSharedZLevelsSystem
             var local = new Vector2((gridLocal.X % 1 + 1) % 1, (gridLocal.Y % 1 + 1) % 1);
             float? best = null;
             var bestSticky = false;
+            var bestSpeed = 1f;
 
             var query = _map.GetAnchoredEntities(gridUid, grid, gridTile);
             while (query.MoveNext(out var uid))
@@ -222,18 +225,24 @@ public abstract partial class CFSharedZLevelsSystem
                 if (!_zHighGroundQuery.TryComp(uid, out var heightComp) || heightComp.HeightCurve.Count == 0)
                     continue;
 
-                var height = HighGroundHeight(heightComp, Transform(uid.Value).LocalRotation.GetCardinalDir(), local);
+                var height = CFRampShape.Height(heightComp, Transform(uid.Value).LocalRotation.GetCardinalDir(), local, out var slow);
                 if (best != null && height <= best)
                     continue;
 
                 best = height;
+                bestSpeed = MathHelper.Lerp(1f, heightComp.SlopeSpeed, slow);
                 bestSticky = heightComp.Stick && target.Comp.Velocity < 0 && target.Comp.Velocity > -2f;
             }
 
             if (best is { } ground)
             {
                 stickyGround = bestSticky;
-                return -floor + ground;
+                target.Comp.CachedOnRamp = true;
+                target.Comp.CachedSlopeSpeed = bestSpeed;
+
+                // CarpFinder: the top reaches a little past a whole level, so whoever climbs it gets there. From the
+                // level above that would be a bump in the way.
+                return -floor + (floor > 0 ? MathF.Min(ground, 1f) : ground);
             }
 
             //No ZEntities found, check floor tiles
@@ -256,34 +265,6 @@ public abstract partial class CFSharedZLevelsSystem
             return false;
 
         return dug.Holes.Contains(_map.WorldToTile(map, grid, worldPos));
-    }
-
-    /// <summary>The height of a piece of high ground (stairs, a ramp) at a point inside its tile, 0 to 1 each way.</summary>
-    private static float HighGroundHeight(CFZLevelHighGroundComponent heightComp, Direction dir, Vector2 local)
-    {
-        var curve = heightComp.HeightCurve;
-        if (curve.Count == 1)
-            return curve[0];
-
-        var t = dir switch
-        {
-            Direction.East => heightComp.Corner ? (local.X + 1f - local.Y) / 2f : local.X,
-            Direction.West => heightComp.Corner ? (1f - local.X + local.Y) / 2f : 1f - local.X,
-            Direction.North => heightComp.Corner ? (local.X + local.Y) / 2f : local.Y,
-            Direction.South => heightComp.Corner ? (1f - local.X + 1f - local.Y) / 2f : 1f - local.Y,
-            _ => 0.5f,
-        };
-
-        t = float.Clamp(t, 0f, 1f);
-
-        var step = 1f / (curve.Count - 1);
-        var index = (int)(t / step);
-        var frac = (t - index * step) / step;
-
-        var y0 = curve[Math.Clamp(index, 0, curve.Count - 1)];
-        var y1 = curve[Math.Clamp(index + 1, 0, curve.Count - 1)];
-
-        return MathHelper.Lerp(y0, y1, frac);
     }
 
     /// <summary>

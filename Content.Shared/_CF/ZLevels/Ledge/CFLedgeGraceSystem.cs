@@ -76,6 +76,9 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
     /// <summary>Ground this far below the level's floor, in levels, is an opening. Above it is rounding.</summary>
     private const float OpeningDepth = -0.01f;
 
+    /// <summary>A ramp no further below than this, in levels, is stepped down onto.</summary>
+    private const float RampStep = -0.6f;
+
     /// <summary>
     /// A body whose centre is no further than this from the middle of a ladder's tile, away from the wall, touches the
     /// ladder's grip strip (0.1 to 0.5 on the wall side) and takes hold. Further out it is out of the ladder's reach.
@@ -220,7 +223,10 @@ public sealed partial class CFLedgeGraceSystem : EntitySystem
     /// <summary>Whether a body is over an opening with a level below it: what it would fall into.</summary>
     internal static bool OverOpening(CFZPhysicsComponent zPhysics)
     {
-        return zPhysics is { Fallable: true, VelocityGravity: true } && zPhysics.CachedGroundHeight < OpeningDepth;
+        // A ramp's slope close below is a step down, not a hole: one that crosses from tile to tile as it starts down a
+        // row of ramps is on a new tile while still on the level above.
+        var depth = zPhysics.CachedOnRamp ? RampStep : OpeningDepth;
+        return zPhysics is { Fallable: true, VelocityGravity: true } && zPhysics.CachedGroundHeight < depth;
     }
 
     /// <summary>

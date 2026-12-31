@@ -5,7 +5,9 @@
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Pulling;
 using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Throwing;
+using Robust.Shared.Analyzers;
 using Robust.Shared.Physics.Components;
 
 namespace Content.Shared.CF.ZLevels.Core.EntitySystems;
@@ -51,11 +53,15 @@ public abstract partial class CFSharedZLevelsSystem
 
             if (!_zMapQuery.HasComp(xform.MapUid) || !IsLoose(xform))
             {
+                // Off the ramp by some other way than walking: it does not take the slope's slowdown along.
+                zPhysicsComponent.CachedSlopeSpeed = 1f;
+                RefreshSlopeSpeed((uid, zPhysicsComponent));
                 SleepBody(uid);
                 continue;
             }
 
             ProcessZPhysics((uid, zPhysicsComponent, physics), frameTime, prediction);
+            RefreshSlopeSpeed((uid, zPhysicsComponent));
             OnHeightStepped((uid, zPhysicsComponent));
         }
 
@@ -184,6 +190,33 @@ public abstract partial class CFSharedZLevelsSystem
         }
 
         SleepUpdate((entity, entity.Comp1), frameTime, raise);
+    }
+
+    /// <summary>
+    /// CarpFinder: slows a creature by the slope under its centre. Stock's contact slowdown, which the ramps had, took
+    /// hold as soon as the edge of a body came near a ramp, all at once.
+    /// </summary>
+    private void RefreshSlopeSpeed(Entity<CFZPhysicsComponent> entity)
+    {
+        var comp = entity.Comp;
+        var walking = comp is { AutoStep: true, VelocityGravity: true, Disabled: false } &&
+                      comp.LocalPosition - comp.CachedGroundHeight <= AirborneHeightThreshold;
+
+        // In steps of a twentieth: each change is sent, and works the creature's whole Speed out again.
+        var speed = walking ? MathF.Round(comp.CachedSlopeSpeed * 20f) / 20f : 1f;
+        if (MathHelper.CloseTo(speed, comp.SlopeSpeed) || !_speedQuery.HasComp(entity))
+            return;
+
+        comp.SlopeSpeed = speed;
+        DirtyField(entity, comp, nameof(CFZPhysicsComponent.SlopeSpeed));
+        _speed.RefreshMovementSpeedModifiers(entity.Owner);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRefreshSpeed(Entity<CFZPhysicsComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        if (ent.Comp.SlopeSpeed < 1f)
+            args.ModifySpeed(ent.Comp.SlopeSpeed);
     }
 
     /// <summary>

@@ -7,6 +7,7 @@ using Content.Server.CF.ZLevels.Core;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.Gravity;
+using Content.Shared.Movement.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Input;
 using Robust.Shared;
@@ -38,7 +39,8 @@ public sealed class CFZRampSmoothnessTest : GameTest
 
     private readonly List<Frame> _frames = new();
 
-    private readonly record struct Frame(uint Tick, int Sub, int Level, Vector2 Pos, Vector2 Camera, Vector2 Sprite, int Seen, bool Weightless);
+    private readonly record struct Frame(uint Tick, int Sub, int Level, Vector2 Pos, Vector2 Camera, Vector2 Sprite, int Seen, bool Weightless,
+        float Speed, float Height);
 
     private Entity<MapGridComponent> Level(System.Func<int, int, bool> floor)
     {
@@ -105,7 +107,9 @@ public sealed class CFZRampSmoothnessTest : GameTest
                     _frames.Add(new Frame(timing.CurTick.Value, sub, level, pos,
                         eye.Position.Position + eye.Offset + lift,
                         pos + sprite.Offset + lift,
-                        seen, CEntMan.System<SharedGravitySystem>().IsWeightless(uid)));
+                        seen, CEntMan.System<SharedGravitySystem>().IsWeightless(uid),
+                        CEntMan.GetComponent<MovementSpeedModifierComponent>(uid).SprintSpeedModifier,
+                        CEntMan.GetComponent<CFZPhysicsComponent>(uid).LocalPosition));
                 }
 
                 timing.TickRemainder = System.TimeSpan.Zero;
@@ -193,5 +197,88 @@ public sealed class CFZRampSmoothnessTest : GameTest
         Assert.That(faults.Select(f => $"{f.Key} {f.Value.Count} frames, first {f.Value.First}"), Is.Empty);
         await Client.WaitPost(() => Client.CfgMan.SetCVar(CVars.NetPredictTickBias, 1));
         await Server.WaitPost(() => Server.CfgMan.SetCVar(CVars.NetPVS, false));
+    }
+
+    /// <summary>
+    /// A path one tile wide with ramps all along both sides, and a walker who weaves along it and brushes them. In a
+    /// valley the ramps climb away from the path, on a ridge they fall away from it. Neither the height nor the pace may
+    /// change for touching a ramp's edge.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task BrushingTheRampsOfANarrowPathChangesNothing(bool ridge)
+    {
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            var low = Level((_, _) => true);
+            var high = Level((x, _) => ridge ? x == 0 : System.Math.Abs(x) >= 2);
+            var levels = SEntMan.System<CFZLevelsSystem>();
+            var network = levels.CreateMapNetwork();
+            Assert.That(levels.TryAddMapsIntoNetwork(network, new Dictionary<EntityUid, int>
+            {
+                { SEntMan.GetComponent<TransformComponent>(low).MapUid!.Value, 0 },
+                { SEntMan.GetComponent<TransformComponent>(high).MapUid!.Value, 1 },
+            }));
+
+            // A quarter turn climbs west, the other way east.
+            for (var y = -Half; y <= Half; y++)
+            {
+                foreach (var side in new[] { -1, 1 })
+                {
+                    var ramp = SEntMan.SpawnAtPosition("CFZLevelStairsDirtCliff", Maps.GridTileToLocal(low.Owner, low.Comp, new Vector2i(side, y)));
+                    var west = side < 0 != ridge;
+                    SEntMan.System<SharedTransformSystem>().SetLocalRotation(ramp, Angle.FromDegrees(west ? 90 : -90));
+                }
+            }
+
+            var path = ridge ? high : low;
+            hero = SEntMan.SpawnAtPosition("MobHuman", Maps.GridTileToLocal(path.Owner, path.Comp, new Vector2i(0, -Half + 1)));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+        });
+
+        await Pair.RunTicksSync(30);
+        _frames.Clear();
+        await Watch(hero, 1);
+        var start = _frames[0];
+        var middle = start.Pos.X;
+
+        // Holds up, and leans right and left by turns, turning back at the edge of the path.
+        var lean = EngineKeyFunctions.MoveRight;
+        await Key(EngineKeyFunctions.MoveUp, BoundKeyState.Down);
+        await Key(lean, BoundKeyState.Down);
+        for (var i = 0; i < 100 && _frames[^1].Pos.Y < Half - 1; i++)
+        {
+            await Watch(hero, 1);
+            var off = _frames[^1].Pos.X - middle;
+            if (lean == EngineKeyFunctions.MoveRight ? off < 0.5f : off > -0.5f)
+                continue;
+
+            await Key(lean, BoundKeyState.Up);
+            lean = lean == EngineKeyFunctions.MoveRight ? EngineKeyFunctions.MoveLeft : EngineKeyFunctions.MoveRight;
+            await Key(lean, BoundKeyState.Down);
+        }
+
+        await Key(EngineKeyFunctions.MoveUp, BoundKeyState.Up);
+        await Key(lean, BoundKeyState.Up);
+
+        var lift = _frames.Max(f => System.Math.Abs(f.Height)) * CFSharedZLevelsSystem.ZLevelOffset;
+        var jerk = 0f;
+        for (var i = 2; i < _frames.Count; i++)
+        {
+            jerk = System.Math.Max(jerk, (_frames[i].Camera - 2 * _frames[i - 1].Camera + _frames[i - 2].Camera).Length());
+        }
+
+        var report = $"reached y {_frames[^1].Pos.Y:F1} in {_frames.Count / FramesPerTick} ticks, {_frames.Max(f => System.Math.Abs(f.Pos.X - middle)):F2} off the middle, " +
+                     $"levels {string.Join("/", _frames.Select(f => f.Level).Distinct())}, pace {_frames.Min(f => f.Speed / start.Speed):F2}, lift {lift:F3}, jerk {jerk:F3}";
+        TestContext.Out.WriteLine(report);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_frames.Max(f => System.Math.Abs(f.Pos.X - middle)), Is.GreaterThan(0.52f), $"It came over the edge of a ramp: {report}");
+            Assert.That(_frames.All(f => f.Level == start.Level), $"It stays on its level: {report}");
+            Assert.That(_frames.All(f => f.Speed / start.Speed > 0.9f), $"It keeps its pace: {report}");
+            Assert.That(lift, Is.LessThan(0.02f), $"The camera does not bob: {report}");
+            Assert.That(jerk, Is.LessThan(MaxJerk), $"The camera moves evenly: {report}");
+        });
     }
 }

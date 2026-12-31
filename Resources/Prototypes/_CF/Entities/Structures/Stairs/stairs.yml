@@ -7,6 +7,10 @@
 # reaches the top steps out onto the level above through the empty tile, and whoever walks onto that empty tile
 # from above comes down the ramp. The top edge is a thin wall, so nobody walks off it at ground level. Only the
 # sides of the ramp are open. A corner turns the ramp through a quarter; an inner corner is the inside bend.
+#
+# The ramp's shape is math, not a fixture (CFRampShape): flat up to foot, then a slope that eases in and out up to head,
+# in tiles from the low side. It counts under a creature's centre, and so does the slowdown, slopeSpeed where the slope
+# is steepest. Brushing a ramp from the path beside it does nothing.
 
 - type: entity
   id: CFZLevelStairsBase
@@ -51,25 +55,14 @@
         - WallLayer
         density: 1000
         hard: true
-      slowdown:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.4,-0.4,0.4,0.4"
-        layer:
-        - SlipLayer
-        mask:
-        - ItemMask
-        density: 1000
-        hard: false
   - type: CFZLevelHighGround
     stick: true
+    foot: 0.15
+    head: 0.52
+    slopeSpeed: 0.3
     heightCurve:
     - 1.05
-    - 1.05
-    - 0.1
-  - type: SpeedModifierContacts
-    walkSpeedModifier: 0.3
-    sprintSpeedModifier: 0.3
+    - 0
 
 - type: entity
   parent: CFZLevelStairsBase
@@ -82,11 +75,6 @@
     enabled: false
   - type: CFZLevelHighGround
     corner: true
-    heightCurve:
-    - 1.05
-    - 1.05
-    - 0.5
-    - 0.1
   - type: Fixtures
     fixtures:
       hard:
@@ -99,16 +87,6 @@
         - WallLayer
         density: 1000
         hard: true
-      slowdown:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.4,-0.4,0.4,0.4"
-        layer:
-        - SlipLayer
-        mask:
-        - ItemMask
-        density: 1000
-        hard: false
 
 - type: entity
   parent: CFZLevelStairsCornerBase
@@ -124,6 +102,8 @@
     - "-0.5,0.5"
   - type: Sprite
     state: internal_corner
+  - type: CFZLevelHighGround
+    inner: true
 
 # The frame: the wooden scaffold every staircase starts as. Not a ramp yet.
 

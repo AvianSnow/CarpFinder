@@ -57,7 +57,9 @@ How it runs (12 December 2026):
 - **How the player's own body is drawn** (31 December 2026). Height changes once a tick and the engine draws position every frame, so on a ramp the camera lurched 30 times a second. `CFZPredictedMotionComponent` (client) keeps where the last tick and this one ended, and `CFClientZLevelsPreAnimSystem` draws the height between them. It also draws the step between two parents, off a grid over a ramp's open tile or to another level, where the engine draws no movement at all: `Shift` goes on the camera and the sprite alike.
 - **A ramp is ground where the map has no gravity.** The open tile over a ramp is on no grid, and a level in the sky has no gravity on its map, so everyone at the top of a stair or a dirt cliff was weightless for half a tile. `OnWeightless` answers for a body with high ground on the level straight below.
 - **What wakes a body.** Coming over a new tile, or the floor under it being taken up or laid (a broadcast `TileChangedEvent` that looks across the whole map, since a body standing on the removed tile has already been re-parented off the grid). Nothing falls on a paused map.
-- **Ground** is the highest high ground under the body, its curve read in tile fractions; with no level below, the floor of the stack is the bottom of the void.
+- **A ramp's shape** (31 December 2026) is math, `CFRampShape`, read under the body's centre: flat for `foot` (0.15 of a tile) from the low side, then a slope that eases in and out up to `head` (0.52), then a flat top. So a creature on a path one tile wide between ramps can brush them without being lifted. `head` cannot go much higher: the thin wall at the high side stops a big creature near the middle of the tile, and it has to be up a level by then. A corner takes the lower of its two slopes, an `inner` one the higher, so each meets the ramps beside it at the same height. From the level above the top counts as level floor, with no bump.
+- **A ramp's slowdown** (`slopeSpeed`, 0.3 where it is steepest) also goes by the centre and eases in and out (`RefreshSlopeSpeed`, `SlopeSpeed` on the body). It reaches a quarter tile onto the flat top, so a runner is slowing before the drop. It was stock's `SpeedModifierContacts`, which took hold in full as soon as the edge of a body came within a quarter tile of a ramp. Do not put that on a ramp again.
+- **Ground** is the highest high ground under the body; with no level below, the floor of the stack is the bottom of the void.
 
 The two cvars that set a tick rate and turned client simulation on are gone, as are the chasm path out of the bottom of the stack (the void does that), the nav map control, the debug overlay and the opening cache, none of which anything used.
 
@@ -76,7 +78,7 @@ CrystallEdge deals stock damage from speed squared. Stock damage never reaches C
 - CrystallEdge's events still fire, so `CFSoftSurface` and the soft landing effect lower the damage.
 - Items take nothing. Only the dust puff (`CFDustEffect`) is predicted.
 
-`CFZRampSmoothnessTest` walks a real client over a ramp, draws four frames a tick, and fails when the camera jerks, the level left behind blinks, or the walker is weightless. Run it after touching anything here, or how a player's height is drawn. Set `CVars.NetPredictTickBias` as it does to see what a slow connection sees.
+`CFZRampSmoothnessTest` walks a real client over a ramp, draws four frames a tick, and fails when the camera jerks, the level left behind blinks, or the walker is weightless. It also weaves along a path between two rows of ramps, in a valley and on a ridge, and fails if brushing them changes height or pace. `CFRampShapeTest` checks the shape alone. Run it after touching anything here, or how a player's height is drawn. Set `CVars.NetPredictTickBias` as it does to see what a slow connection sees.
 
 ## The void
 

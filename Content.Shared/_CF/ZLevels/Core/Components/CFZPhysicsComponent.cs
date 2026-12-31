@@ -106,7 +106,21 @@ public sealed partial class CFZPhysicsComponent : Component
     [ViewVariables]
     public bool CachedStickyGround;
 
+    /// <summary>CarpFinder: whether what is under the body is a ramp, and the Speed multiplier of the slope there.</summary>
+    [ViewVariables]
+    public bool CachedOnRamp;
+
+    [ViewVariables]
+    public float CachedSlopeSpeed = 1f;
+
     #endregion
+
+    /// <summary>
+    /// CarpFinder: the Speed multiplier the body has now from the slope it stands on. Networked so that a client's
+    /// prediction is rewound together with the Speed that was worked out from it.
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public float SlopeSpeed = 1f;
 
     #region Sleep
 

@@ -8,6 +8,8 @@ using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.Actions;
 using Content.Shared.CCVar;
 using Content.Shared.Gravity;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using JetBrains.Annotations;
@@ -27,6 +29,7 @@ public abstract partial class CFSharedZLevelsSystem : EntitySystem
     [Dependency] private IGameTiming _timing = null!;
 
     [Dependency] private SharedGravitySystem _gravity = null!;
+    [Dependency] private MovementSpeedModifierSystem _speed = null!;
     [Dependency] private SharedPhysicsSystem _physicsSystem = null!;
     [Dependency] private SharedTransformSystem _transform = null!;
     [Dependency] private SharedActionsSystem _actions = null!;
@@ -43,6 +46,7 @@ public abstract partial class CFSharedZLevelsSystem : EntitySystem
 
     [Dependency] private EntityQuery<CFZMapComponent> _zMapQuery = default!;
     [Dependency] private EntityQuery<GravityAffectedComponent> _gravityQuery = default!;
+    [Dependency] private EntityQuery<MovementSpeedModifierComponent> _speedQuery = default!;
     [Dependency] private EntityQuery<CFZActiveComponent> _activeQuery = default!;
     [Dependency] private EntityQuery<CFZMapNetworkComponent> _zNetworkQuery = default!;
     [Dependency] private EntityQuery<CFZLevelHighGroundComponent> _zHighGroundQuery = default!;

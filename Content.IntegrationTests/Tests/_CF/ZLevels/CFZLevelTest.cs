@@ -10,7 +10,9 @@ using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Shared.Physics.Components;
 using Content.Server.CF.ZLevels.Ladder;
 using Content.Shared.GameTicking;
+using Content.Shared.CF.ZLevels.Ledge;
 using Content.Shared.Gravity;
+using Content.Shared.Movement.Components;
 using Content.Shared.Station.Components;
 using Content.Server.Maps;
 using Content.Shared.Atmos.Components;
@@ -685,6 +687,81 @@ public sealed class CFZLevelTest : GameTest
             Assert.That(gravity.IsWeightless(onRamp), Is.False, "It stands on the ramp.");
             Assert.That(gravity.IsWeightless(overFloor), "Floor a whole level down holds nobody up.");
             Assert.That(gravity.IsWeightless(outside), "Off the edge of the lowest level there is only sky.");
+        });
+    }
+
+    /// <summary>The slowdown of a slope is for whoever stands on it, and ends however it is left.</summary>
+    [Test]
+    public async Task ASlopeSlowsOnlyWhoeverStandsOnIt()
+    {
+        MapId low = default;
+        MapId high = default;
+        MapId elsewhere = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            high = Level(floor: false);
+            elsewhere = Level();
+            Combine(low, high);
+            SEntMan.SpawnAtPosition("CFZLevelStairsDirtCliff", At(low, 0, 0));
+            hero = SEntMan.Spawn("MobHuman", new MapCoordinates(new Vector2(0.5f, 0.33f), low));
+        });
+
+        float Pace() => SEntMan.GetComponent<MovementSpeedModifierComponent>(hero).SprintSpeedModifier;
+
+        await Pair.RunTicksSync(5);
+        await Server.WaitPost(() =>
+        {
+            Assert.That(Pace(), Is.LessThan(0.5f), "It stands on the steepest of the slope.");
+            SEntMan.System<SharedTransformSystem>().SetMapCoordinates(hero, new MapCoordinates(new Vector2(0.5f, -0.2f), low));
+        });
+
+        await Pair.RunTicksSync(5);
+        await Server.WaitPost(() =>
+        {
+            Assert.That(Pace(), Is.EqualTo(1f), "It stands beside the ramp, a pixel or two over it.");
+            SEntMan.System<SharedTransformSystem>().SetMapCoordinates(hero, new MapCoordinates(new Vector2(0.5f, 0.33f), low));
+        });
+
+        await Pair.RunTicksSync(5);
+        await Server.WaitPost(() =>
+        {
+            Assert.That(Pace(), Is.LessThan(0.5f));
+            SEntMan.System<SharedTransformSystem>().SetMapCoordinates(hero, new MapCoordinates(new Vector2(0.5f, 0.5f), elsewhere));
+        });
+
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() => Assert.That(Pace(), Is.EqualTo(1f), "Taken off to a map with no levels."));
+    }
+
+    /// <summary>
+    /// Whoever starts down a row of ramps and crosses from one tile to the next in the same step comes onto a new open
+    /// tile with the slope already below. That is a step down, not a hole to catch oneself at.
+    /// </summary>
+    [Test]
+    public async Task ComingOntoASlopeFromAboveIsNoHole()
+    {
+        MapId low = default;
+        MapId high = default;
+        EntityUid hero = default;
+        await Server.WaitPost(() =>
+        {
+            low = Level();
+            high = Level(floor: false);
+            Combine(low, high);
+            SEntMan.SpawnAtPosition("CFZLevelStairsDirtCliff", At(low, 0, 0));
+            hero = SEntMan.Spawn("CFZTestHero", new MapCoordinates(new Vector2(0.5f, 0.4f), high));
+            Assert.That(SEntMan.HasComponent<CFLedgeGraceComponent>(hero), Is.False, "It is not held over the slope.");
+        });
+
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<CFLedgeGraceComponent>(hero), Is.False);
+            Assert.That(MapOf(hero), Is.EqualTo(low));
+            Assert.That(Health(hero), Is.EqualTo(Hp), "A step down does not hurt.");
         });
     }
 
