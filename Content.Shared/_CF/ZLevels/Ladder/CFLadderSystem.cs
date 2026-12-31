@@ -9,6 +9,7 @@ using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Core.EntitySystems;
 using Content.Shared.CF.ZLevels.Flight.Components;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Gravity;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
@@ -36,9 +37,11 @@ public sealed partial class CFLadderSystem : EntitySystem
     [Dependency] private SharedMoverController _mover = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SharedGravitySystem _gravity = default!;
 
 
     [Dependency] private EntityQuery<CFLadderComponent> _ladderQuery = default!;
+    [Dependency] private EntityQuery<GravityAffectedComponent> _gravityQuery = default!;
     [Dependency] private EntityQuery<CFZFlyerComponent> _flyerQuery = default!;
     [Dependency] private EntityQuery<CFZPhysicsComponent> _zPhysicsQuery = default!;
     [Dependency] private EntityQuery<InputMoverComponent> _moverQuery = default!;
@@ -107,6 +110,26 @@ public sealed partial class CFLadderSystem : EntitySystem
     private void OnClimberShutdown(Entity<CFLadderClimberComponent> ent, ref ComponentShutdown args)
     {
         _zLevel.RefreshVelocityRaiseEvent(ent.Owner);
+
+        if (!TerminatingOrDeleted(ent) && _gravityQuery.HasComp(ent))
+            _gravity.RefreshWeightless(ent.Owner);
+    }
+
+    /// <summary>
+    /// CarpFinder: the opening over a ladder is on no grid, and a level's map has no gravity. Whoever holds the ladder
+    /// there has a rung under its feet.
+    /// </summary>
+    [SubscribeLocalEvent]
+    private void OnWeightless(Entity<CFLadderClimberComponent> ent, ref IsWeightlessEvent args)
+    {
+        if (args.Handled || ent.Comp.LifeStage > ComponentLifeStage.Running || Transform(ent).GridUid != null)
+            return;
+
+        if (!TryGetLadderOnOwnLevel(ent, out _) && !(ent.Comp.BelowLadder is { } below && IsDirectlyBelow(ent, below)))
+            return;
+
+        args.IsWeightless = false;
+        args.Handled = true;
     }
 
     [SubscribeLocalEvent]
@@ -138,11 +161,16 @@ public sealed partial class CFLadderSystem : EntitySystem
             || _standing.IsDown(ent.Owner))
             return;
 
+        // CarpFinder: without this, whoever hung over the opening at the top was in the air, and could not take the step
+        // off the ladder: not at all where the level has gravity (a planet's ground), and elsewhere only by drifting.
+        args.Supported = true;
+
         var zPhys = args.Target.Comp;
         var outward = _transform.GetWorldRotation(ladder).ToWorldVec();
 
         float target;
-        if (Vector2.Dot(GetInputDirection(ent, mover), -outward) > ClimbInputThreshold) // CarpFinder: AI input too
+        var input = GetInputDirection(ent, mover); // CarpFinder: AI input too
+        if (Vector2.Dot(input, -outward) > ClimbInputThreshold)
         {
             var scale = ladder.Comp.ClimbSpeedModifier;
             var climb = CompOrNull<CFCombatOptionsComponent>(ent)?.ClimbFeet ?? 0;
@@ -155,6 +183,11 @@ public sealed partial class CFLadderSystem : EntitySystem
 
             if (fromBelow && zPhys.LocalPosition >= ladder.Comp.ExitHeight)
                 target = 0f;
+        }
+        else if (fromBelow && input != Vector2.Zero && !HasComp<CFLadderOnPurposeComponent>(ent))
+        {
+            // CarpFinder: over the top, any other way is a step off the ladder. It used to slide back down first.
+            target = 0f;
         }
         else
         {

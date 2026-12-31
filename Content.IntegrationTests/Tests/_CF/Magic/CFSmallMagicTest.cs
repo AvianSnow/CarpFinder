@@ -419,14 +419,20 @@ public sealed class CFSmallMagicTest : GameTest
             MoveTo(hero, At(low, x, 3));
             Hold(hero, MoveButtons.Up);
         });
-        await Seconds(6 * floors);
+
+        // It keeps walking, up the rope and onto the ledge by itself.
+        var onLedge = false;
+        for (var i = 0; i < 60 * floors && !onLedge; i++)
+        {
+            await Seconds(0.1f);
+            await Server.WaitPost(() => onLedge = MapOf(hero) == high && Get<TransformComponent>(hero).GridUid != null);
+        }
+
         await Server.WaitAssertion(() =>
         {
-            Assert.That(MapOf(hero), Is.EqualTo(high));
-            Assert.That(SEntMan.HasComponent<CFLadderClimberComponent>(hero), "It holds on beside the ledge. Nobody walks this hero onto it.");
+            Assert.That(onLedge, "It steps off the rope onto the ledge.");
             Hold(hero, MoveButtons.None);
             Sys<SharedPhysicsSystem>().SetLinearVelocity(hero, Vector2.Zero);
-            MoveTo(hero, At(high, x, 4));
         });
         await Seconds(1);
         await Server.WaitAssertion(() =>

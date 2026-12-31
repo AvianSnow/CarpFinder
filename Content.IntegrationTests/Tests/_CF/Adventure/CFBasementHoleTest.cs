@@ -11,12 +11,17 @@ using Content.Shared.CF.Gathering;
 using Content.Shared.CF.ZLevels.Core.Components;
 using Content.Shared.CF.ZLevels.Void;
 using Content.Shared.Maps;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Wall;
+using Robust.Client.GameObjects;
+using Robust.Client.Input;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Input;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests.CF.Adventure;
 
@@ -163,6 +168,81 @@ public sealed class CFBasementHoleTest : GameTest
             Assert.That(tile.Tile.IsEmpty, Is.False, "The ground behind it is earth, not empty.");
             Assert.That(Server.ResolveDependency<ITileDefinitionManager>()[tile.Tile.TypeId].ID, Is.EqualTo("CFFloorDirt"), "The earth's floor is dirt.");
         });
+    }
+
+    /// <summary>
+    /// A player in a cellar who only keeps walking comes out on the planet's ground, by the cellar's own stair and by a
+    /// ladder at the same hole. At the top of the ladder they used to hang over the hole for good.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task WalkingOnLeadsOutOfTheCellar(bool ladder)
+    {
+        var planet = await BuildCellarVillage();
+        var maps = SEntMan.System<SharedMapSystem>();
+        var xforms = SEntMan.System<SharedTransformSystem>();
+        EntityUid hero = default;
+        Vector2i climb = default;
+        Vector2 hole = default;
+        await Server.WaitPost(() =>
+        {
+            // Nobody is to be in the way.
+            var mobs = SEntMan.AllEntityQueryEnumerator<MobStateComponent>();
+            while (mobs.MoveNext(out var mob, out _))
+            {
+                SEntMan.QueueDeleteEntity(mob);
+            }
+
+            var basement = SEntMan.GetComponent<CFZMapNetworkComponent>(planet.Network!.Value).ZLevels[-1];
+            var stair = FindStair(basement);
+            var xform = SEntMan.GetComponent<TransformComponent>(stair);
+            var gridUid = xform.GridUid!.Value;
+            var grid = SEntMan.GetComponent<MapGridComponent>(gridUid);
+            var tile = maps.CoordinatesToTile(gridUid, grid, xform.Coordinates);
+            hole = xforms.GetWorldPosition(stair);
+            climb = CFSiteTiles.Cardinal.First(c => xform.LocalRotation.ToWorldVec()
+                .EqualsApprox(CFHouseShaper.Turn(-c).ToWorldVec(), 0.01));
+
+            if (ladder)
+            {
+                var rotation = xform.LocalRotation;
+                SEntMan.DeleteEntity(stair);
+                SEntMan.SpawnAtPosition("CFWallStonebrickOld", maps.GridTileToLocal(gridUid, grid, tile + climb));
+                xforms.SetLocalRotation(SEntMan.SpawnAtPosition("CFWoodenLadder", maps.GridTileToLocal(gridUid, grid, tile)), rotation);
+            }
+
+            hero = SEntMan.SpawnAtPosition("MobHuman", maps.GridTileToLocal(gridUid, grid, tile - climb));
+            Server.PlayerMan.SetAttachedEntity(Pair.Player!, hero);
+        });
+
+        await Pair.RunTicksSync(60);
+
+        var key = climb.X > 0 ? EngineKeyFunctions.MoveRight : climb.X < 0 ? EngineKeyFunctions.MoveLeft
+            : climb.Y > 0 ? EngineKeyFunctions.MoveUp : EngineKeyFunctions.MoveDown;
+        await Client.WaitPost(() =>
+        {
+            var timing = Client.ResolveDependency<IGameTiming>();
+            var message = new ClientFullInputCmdMessage(timing.CurTick, timing.TickFraction,
+                Client.ResolveDependency<IInputManager>().NetworkBindMap.KeyFunctionID(key)) { State = BoundKeyState.Down };
+            CEntMan.System<InputSystem>().HandleInputCommand(Client.Session, key, message);
+        });
+
+        var there = false;
+        var where = "";
+        for (var tick = 0; tick < 300 && !there; tick++)
+        {
+            await Pair.RunTicksSync(1);
+            await Server.WaitPost(() =>
+            {
+                var xform = SEntMan.GetComponent<TransformComponent>(hero);
+                var off = xforms.GetWorldPosition(xform) - hole;
+                there = xform.MapUid == planet.Map && Vector2.Dot(off, climb) > 0.7f;
+                where = $"{off} from the hole, climbing {climb}, on the ground's map: {xform.MapUid == planet.Map}, " +
+                        $"height {SEntMan.GetComponent<CFZPhysicsComponent>(hero).LocalPosition:F2}";
+            });
+        }
+
+        Assert.That(there, $"Out of the cellar and onto the ground: {where}");
     }
 
     private async Task<CFPlanet> BuildCellarVillage()

@@ -319,12 +319,19 @@ public sealed class CFMovementGearTest : GameTest
             MoveTo(hero, At(low, 1, 1).Offset(new Vector2(0.1f, 0)));
             Use(hero, action);
         });
-        await Seconds(4);
+
+        // It keeps walking, up the wall and onto its top by itself.
+        var onTop = false;
+        for (var i = 0; i < 40 && !onTop; i++)
+        {
+            await Seconds(0.1f);
+            await Server.WaitPost(() => onTop = MapOf(hero) == high && SEntMan.GetComponent<TransformComponent>(hero).GridUid != null);
+        }
+
         await Server.WaitAssertion(() =>
         {
-            Assert.That(MapOf(hero), Is.EqualTo(high));
+            Assert.That(onTop, "It steps off onto the wall's top.");
             Assert.That(Health(hero), Is.EqualTo(Hp));
-            Assert.That(SEntMan.HasComponent<CFLadderClimberComponent>(hero), "It holds on beside the wall's top. Nobody walks this hero onto it.");
             Hold(hero, MoveButtons.None);
             Sys<SharedPhysicsSystem>().SetLinearVelocity(hero, Vector2.Zero);
             MoveTo(hero, At(high, 2, 1));

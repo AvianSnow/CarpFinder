@@ -82,12 +82,14 @@ public abstract partial class CFSharedZLevelsSystem
         if (zPhysicsComponent.VelocityGravity)
             zPhysicsComponent.Velocity -= ZGravityForce * zPhysicsComponent.GravityMultiplier * frameTime;
 
+        var supported = false;
         if (zPhysicsComponent.VelocityRaiseEvent)
         {
             var velocityEvent = new CFGetZVelocityEvent((entity, zPhysicsComponent), frameTime);
             RaiseLocalEvent(entity, ref velocityEvent);
 
             zPhysicsComponent.Velocity += velocityEvent.VelocityDelta * frameTime;
+            supported = velocityEvent.Supported;
         }
 
         zPhysicsComponent.LocalPosition += zPhysicsComponent.Velocity * frameTime;
@@ -177,7 +179,7 @@ public abstract partial class CFSharedZLevelsSystem
 
         if (zPhysicsComponent.VelocityGravity)
         {
-            var targetStatus = distanceToGround > AirborneHeightThreshold ? BodyStatus.InAir : BodyStatus.OnGround;
+            var targetStatus = distanceToGround > AirborneHeightThreshold && !supported ? BodyStatus.InAir : BodyStatus.OnGround;
             if (entity.Comp2.BodyStatus != targetStatus)
             {
                 _physicsSystem.SetBodyStatus(entity, entity.Comp2, targetStatus);

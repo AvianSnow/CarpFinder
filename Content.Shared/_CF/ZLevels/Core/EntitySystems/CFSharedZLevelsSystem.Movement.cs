@@ -538,6 +538,12 @@ public struct CFGetZVelocityEvent(Entity<CFZPhysicsComponent> target, float fram
     public float FrameTime = frameTime;
 
     public float VelocityDelta = 0;
+
+    /// <summary>
+    /// CarpFinder: something holds the body up where it is, as a ladder does. It is not in the air then, whatever lies
+    /// below, and moves by its own feet.
+    /// </summary>
+    public bool Supported = false;
 }
 
 /// <summary>
