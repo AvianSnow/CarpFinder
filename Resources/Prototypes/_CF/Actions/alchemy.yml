@@ -87,6 +87,10 @@
   name: Apply Injury Poison
   description: Coat a weapon in one action. Draw a poison, spend a versatile vial for infused venom, or use a quick vial before the end of the turn.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Classes/alchemist.rsi
+    layers:
+    - state: applyinjurypoison
   - type: CFToxicologistCoatAction
   - type: CFTrait
     traits: [ Alchemist, Manipulate ]
@@ -121,6 +125,10 @@
   name: Improvise Admixture
   description: Once a day. A Crafting check gives you versatile vials back, up to your most. 3 on a critical success, 2 on a success, 1 on a failure.
   components:
+  - type: Sprite
+    sprite: _CF/Actions/Classes/alchemist.rsi
+    layers:
+    - state: improviseadmixture
   - type: CFEffectAction
   - type: CFDailyUses
   - type: CFDegreeEffects
