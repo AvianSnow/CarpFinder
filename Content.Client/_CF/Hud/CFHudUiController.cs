@@ -5,6 +5,7 @@ using Content.Client.Viewport;
 using Content.Shared.CF.Cover;
 using Robust.Client.Input;
 using Robust.Client.State;
+using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Actions.Widgets;
@@ -43,7 +44,7 @@ public sealed partial class CFHudUiController : UIController
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     private float _statusTimer;
-    private CFGameHud? _slotsClaimedBy;
+    private UIWidget? _slotsClaimedBy;
     private int _acModifier;
 
     public override void FrameUpdate(FrameEventArgs args)
@@ -52,11 +53,17 @@ public sealed partial class CFHudUiController : UIController
 
         if (UIManager.GetActiveUIWidgetOrNull<CFGameHud>() is not { } hud)
         {
-            // Stock's layout has taken the slots, so the same HUD has to claim them again when it is back.
-            _slotsClaimedBy = null;
-            if (UIManager.GetActiveUIWidgetOrNull<CFVanillaHud>() is { } vanilla)
-                UpdateVanilla(vanilla, args.DeltaSeconds);
+            if (UIManager.GetActiveUIWidgetOrNull<CFVanillaHud>() is not { } vanilla)
+                return;
 
+            // Stock fills the slots before it has claimed the clothing's, so they are filled again.
+            if (vanilla != _slotsClaimedBy)
+            {
+                _slotsClaimedBy = vanilla;
+                UIManager.GetUIController<InventoryUIController>().ReloadSlots();
+            }
+
+            UpdateVanilla(vanilla, args.DeltaSeconds);
             return;
         }
 

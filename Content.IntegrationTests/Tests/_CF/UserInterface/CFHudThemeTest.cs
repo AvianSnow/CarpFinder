@@ -1,6 +1,9 @@
 using System.Linq;
 using Content.Client.CF.Hud;
+using Content.Client.CF.UserInterface;
+using Content.Client.UserInterface.Screens;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared.CCVar;
 using Content.Shared.CF;
 using Content.Shared.HUD;
 using Robust.Client.UserInterface;
@@ -102,5 +105,53 @@ public sealed class CFHudThemeTest : GameTest
             await Client.WaitPost(() => cfg.SetCVar(CVars.InterfaceTheme, old));
             await Client.WaitRunTicks(3);
         }
+    }
+
+    /// <summary>What players get: our layout and theme, and once for those whose old settings were only the defaults.</summary>
+    [Test]
+    [TestCase(0, "Default", "SS14DefaultTheme", "CarpFinder", "CFCarpFinderTheme")]
+    [TestCase(0, "Default", "", "CarpFinder", "CFCarpFinderTheme")]
+    [TestCase(0, "Rack", "SS14AshenTheme", "Rack", "SS14AshenTheme")]
+    [TestCase(1, "Default", "SS14DefaultTheme", "Default", "SS14DefaultTheme")]
+    public async Task TheOldDefaultMovesToCarpFinderOnce(int revision, string layout, string theme, string newLayout, string newTheme)
+    {
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var (oldRevision, oldLayout, oldTheme) =
+            (cfg.GetCVar(CFCVars.HudRevision), cfg.GetCVar(CCVars.UILayout), cfg.GetCVar(CVars.InterfaceTheme));
+        try
+        {
+            await Client.WaitAssertion(() =>
+            {
+                cfg.SetCVar(CFCVars.HudRevision, revision);
+                cfg.SetCVar(CCVars.UILayout, layout);
+                cfg.SetCVar(CVars.InterfaceTheme, theme);
+                CFHudDefaults.Apply(cfg);
+                Assert.That(cfg.GetCVar(CCVars.UILayout), Is.EqualTo(newLayout));
+                Assert.That(cfg.GetCVar(CVars.InterfaceTheme), Is.EqualTo(newTheme));
+                Assert.That(cfg.GetCVar(CFCVars.HudRevision), Is.EqualTo(1));
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                cfg.SetCVar(CFCVars.HudRevision, oldRevision);
+                cfg.SetCVar(CCVars.UILayout, oldLayout);
+                cfg.SetCVar(CVars.InterfaceTheme, oldTheme);
+            });
+            await Client.WaitRunTicks(3);
+        }
+    }
+
+    [Test]
+    public async Task ANewPlayerStartsWithCarpFinder()
+    {
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CCVars.UILayout.DefaultValue, Is.EqualTo(nameof(ScreenType.CarpFinder)));
+            Assert.That(cfg.GetCVar(CCVars.UILayout), Is.EqualTo(nameof(ScreenType.CarpFinder)));
+            Assert.That(cfg.GetCVar(CVars.InterfaceTheme), Is.EqualTo(CFHudPalette.CarpFinderTheme));
+        });
     }
 }

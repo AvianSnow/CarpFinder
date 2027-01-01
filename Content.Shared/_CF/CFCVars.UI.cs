@@ -6,6 +6,13 @@ namespace Content.Shared.CF;
 public sealed partial class CFCVars
 {
     /// <summary>
+    /// Which of our changes to the HUD's defaults this player has had (<c>CFHudDefaults</c>). Before 1, the layout called
+    /// Default was ours, and the HUD theme did nothing anyone could see.
+    /// </summary>
+    public static readonly CVarDef<int> HudRevision =
+        CVarDef.Create("ui.hud_revision", 0, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     /// The colour theme of the interface: a <c>styleTheme</c> prototype id.
     /// </summary>
     public static readonly CVarDef<string> StyleTheme =

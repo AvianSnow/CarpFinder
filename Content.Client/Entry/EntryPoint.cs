@@ -153,6 +153,7 @@ namespace Content.Client.Entry
         {
             base.PostInit();
 
+            Content.Client.CF.UserInterface.CFHudDefaults.Apply(_configManager); // CarpFinder: our HUD theme, before the sheets read it
             _stylesheetManager.Initialize();
 
             // Setup key contexts

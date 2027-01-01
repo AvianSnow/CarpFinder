@@ -298,6 +298,54 @@ public sealed class CFSideHudTest : GameTest
         }
     }
 
+    /// <summary>A HUD theme chosen in a round dresses the slots already there, and a layout that is gone is ours.</summary>
+    [Test]
+    public async Task AHudThemeChosenInPlayDressesTheSlots()
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var map = await CFDevMap.Load(Pair, new Box2i(0, 0, 1, 1));
+        await Server.WaitPost(() =>
+        {
+            var player = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            SEntMan.System<Content.Shared.Mind.SharedMindSystem>()
+                .ControlMob(Server.ResolveDependency<IPlayerManager>().Sessions.Single().UserId, player);
+        });
+        await RunTicksSync(60);
+        var oldTheme = cfg.GetCVar(Robust.Shared.CVars.InterfaceTheme);
+        try
+        {
+            foreach (var (layout, theme, ours) in new[]
+                     {
+                         (nameof(ScreenType.Default), "SS14AshenTheme", false), ("NoSuchLayout", "SS14RetroTheme", false),
+                         ("NoSuchLayout", CFHudPalette.CarpFinderTheme, true), (nameof(ScreenType.Rack), "SS14PlasmafireTheme", false),
+                     })
+            {
+                await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, layout));
+                await Client.WaitRunTicks(5);
+                await Client.WaitPost(() => cfg.SetCVar(Robust.Shared.CVars.InterfaceTheme, theme));
+                await Client.WaitRunTicks(5);
+                await Client.WaitAssertion(() =>
+                {
+                    if (layout == "NoSuchLayout")
+                        Assert.That(ui.ActiveScreen, Is.InstanceOf<CFCarpFinderGameScreen>());
+
+                    var belt = Descendants<SlotButton>(ui.ActiveScreen!).First(slot => slot.SlotName == "belt");
+                    var stock = ui.CurrentTheme.ResolveTexture("Slots/belt");
+                    Assert.That(belt.ButtonRect.Texture == stock, Is.EqualTo(!ours), $"{theme} on {layout}");
+                });
+            }
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue);
+                cfg.SetCVar(Robust.Shared.CVars.InterfaceTheme, oldTheme);
+            });
+        }
+    }
+
     [Test]
     public void StocksActionBarTakesAnotherColumnWhenItRunsOutOfHeight()
     {
