@@ -347,9 +347,28 @@ public sealed partial class CFCharacterFeatureSystem : EntitySystem
     public void AddFocusPoints(EntityUid mob, int count)
     {
         var pool = EnsureComp<CFFocusPoolComponent>(mob);
+        if (pool.Lent && count > 0)
+        {
+            pool.Lent = false;
+            pool.FocusPoints = 0;
+        }
+
         pool.FocusPoints = Math.Min(CFFocusSystem.MaxFocusPoints, pool.FocusPoints + count);
         Dirty(mob, pool);
         GrantAction(mob, "CFActRefocus");
+    }
+
+    /// <summary>
+    /// Gives one Focus Point, and Refocus, to a character who has none: what calling a lost companion costs. Someone with
+    /// points of their own gets nothing, whichever came first.
+    /// </summary>
+    public void LendFocusPoint(EntityUid mob)
+    {
+        if (TryComp(mob, out CFFocusPoolComponent? existing) && existing.FocusPoints > 0)
+            return;
+
+        AddFocusPoints(mob, 1);
+        Comp<CFFocusPoolComponent>(mob).Lent = true;
     }
 
     public void GrantFocusSpell(EntityUid mob, ProtoId<CFSpellPrototype> spell)

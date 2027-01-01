@@ -53,6 +53,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     [Dependency] private CFActionPoolSystem _actionPool = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private CFCompanionSystem _companions = default!;
+    [Dependency] private CFCompanionCallSystem _calls = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CFArmorSystem _armor = default!;
@@ -94,74 +95,82 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
     }
 
     /// <summary>
-    /// A class feature or chosen feat that grants a companion spawns that body beside the character.
-    /// Chosen pet gear is placed on the same tile. Role loadout items are equipped by the station spawner.
+    /// Brings the pet picked in the lobby into the game beside the character. Chosen pet gear is placed on the same tile.
+    /// Role loadout items are equipped by the station spawner. With none picked, the owner picks from the Call companion
+    /// button (<see cref="CFCompanionCallSystem"/>), unless there is only one it could be, as with a construct.
     /// </summary>
     private void SpawnCompanion(EntityUid mob, Content.Shared.Preferences.HumanoidCharacterProfile profile)
     {
-        SpawnCompanion(mob, profile.CFBuild, CFAttributeMath.Snapshot(_prototypes, profile), 0);
+        var build = profile.CFBuild;
+        var pet = PickPet(mob, build, 0, null);
+        if (pet != null && (pet.ID == build.PetId || CFPetMath.Options(_prototypes, build, pet.Kind, _sizes.Size(mob)).Count == 1))
+            SpawnPet(mob, build, pet, CFAttributeMath.Snapshot(_prototypes, profile), 0, build.PetName, newGear: true);
+
+        _calls.Refresh(mob);
     }
 
     /// <summary>
-    /// A level taken in play can bring a companion or familiar the character did not spawn with. If the build now grants one
-    /// and none is following, it appears. Its AC is set from its master by <c>CFCompanionSystem.MatchOwnerLevel</c>.
+    /// The build's pet appears if none of that kind is alive, the picked one or else the first there is. Pass
+    /// <paramref name="kind"/> for that kind alone. Its AC is set from its master by <c>CFCompanionSystem.MatchOwnerLevel</c>.
     /// </summary>
-    public void EnsureCompanion(EntityUid mob, CFCharacterBuildData build, int level)
+    public void EnsureCompanion(EntityUid mob, CFCharacterBuildData build, int level, CFPetKind? kind = null)
     {
-        var query = EntityQueryEnumerator<CFCompanionComponent>();
-        while (query.MoveNext(out var uid, out var existing))
-        {
-            // A dead one is gone: a long rest rebuilds a construct or brings a new familiar.
-            if (existing.Summoner == mob && !string.IsNullOrEmpty(existing.PetId) && !_mobState.IsDead(uid))
-                return;
-        }
+        if (PickPet(mob, build, level, kind) is not { } pet || _calls.Body(mob, pet.Kind) is { } body && !_mobState.IsDead(body))
+            return;
 
-        SpawnCompanion(mob, build, null, level);
+        SpawnPet(mob, build, pet, null, level, build.PetName, newGear: true);
     }
 
-    private void SpawnCompanion(EntityUid mob, CFCharacterBuildData build, CFCharacterSheet? sheet, int level)
+    private CFPetPrototype? PickPet(EntityUid mob, CFCharacterBuildData build, int level, CFPetKind? only)
     {
-        CFPetPrototype? pet = null;
-        var steed = CFPetMath.GrantsSteed(_prototypes, build, level);
         var rider = _sizes.Size(mob);
+        var steed = only is null or CFPetKind.Companion && CFPetMath.GrantsSteed(_prototypes, build, level);
         if (!string.IsNullOrEmpty(build.PetId)
             && _prototypes.TryIndex<CFPetPrototype>(build.PetId, out var saved)
+            && (only == null || saved.Kind == only)
             && (!steed || CFPetMath.IsSteed(saved, rider, build))
             && CFPetMath.BuildGrants(_prototypes, build, saved.Kind, level))
         {
-            pet = saved;
-        }
-        else if (steed)
-        {
-            if (_prototypes.TryIndex<CFPetPrototype>(CFPetMath.DefaultSteed, out var horse)
-                && CFPetMath.IsSteed(horse, rider, build))
-                pet = horse;
-        }
-        else if (CFPetMath.BuildGrants(_prototypes, build, CFPetKind.Companion, level))
-        {
-            pet = FirstPet(CFPetKind.Companion);
-        }
-        else if (CFPetMath.BuildGrants(_prototypes, build, CFPetKind.Familiar, level))
-        {
-            pet = FirstPet(CFPetKind.Familiar);
-        }
-        else if (CFPetMath.BuildGrants(_prototypes, build, CFPetKind.Construct, level))
-        {
-            pet = FirstPet(CFPetKind.Construct);
+            return saved;
         }
 
-        if (pet == null)
-            return;
+        if (steed)
+        {
+            return _prototypes.TryIndex<CFPetPrototype>(CFPetMath.DefaultSteed, out var horse) && CFPetMath.IsSteed(horse, rider, build)
+                ? horse
+                : null;
+        }
 
+        foreach (var kind in PetKinds)
+        {
+            if (only != null && kind != only)
+                continue;
+
+            if (CFPetMath.Options(_prototypes, build, kind, rider, level) is { Count: > 0 } options)
+                return options[0];
+        }
+
+        return null;
+    }
+
+    private static readonly CFPetKind[] PetKinds = { CFPetKind.Companion, CFPetKind.Familiar, CFPetKind.Construct };
+
+    /// <summary>
+    /// Makes the pet's body on floor beside its master, with the statistics of the master's level. <paramref name="newGear"/>
+    /// gives it the gear picked in the lobby: only for the first body, or each one called back would bring a free set.
+    /// </summary>
+    public EntityUid SpawnPet(EntityUid mob, CFCharacterBuildData build, CFPetPrototype pet, CFCharacterSheet? sheet, int level, string name, bool newGear)
+    {
+        var steed = CFPetMath.GrantsSteed(_prototypes, build, level);
+        var spot = _calls.FindSpot(mob) ?? Transform(mob).Coordinates;
         var prototype = _prototypes.HasIndex<EntityPrototype>(pet.Entity) ? pet.Entity : "CFSummon";
-        var companion = SpawnAttachedTo(prototype, Transform(mob).Coordinates.Offset(new Vector2(1f, 0f)));
+        var companion = SpawnAttachedTo(prototype, spot);
         _companions.Bind(mob, companion);
         if (TryComp(companion, out CFCompanionComponent? bound))
             bound.PetId = pet.ID;
         _features.GrantPetSenses(companion, pet.Senses);
 
-        if (!string.IsNullOrWhiteSpace(build.PetName))
-            _meta.SetEntityName(companion, build.PetName.Trim());
+        NamePet(companion, name);
 
         // An animal companion is an animal, which Heal Animal asks for. The bodies are stock ones with no traits.
         if (pet.Kind == CFPetKind.Companion)
@@ -208,7 +217,7 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         if (pet.Kind == CFPetKind.Construct)
             _inventor.ApplyConstructModifications(mob, companion);
 
-        if (pet.Kind == CFPetKind.Companion && build.PetBarding is "light" or "heavy")
+        if (newGear && pet.Kind == CFPetKind.Companion && build.PetBarding is "light" or "heavy")
         {
             var id = build.PetBarding == "heavy" ? "CFHeavyBarding" : "CFLightBarding";
             var item = SpawnAttachedTo(id, Transform(companion).Coordinates);
@@ -217,6 +226,8 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         }
 
         _companions.ComeAlong(companion);
+        if (!newGear)
+            return companion;
 
         foreach (var gearId in build.PetGear)
         {
@@ -229,6 +240,18 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
             if (!WearPetGear(companion, item))
                 _transform.SetCoordinates(item, Transform(mob).Coordinates);
         }
+
+        return companion;
+    }
+
+    /// <summary>A pet with a name loses the number stock puts after an animal's. With none, it stays as it is.</summary>
+    public void NamePet(EntityUid pet, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+
+        RemComp<Content.Shared.NameIdentifier.NameIdentifierComponent>(pet);
+        _meta.SetEntityName(pet, name.Trim());
     }
 
     /// <summary>
@@ -247,20 +270,6 @@ public sealed partial class CFCharacterSpawnSystem : EntitySystem
         }
 
         return false;
-    }
-
-    private CFPetPrototype? FirstPet(CFPetKind kind)
-    {
-        CFPetPrototype? first = null;
-        foreach (var pet in _prototypes.EnumeratePrototypes<CFPetPrototype>())
-        {
-            if (pet.Kind != kind)
-                continue;
-            if (first == null || string.Compare(pet.Name, first.Name, StringComparison.Ordinal) < 0)
-                first = pet;
-        }
-
-        return first;
     }
 
     /// <summary>

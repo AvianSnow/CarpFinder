@@ -3,6 +3,7 @@ using Content.Shared.CF.Actions;
 using Content.Shared.CF.Character;
 using Content.Shared.CF.Classes;
 using Content.Shared.CF.Combat;
+using Content.Shared.CF.Companions;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -24,6 +25,7 @@ public sealed partial class CFInventorServerSystem : EntitySystem
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private CFInventorSystem _inventor = default!;
     [Dependency] private CFCharacterSpawnSystem _spawn = default!;
+    [Dependency] private Content.Server.CF.Companions.CFCompanionCallSystem _calls = default!;
 
     [SubscribeLocalEvent]
     private void OnCollapseAttempt(Entity<CFCollapseConstructActionComponent> ent, ref Content.Shared.Actions.Events.ActionAttemptEvent args)
@@ -93,9 +95,11 @@ public sealed partial class CFInventorServerSystem : EntitySystem
         if (!TryComp(user, out CFExperienceComponent? xp) || xp.Build == null || !TryComp(user, out CFCombatantComponent? combat))
             return;
 
-        _spawn.EnsureCompanion(user, xp.Build, combat.Level);
+        _spawn.EnsureCompanion(user, xp.Build, combat.Level, CFPetKind.Construct);
         if (_inventor.Construct(user) is not { } construct)
             return;
+
+        _spawn.NamePet(construct, _calls.NameOf(user, CFPetKind.Construct));
 
         if (TryComp(construct, out CFCombatantComponent? body))
             _inventor.SetHitPoints(construct, body, folded.Comp.CurrentHp);

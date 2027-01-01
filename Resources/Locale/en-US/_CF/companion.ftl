@@ -22,3 +22,10 @@ cf-companion-save-spells-on = It is saving its spell slots for a friend who is d
 cf-companion-save-spells-off = Keep its spell slots for a friend who is dying: cantrips and focus spells only until then.
 cf-companion-save-spells-started = Your ally keeps its spells for when they are needed most.
 cf-companion-save-spells-stopped = Your ally uses its spells freely again.
+cf-alert-call-companion-name = [color=yellow]Call companion[/color]
+cf-alert-call-companion-desc = Your companion is not with you. Click to call it to your side, dead or alive: 12 seconds standing still, and 1 Focus Point when it arrives. Choosing a new companion is free.
+cf-call-companion-start = You call for { $name }.
+cf-call-companion-done = { $name } is at your side.
+cf-call-companion-no-focus = You have no Focus Points left. Refocus first.
+cf-call-companion-no-floor = There is no floor here for it to stand on.
+cf-call-companion-too-large = You are too large for any steed to carry.

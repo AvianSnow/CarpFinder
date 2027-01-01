@@ -91,9 +91,31 @@ public static class CFPetMath
                || FeatGrants(prototypes, build.AncestryFeat, kind)
                || level >= 2 && FeatGrants(prototypes, build.ClassFeatLevel2, kind)
                || level >= 2 && FeatGrants(prototypes, build.ArchetypeFeatLevel2, kind)
+               || level >= 3 && FeatGrants(prototypes, build.GeneralFeatLevel3, kind)
                || level >= 4 && FeatGrants(prototypes, build.ClassFeatLevel4, kind)
                || level >= 4 && FeatGrants(prototypes, build.ArchetypeFeatLevel4, kind)
                || level >= 5 && FeatGrants(prototypes, build.AncestryFeatLevel5, kind);
+    }
+
+    /// <summary>
+    /// The pets of one kind this build can have, by name. None when nothing gives it that kind, and only those that can
+    /// carry <paramref name="rider"/> when its companion is a steed.
+    /// </summary>
+    public static List<CFPetPrototype> Options(IPrototypeManager prototypes, CFCharacterBuildData build, CFPetKind kind, CFSize rider, int atLevel = 0)
+    {
+        var options = new List<CFPetPrototype>();
+        if (!BuildGrants(prototypes, build, kind, atLevel))
+            return options;
+
+        var steed = kind == CFPetKind.Companion && GrantsSteed(prototypes, build, atLevel);
+        foreach (var pet in prototypes.EnumeratePrototypes<CFPetPrototype>())
+        {
+            if (pet.Kind == kind && (!steed || IsSteed(pet, rider, build)))
+                options.Add(pet);
+        }
+
+        options.Sort((left, right) => string.Compare(left.Name, right.Name, StringComparison.Ordinal));
+        return options;
     }
 
     public static CFPetBlock Present(

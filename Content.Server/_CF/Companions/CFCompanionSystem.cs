@@ -16,12 +16,15 @@ using Content.Shared.Item;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Pointing;
 using Content.Shared.Popups;
 using Content.Shared.Throwing;
 using Content.Shared.CF.Character;
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 
 namespace Content.Server.CF.Companions;
 
@@ -52,6 +55,7 @@ public sealed partial class CFCompanionSystem : EntitySystem
     [Dependency] private CFActionPoolSystem _actions = default!;
     [Dependency] private CFFactionSystem _factions = default!;
     [Dependency] private CFGOAPDriverSystem _driver = default!;
+    [Dependency] private PullingSystem _pulling = default!;
 
     /// <summary>The submenu its master picks a stance from.</summary>
     public static readonly VerbCategory StanceCategory = new("cf-verb-category-stance", null);
@@ -169,8 +173,18 @@ public sealed partial class CFCompanionSystem : EntitySystem
             || TerminatingOrDeleted(comp.Summoner))
             return;
 
+        Rejoin(companion, _transform.GetMoverCoordinates(comp.Summoner));
+    }
+
+    /// <summary>The same, to a spot of the caller's choosing. It is let go of, unbuckled and taken out of whatever it is in.</summary>
+    public void Rejoin(EntityUid companion, EntityCoordinates beside)
+    {
+        if (TryComp(companion, out PullableComponent? pullable))
+            _pulling.TryStopPull(companion, pullable);
+
+        _buckle.TryUnbuckle(companion, null, popup: false);
         SpawnAtPosition(RejoinPuff, _transform.GetMoverCoordinates(companion));
-        var beside = _transform.GetMoverCoordinates(comp.Summoner);
+        _containers.TryRemoveFromContainer(companion, force: true);
         _transform.SetCoordinates(companion, beside);
         SpawnAtPosition(RejoinPuff, beside);
         ThinkNow(companion);

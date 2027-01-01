@@ -16,4 +16,11 @@ public sealed partial class CFFocusPoolComponent : Component
 
     [DataField, AutoNetworkedField]
     public int FocusSpent;
+
+    /// <summary>
+    /// The one point in the pool is there only so its owner can call a lost companion. The first point from anything
+    /// else takes its place (<c>CFCharacterFeatureSystem.LendFocusPoint</c>).
+    /// </summary>
+    [DataField]
+    public bool Lent;
 }

@@ -51,7 +51,15 @@ public sealed partial class PetEditPopup : DefaultWindow
         if (_species.Count == 0)
             return;
 
-        OnFinished?.Invoke(_species[SpeciesButton.SelectedId].ID, NicknameEdit.Text.Trim());
+        Choose(_species[SpeciesButton.SelectedId].ID, NicknameEdit.Text.Trim());
+    }
+
+    public int SpeciesCount => _species.Count;
+
+    /// <summary>What Finished does, with this pet and name.</summary>
+    public void Choose(string id, string nickname)
+    {
+        OnFinished?.Invoke(id, nickname);
         Close();
     }
 

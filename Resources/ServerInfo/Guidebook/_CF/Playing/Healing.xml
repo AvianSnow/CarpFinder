@@ -31,6 +31,11 @@ With the Battle Medicine feat, use the toolkit in hand in combat mode to heal th
 ## Long rest
 Buckle yourself to a bed. A Sleep button appears on the panel of alerts at the right of your screen. Sleeping restores all your Hit Points, spell slots and Focus Points, and clears wounded. You cannot rest with an enemy close by, or more than once every 15 minutes.
 
+## Calling a companion back
+A Call companion button, a whistle, appears on the same panel while your animal companion, familiar or construct is dead or far from you. Stand still for 12 seconds and it is at your side, for 1 Focus Point. A living one comes with the Hit Points it has. A dead one comes back whole, with what it wore. If you had no Focus Points, having a companion gives you one.
+
+When a feat gives you a companion as you level up, the same button lets you choose it, for free. A long rest also brings back a dead one.
+
 ## Refocus
 Refocusing takes a minute and gives back a Focus Point. See [textlink="Focus spells" link="CFFocusSpells"].
 </Document>

@@ -28,6 +28,7 @@ public sealed partial class CFExperienceSystem : EntitySystem
     [Dependency] private CFCharacterSpawnSystem _spawn = default!;
     [Dependency] private CFCharacterFeatureSystem _features = default!;
     [Dependency] private CFCompanionSystem _companions = default!;
+    [Dependency] private CFCompanionCallSystem _calls = default!;
     [Dependency] private CFLevelUpReportSystem _reports = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -446,9 +447,9 @@ public sealed partial class CFExperienceSystem : EntitySystem
         }
 
         _spawn.RefreshArmorClass(mob);
-        if (xp.Build != null)
-            _spawn.EnsureCompanion(mob, xp.Build, combat.Level);
 
+        // A feat that gives a pet brings up the button to choose it from.
+        _calls.Refresh(mob);
         _companions.MatchOwnerLevel(mob, combat);
         _popup.PopupEntity(Loc.GetString("cf-xp-level", ("level", combat.Level)), mob, mob);
     }

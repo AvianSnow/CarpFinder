@@ -117,3 +117,13 @@
     state: d20_10
   name: cf-alert-assurance-on-name
   description: cf-alert-assurance-on-desc
+
+# Shown while an animal companion, familiar or construct is dead, far off or not chosen yet (CFCompanionCallSystem).
+- type: alert
+  id: CFCallCompanion
+  clickEvent: !type:CFCallCompanionAlertEvent
+  icons:
+  - sprite: Objects/Fun/whistles.rsi
+    state: whistle
+  name: cf-alert-call-companion-name
+  description: cf-alert-call-companion-desc

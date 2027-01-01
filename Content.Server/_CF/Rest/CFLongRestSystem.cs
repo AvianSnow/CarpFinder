@@ -1,4 +1,5 @@
 using Content.Server.CF.Character;
+using Content.Server.CF.Companions;
 using Content.Shared.CF.Actions;
 using Content.Shared.Bed.Components;
 using Content.Shared.Bed.Sleep;
@@ -48,7 +49,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
     [Dependency] private Content.Shared.CF.Combat.CFRuneSystem _runes = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private CFCharacterSpawnSystem _spawn = default!;
+    [Dependency] private CFCompanionCallSystem _calls = default!;
     [Dependency] private CFIdentifySystem _identify = default!;
     [Dependency] private Content.Server.CF.Resurrection.CFResurrectionSystem _resurrection = default!;
 
@@ -166,8 +167,7 @@ public sealed partial class CFLongRestSystem : EntitySystem
         }
 
         // Rebuilding a destroyed innovation takes a day in the rules. Here the night does it, for every kind of pet.
-        if (TryComp(mob, out CFExperienceComponent? xp) && xp.Build != null && TryComp(mob, out CFCombatantComponent? combat))
-            _spawn.EnsureCompanion(mob, xp.Build, combat.Level);
+        _calls.RestoreDead(mob);
 
         _popup.PopupEntity(Loc.GetString("cf-long-rest"), mob, mob);
     }
