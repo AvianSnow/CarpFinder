@@ -23,35 +23,23 @@ public sealed partial class DefaultGameScreen : InGameScreen
         SetAnchorAndMarginPreset(Chat, LayoutPreset.TopRight, margin: 10);
         SetAnchorAndMarginPreset(Alerts, LayoutPreset.TopRight, margin: 10);
 
+        // CarpFinder: the strip of hit points, and an action bar that runs down
+        SetAnchorAndMarginPreset(Vitals, LayoutPreset.BottomWide, margin: 5);
+        Vitals.Dock(Hotbar);
+        Actions.ActionsContainer.ShowEmpty = false;
+        // CarpFinder end
+
         Chat.OnResized += ChatOnResized;
         Chat.OnChatResizeFinish += ChatOnResizeFinish;
 
-        MainViewport.OnResized += PlaceHud;
-        Inventory.OnResized += PlaceHud;
-        Hotbar.OnResized += PlaceHud;
-        Hud.OnResized += PlaceHud;
-        PlaceHud();
+        MainViewport.OnResized += ResizeActionContainer;
+        Inventory.OnResized += ResizeActionContainer;
     }
 
-    private float _placedHud = -1f;
-
-    private void PlaceHud()
+    private void ResizeActionContainer()
     {
-        var hudHeight = Hud.DesiredSize.Y;
-        if (hudHeight < 64f)
-            hudHeight = 160f;
-        if (Math.Abs(_placedHud - hudHeight) < 1f)
-            return;
-
-        _placedHud = hudHeight;
-        var lift = (int) MathF.Ceiling(hudHeight);
-        // A box with no size, so the HUD always takes the height it wants: margins from its size would stop it shrinking.
-        SetAnchorPreset(Hud, LayoutPreset.CenterBottom);
-        SetMarginLeft(Hud, 0);
-        SetMarginRight(Hud, 0);
-        SetMarginTop(Hud, -5);
-        SetMarginBottom(Hud, -5);
-        SetAnchorAndMarginPreset(Hotbar, LayoutPreset.BottomWide, margin: 5 + lift);
+        float indent = Inventory.Size.Y + TopBar.Size.Y + 40;
+        Actions.ActionsContainer.DownHeight = MainViewport.Size.Y - indent; // CarpFinder: our grid lays itself out
     }
 
     private void ChatOnResizeFinish(Vector2 _)

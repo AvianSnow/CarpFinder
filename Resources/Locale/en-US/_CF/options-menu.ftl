@@ -44,6 +44,7 @@ ui-options-hud-theme-carpfinder = CarpFinder
 
 ## HUD layouts, beside stock's Default and Separated
 
+ui-options-hud-layout-carpfinder = CarpFinder
 ui-options-hud-layout-rack = Side: The Rack
 ui-options-hud-layout-fullview = Side: Full View
 ui-options-hud-layout-twosides = Side: Two Sides

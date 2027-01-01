@@ -34,6 +34,9 @@ public sealed class CFHudBar : Control
     private StyleBoxTexture? _empty;
     private StyleBoxTexture? _full;
 
+    public static readonly Color HealthFill = new(176, 28, 32);
+    public static readonly Color TemporaryFill = new(36, 96, 196);
+
     public Color Fill { get; set; } = Color.Red;
 
     public CFHudBarKind Kind { get; set; }

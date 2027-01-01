@@ -192,7 +192,8 @@ public sealed class CFSideHudTest : GameTest
 
         var layouts = new[]
         {
-            ScreenType.Separated, ScreenType.Rack, ScreenType.FullView, ScreenType.TwoSides, ScreenType.Default, ScreenType.Rack, ScreenType.Separated,
+            ScreenType.CarpFinder, ScreenType.Default, ScreenType.CarpFinder, ScreenType.Separated, ScreenType.Rack, ScreenType.Default,
+            ScreenType.FullView, ScreenType.TwoSides, ScreenType.CarpFinder, ScreenType.Rack, ScreenType.Separated, ScreenType.Default,
         };
         foreach (var layout in layouts)
         {
@@ -201,30 +202,35 @@ public sealed class CFSideHudTest : GameTest
             await Client.WaitAssertion(() =>
             {
                 var screen = ui.ActiveScreen!;
-                var hud = screen.GetWidget<CFGameHud>()!;
+                var vanilla = layout == ScreenType.Default;
+                var hud = screen.GetWidget<CFGameHud>();
+                var hands = vanilla ? screen.GetWidget<HotbarGui>()!.HandContainer : hud!.Hands;
                 Assert.Multiple(() =>
                 {
+                    Assert.That(hud == null, Is.EqualTo(vanilla), $"{layout}: our HUD");
+                    Assert.That(screen.GetWidget<CFVanillaHud>() != null, Is.EqualTo(vanilla), $"{layout}: the strip of hit points");
+                    Assert.That(hands.VisibleInTree, Is.True, $"{layout}: the hands are on show");
                     Assert.That(screen.GetWidget<ActionsBar>(), Is.Not.Null, $"{layout}: the hotbar");
                     Assert.That(screen.GetWidget<HotbarGui>(), Is.Not.Null, $"{layout}: open bags");
                     Assert.That(screen.GetWidget<InventoryGui>(), Is.Not.Null, $"{layout}: the inventory key");
                     Assert.That(screen.GetWidget<GameTopMenuBar>(), Is.Not.Null, $"{layout}: the menu");
                     Assert.That(screen.GetWidget<MainViewport>(), Is.Not.Null, $"{layout}: the game");
-                    Assert.That(hud.Hands.GetButtons().Count(), Is.EqualTo(2), $"{layout}: hands");
+                    Assert.That(hands.GetButtons().Count(), Is.EqualTo(2), $"{layout}: hands");
                 });
 
                 var alerts = screen.GetWidget<AlertsUI>()!;
                 var shown = alerts.AlertContainer.Children.OfType<AlertControl>().Select(alert => alert.Alert.ID);
                 Assert.That(shown, Is.SupersetOf(Alerts), $"{layout}: every alert");
 
-                Control root = screen is CFSideGameScreen ? hud : screen;
+                Control root = screen is CFSideGameScreen ? hud! : screen;
                 var slots = Descendants<SlotButton>(root).Select(slot => slot.SlotName).ToList();
-                foreach (var slot in new[] { "head", "jumpsuit", "shoes", "belt", "back", "pocket1", "id" })
+                foreach (var slot in new[] { "head", "jumpsuit", "shoes", "belt", "back", "pocket1", "pocket2", "suitstorage", "id" })
                     Assert.That(slots.Count(name => name == slot), Is.EqualTo(1), $"{layout}: one {slot} slot");
 
                 if (screen is not CFSideGameScreen)
                     return;
 
-                var open = hud.GearOpen;
+                var open = hud!.GearOpen;
                 ui.GetUIController<InventoryUIController>().ToggleInventoryBar();
                 hud.ToggleGear();
                 Assert.That(hud.GearOpen, Is.EqualTo(open), "The key and the heading turn the same gear.");
@@ -237,6 +243,70 @@ public sealed class CFSideHudTest : GameTest
         {
             cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue);
             cfg.SetCVar(CFCVars.HudGearOpen, CFCVars.HudGearOpen.DefaultValue);
+        });
+    }
+
+    /// <summary>
+    /// Stock's layout has our hit points and actions above the hands, or where the hands would be for a beast with none,
+    /// and not for a ghost. Its action bar runs down from the top left, as stock's does.
+    /// </summary>
+    [Test]
+    public async Task StocksLayoutShowsHitPointsAndActions()
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var map = await CFDevMap.Load(Pair, new Box2i(0, 0, 1, 1));
+        await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, nameof(ScreenType.Default)));
+        try
+        {
+            foreach (var (body, hands, shown) in new[] { ("CFMobWolf", false, true), ("CFMobGoblinWarriorMelee", true, true), ("MobObserver", false, false) })
+            {
+                await Server.WaitPost(() =>
+                {
+                    var player = SEntMan.SpawnAttachedTo(body, map.Local(0, 0));
+                    SEntMan.System<Content.Shared.Mind.SharedMindSystem>()
+                        .ControlMob(Server.ResolveDependency<IPlayerManager>().Sessions.Single().UserId, player);
+                });
+                await RunTicksSync(60);
+                await Client.WaitAssertion(() =>
+                {
+                    var screen = ui.ActiveScreen!;
+                    var vitals = screen.GetWidget<CFVanillaHud>()!;
+                    Assert.That(vitals.Strip.VisibleInTree, Is.EqualTo(shown), $"{body}: the strip");
+                    if (!shown)
+                        return;
+
+                    Assert.That(vitals.ActionPips.Visible, Is.True, $"{body}: actions");
+                    Assert.That(vitals.HpBar.ToolTip, Is.Not.Null.And.Not.Empty, $"{body}: hit points");
+                    var row = screen.GetWidget<HotbarGui>()!.HandContainer;
+                    Assert.That(row.VisibleInTree, Is.EqualTo(hands), $"{body}: hands");
+                    if (hands)
+                        Assert.That(vitals.Strip.GlobalPosition.Y + vitals.Strip.Height, Is.LessThanOrEqualTo(row.GlobalPosition.Y + 1f), $"{body}: above the hands");
+
+                    Assert.That(vitals.Strip.GlobalPosition.Y + vitals.Strip.Height, Is.LessThanOrEqualTo(screen.Height), $"{body}: on the screen");
+
+                    var bar = screen.GetWidget<ActionsBar>()!.ActionsContainer;
+                    var slots = bar.Children.OfType<ActionButton>().ToList();
+                    Assert.That(slots[1].Position.X, Is.EqualTo(slots[0].Position.X), $"{body}: the action bar runs down");
+                    Assert.That(slots[1].Position.Y, Is.GreaterThan(slots[0].Position.Y));
+                });
+            }
+        }
+        finally
+        {
+            await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue));
+        }
+    }
+
+    [Test]
+    public void StocksActionBarTakesAnotherColumnWhenItRunsOutOfHeight()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(CFDeckLayout.Down(4, 660f), Is.EqualTo((1, 4)));
+            Assert.That(CFDeckLayout.Down(10, 660f), Is.EqualTo((1, 10)));
+            Assert.That(CFDeckLayout.Down(11, 660f), Is.EqualTo((2, 10)));
+            Assert.That(CFDeckLayout.Down(0, 10f), Is.EqualTo((1, 1)), "Always somewhere to drop an action.");
         });
     }
 
@@ -370,7 +440,7 @@ public sealed class CFSideHudTest : GameTest
         await RunTicksSync(30);
         try
         {
-            foreach (var layout in new[] { ScreenType.Default, ScreenType.Rack, ScreenType.FullView, ScreenType.TwoSides })
+            foreach (var layout in new[] { ScreenType.CarpFinder, ScreenType.Default, ScreenType.Rack, ScreenType.FullView, ScreenType.TwoSides })
             {
                 await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, layout.ToString()));
                 await Client.WaitRunTicks(5);

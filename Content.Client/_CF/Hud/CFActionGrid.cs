@@ -4,6 +4,7 @@ using Content.Shared.Input;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Shared.Maths;
+using Robust.Shared.Timing;
 
 namespace Content.Client.CF.Hud;
 
@@ -40,6 +41,23 @@ public sealed class CFActionGrid : ActionButtonContainer
     public bool Fill;
 
     public int LeastRows = 1;
+
+    private float? _downHeight;
+    private int _downSlots;
+
+    /// <summary>
+    /// Set for stock's layout: slots run down in this much height, then in another column, and only as many show as hold
+    /// an action, with one more to drop on.
+    /// </summary>
+    public float? DownHeight
+    {
+        get => _downHeight;
+        set
+        {
+            _downHeight = value;
+            InvalidateMeasure();
+        }
+    }
 
     /// <summary>How many rows are on show. The rest stay assigned, and their keys still work.</summary>
     public int VisibleRows
@@ -99,14 +117,35 @@ public sealed class CFActionGrid : ActionButtonContainer
         foreach (var child in Children)
             child.Measure(new Vector2(CFDeckLayout.Slot, CFDeckLayout.Slot));
 
+        if (_downHeight is { } height)
+        {
+            _downSlots = SlotsInUse();
+            var (across, down) = CFDeckLayout.Down(_downSlots, height);
+            return new Vector2(CFDeckLayout.Width(across), CFDeckLayout.Height(down));
+        }
+
         if (Fill && float.IsFinite(availableSize.X))
             return new Vector2(CFDeckLayout.Width(CFDeckLayout.Fit(availableSize.X)), CFDeckLayout.Height(LeastRows));
 
         return new Vector2(CFDeckLayout.Width(_columns), CFDeckLayout.Height(_rows));
     }
 
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+        // A button that gains or loses its action does not ask for a new size.
+        if (_downHeight != null && _downSlots != SlotsInUse())
+            InvalidateMeasure();
+    }
+
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
+        if (_downHeight is { } height)
+        {
+            CFDeckLayout.ArrangeDown(this, _downSlots, CFDeckLayout.Down(_downSlots, height).Rows);
+            return finalSize;
+        }
+
         if (Fill)
         {
             _columns = CFDeckLayout.Fit(finalSize.X);

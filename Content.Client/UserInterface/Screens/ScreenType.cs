@@ -14,5 +14,7 @@ public enum ScreenType
     Rack,
     FullView,
     TwoSides,
+    /// <summary>Our HUD along the bottom (CFCarpFinderGameScreen). Default is stock's.</summary>
+    CarpFinder,
     // CarpFinder end
 }

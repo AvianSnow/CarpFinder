@@ -306,6 +306,11 @@ public sealed partial class ChatUIController : UIController
                 chatSizeRaw = _config.GetCVar(CCVars.SeparatedScreenChatSize);
                 SetChatSizing(chatSizeRaw, separatedScreen, setting);
                 break;
+            // CarpFinder: our layouts share the default screen's chat size
+            case Content.Client.CF.Hud.CFCarpFinderGameScreen ours:
+                chatBox = ours.ChatBox;
+                SetChatSizing(_config.GetCVar(CCVars.DefaultScreenChatSize), ours, setting);
+                break;
             // CarpFinder: a side HUD's floating chat is the default screen's. A docked one keeps its own width.
             case Content.Client.CF.Hud.Side.CFSideGameScreen sideScreen:
                 chatBox = sideScreen.ChatBox;
@@ -361,6 +366,7 @@ public sealed partial class ChatUIController : UIController
         switch (UIManager.ActiveScreen)
         {
             case DefaultGameScreen _:
+            case Content.Client.CF.Hud.CFCarpFinderGameScreen: // CarpFinder
             case Content.Client.CF.Hud.Side.CFSideGameScreen { ChatFloats: true }: // CarpFinder
                 _config.SetCVar(CCVars.DefaultScreenChatSize, stringSize);
                 break;

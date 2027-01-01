@@ -40,8 +40,8 @@ public sealed partial class CFGameHud : UIWidget
         StatusPanelLeft.SetSide(HandLocation.Left);
 
         ApplyTheme();
-        HpBar.Fill = new Color(176, 28, 32);
-        TempBar.Fill = new Color(36, 96, 196);
+        HpBar.Fill = CFHudBar.HealthFill;
+        TempBar.Fill = CFHudBar.TemporaryFill;
 
         ExpandButton.OnPressed += _ => _drawer.Press();
         Deck.PinChanged += pinned => _drawer.Pinned = pinned;

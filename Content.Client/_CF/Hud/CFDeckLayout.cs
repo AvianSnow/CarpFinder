@@ -41,6 +41,13 @@ public static class CFDeckLayout
         return Math.Max(1, (slots + perPage - 1) / perPage);
     }
 
+    /// <summary>The columns and rows of slots that run down first, in this much height, and then start another column.</summary>
+    public static (int Columns, int Rows) Down(int slots, float height)
+    {
+        var rows = Math.Clamp(slots, 1, Fit(height));
+        return (PageCount(slots, 1, rows), rows);
+    }
+
     /// <summary>A slot's column and row, or null when it is on another page.</summary>
     public static (int Column, int Row)? Position(int index, int columns, int rows, int page)
     {
@@ -60,6 +67,18 @@ public static class CFDeckLayout
             var place = Position(i, columns, rows, page);
             var at = place is { } found
                 ? new Vector2(found.Column * (Slot + Separation), found.Row * (Slot + Separation))
+                : new Vector2(-2f * Slot, -2f * Slot);
+            parent.GetChild(i).Arrange(UIBox2.FromDimensions(at.X, at.Y, Slot, Slot));
+        }
+    }
+
+    /// <summary>Arranges the first <paramref name="slots"/> children down and then across, and the rest out of sight.</summary>
+    public static void ArrangeDown(Control parent, int slots, int rows)
+    {
+        for (var i = 0; i < parent.ChildCount; i++)
+        {
+            var at = i < slots
+                ? new Vector2(i / rows * (Slot + Separation), i % rows * (Slot + Separation))
                 : new Vector2(-2f * Slot, -2f * Slot);
             parent.GetChild(i).Arrange(UIBox2.FromDimensions(at.X, at.Y, Slot, Slot));
         }

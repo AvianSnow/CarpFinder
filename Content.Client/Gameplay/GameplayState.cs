@@ -116,7 +116,7 @@ namespace Content.Client.Gameplay
             var screenTypeString = _configurationManager.GetCVar(CCVars.UILayout);
             if (!Enum.TryParse(screenTypeString, out ScreenType screenType))
             {
-                screenType = default;
+                screenType = ScreenType.CarpFinder; // CarpFinder: was default
             }
 
             switch (screenType)
@@ -127,12 +127,15 @@ namespace Content.Client.Gameplay
                 case ScreenType.Separated:
                     _uiManager.LoadScreen<SeparatedChatGameScreen>();
                     break;
-                // CarpFinder: the HUD in a bar down the left side
+                // CarpFinder: our HUD, along the bottom or in a bar down the left side
                 case ScreenType.Rack:
                     _uiManager.LoadScreen<Content.Client.CF.Hud.Side.CFRackGameScreen>();
                     break;
                 case ScreenType.FullView:
                     _uiManager.LoadScreen<Content.Client.CF.Hud.Side.CFFullViewGameScreen>();
+                    break;
+                case ScreenType.CarpFinder:
+                    _uiManager.LoadScreen<Content.Client.CF.Hud.CFCarpFinderGameScreen>();
                     break;
                 case ScreenType.TwoSides:
                     _uiManager.LoadScreen<Content.Client.CF.Hud.Side.CFTwoSidesGameScreen>();

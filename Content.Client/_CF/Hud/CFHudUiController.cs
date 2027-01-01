@@ -6,6 +6,8 @@ using Content.Shared.CF.Cover;
 using Robust.Client.Input;
 using Robust.Client.State;
 using Robust.Client.UserInterface.CustomControls;
+using Content.Client.UserInterface.Systems.Actions.Controls;
+using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.Client.UserInterface.Systems.Hotbar.Widgets;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.CF.Actions;
@@ -49,7 +51,14 @@ public sealed partial class CFHudUiController : UIController
         base.FrameUpdate(args);
 
         if (UIManager.GetActiveUIWidgetOrNull<CFGameHud>() is not { } hud)
+        {
+            // Stock's layout has taken the slots, so the same HUD has to claim them again when it is back.
+            _slotsClaimedBy = null;
+            if (UIManager.GetActiveUIWidgetOrNull<CFVanillaHud>() is { } vanilla)
+                UpdateVanilla(vanilla, args.DeltaSeconds);
+
             return;
+        }
 
         // A new screen brings a new HUD: give it the inventory slots, then fill them.
         if (hud != _slotsClaimedBy)
@@ -99,7 +108,7 @@ public sealed partial class CFHudUiController : UIController
         }
 
         hud.SetCombatant(true);
-        UpdateBars(hud, combatant);
+        UpdateBars(hud.HpBar, hud.TempBar, combatant);
         hud.Armor.Set(combatant.ArmorClass, _acModifier, IsOffGuard(player));
         EntityManager.TryGetComponent<CFActionPoolComponent>(player, out var actions);
         hud.ActionPips.Set(actions);
@@ -124,15 +133,44 @@ public sealed partial class CFHudUiController : UIController
         }
     }
 
-    private static void UpdateBars(CFGameHud hud, CFCombatantComponent combatant)
+    /// <summary>The strip of hit points and actions in stock's layout, and the cost and charges on its action bar.</summary>
+    private void UpdateVanilla(CFVanillaHud hud, float seconds)
+    {
+        var hotbar = UIManager.GetActiveUIWidgetOrNull<HotbarGui>();
+        if (_player.LocalEntity is not { } player
+            || !EntityManager.TryGetComponent<CFCombatantComponent>(player, out var combatant)
+            || EntityManager.HasComponent<GhostComponent>(player))
+        {
+            hud.Show(false, hotbar);
+            return;
+        }
+
+        hud.Show(true, hotbar);
+        UpdateBars(hud.HpBar, hud.TempBar, combatant);
+        EntityManager.TryGetComponent<CFActionPoolComponent>(player, out var actions);
+        hud.ActionPips.Set(actions);
+
+        _statusTimer -= seconds;
+        if (_statusTimer > 0f || UIManager.GetActiveUIWidgetOrNull<ActionsBar>() is not { } bar)
+            return;
+
+        _statusTimer = StatusSeconds;
+        foreach (var child in bar.ActionsContainer.Children)
+        {
+            if (child is ActionButton button)
+                CFActionOverlay.Refresh(button, EntityManager, player);
+        }
+    }
+
+    private static void UpdateBars(CFHudBar hpBar, CFHudBar tempBar, CFCombatantComponent combatant)
     {
         var max = Math.Max(0, combatant.MaxHp);
         var current = Math.Max(0, combatant.CurrentHp);
         var temp = Math.Max(0, combatant.TemporaryHp);
-        hud.HpBar.Set(max <= 0 ? 0f : current / (float) max, Loc.GetString("cf-hud-bar-hp", ("current", current), ("max", max)));
-        hud.TempBar.Set(max <= 0 ? 0f : temp / (float) max, Loc.GetString("cf-hud-bar-temp", ("amount", temp)));
-        hud.HpBar.ToolTip = Loc.GetString("cf-hud-hp-tooltip", ("current", current), ("max", max));
-        hud.TempBar.ToolTip = Loc.GetString("cf-hud-temp-tooltip", ("amount", temp));
+        hpBar.Set(max <= 0 ? 0f : current / (float) max, Loc.GetString("cf-hud-bar-hp", ("current", current), ("max", max)));
+        tempBar.Set(max <= 0 ? 0f : temp / (float) max, Loc.GetString("cf-hud-bar-temp", ("amount", temp)));
+        hpBar.ToolTip = Loc.GetString("cf-hud-hp-tooltip", ("current", current), ("max", max));
+        tempBar.ToolTip = Loc.GetString("cf-hud-temp-tooltip", ("amount", temp));
     }
 
     private bool IsOffGuard(EntityUid player)

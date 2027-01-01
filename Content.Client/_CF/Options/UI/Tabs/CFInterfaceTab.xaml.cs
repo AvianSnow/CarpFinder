@@ -39,7 +39,8 @@ public sealed partial class CFInterfaceTab : Control
             .ToList();
 
         var layoutEntries = new List<OptionDropDownCVar<string>.ValueOption>();
-        foreach (var layout in Enum.GetValues<ScreenType>())
+        // Ours first. The sort keeps the rest in order.
+        foreach (var layout in Enum.GetValues<ScreenType>().OrderBy(layout => layout != ScreenType.CarpFinder))
         {
             layoutEntries.Add(new OptionDropDownCVar<string>.ValueOption(layout.ToString(),
                 Loc.GetString($"ui-options-hud-layout-{layout.ToString().ToLower()}")));
