@@ -36,6 +36,9 @@ public sealed class CFActionOverlay : Control
     private int _total;
     private Texture? _cost;
 
+    /// <summary>Whether a cost icon is drawn now.</summary>
+    public bool ShowsCost => _cost != null;
+
     private CFActionOverlay()
     {
         MouseFilter = MouseFilterMode.Ignore;

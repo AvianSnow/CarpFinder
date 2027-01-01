@@ -143,6 +143,9 @@ public sealed partial class CFHudUiController : UIController
     /// <summary>The strip of hit points and actions in stock's layout, and the cost and charges on its action bar.</summary>
     private void UpdateVanilla(CFVanillaHud hud, float seconds)
     {
+        // For a ghost too: the bar keeps its buttons, and the last body's costs with them.
+        RefreshVanillaActions(seconds);
+
         var hotbar = UIManager.GetActiveUIWidgetOrNull<HotbarGui>();
         if (_player.LocalEntity is not { } player
             || !EntityManager.TryGetComponent<CFCombatantComponent>(player, out var combatant)
@@ -156,7 +159,10 @@ public sealed partial class CFHudUiController : UIController
         UpdateBars(hud.HpBar, hud.TempBar, combatant);
         EntityManager.TryGetComponent<CFActionPoolComponent>(player, out var actions);
         hud.ActionPips.Set(actions);
+    }
 
+    private void RefreshVanillaActions(float seconds)
+    {
         _statusTimer -= seconds;
         if (_statusTimer > 0f || UIManager.GetActiveUIWidgetOrNull<ActionsBar>() is not { } bar)
             return;
@@ -165,7 +171,7 @@ public sealed partial class CFHudUiController : UIController
         foreach (var child in bar.ActionsContainer.Children)
         {
             if (child is ActionButton button)
-                CFActionOverlay.Refresh(button, EntityManager, player);
+                CFActionOverlay.Refresh(button, EntityManager, _player.LocalEntity);
         }
     }
 

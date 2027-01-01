@@ -6,6 +6,7 @@ using Content.Client.CF.Hud.Side;
 using Content.Client.Chat.UI;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Screens;
+using Content.Client.UserInterface.Systems.Actions;
 using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.Client.UserInterface.Systems.Alerts.Controls;
@@ -19,6 +20,7 @@ using Content.Shared.Actions;
 using Content.Shared.Alert;
 using Content.Shared.CCVar;
 using Content.Shared.CF;
+using Content.Shared.CF.Combat;
 using Content.Shared.Chat;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -343,6 +345,97 @@ public sealed class CFSideHudTest : GameTest
                 cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue);
                 cfg.SetCVar(Robust.Shared.CVars.InterfaceTheme, oldTheme);
             });
+        }
+    }
+
+    /// <summary>The deck's lock has its button on the deck, so a layout without one is never locked.</summary>
+    [Test]
+    public async Task TheDecksLockOnlyCountsWhereThereIsADeck()
+    {
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var map = await CFDevMap.Load(Pair, new Box2i(0, 0, 1, 1));
+        await Server.WaitPost(() =>
+        {
+            var player = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            SEntMan.System<Content.Shared.Mind.SharedMindSystem>()
+                .ControlMob(Server.ResolveDependency<IPlayerManager>().Sessions.Single().UserId, player);
+        });
+        await RunTicksSync(30);
+        var actions = ui.GetUIController<ActionUIController>();
+        var old = actions.CFLocked;
+        try
+        {
+            foreach (var layout in new[] { ScreenType.CarpFinder, ScreenType.Default, ScreenType.Rack })
+            {
+                await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, layout.ToString()));
+                await Client.WaitRunTicks(5);
+                await Client.WaitAssertion(() =>
+                {
+                    actions.CFLocked = true;
+                    Assert.That(actions.CFLocked, Is.EqualTo(layout != ScreenType.Default), $"{layout}");
+                });
+            }
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                actions.CFLocked = old;
+                cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue);
+            });
+        }
+    }
+
+    /// <summary>The action bar keeps its buttons as its owner changes, so a ghost must not wear the dead caster's costs.</summary>
+    [Test]
+    public async Task AGhostsActionsInStocksLayoutLoseTheBodysCosts()
+    {
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var map = await CFDevMap.Load(Pair, new Box2i(0, 0, 1, 1));
+        var user = Server.ResolveDependency<IPlayerManager>().Sessions.Single().UserId;
+        await Server.WaitPost(() =>
+        {
+            var player = SEntMan.SpawnAttachedTo("MobHuman", map.Local(0, 0));
+            SEntMan.EnsureComponent<CFCombatantComponent>(player);
+            SEntMan.System<Content.Shared.Mind.SharedMindSystem>().ControlMob(user, player);
+            for (var i = 0; i < 12; i++)
+                SEntMan.System<SharedActionsSystem>().AddAction(player, "CFLight");
+        });
+        await RunTicksSync(30);
+
+        List<(ActionButton Button, bool Cost)> Buttons()
+        {
+            return ui.ActiveScreen!.GetWidget<ActionsBar>()!.ActionsContainer.Children.OfType<ActionButton>()
+                .Where(button => button.Action != null)
+                .Select(button => (button, button.Children.OfType<CFActionOverlay>().Any(overlay => overlay.ShowsCost)))
+                .ToList();
+        }
+
+        try
+        {
+            await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, nameof(ScreenType.Default)));
+            await Client.WaitRunTicks(30);
+            await Client.WaitAssertion(() => Assert.That(Buttons().Count(slot => slot.Cost), Is.EqualTo(12), "The spells' costs."));
+
+            await Server.WaitPost(() =>
+            {
+                var ghost = SEntMan.SpawnAttachedTo("MobObserver", map.Local(0, 0));
+                SEntMan.System<Content.Shared.Mind.SharedMindSystem>().ControlMob(user, ghost);
+            });
+            await RunTicksSync(30);
+            await Client.WaitRunTicks(30);
+            await Client.WaitAssertion(() =>
+            {
+                var slots = Buttons();
+                Assert.That(slots, Is.Not.Empty, "A ghost has actions.");
+                Assert.That(slots.Count(slot => slot.Cost), Is.Zero);
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue));
         }
     }
 

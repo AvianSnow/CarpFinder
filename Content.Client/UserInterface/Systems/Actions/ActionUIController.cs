@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client.CF.Hud;
 using Content.Client.Actions;
 using Content.Client.CF.Effects;
 using Content.Client.Construction;
@@ -66,7 +67,14 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
     public bool IsDragging => _menuDragHelper.IsDragging;
 
     // CarpFinder: the HUD deck's lock. Actions cannot be dragged or cleared from their slots.
-    public bool CFLocked { get; set; }
+    public bool CFLocked
+    {
+        // The button that unlocks it is on the deck, so a layout without one is never locked.
+        get => _cfLocked && UIManager.GetActiveUIWidgetOrNull<CFGameHud>() != null;
+        set => _cfLocked = value;
+    }
+
+    private bool _cfLocked;
 
     /// <summary>
     /// Action slot we are currently selecting a target for.
