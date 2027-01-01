@@ -3,10 +3,13 @@
 // CurrentTheme and ThemeChanged so code that draws its own colours (the CF HUD) can follow the theme.
 using Content.Shared.CF.Stylesheets;
 using System.Linq;
+using Content.Client.CF.Hud;
 using Content.Client.CF.Stylesheets;
 using Content.Client.Stylesheets.Stylesheets;
 using Content.Shared.CF;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Themes;
+using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 
@@ -23,6 +26,19 @@ public sealed partial class StylesheetManager
     private CFStyleTheme? _hudStyleTheme;
 
     private Stylesheet? _hudSheet;
+
+    private static readonly ProtoId<CFStyleThemePrototype> CarpFinderColours = "Hearthwood";
+
+    private static readonly ProtoId<CFStyleThemePrototype> StockColours = "NanoTrasen";
+
+    /// <summary>
+    /// What the CF HUD is drawn with, from the HUD theme setting. Our own HUD theme takes the colour theme's pictures when
+    /// it has any, else Hearthwood's. Every other one is stock's: its own slot pictures in plain grey frames.
+    /// </summary>
+    public CFStyleTheme? HudPanelTheme { get; private set; }
+
+    /// <summary>The sheet for <see cref="HudPanelTheme"/>, or null when the game screen's is the same.</summary>
+    public Stylesheet? HudPanelSheet { get; private set; }
 
     /// <summary>
     /// The theme the main sheet was last built from, or null when there are no themes.
@@ -65,6 +81,7 @@ public sealed partial class StylesheetManager
         _cfg.OnValueChanged(CFCVars.StyleCustomSecondaryAccent, _ => QueueStyleThemeRebuild());
         _cfg.OnValueChanged(CFCVars.LobbyOpacity, _ => QueueStyleThemeRebuild());
         _cfg.OnValueChanged(CFCVars.HudOpacity, _ => QueueStyleThemeRebuild());
+        _cfg.OnValueChanged(CVars.InterfaceTheme, _ => QueueStyleThemeRebuild());
         _prototype.PrototypesReloaded += args =>
         {
             if (args.WasModified<CFStyleThemePrototype>())
@@ -161,6 +178,33 @@ public sealed partial class StylesheetManager
             ? new NanotrasenStylesheet(hudTheme, this).Stylesheet
             : null;
         ApplyHudSheet(_userInterfaceManager.ActiveScreen);
+
+        HudPanelTheme = ResolveHudPanelTheme();
+        if (HudPanelTheme == CurrentHudTheme)
+            HudPanelSheet = null;
+        else if (HudPanelTheme == CurrentTheme)
+            HudPanelSheet = SheetNanotrasen;
+        else
+            HudPanelSheet = new NanotrasenStylesheet(HudPanelTheme!, this).Stylesheet;
+    }
+
+    private CFStyleTheme? ResolveHudPanelTheme()
+    {
+        // An empty or unknown setting is a player who never chose one.
+        var hud = _cfg.GetCVar(CVars.InterfaceTheme);
+        var own = hud == CFHudPalette.CarpFinderTheme || !_prototype.HasIndex<UITheme>(hud);
+        if (own && CurrentTheme?.Proto.Skin != null)
+            return CurrentTheme;
+
+        var colours = own ? CarpFinderColours : StockColours;
+        if (CurrentTheme?.Proto.ID == colours.Id)
+            return CurrentTheme;
+        if (CurrentHudTheme?.Proto.ID == colours.Id)
+            return CurrentHudTheme;
+
+        return _prototype.TryIndex(colours, out var proto)
+            ? new CFStyleTheme(proto, ResolveAccent(proto), ResolveSecondaryAccent(proto), proto.ClassicDecor)
+            : CurrentHudTheme;
     }
 
     private void ApplyHudSheet(UIScreen? screen)

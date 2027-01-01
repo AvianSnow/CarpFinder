@@ -38,6 +38,10 @@ style-theme-nanotrasen = NanoTrasen
 ui-options-chat-label = Chat
 ui-options-chat-width = Separated chat width
 
+## HUD themes, beside stock's
+
+ui-options-hud-theme-carpfinder = CarpFinder
+
 ## HUD layouts, beside stock's Default and Separated
 
 ui-options-hud-layout-rack = Side: The Rack
