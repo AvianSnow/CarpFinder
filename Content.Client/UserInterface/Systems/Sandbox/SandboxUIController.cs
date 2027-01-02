@@ -95,6 +95,7 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
         }
 
         SandboxButton.OnPressed += SandboxButtonPressed;
+        CheckSandboxVisibility(); // CarpFinder: a new layout brings a new button, shown until told otherwise
     }
 
     private void EnsureWindow()

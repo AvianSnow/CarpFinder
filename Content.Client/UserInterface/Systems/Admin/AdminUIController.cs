@@ -126,6 +126,7 @@ public sealed partial class AdminUIController : UIController,
         }
 
         AdminButton.OnPressed += AdminButtonPressed;
+        AdminStatusUpdated(); // CarpFinder: a new layout brings a new button, shown until told otherwise
     }
 
     private void OnWindowOpen()

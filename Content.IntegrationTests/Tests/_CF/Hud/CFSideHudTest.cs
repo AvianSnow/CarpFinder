@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -22,6 +23,7 @@ using Content.Shared.CCVar;
 using Content.Shared.CF;
 using Content.Shared.CF.Combat;
 using Content.Shared.Chat;
+using Content.Server.Administration.Managers;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -432,6 +434,62 @@ public sealed class CFSideHudTest : GameTest
                 Assert.That(slots, Is.Not.Empty, "A ghost has actions.");
                 Assert.That(slots.Count(slot => slot.Cost), Is.Zero);
             });
+        }
+        finally
+        {
+            await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, CCVars.UILayout.DefaultValue));
+        }
+    }
+
+    /// <summary>
+    /// A new layout brings a new top bar, which must hide what a player may not use. An admin who gives up their rights
+    /// loses the buttons at once, and has them back with the rights, in the same layout and in the next.
+    /// </summary>
+    [Test]
+    public async Task TheTopBarsAdminButtonsFollowTheRightsInEveryLayout()
+    {
+        var cfg = Client.ResolveDependency<IConfigurationManager>();
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var admins = Server.ResolveDependency<IAdminManager>();
+        var session = Server.ResolveDependency<IPlayerManager>().Sessions.Single();
+        var all = new[] { "AdminButton", "CFGameMasterButton", "SandboxButton" };
+
+        async Task Check(string[] expected, string when)
+        {
+            await Client.WaitAssertion(() =>
+            {
+                var bar = Descendants<GameTopMenuBar>(ui.ActiveScreen!).Single();
+                Assert.That(Descendants<MenuButton>(bar).Where(button => button.Visible && all.Contains(button.Name)).Select(button => button.Name),
+                    Is.EquivalentTo(expected), when);
+            });
+        }
+
+        async Task SetLayout(ScreenType layout)
+        {
+            await Client.WaitPost(() => cfg.SetCVar(CCVars.UILayout, layout.ToString()));
+            await Client.WaitRunTicks(5);
+        }
+
+        try
+        {
+            foreach (var layout in Enum.GetValues<ScreenType>().Reverse())
+            {
+                await SetLayout(layout);
+                await Check(all, $"{layout}: an admin");
+
+                await Server.WaitPost(() => admins.DeAdmin(session));
+                await RunTicksSync(30);
+                await Check(Array.Empty<string>(), $"{layout}: after deadmin");
+
+                // Away and back, so that the bar is a new one.
+                await SetLayout(layout == ScreenType.Default ? ScreenType.Rack : ScreenType.Default);
+                await SetLayout(layout);
+                await Check(Array.Empty<string>(), $"{layout}: a new bar after deadmin");
+
+                await Server.WaitPost(() => admins.ReAdmin(session));
+                await RunTicksSync(30);
+                await Check(all, $"{layout}: after readmin");
+            }
         }
         finally
         {
